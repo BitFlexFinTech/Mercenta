@@ -62,7 +62,7 @@ test.describe('Mercenta Brain — the surface is GONE (absence guard)', () => {
     page.on('pageerror', (e) => pageErrors.push(String(e)));
 
     await loginAs(page, 'Super Admin — Tadii', 1400);
-    await page.goto('/admin/brain');
+    await page.goto('/admin/brain?console=legacy');
     await page.waitForTimeout(1500);
 
     await expectBrainAbsent(page);

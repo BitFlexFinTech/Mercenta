@@ -181,7 +181,7 @@ test.describe('§P6 — the collect lane and renderer reuse', () => {
      * collects.
      */
     await loginAs(page, 'Astonish', 1100);
-    await page.goto('/brand/logistics?po=PO-9200');
+    await page.goto('/brand/logistics?po=PO-9200&console=legacy');
     await page.waitForTimeout(1400);
 
     const chain = page.locator('[data-testid="collect-chain"]');

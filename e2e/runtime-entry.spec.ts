@@ -101,7 +101,7 @@ test.describe('§RUNTIME PARITY — entry, addressing and refresh', () => {
        was removed with the Mercenta Brain; the deep link now targets a live admin
        destination, so the test still proves a cold link keeps its address and
        lands on the requested view. */
-    await page.goto('/admin/logistics');
+    await page.goto('/admin/logistics?console=legacy');
     await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({
       timeout: 10000,
     });
@@ -117,7 +117,7 @@ test.describe('§RUNTIME PARITY — entry, addressing and refresh', () => {
 
     // The brand side of the same rule.
     const brandPage = await page.context().newPage();
-    await brandPage.goto('/brand/logistics');
+    await brandPage.goto('/brand/logistics?console=legacy');
     await expect(brandPage.getByRole('heading', { name: 'Partner Login' })).toBeVisible({
       timeout: 10000,
     });
@@ -219,7 +219,7 @@ test.describe('§RUNTIME PARITY — entry, addressing and refresh', () => {
     await page.click('text=Mercenta Admin Hub');
     await page.waitForTimeout(1800);
 
-    await page.goto('/admin/super_admin');
+    await page.goto('/admin/super_admin?console=legacy');
     await page.waitForTimeout(1500);
     await expect(page.getByRole('heading', { name: 'Super Admin Access Required' })).toBeVisible({
       timeout: 10000,
@@ -229,7 +229,7 @@ test.describe('§RUNTIME PARITY — entry, addressing and refresh', () => {
     // An address naming a view this shell cannot render (the declared id is
     // `super_admin`) must never render a BLANK workspace: it resolves to the
     // declared default view.
-    await page.goto('/admin/not-a-declared-view');
+    await page.goto('/admin/not-a-declared-view?console=legacy');
     await page.waitForTimeout(1500);
     /**
      * §P5 copy pass — REPOINTED (old contract recorded inline): the default view's

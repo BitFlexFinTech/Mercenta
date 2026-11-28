@@ -148,7 +148,7 @@ test.describe('§CANONICAL PROPAGATION — the projection moves with the domain'
     const other = await otherCtx.newPage();
     await loginAs(other, 'Tapatío', 1400);
     await dismissTour(other, 'brand-tapatio');
-    await other.goto('/brand/logistics');
+    await other.goto('/brand/logistics?console=legacy');
     await other.getByTestId('logistics-scope-count').waitFor({ timeout: 15000 });
     await other.waitForTimeout(1500);
     const otherText = await other.locator('main').innerText();
@@ -168,7 +168,7 @@ test.describe('§CANONICAL PROPAGATION — the projection moves with the domain'
 
     // Its address renders no Brain surface and does not show a blank workspace
     // (the shell resolves the unrenderable segment to the default view).
-    await page.goto('/admin/brain');
+    await page.goto('/admin/brain?console=legacy');
     await page.waitForTimeout(1200);
     await expect(page.getByTestId('brain-canvas')).toHaveCount(0);
     await expect(page.getByTestId('brain-counts')).toHaveCount(0);

@@ -61,7 +61,7 @@ test.describe('Notification record destinations', () => {
   test('3. the deep link opens the record on a fresh load', async ({ page }) => {
     await loginAs(page, 'Super Admin — Tadii', 1200);
     await page.getByTestId('dashboard-loaded').waitFor({ timeout: 12000 });
-    await page.goto('/admin/purchase_orders_admin?po=PO-9200');
+    await page.goto('/admin/purchase_orders_admin?po=PO-9200&console=legacy');
     /** The record's OWN detail heading — present only when the record is open. */
     await expect(page.getByRole('heading', { name: 'PO-9200', exact: true })).toBeVisible({
       timeout: 8000,
@@ -73,7 +73,7 @@ test.describe('Notification record destinations', () => {
     await page.getByTestId('dashboard-loaded').waitFor({ timeout: 12000 });
 
     /** Land on the LIST (no record open). */
-    await page.goto('/admin/purchase_orders_admin');
+    await page.goto('/admin/purchase_orders_admin?console=legacy');
     const recordHeading = page.getByRole('heading', { name: 'PO-9200', exact: true });
     await expect(recordHeading).toHaveCount(0);
 

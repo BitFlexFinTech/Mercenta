@@ -205,7 +205,7 @@ test.describe('Work layer — admin workspace', () => {
   test('11. the ?po= deep link opens the purchase order record, not the list', async ({ page }) => {
     await loginAs(page, 'Super Admin — Tadii', 1200);
     await page.getByTestId('dashboard-loaded').waitFor({ timeout: 12000 });
-    await page.goto('/admin/purchase_orders_admin?po=PO-9200');
+    await page.goto('/admin/purchase_orders_admin?po=PO-9200&console=legacy');
     // The record's own detail heading — present ONLY when the record is open.
     await expect(page.getByRole('heading', { name: 'PO-9200' })).toBeVisible({ timeout: 8000 });
     await page.screenshot({ path: `${SHOTS}/admin-po-deeplink.png`, fullPage: false });
