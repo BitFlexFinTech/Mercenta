@@ -150,7 +150,7 @@ export function BrandComplianceView({
             <button
               type="button"
               onClick={() => onReplaceDoc(r.type)}
-              className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+              className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Replace
             </button>
@@ -160,7 +160,7 @@ export function BrandComplianceView({
               type="button"
               disabled={busyType === r.type}
               onClick={() => onUploadDoc(r.type)}
-              className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+              className="px-2.5 py-1 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
             >
               {busyType === r.type ? 'Uploading…' : 'Upload'}
             </button>
@@ -219,7 +219,7 @@ export function BrandComplianceView({
         ) : (
           <div className="space-y-4">
             {customsGroups.map(({ po, brandName, docs }) => (
-              <div key={po.id} className="rounded border border-hairline p-4 space-y-3">
+              <div key={po.id} className="rounded-ds-sm border border-hairline p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-ds-body">
                     <span className="font-mono font-semibold text-ink-950">{po.poNumber}</span>
@@ -235,7 +235,7 @@ export function BrandComplianceView({
                         key={doc.type}
                         type="button"
                         onClick={() => onOpenPreview(po.id, doc)}
-                        className={`text-left rounded border p-3 transition-colors ${
+                        className={`text-left rounded-ds-sm border p-3 transition-colors ${
                           confirmed
                             ? 'border-state-success/20 bg-state-success/10'
                             : 'border-hairline bg-surface-raised hover:border-hairline-strong'
@@ -282,7 +282,7 @@ export function BrandComplianceView({
               <button
                 type="button"
                 onClick={onClosePreview}
-                className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-secondary"
+                className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-secondary"
               >
                 Close
               </button>
@@ -292,7 +292,7 @@ export function BrandComplianceView({
                 <button
                   type="button"
                   onClick={onConfirmPreview}
-                  className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   Confirm Pre-Filled Values
                 </button>
@@ -305,7 +305,7 @@ export function BrandComplianceView({
           <iframe
             title={previewDoc.doc.title}
             srcDoc={previewDoc.doc.html}
-            className="w-full h-[65vh] border border-hairline rounded bg-surface-raised"
+            className="w-full h-[65vh] border border-hairline rounded-ds-sm bg-surface-raised"
           />
         )}
       </SlideOverDrawer>

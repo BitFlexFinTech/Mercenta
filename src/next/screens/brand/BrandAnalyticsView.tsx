@@ -179,7 +179,7 @@ export function BrandAnalyticsView({
               setDisputingId(d.id);
               setNotes('');
             }}
-            className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+            className="px-2.5 py-1 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
           >
             Dispute
           </button>
@@ -215,13 +215,13 @@ export function BrandAnalyticsView({
           <SectionCard
             title={chartTab === 'revenue' ? 'Monthly Revenue Trend' : 'Monthly Unit Volume'}
             actions={
-              <div className="inline-flex rounded border border-hairline p-0.5 bg-surface text-ds-label">
+              <div className="inline-flex rounded-ds-sm border border-hairline p-0.5 bg-surface text-ds-label">
                 {(['revenue', 'volume'] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setChartTab(t)}
-                    className={`px-2.5 py-1 rounded ${
+                    className={`px-2.5 py-1 rounded-ds-sm ${
                       chartTab === t ? 'bg-surface-raised text-ink-950 font-medium shadow-xs' : 'text-ink-600'
                     }`}
                   >
@@ -281,7 +281,7 @@ export function BrandAnalyticsView({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Describe delivery proof, ASN timestamps, or photo verification…"
-            className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+            className="w-full px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
           />
           <button
             type="button"
@@ -294,7 +294,7 @@ export function BrandAnalyticsView({
                 setNotes('');
               }
             }}
-            className="px-4 py-2 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+            className="px-4 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
           >
             Submit Dispute Evidence
           </button>

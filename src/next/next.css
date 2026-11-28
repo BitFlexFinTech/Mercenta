@@ -113,15 +113,22 @@
 .mercenta-next .divide-hairline-06 > :not(:first-child) {
   border-color: #e4e4e7;
 }
-.mercenta-next .rounded-ds-sm {
-  border-radius: 6px;
-}
-.mercenta-next .rounded-ds-md {
-  border-radius: 8px;
-}
-.mercenta-next .rounded-ds-lg {
-  border-radius: 10px;
-}
+/* §PHASE 4 (2026-11-28) — THE RADIUS TOKENS ARE ... — REPOINTED TO THEIR ONE OWNER.
+ *
+ * These three rules used to declare the console's OWN ramp (`ds-sm` 6px · `ds-md` 8px ·
+ * `ds-lg` 10px) — a SECOND owner for tokens whose canonical values live in
+ * `tailwind.config.js` (`ds-sm` 8 · `ds-md` 12 · `ds-lg` 16, the OpenShip reference
+ * geometry). Two owners, two different values: measured, `border-radius: 6px` and
+ * `border-radius: 10px` here contradicted the ramp the whole platform renders, and
+ * `validate-radius-elevation-scale.mjs` failed on exactly those two literals.
+ *
+ * The fix is REMOVAL, not a second copy of the right numbers (rule 03, "REMOVE →
+ * CONSOLIDATE → REUSE"): `.rounded-ds-sm|md|lg` are emitted by Tailwind from the ONE
+ * owner, so the console renders the canonical radii without declaring them twice.
+ * No class name changes at any call site — the console's code still writes
+ * `rounded-ds-*`, and the console's ~767 unnamed sites are migrated onto them in the
+ * same change.
+ */
 .mercenta-next .shadow-ds-overlay {
   box-shadow: 0 12px 32px -8px rgba(9, 9, 11, 0.14), 0 0 0 1px #e4e4e7;
 }

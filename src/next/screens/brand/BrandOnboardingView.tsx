@@ -87,7 +87,7 @@ export function BrandOnboardingView({
               <button
                 type="button"
                 onClick={onNavigateSettings}
-                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                className="px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 Request Profile / Bank Change in Settings
               </button>
@@ -241,7 +241,7 @@ export function BrandOnboardingView({
             onClick={() => {
               if (s.id <= step) setStep(s.id);
             }}
-            className={`px-3 py-2 rounded border text-left text-ds-label ${
+            className={`px-3 py-2 rounded-ds-sm border text-left text-ds-label ${
               step === s.id
                 ? 'border-ink-950 bg-ink-950 text-on-dark font-medium'
                 : step > s.id
@@ -267,7 +267,7 @@ export function BrandOnboardingView({
                 <input
                   value={profile.businessName}
                   onChange={(e) => onUpdateProfile({ businessName: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="w-full px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 />
               </label>
               <div className="space-y-1.5">
@@ -278,7 +278,7 @@ export function BrandOnboardingView({
                       key={cat}
                       type="button"
                       onClick={() => onUpdateProfile({ category: cat })}
-                      className={`px-2.5 py-1.5 rounded border text-left ${
+                      className={`px-2.5 py-1.5 rounded-ds-sm border text-left ${
                         profile.category === cat
                           ? 'border-[var(--mr-accent)] bg-accent-tint text-ink-950 font-medium'
                           : 'border-hairline bg-surface-raised text-secondary'
@@ -297,7 +297,7 @@ export function BrandOnboardingView({
                     onChange={(e) =>
                       onUpdateProfile({ region: e.target.value as BrandRegion, nation: '' })
                     }
-                    className="w-full px-2.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   >
                     {REGIONS.map((r) => (
                       <option key={r.value} value={r.value}>
@@ -311,7 +311,7 @@ export function BrandOnboardingView({
                   <select
                     value={profile.nation}
                     onChange={(e) => onUpdateProfile({ nation: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   >
                     <option value="">Select nation…</option>
                     {(NATIONS_BY_REGION[profile.region] ?? []).map((n) => (
@@ -326,7 +326,7 @@ export function BrandOnboardingView({
                   <input
                     value={profile.taxId}
                     onChange={(e) => onUpdateProfile({ taxId: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   />
                 </label>
                 <label className="space-y-1">
@@ -335,7 +335,7 @@ export function BrandOnboardingView({
                     type="email"
                     value={profile.email}
                     onChange={(e) => onUpdateProfile({ email: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   />
                 </label>
               </div>
@@ -349,7 +349,7 @@ export function BrandOnboardingView({
                 <input
                   value={profile.signatory}
                   onChange={(e) => onUpdateProfile({ signatory: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="w-full px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 />
               </label>
               <div className="space-y-2">
@@ -380,7 +380,7 @@ export function BrandOnboardingView({
                       key={id}
                       type="button"
                       onClick={() => onUpdateProfile({ commercialModel: id })}
-                      className={`w-full text-left p-3 rounded border ${
+                      className={`w-full text-left p-3 rounded-ds-sm border ${
                         selected
                           ? 'border-[var(--mr-accent)] bg-accent-tint'
                           : 'border-hairline bg-surface-raised hover:bg-surface'
@@ -402,7 +402,7 @@ export function BrandOnboardingView({
                 <select
                   value={profile.bic}
                   onChange={(e) => onUpdateProfile({ bic: e.target.value })}
-                  className="w-full px-2.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="w-full px-2.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 >
                   <option value="">Select bank…</option>
                   {banks.map((b) => (
@@ -417,7 +417,7 @@ export function BrandOnboardingView({
                 <input
                   value={profile.iban}
                   onChange={(e) => onUpdateProfile({ iban: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised font-mono text-ink-950"
+                  className="w-full px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised font-mono text-ink-950"
                 />
               </label>
               <div className="space-y-1">
@@ -430,7 +430,7 @@ export function BrandOnboardingView({
                       key={ans}
                       type="button"
                       onClick={() => onUpdateProfile({ workingCapitalAnswer: ans })}
-                      className={`px-3 py-1.5 rounded border capitalize ${
+                      className={`px-3 py-1.5 rounded-ds-sm border capitalize ${
                         profile.workingCapitalAnswer === ans
                           ? 'border-[var(--mr-accent)] bg-accent-tint font-medium text-ink-950'
                           : 'border-hairline bg-surface-raised text-secondary'
@@ -455,7 +455,7 @@ export function BrandOnboardingView({
                   key={track}
                   type="button"
                   onClick={() => onUpdateProfile({ fulfillmentTrack: track })}
-                  className={`w-full text-left p-3 rounded border ${
+                  className={`w-full text-left p-3 rounded-ds-sm border ${
                     profile.fulfillmentTrack === track
                       ? 'border-[var(--mr-accent)] bg-accent-tint'
                       : 'border-hairline bg-surface-raised'
@@ -493,7 +493,7 @@ export function BrandOnboardingView({
 
           {step === 6 && (
             <div className="space-y-3">
-              <div className="rounded border border-hairline bg-surface p-3 text-secondary">
+              <div className="rounded-ds-sm border border-hairline bg-surface p-3 text-secondary">
                 Purchase orders must be acknowledged within 24 hours on Mercenta. Unconfirmed POs
                 risk automated channel deductions.
               </div>
@@ -514,7 +514,7 @@ export function BrandOnboardingView({
               type="button"
               disabled={step === 1}
               onClick={() => setStep((s) => Math.max(1, s - 1))}
-              className="px-3.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-secondary disabled:opacity-40"
+              className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-secondary disabled:opacity-40"
             >
               Previous
             </button>
@@ -523,7 +523,7 @@ export function BrandOnboardingView({
                 type="button"
                 disabled={!canNext}
                 onClick={() => setStep((s) => Math.min(6, s + 1))}
-                className="px-4 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                className="px-4 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
               >
                 Continue
               </button>
@@ -538,7 +538,7 @@ export function BrandOnboardingView({
                     chargebackIndemnity: legal.chargebackIndemnity,
                   })
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
               >
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 Complete Onboarding

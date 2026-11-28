@@ -255,7 +255,7 @@ export function AdminLogisticsView({
               value={s.status}
               aria-label={`Update milestone for ${s.reference}`}
               onChange={(e) => onUpdateMilestone(s, e.target.value as ShipmentStatus)}
-              className="border border-hairline-strong rounded px-2 py-1 text-ds-label bg-surface-raised text-ink-950"
+              className="border border-hairline-strong rounded-ds-sm px-2 py-1 text-ds-label bg-surface-raised text-ink-950"
             >
               {milestoneOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -267,7 +267,7 @@ export function AdminLogisticsView({
               type="button"
               disabled={busyShipmentId === s.id}
               onClick={() => onRequestDhlUpdate(s)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface disabled:opacity-50"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface disabled:opacity-50"
             >
               <RefreshCw className="w-3 h-3" aria-hidden="true" />
               DHL update (sim)
@@ -344,7 +344,7 @@ export function AdminLogisticsView({
                   Carrier API request log
                 </div>
                 {apiLogs.map((log) => (
-                  <div key={log.id} className="font-mono text-ds-micro text-secondary border border-hairline rounded px-2.5 py-1.5">
+                  <div key={log.id} className="font-mono text-ds-micro text-secondary border border-hairline rounded-ds-sm px-2.5 py-1.5">
                     <span className="text-faint">{log.timestamp}</span>{' '}
                     <span className="font-semibold text-[var(--mr-accent)]">{log.method}</span> {log.endpoint}{' '}
                     <span className="text-state-success">{log.status}</span>
@@ -372,7 +372,7 @@ export function AdminLogisticsView({
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid="carrier-provider-configuration-admin">
               {providerConfigs.map((c) => (
-                <div key={c.carrier} className="border border-hairline rounded-md p-3 space-y-1.5">
+                <div key={c.carrier} className="border border-hairline rounded-ds-sm p-3 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-ds-body font-semibold text-ink-950">{c.accountLabel}</span>
                     <InlineStatus
@@ -396,11 +396,11 @@ export function AdminLogisticsView({
           >
             <div className="space-y-3" data-testid="supply-route-escalation">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-ds-label">
-                <div className="border border-hairline rounded p-2.5">
+                <div className="border border-hairline rounded-ds-sm p-2.5">
                   <div className="text-faint">Max direct door-to-FC days</div>
                   <div className="font-mono text-ink-950">{routeEvaluation.maxDirectDaysLabel}</div>
                 </div>
-                <div className="border border-hairline rounded p-2.5">
+                <div className="border border-hairline rounded-ds-sm p-2.5">
                   <div className="text-faint">Min PO frequency / month</div>
                   <div className="font-mono text-ink-950">{routeEvaluation.minPoFreqLabel}</div>
                 </div>
@@ -408,13 +408,13 @@ export function AdminLogisticsView({
               {routeEvaluation.consignmentOptions.length === 0 ? (
                 <p className="text-ds-label text-faint">No consignment available to evaluate.</p>
               ) : (
-                <div className="space-y-3 border border-hairline rounded-md p-3">
+                <div className="space-y-3 border border-hairline rounded-ds-sm p-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <select
                       value={routeEvaluation.selectedConsignmentId}
                       onChange={(e) => onSelectRouteConsignment(e.target.value)}
                       aria-label="Select consignment for route evaluation"
-                      className="border border-hairline-strong rounded px-2.5 py-1.5 text-ds-label bg-surface-raised"
+                      className="border border-hairline-strong rounded-ds-sm px-2.5 py-1.5 text-ds-label bg-surface-raised"
                     >
                       {routeEvaluation.consignmentOptions.map((o) => (
                         <option key={o.id} value={o.id}>
@@ -462,7 +462,7 @@ export function AdminLogisticsView({
                 description="Document packs appear when a purchase order is accepted prior to dispatch."
               />
             ) : (
-              <ul className="divide-y divide-hairline-06 border border-hairline rounded-md">
+              <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                 {poDocSummaries.map((p) => (
                   <li key={p.poId} className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-ds-label">
                     <div>
@@ -525,7 +525,7 @@ export function AdminLogisticsView({
         {selectedLeg && (
           <div className="space-y-4 text-ds-body" data-testid="admin-logistics-inspector">
             <InlineStatus label={selectedLeg.truthLabel} tone={selectedLeg.truthTone} />
-            <dl className="space-y-2 border border-hairline rounded-md p-3">
+            <dl className="space-y-2 border border-hairline rounded-ds-sm p-3">
               <div className="flex justify-between"><dt className="text-faint">Carrier</dt><dd>{selectedLeg.carrier}</dd></div>
               <div className="flex justify-between"><dt className="text-faint">Origin</dt><dd>{selectedLeg.origin}</dd></div>
               <div className="flex justify-between"><dt className="text-faint">Destination</dt><dd>{selectedLeg.destination}</dd></div>

@@ -49,15 +49,15 @@ export function LoadingRows({
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="border border-hairline bg-surface-raised rounded-md divide-y divide-hairline-06"
+      className="border border-hairline bg-surface-raised rounded-ds-sm divide-y divide-hairline-06"
     >
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex-1 space-y-2">
-            <div className="h-3.5 w-44 bg-tint rounded animate-pulse" />
-            <div className="h-3 w-72 max-w-full bg-tint rounded animate-pulse" />
+            <div className="h-3.5 w-44 bg-tint rounded-ds-sm animate-pulse" />
+            <div className="h-3 w-72 max-w-full bg-tint rounded-ds-sm animate-pulse" />
           </div>
-          <div className="h-4 w-20 bg-tint rounded animate-pulse" />
+          <div className="h-4 w-20 bg-tint rounded-ds-sm animate-pulse" />
         </div>
       ))}
     </div>
@@ -76,7 +76,7 @@ export function ErrorStateBlock({
   return (
     <div
       role="alert"
-      className="border border-state-danger/20 bg-state-danger/10/70 rounded-md p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+      className="border border-state-danger/20 bg-state-danger/10/70 rounded-ds-sm p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
     >
       <div className="flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-state-danger shrink-0 mt-0.5" aria-hidden="true" />
@@ -91,7 +91,7 @@ export function ErrorStateBlock({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] shrink-0 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] shrink-0 whitespace-nowrap"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           Retry
@@ -113,7 +113,7 @@ export function EmptyStateBlock({
   onAction?: () => void;
 }) {
   return (
-    <div className="border border-hairline bg-surface-raised rounded-md p-8 text-center">
+    <div className="border border-hairline bg-surface-raised rounded-ds-sm p-8 text-center">
       <Inbox className="w-6 h-6 text-quiet mx-auto" aria-hidden="true" />
       <h2 className="mt-3 text-ds-title font-semibold text-ink-950">{title}</h2>
       <p className="mt-1 text-ds-body text-ink-600 max-w-md mx-auto">{description}</p>
@@ -121,7 +121,7 @@ export function EmptyStateBlock({
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] whitespace-nowrap"
+          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] whitespace-nowrap"
         >
           {actionLabel}
         </button>
@@ -163,9 +163,9 @@ export function MetricStrip({
     return (
       <div className={`grid ${gridCols} gap-3 mb-6`}>
         {Array.from({ length: columns }).map((_, idx) => (
-          <div key={idx} className="border border-hairline bg-surface-raised rounded-md p-4">
-            <div className="h-3 w-20 bg-tint rounded animate-pulse" />
-            <div className="mt-2 h-6 w-24 bg-tint rounded animate-pulse" />
+          <div key={idx} className="border border-hairline bg-surface-raised rounded-ds-sm p-4">
+            <div className="h-3 w-20 bg-tint rounded-ds-sm animate-pulse" />
+            <div className="mt-2 h-6 w-24 bg-tint rounded-ds-sm animate-pulse" />
           </div>
         ))}
       </div>
@@ -199,7 +199,7 @@ export function MetricStrip({
               type="button"
               onClick={item.onClick}
               data-testid={item.testId}
-              className={`text-left border rounded-md p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] ${
+              className={`text-left border rounded-ds-sm p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] ${
                 item.active
                   ? 'border-ink-900 bg-surface'
                   : 'border-hairline bg-surface-raised hover:border-hairline-strong hover:bg-surface/60'
@@ -214,7 +214,7 @@ export function MetricStrip({
           <div
             key={item.id}
             data-testid={item.testId}
-            className="border border-hairline bg-surface-raised rounded-md p-4"
+            className="border border-hairline bg-surface-raised rounded-ds-sm p-4"
           >
             {inner}
           </div>
@@ -321,7 +321,7 @@ export function ConsoleTable<T>({
   const pageRows = rows.slice(start, start + pageSize);
 
   return (
-    <div className="border border-hairline bg-surface-raised rounded-md overflow-hidden" data-testid={testId}>
+    <div className="border border-hairline bg-surface-raised rounded-ds-sm overflow-hidden" data-testid={testId}>
       {/* Desktop table >= 768px */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full border-collapse text-left">
@@ -417,7 +417,7 @@ export function ConsoleTable<T>({
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               aria-label="Previous page"
-              className="p-1.5 rounded border border-hairline bg-surface-raised text-secondary disabled:opacity-40 hover:bg-surface focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)]"
+              className="p-1.5 rounded-ds-sm border border-hairline bg-surface-raised text-secondary disabled:opacity-40 hover:bg-surface focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)]"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -429,7 +429,7 @@ export function ConsoleTable<T>({
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               aria-label="Next page"
-              className="p-1.5 rounded border border-hairline bg-surface-raised text-secondary disabled:opacity-40 hover:bg-surface focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)]"
+              className="p-1.5 rounded-ds-sm border border-hairline bg-surface-raised text-secondary disabled:opacity-40 hover:bg-surface focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)]"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -543,7 +543,7 @@ export function SlideOverDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="p-2 -mr-2 rounded-md text-faint hover:text-ink-900 hover:bg-tint focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)]"
+            className="p-2 -mr-2 rounded-ds-sm text-faint hover:text-ink-900 hover:bg-tint focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)]"
           >
             <X className="w-4 h-4" />
           </button>

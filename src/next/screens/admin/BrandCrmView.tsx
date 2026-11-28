@@ -221,7 +221,7 @@ export function BrandCrmView({
           <button
             type="button"
             onClick={onExportCsv}
-            className="px-3.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+            className="px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
           >
             Export CSV
           </button>
@@ -266,7 +266,7 @@ export function BrandCrmView({
                 key={cat}
                 type="button"
                 onClick={() => onCategoryFilterChange(cat)}
-                className={`px-2.5 py-1 rounded text-ds-label font-medium border ${
+                className={`px-2.5 py-1 rounded-ds-sm text-ds-label font-medium border ${
                   categoryFilter === cat
                     ? 'bg-ink-950 text-on-dark border-ink-950'
                     : 'bg-surface-raised text-ink-600 border-hairline hover:text-ink-950'
@@ -281,7 +281,7 @@ export function BrandCrmView({
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
             placeholder="Search brands…"
-            className="w-60 rounded border border-hairline-strong bg-surface-raised px-3 py-1.5 text-ds-body"
+            className="w-60 rounded-ds-sm border border-hairline-strong bg-surface-raised px-3 py-1.5 text-ds-body"
           />
         </div>
 
@@ -299,7 +299,7 @@ export function BrandCrmView({
             }}
           />
         ) : (
-          <div className="border border-hairline bg-surface-raised rounded-md divide-y divide-hairline-06">
+          <div className="border border-hairline bg-surface-raised rounded-ds-sm divide-y divide-hairline-06">
             {brands.map((b) => (
               <button
                 key={b.id}
@@ -360,7 +360,7 @@ export function BrandCrmView({
                     <input
                       value={nameDraft}
                       onChange={(e) => setNameDraft(e.target.value)}
-                      className="flex-1 rounded border border-hairline-strong px-2.5 py-1.5"
+                      className="flex-1 rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                     />
                     <button
                       type="button"
@@ -369,7 +369,7 @@ export function BrandCrmView({
                         onRenameBrand(selectedBrand.id, nameDraft.trim());
                         setFeedback('Brand name updated.');
                       }}
-                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                     >
                       Rename
                     </button>
@@ -380,7 +380,7 @@ export function BrandCrmView({
                   <div className="border-t border-hairline pt-4 space-y-2">
                     <h3 className="font-semibold text-ink-950">Pending profile change requests</h3>
                     {selectedBrand.changeRequests.map((cr) => (
-                      <div key={cr.id} className="border border-hairline rounded p-2.5 space-y-1">
+                      <div key={cr.id} className="border border-hairline rounded-ds-sm p-2.5 space-y-1">
                         <div className="font-mono text-ds-label">
                           {cr.field}: {cr.currentValue || '(empty)'} → {cr.requestedValue}
                         </div>
@@ -390,7 +390,7 @@ export function BrandCrmView({
                             type="button"
                             disabled={!canMutate}
                             onClick={() => onReviewChangeRequest(cr.id, true)}
-                            className="px-2.5 py-1 rounded bg-state-success text-on-dark text-ds-micro disabled:opacity-40"
+                            className="px-2.5 py-1 rounded-ds-sm bg-state-success text-on-dark text-ds-micro disabled:opacity-40"
                           >
                             Approve
                           </button>
@@ -398,7 +398,7 @@ export function BrandCrmView({
                             type="button"
                             disabled={!canMutate}
                             onClick={() => onReviewChangeRequest(cr.id, false)}
-                            className="px-2.5 py-1 rounded border border-state-danger/20 text-state-danger text-ds-micro disabled:opacity-40"
+                            className="px-2.5 py-1 rounded-ds-sm border border-state-danger/20 text-state-danger text-ds-micro disabled:opacity-40"
                           >
                             Reject
                           </button>
@@ -416,7 +416,7 @@ export function BrandCrmView({
                       onChange={(e) =>
                         setTrackDraft(e.target.value as 'direct_fulfillment' | 'financed')
                       }
-                      className="rounded border border-hairline-strong px-2.5 py-1.5"
+                      className="rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                     >
                       {trackOptions.map((o) => (
                         <option key={o.value} value={o.value}>
@@ -428,7 +428,7 @@ export function BrandCrmView({
                       value={overrideReason}
                       onChange={(e) => setOverrideReason(e.target.value)}
                       placeholder="Override reason"
-                      className="rounded border border-hairline-strong px-2.5 py-1.5"
+                      className="rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                     />
                   </div>
                   <button
@@ -438,7 +438,7 @@ export function BrandCrmView({
                       onOverrideTrack(selectedBrand.id, trackDraft, overrideReason);
                       setFeedback('Fulfillment track updated.');
                     }}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium disabled:opacity-40"
                   >
                     Apply track override
                   </button>
@@ -453,7 +453,7 @@ export function BrandCrmView({
                         type="button"
                         disabled={!canMutate}
                         onClick={() => onSetLifecycle(selectedBrand.id, st.id)}
-                        className={`px-2 py-1 rounded border text-ds-micro ${
+                        className={`px-2 py-1 rounded-ds-sm border text-ds-micro ${
                           selectedBrand.lifecycleLabel === st.label
                             ? 'bg-ink-950 text-on-dark border-ink-950'
                             : 'border-hairline text-ink-600'
@@ -468,7 +468,7 @@ export function BrandCrmView({
                       value={tagDraft}
                       onChange={(e) => setTagDraft(e.target.value)}
                       placeholder="Add segmentation tag…"
-                      className="flex-1 rounded border border-hairline-strong px-2.5 py-1 text-ds-label"
+                      className="flex-1 rounded-ds-sm border border-hairline-strong px-2.5 py-1 text-ds-label"
                     />
                     <button
                       type="button"
@@ -477,7 +477,7 @@ export function BrandCrmView({
                         onAddTag(selectedBrand.id, selectedBrand.tags, tagDraft.trim());
                         setTagDraft('');
                       }}
-                      className="px-3 py-1 rounded border border-hairline-strong text-ds-label"
+                      className="px-3 py-1 rounded-ds-sm border border-hairline-strong text-ds-label"
                     >
                       Add tag
                     </button>
@@ -488,7 +488,7 @@ export function BrandCrmView({
                       staffOptions.find((s) => s.name === selectedBrand.accountOwnerName)?.id ?? ''
                     }
                     onChange={(e) => onSetAccountOwner(selectedBrand.id, e.target.value || null)}
-                    className="w-full rounded border border-hairline-strong px-2.5 py-1.5 text-ds-label"
+                    className="w-full rounded-ds-sm border border-hairline-strong px-2.5 py-1.5 text-ds-label"
                   >
                     <option value="">(unassigned account owner)</option>
                     {staffOptions.map((s) => (
@@ -547,20 +547,20 @@ export function BrandCrmView({
                     value={taskTitle}
                     onChange={(e) => setTaskTitle(e.target.value)}
                     placeholder="Follow-up task…"
-                    className="rounded border border-hairline-strong px-2.5 py-1.5"
+                    className="rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                   />
                   <input
                     type="date"
                     value={taskDue}
                     onChange={(e) => setTaskDue(e.target.value)}
-                    className="rounded border border-hairline-strong px-2.5 py-1.5"
+                    className="rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                   />
                 </div>
                 <div className="flex gap-2">
                   <select
                     value={taskAssignee}
                     onChange={(e) => setTaskAssignee(e.target.value)}
-                    className="flex-1 rounded border border-hairline-strong px-2.5 py-1.5"
+                    className="flex-1 rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                   >
                     {staffOptions.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -576,7 +576,7 @@ export function BrandCrmView({
                       setTaskTitle('');
                       setTaskDue('');
                     }}
-                    className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                   >
                     Add task
                   </button>
@@ -597,7 +597,7 @@ export function BrandCrmView({
                         type="button"
                         disabled={!canMutate}
                         onClick={() => onToggleTask(t.id, t.status)}
-                        className="px-2 py-1 rounded border border-hairline text-ds-micro"
+                        className="px-2 py-1 rounded-ds-sm border border-hairline text-ds-micro"
                       >
                         {t.status === 'open' ? 'Mark done' : 'Reopen'}
                       </button>
@@ -614,7 +614,7 @@ export function BrandCrmView({
                   onChange={(e) => setNoteDraft(e.target.value)}
                   rows={2}
                   placeholder="Internal timestamped note (never shown to brand)…"
-                  className="w-full rounded border border-hairline-strong px-3 py-2"
+                  className="w-full rounded-ds-sm border border-hairline-strong px-3 py-2"
                 />
                 <button
                   type="button"
@@ -623,7 +623,7 @@ export function BrandCrmView({
                     onAddNote(selectedBrand.id, noteDraft);
                     setNoteDraft('');
                   }}
-                  className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                  className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                 >
                   Add internal note
                 </button>
@@ -642,7 +642,7 @@ export function BrandCrmView({
 
             {drawerTab === 'comms' && (
               <div className="space-y-4">
-                <div className="space-y-2 max-h-48 overflow-y-auto border border-hairline rounded p-3 bg-surface">
+                <div className="space-y-2 max-h-48 overflow-y-auto border border-hairline rounded-ds-sm p-3 bg-surface">
                   {selectedBrand.messages.length === 0 ? (
                     <p className="text-ds-label text-faint">No messages logged yet.</p>
                   ) : (
@@ -661,14 +661,14 @@ export function BrandCrmView({
                     value={msgSubject}
                     onChange={(e) => setMsgSubject(e.target.value)}
                     placeholder="Message subject"
-                    className="w-full rounded border border-hairline-strong px-2.5 py-1.5"
+                    className="w-full rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                   />
                   <textarea
                     value={msgBody}
                     onChange={(e) => setMsgBody(e.target.value)}
                     rows={2}
                     placeholder="Write email message…"
-                    className="w-full rounded border border-hairline-strong px-2.5 py-1.5"
+                    className="w-full rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                   />
                   <button
                     type="button"
@@ -684,7 +684,7 @@ export function BrandCrmView({
                       setMsgSubject('');
                       setMsgBody('');
                     }}
-                    className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                   >
                     Send message
                   </button>
@@ -695,7 +695,7 @@ export function BrandCrmView({
                     onChange={(e) => setCallNote(e.target.value)}
                     rows={2}
                     placeholder="Log phone call summary…"
-                    className="w-full rounded border border-hairline-strong px-2.5 py-1.5"
+                    className="w-full rounded-ds-sm border border-hairline-strong px-2.5 py-1.5"
                   />
                   <button
                     type="button"
@@ -705,7 +705,7 @@ export function BrandCrmView({
                       setFeedback(res);
                       setCallNote('');
                     }}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium"
                   >
                     Log call to timeline
                   </button>

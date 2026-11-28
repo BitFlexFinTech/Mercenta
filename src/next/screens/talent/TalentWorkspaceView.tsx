@@ -324,7 +324,7 @@ export function TalentWorkspaceView({
         <ErrorStateBlock message={error} onRetry={onRetry} />
       ) : NOT_IN_DATASET.includes(section) ? (
         <SectionCard title={copy.title} description={copy.description}>
-          <div className="border border-hairline rounded-md p-4 text-ds-body text-ink-600">
+          <div className="border border-hairline rounded-ds-sm p-4 text-ds-body text-ink-600">
             {copy.title} is not part of the CAA-TalAg dataset. Nothing is shown here rather than
             inventing records.
           </div>
@@ -366,7 +366,7 @@ export function TalentWorkspaceView({
                     ['Role summary', profile.roleSummary],
                     ['Portfolio summary', profile.portfolioSummary],
                   ].map(([label, value]) => (
-                    <div key={label} className="border border-hairline rounded-md p-3">
+                    <div key={label} className="border border-hairline rounded-ds-sm p-3">
                       <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                         {label}
                       </dt>
@@ -422,7 +422,7 @@ export function TalentWorkspaceView({
 
           {section === 'settings' && (
             <SectionCard title="Settings" description={copy.description}>
-              <div className="border border-hairline rounded-md p-4 text-ds-body text-ink-600">
+              <div className="border border-hairline rounded-ds-sm p-4 text-ds-body text-ink-600">
                 Workspace settings are not part of the CAA-TalAg dataset.
               </div>
             </SectionCard>

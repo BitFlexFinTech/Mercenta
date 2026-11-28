@@ -129,7 +129,7 @@ export function AdminReturnsView({
               e.stopPropagation();
               onAdvanceStage(r.entry.id);
             }}
-            className="px-2.5 py-1 rounded bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
+            className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
           >
             Advance
           </button>
@@ -181,7 +181,7 @@ export function AdminReturnsView({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Search return or tracking…"
                   aria-label="Search return tracking"
-                  className="pl-8 pr-3 py-1.5 rounded border border-hairline-strong text-ds-label bg-surface-raised focus:outline-none focus:border-ink-900"
+                  className="pl-8 pr-3 py-1.5 rounded-ds-sm border border-hairline-strong text-ds-label bg-surface-raised focus:outline-none focus:border-ink-900"
                 />
               </div>
             }
@@ -235,7 +235,7 @@ export function AdminReturnsView({
             <button
               type="button"
               onClick={() => onAdvanceStage(selectedRow.entry.id)}
-              className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+              className="px-3.5 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               Advance stage
             </button>
@@ -245,7 +245,7 @@ export function AdminReturnsView({
         {selectedRow && (
           <div className="space-y-4 text-ds-body">
             <InlineStatus label={selectedRow.statusLabel} tone={selectedRow.statusTone} />
-            <dl className="space-y-2 border border-hairline rounded-md p-3">
+            <dl className="space-y-2 border border-hairline rounded-ds-sm p-3">
               <div className="flex justify-between"><dt className="text-faint">Product</dt><dd>{selectedRow.productName}</dd></div>
               <div className="flex justify-between"><dt className="text-faint">Quantity</dt><dd className="font-mono">{selectedRow.quantity ?? '?'}</dd></div>
               <div className="flex justify-between"><dt className="text-faint">Received</dt><dd className="font-mono">{selectedRow.entry.receivedAtWarehouse}</dd></div>
@@ -254,7 +254,7 @@ export function AdminReturnsView({
               <div className="flex justify-between"><dt className="text-faint">Forward carrier</dt><dd className="font-mono">{selectedRow.entry.forwardedCarrier ?? '—'} {selectedRow.entry.forwardedTrackingNumber ?? ''}</dd></div>
             </dl>
             {selectedRow.entry.qualityCheckNotes && (
-              <div className="border border-hairline rounded-md p-3">
+              <div className="border border-hairline rounded-ds-sm p-3">
                 <div className="text-ds-micro uppercase tracking-[0.06em] text-faint mb-1">
                   Quality check notes
                 </div>

@@ -189,7 +189,7 @@ export function AdminHelpdeskView({
           {awaitingReviewCases.length === 0 ? (
             <p className="text-ds-label text-faint">No cases awaiting review.</p>
           ) : (
-            <div className="divide-y divide-hairline-06 border border-hairline rounded-md">
+            <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
               {awaitingReviewCases.map((c) => (
                 <div key={c.id} className="p-3 space-y-2" data-state="case-review-row">
                   <div className="flex flex-wrap items-center gap-2 justify-between">
@@ -204,21 +204,21 @@ export function AdminHelpdeskView({
                       <button
                         type="button"
                         onClick={() => onReviewCase(c.id, 'approve_escalation')}
-                        className="px-2.5 py-1 rounded bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
+                        className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
                       >
                         Approve escalation
                       </button>
                       <button
                         type="button"
                         onClick={() => onReviewCase(c.id, 'request_info')}
-                        className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-800 hover:bg-surface"
+                        className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-800 hover:bg-surface"
                       >
                         Request info
                       </button>
                       <button
                         type="button"
                         onClick={() => onReviewCase(c.id, 'reject')}
-                        className="px-2.5 py-1 rounded border border-state-danger/20 bg-state-danger/10 text-state-danger text-ds-micro font-medium hover:bg-state-danger/10"
+                        className="px-2.5 py-1 rounded-ds-sm border border-state-danger/20 bg-state-danger/10 text-state-danger text-ds-micro font-medium hover:bg-state-danger/10"
                       >
                         Reject
                       </button>
@@ -261,7 +261,7 @@ export function AdminHelpdeskView({
                   <button
                     type="button"
                     onClick={() => void onEscalateCase(c.id)}
-                    className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-micro font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-2.5 py-1 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-micro font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Escalate to Amazon
                   </button>
@@ -297,7 +297,7 @@ export function AdminHelpdeskView({
                   value={caseResponse}
                   onChange={(e) => setCaseResponse(e.target.value)}
                   placeholder="What the retail channel said…"
-                  className="sm:col-span-2 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                  className="sm:col-span-2 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 />
                 <select
                   value={caseOutcome}
@@ -306,7 +306,7 @@ export function AdminHelpdeskView({
                       e.target.value as 'accepted' | 'rejected' | 'info_required' | 'closed'
                     )
                   }
-                  className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                  className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 >
                   <option value="accepted">Accepted</option>
                   <option value="rejected">Rejected</option>
@@ -326,7 +326,7 @@ export function AdminHelpdeskView({
                       onRecordProviderResponse(c.id, caseOutcome, caseResponse);
                       if (caseResponse.trim()) setCaseResponse('');
                     }}
-                    className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface"
+                    className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface"
                   >
                     Record response
                   </button>
@@ -343,7 +343,7 @@ export function AdminHelpdeskView({
                 value={caseResolution}
                 onChange={(e) => setCaseResolution(e.target.value)}
                 placeholder="Resolution note for the brand…"
-                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
               />
               {readyToResolveCases.map((c) => (
                 <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-ds-label">
@@ -357,7 +357,7 @@ export function AdminHelpdeskView({
                       onResolveCase(c.id, caseResolution);
                       if (caseResolution.trim()) setCaseResolution('');
                     }}
-                    className="px-2.5 py-1 rounded bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
+                    className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
                   >
                     Resolve case
                   </button>
@@ -381,13 +381,13 @@ export function AdminHelpdeskView({
                   onChange={(e) => onSearchQueryChange(e.target.value)}
                   placeholder="Search tickets…"
                   aria-label="Search tickets"
-                  className="w-36 px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                  className="w-36 px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 />
                 <select
                   value={priorityFilter}
                   onChange={(e) => onPriorityFilterChange(e.target.value as TicketPriority | 'all')}
                   aria-label="Priority filter"
-                  className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                  className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 >
                   <option value="all">Priority: all</option>
                   <option value="urgent">Urgent</option>
@@ -460,7 +460,7 @@ export function AdminHelpdeskView({
                         onUpdateTicketStatus(selectedTicket.id, e.target.value as TicketStatus)
                       }
                       aria-label="Ticket status"
-                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label"
+                      className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label"
                     >
                       <option value="open">Open</option>
                       <option value="pending">Pending</option>
@@ -470,7 +470,7 @@ export function AdminHelpdeskView({
                       value={selectedTicket.assignedToStaffId ?? ''}
                       onChange={(e) => onAssignTicket(selectedTicket.id, e.target.value)}
                       aria-label="Assign ticket to"
-                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label"
+                      className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label"
                     >
                       <option value="">Unassigned</option>
                       {staffOptions.map((s) => (
@@ -485,7 +485,7 @@ export function AdminHelpdeskView({
                         onSetTicketPriority(selectedTicket.id, e.target.value as TicketPriority)
                       }
                       aria-label="Ticket priority"
-                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label"
+                      className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label"
                     >
                       <option value="urgent">Urgent</option>
                       <option value="high">High</option>
@@ -504,7 +504,7 @@ export function AdminHelpdeskView({
                     {ticketMessages.map((m) => (
                       <div
                         key={m.id}
-                        className={`rounded-md border px-3 py-2 text-ds-label ${
+                        className={`rounded-ds-sm border px-3 py-2 text-ds-label ${
                           m.direction === 'outbound'
                             ? 'border-hairline-strong bg-surface ml-8'
                             : 'border-hairline bg-surface-raised mr-8'
@@ -520,7 +520,7 @@ export function AdminHelpdeskView({
                 )}
 
                 {suggestedReply && (
-                  <div className="border border-hairline rounded-md p-3 bg-surface/70 text-ds-label">
+                  <div className="border border-hairline rounded-ds-sm p-3 bg-surface/70 text-ds-label">
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-semibold text-ink-950">Suggested Reply Template</span>
                       <button
@@ -541,7 +541,7 @@ export function AdminHelpdeskView({
                     onChange={(e) => setReplyDraft(e.target.value)}
                     rows={3}
                     placeholder="Type a reply…"
-                    className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                    className="w-full px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                   />
                   <div className="flex justify-end">
                     <button
@@ -552,7 +552,7 @@ export function AdminHelpdeskView({
                           setReplyDraft('')
                         );
                       }}
-                      className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                      className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                     >
                       Send Reply
                     </button>

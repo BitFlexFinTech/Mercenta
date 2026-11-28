@@ -417,7 +417,7 @@ export function AdsManagerView({
     }
 
     return (
-      <div className="border border-hairline bg-surface-raised rounded-md divide-y divide-hairline-06">
+      <div className="border border-hairline bg-surface-raised rounded-ds-sm divide-y divide-hairline-06">
         {recs.map((rec) => {
           const isProposed = rec.status === 'proposed';
           const isAmending = amendingRecId === rec.id;
@@ -463,7 +463,7 @@ export function AdsManagerView({
                     type="button"
                     disabled={recBusyId === rec.id}
                     onClick={() => void handleDecideRecommendation(rec.id, 'approved')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-50 whitespace-nowrap"
                   >
                     <Check className="w-3.5 h-3.5" />
                     Approve
@@ -476,7 +476,7 @@ export function AdsManagerView({
                       setAmendBudget(String(rec.recommendedMonthlyBudgetGbp));
                       setAmendNote('');
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ink-900 text-ds-label font-medium hover:bg-surface disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-900 text-ds-label font-medium hover:bg-surface disabled:opacity-50 whitespace-nowrap"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     Amend
@@ -485,7 +485,7 @@ export function AdsManagerView({
                     type="button"
                     disabled={recBusyId === rec.id}
                     onClick={() => void handleDecideRecommendation(rec.id, 'rejected')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-hairline bg-surface-raised text-secondary text-ds-label font-medium hover:bg-surface disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm border border-hairline bg-surface-raised text-secondary text-ds-label font-medium hover:bg-surface disabled:opacity-50 whitespace-nowrap"
                   >
                     <X className="w-3.5 h-3.5" />
                     Reject
@@ -509,7 +509,7 @@ export function AdsManagerView({
                     onChange={(e) => setAmendBudget(e.target.value)}
                     placeholder="Budget (GBP)"
                     aria-label="Amended monthly budget in GBP"
-                    className="w-36 px-3 py-1.5 text-ds-body font-mono border border-hairline-strong rounded-md bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
+                    className="w-36 px-3 py-1.5 text-ds-body font-mono border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
                   />
                   <input
                     type="text"
@@ -517,13 +517,13 @@ export function AdsManagerView({
                     onChange={(e) => setAmendNote(e.target.value)}
                     placeholder="Reason or note (optional)"
                     aria-label="Amendment note"
-                    className="min-w-[200px] flex-1 px-3 py-1.5 text-ds-body border border-hairline-strong rounded-md bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
+                    className="min-w-[200px] flex-1 px-3 py-1.5 text-ds-body border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
                   />
                   <button
                     type="button"
                     disabled={recBusyId === rec.id}
                     onClick={() => void handleDecideRecommendation(rec.id, 'amended')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-50 whitespace-nowrap"
                   >
                     <Save className="w-3.5 h-3.5" />
                     Confirm
@@ -531,7 +531,7 @@ export function AdsManagerView({
                   <button
                     type="button"
                     onClick={() => setAmendingRecId(null)}
-                    className="px-3 py-1.5 rounded-md border border-hairline bg-surface-raised text-secondary text-ds-label font-medium hover:bg-surface whitespace-nowrap"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline bg-surface-raised text-secondary text-ds-label font-medium hover:bg-surface whitespace-nowrap"
                   >
                     Cancel
                   </button>
@@ -549,7 +549,7 @@ export function AdsManagerView({
       <ConsolePageHeader title={policy.title} description={policy.description} meta={headerMeta} />
 
       {/* Truth & policy notice */}
-      <div className="border border-hairline bg-surface-raised rounded-md px-4 py-3 flex items-start gap-2.5 text-ds-body text-secondary">
+      <div className="border border-hairline bg-surface-raised rounded-ds-sm px-4 py-3 flex items-start gap-2.5 text-ds-body text-secondary">
         <Info className="w-4 h-4 text-faint shrink-0 mt-0.5" aria-hidden="true" />
         <div>
           <span>
@@ -565,12 +565,12 @@ export function AdsManagerView({
       </div>
 
       {feedbackNotice && (
-        <div role="status" className="border border-state-success/20 bg-state-success/10 rounded-md px-4 py-3 text-ds-body text-state-success">
+        <div role="status" className="border border-state-success/20 bg-state-success/10 rounded-ds-sm px-4 py-3 text-ds-body text-state-success">
           {feedbackNotice}
         </div>
       )}
       {feedbackError && (
-        <div role="alert" className="border border-state-danger/20 bg-state-danger/10 rounded-md px-4 py-3 text-ds-body text-state-danger">
+        <div role="alert" className="border border-state-danger/20 bg-state-danger/10 rounded-ds-sm px-4 py-3 text-ds-body text-state-danger">
           {feedbackError}
         </div>
       )}
@@ -627,7 +627,7 @@ export function AdsManagerView({
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filter by brand name…"
                   aria-label="Filter brands"
-                  className="w-full pl-9 pr-3 py-2 text-ds-body border border-hairline-strong rounded-md bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
+                  className="w-full pl-9 pr-3 py-2 text-ds-body border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
                 />
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -636,7 +636,7 @@ export function AdsManagerView({
                     key={f}
                     type="button"
                     onClick={() => setFocus(f)}
-                    className={`px-3 py-1.5 rounded-md text-ds-label font-medium whitespace-nowrap ${
+                    className={`px-3 py-1.5 rounded-ds-sm text-ds-label font-medium whitespace-nowrap ${
                       focus === f
                         ? 'bg-ink-950 text-on-dark'
                         : 'border border-hairline bg-surface-raised text-secondary hover:bg-surface'
@@ -648,7 +648,7 @@ export function AdsManagerView({
                 <button
                   type="button"
                   onClick={() => setSortByUtil((v) => !v)}
-                  className={`px-3 py-1.5 rounded-md text-ds-label font-medium whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-ds-sm text-ds-label font-medium whitespace-nowrap ${
                     sortByUtil
                       ? 'bg-[var(--mr-accent)] text-on-dark'
                       : 'border border-hairline bg-surface-raised text-secondary hover:bg-surface'
@@ -688,7 +688,7 @@ export function AdsManagerView({
       )}
 
       {/* Honest Schema & Unsupported Capability Disclosure */}
-      <section className="border border-hairline bg-surface-raised rounded-md p-4 space-y-1.5 text-ds-label text-ink-600">
+      <section className="border border-hairline bg-surface-raised rounded-ds-sm p-4 space-y-1.5 text-ds-label text-ink-600">
         <div className="font-semibold text-ink-900">Scope & Backend Availability</div>
         <p>{policy.creativeAssetGapNote}</p>
         <p>{policy.campaignMutationGapNote}</p>
@@ -709,24 +709,24 @@ export function AdsManagerView({
         {selectedBrandRow && (
           <div className="space-y-6">
             {selectedBrandRow.status === 'not_configured' ? (
-              <div className="border border-hairline bg-surface rounded-md p-3 text-ds-body text-secondary">
+              <div className="border border-hairline bg-surface rounded-ds-sm p-3 text-ds-body text-secondary">
                 No Amazon Ads budget row is configured for this brand yet. Setting a monthly budget creates its initial active budget configuration.
               </div>
             ) : (
               <dl className="grid grid-cols-2 gap-3 text-ds-body">
-                <div className="border border-hairline rounded-md p-3">
+                <div className="border border-hairline rounded-ds-sm p-3">
                   <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">Monthly budget</dt>
                   <dd className="mt-1 font-mono font-semibold text-ink-950">{gbp(selectedBrandRow.budget)}</dd>
                 </div>
-                <div className="border border-hairline rounded-md p-3">
+                <div className="border border-hairline rounded-ds-sm p-3">
                   <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">Spend to date</dt>
                   <dd className="mt-1 font-mono font-semibold text-ink-950">{gbp(selectedBrandRow.spend)}</dd>
                 </div>
-                <div className="border border-hairline rounded-md p-3">
+                <div className="border border-hairline rounded-ds-sm p-3">
                   <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">ACOS</dt>
                   <dd className="mt-1 font-mono font-semibold text-ink-950">{pct(selectedBrandRow.acos)}</dd>
                 </div>
-                <div className="border border-hairline rounded-md p-3">
+                <div className="border border-hairline rounded-ds-sm p-3">
                   <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">TACOS</dt>
                   <dd className="mt-1 font-mono font-semibold text-ink-950">{pct(selectedBrandRow.tacos)}</dd>
                 </div>
@@ -749,13 +749,13 @@ export function AdsManagerView({
                     value={budgetDraft}
                     onChange={(e) => setBudgetDraft(e.target.value)}
                     aria-label="Monthly budget in GBP"
-                    className="w-40 px-3 py-1.5 text-ds-body font-mono border border-hairline-strong rounded-md bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
+                    className="w-40 px-3 py-1.5 text-ds-body font-mono border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
                   />
                   <button
                     type="button"
                     disabled={budgetBusy}
                     onClick={() => void handleSaveBudget(selectedBrandRow.brandId)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-50"
                   >
                     <Save className="w-3.5 h-3.5" />
                     Save budget
@@ -763,7 +763,7 @@ export function AdsManagerView({
                   <button
                     type="button"
                     onClick={() => setEditingBudgetBrandId(null)}
-                    className="px-3 py-1.5 rounded-md border border-hairline bg-surface-raised text-secondary text-ds-label font-medium hover:bg-surface"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline bg-surface-raised text-secondary text-ds-label font-medium hover:bg-surface"
                   >
                     Cancel
                   </button>
@@ -775,7 +775,7 @@ export function AdsManagerView({
                     setEditingBudgetBrandId(selectedBrandRow.brandId);
                     setBudgetDraft(String(selectedBrandRow.budget));
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ink-900 text-ds-label font-medium hover:bg-surface"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-900 text-ds-label font-medium hover:bg-surface"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   Set monthly budget
@@ -838,7 +838,7 @@ export function AdsManagerView({
               ['Attributed sales', gbp(selectedCampaign.attributedSalesGbp)],
               ['ACOS', pct(selectedCampaign.acos)],
             ].map(([label, val]) => (
-              <div key={String(label)} className="border border-hairline rounded-md p-3">
+              <div key={String(label)} className="border border-hairline rounded-ds-sm p-3">
                 <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">{label}</dt>
                 <dd className="mt-1 font-mono font-semibold text-ink-950">{val}</dd>
               </div>

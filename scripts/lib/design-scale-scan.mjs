@@ -79,21 +79,62 @@ export function insideAny(ranges, index) {
 }
 
 /**
+ * A TEMPLATE literal, which — unlike `STRING` — MAY SPAN LINES.
+ *
+ * §PHASE 4 (2026-11-28) — DEFECT FIXED AT SOURCE (rule 07). `STRING` is single-line by
+ * construction (`[^\\\n]`), so a class list inside a template that wraps onto a second
+ * line was invisible to BOTH programs that use this module. That is not an edge case: it
+ * is React's ordinary conditional-class pattern,
+ *
+ *     className={`px-3 py-1.5 rounded-md text-ds-label ${active ? 'bg-x' : 'bg-y'}`}
+ *
+ * so the GATE reported PASS over real unnamed radius sites while the MIGRATION could not
+ * see them — the exact "a check that finds nothing is a failure" shape the rules warn
+ * about. Measured before the fix (plain text grep, which uses no scanner): 8 ×
+ * `rounded-md`, 2 × `rounded-lg`, 2 × `rounded-xl` and 33 bare `rounded` remained.
+ * Templates are matched WITHOUT a newline restriction; the prose guard stays the
+ * `CLASSISH` test plus the block-comment exclusion, exactly as before — and every prose
+ * hit of the word "rounded" in this repository lives in a block comment, which is
+ * excluded (verified: `rounded to|rounded into|rounded up|a rounded|is rounded`).
+ */
+export const TEMPLATE = /`(?:\\.|[^\\`])*`/g;
+
+/**
  * Every class-list string in a SOURCE TEXT, with its index, EXCLUDING any that sits
  * inside a block comment. Note that CLASSISH matches any string containing
  * `rounded-` or `shadow-`, so no radius/shadow token can hide in a string this
  * function does not return — the only place such a token may live and be excluded
  * is a comment, which is not code.
+ *
+ * A string CONTAINED inside another is dropped: its text is part of the outer one, so
+ * rewriting the outer already covers it, and returning both would make a caller splice
+ * with stale offsets (an earlier rewrite changes a later literal's bounds).
  */
 export function classStrings(text) {
   const comments = blockCommentRanges(text);
-  const out = [];
-  for (const m of text.matchAll(STRING)) {
-    if (insideAny(comments, m.index)) continue;
-    if (!CLASSISH.test(m[2])) continue;
-    out.push({ body: m[2], index: m.index, quote: m[1] });
-  }
-  return out;
+  const found = [];
+  const push = (index, quote, body) => {
+    if (insideAny(comments, index)) return;
+    if (!CLASSISH.test(body)) return;
+    found.push({
+      body,
+      index,
+      quote,
+      end: index + quote.length + body.length + quote.length,
+    });
+  };
+  /* Templates FIRST — they may span lines. A single-line template matches BOTH patterns
+     at the same index; the de-duplication below keeps exactly one of them. */
+  for (const m of text.matchAll(TEMPLATE)) push(m.index, '`', m[0].slice(1, -1));
+  for (const m of text.matchAll(STRING)) push(m.index, m[1], m[2]);
+
+  const byIndex = new Map();
+  for (const s of found) if (!byIndex.has(s.index)) byIndex.set(s.index, s);
+  const unique = [...byIndex.values()];
+  const out = unique.filter(
+    (s) => !unique.some((o) => o !== s && s.index > o.index && s.end <= o.end)
+  );
+  return out.sort((a, b) => a.index - b.index);
 }
 
 /** The full extent of a string literal found by `classStrings`. */

@@ -174,7 +174,7 @@ export function AdminBillingView({
                 {brands.map((b) => (
                   <div
                     key={b.brandId}
-                    className="border border-hairline bg-surface-raised rounded-md flex flex-col justify-between"
+                    className="border border-hairline bg-surface-raised rounded-ds-sm flex flex-col justify-between"
                   >
                     <div className="px-4 py-3 border-b border-hairline flex items-center justify-between gap-2">
                       <span className="text-ds-body font-semibold text-ink-950 truncate">
@@ -314,7 +314,7 @@ export function AdminBillingView({
       >
         {selectedStatement && (
           <div className="space-y-5 text-ds-body">
-            <dl className="grid grid-cols-2 gap-3 border border-hairline rounded p-4 bg-surface">
+            <dl className="grid grid-cols-2 gap-3 border border-hairline rounded-ds-sm p-4 bg-surface">
               <div>
                 <dt className="text-ds-micro uppercase text-faint">Gross PO value</dt>
                 <dd className="font-mono font-medium text-ink-950">
@@ -343,7 +343,7 @@ export function AdminBillingView({
 
             <div className="space-y-2">
               <h3 className="font-semibold text-ink-950">Settled PO breakdown</h3>
-              <ul className="divide-y divide-hairline-06 border border-hairline rounded">
+              <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                 {selectedStatement.lines.map((line) => (
                   <li key={line.poNumber} className="p-3 space-y-1">
                     <div className="flex justify-between font-mono text-ds-label">

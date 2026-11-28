@@ -249,7 +249,7 @@ export function AdminContractsView({
             type="button"
             disabled={brandOptions.length === 0 || !canMutate}
             onClick={openGenerate}
-            className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40 whitespace-nowrap"
+            className="px-3.5 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40 whitespace-nowrap"
           >
             New contract
           </button>
@@ -327,13 +327,13 @@ export function AdminContractsView({
               onChange={(e) => onSearchQueryChange(e.target.value)}
               placeholder="Search brand, type, renewal…"
               aria-label="Search contracts"
-              className="w-56 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+              className="w-56 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
             />
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value)}
               aria-label="Filter contracts by status"
-              className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+              className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
             >
               <option value="all">Status: all</option>
               {statusOptions.map((o) => (
@@ -395,7 +395,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onCreateRenewalDraft(selectedContract.raw)}
-                    className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                    className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
                   >
                     Create renewal draft
                   </button>
@@ -404,7 +404,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onCreateAmendment(selectedContract.raw)}
-                    className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                    className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
                   >
                     Track amendment
                   </button>
@@ -413,7 +413,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onRenew(selectedContract.id)}
-                    className="px-2.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+                    className="px-2.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
                   >
                     Renew (advance term)
                   </button>
@@ -422,7 +422,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onTerminate(selectedContract.id)}
-                    className="px-2.5 py-1.5 rounded border border-state-danger/20 bg-state-danger/10 text-state-danger text-ds-label font-medium hover:bg-state-danger/10"
+                    className="px-2.5 py-1.5 rounded-ds-sm border border-state-danger/20 bg-state-danger/10 text-state-danger text-ds-label font-medium hover:bg-state-danger/10"
                   >
                     Terminate
                   </button>
@@ -431,7 +431,7 @@ export function AdminContractsView({
               <button
                 type="button"
                 onClick={() => onSelectContract(null)}
-                className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-secondary hover:bg-surface"
+                className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-secondary hover:bg-surface"
               >
                 Close
               </button>
@@ -453,7 +453,7 @@ export function AdminContractsView({
 
             {drawerTab === 'document' ? (
               <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3 text-ds-label border border-hairline rounded-md p-3 bg-surface/60">
+                <div className="grid grid-cols-2 gap-3 text-ds-label border border-hairline rounded-ds-sm p-3 bg-surface/60">
                   <div>
                     <div className="text-faint">Commission</div>
                     <div className="font-mono font-medium text-ink-950">
@@ -475,7 +475,7 @@ export function AdminContractsView({
                     <div className="font-mono text-ink-950">{selectedContract.renewalDate}</div>
                   </div>
                 </div>
-                <pre className="whitespace-pre-wrap rounded-md border border-hairline bg-surface p-4 text-ds-label leading-relaxed text-ink-900 font-mono">
+                <pre className="whitespace-pre-wrap rounded-ds-sm border border-hairline bg-surface p-4 text-ds-label leading-relaxed text-ink-900 font-mono">
                   {selectedContract.agreementPreview}
                 </pre>
               </div>
@@ -487,7 +487,7 @@ export function AdminContractsView({
                 {brandVersions.map((v) => (
                   <div
                     key={v.id}
-                    className={`border rounded-md p-3 text-ds-label ${
+                    className={`border rounded-ds-sm p-3 text-ds-label ${
                       v.version === selectedContract.version
                         ? 'border-ink-900 bg-surface'
                         : 'border-hairline bg-surface-raised'
@@ -529,7 +529,7 @@ export function AdminContractsView({
             <button
               type="button"
               onClick={() => setGenerateOpen(false)}
-              className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-secondary hover:bg-surface"
+              className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-secondary hover:bg-surface"
             >
               Cancel
             </button>
@@ -552,7 +552,7 @@ export function AdminContractsView({
                   setBusy(false);
                 }
               }}
-              className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+              className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
             >
               {esignLive ? 'Create & send for e-signature' : 'Create & send (Mock E-Signature)'}
             </button>
@@ -566,7 +566,7 @@ export function AdminContractsView({
               <select
                 value={generateBrand.id}
                 onChange={(e) => handleBrandSelect(e.target.value)}
-                className="w-full px-2.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                className="w-full px-2.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
               >
                 {brandOptions.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -583,7 +583,7 @@ export function AdminContractsView({
                   type="number"
                   value={draftRate}
                   onChange={(e) => setDraftRate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-mono text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-mono text-ink-950"
                 />
               </label>
               <label className="block text-ds-label">
@@ -592,7 +592,7 @@ export function AdminContractsView({
                   type="number"
                   value={draftFee}
                   onChange={(e) => setDraftFee(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-mono text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-mono text-ink-950"
                 />
               </label>
               <label className="block text-ds-label">
@@ -600,7 +600,7 @@ export function AdminContractsView({
                 <select
                   value={draftTrack}
                   onChange={(e) => setDraftTrack(e.target.value as FulfillmentTrack)}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 >
                   <option value="direct_fulfillment">{trackLabels.direct_fulfillment}</option>
                   <option value="financed">{trackLabels.financed}</option>
@@ -609,7 +609,7 @@ export function AdminContractsView({
               </label>
             </div>
 
-            <pre className="whitespace-pre-wrap rounded-md border border-hairline bg-surface p-3 text-ds-label leading-relaxed text-ink-900 font-mono max-h-72 overflow-y-auto">
+            <pre className="whitespace-pre-wrap rounded-ds-sm border border-hairline bg-surface p-3 text-ds-label leading-relaxed text-ink-900 font-mono max-h-72 overflow-y-auto">
               {previewText}
             </pre>
           </div>

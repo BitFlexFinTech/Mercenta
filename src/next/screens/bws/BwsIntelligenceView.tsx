@@ -330,7 +330,7 @@ export function BwsIntelligenceView({
               <button
                 type="button"
                 onClick={() => onNavigateSection('campaign-studio')}
-                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                className="px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 Open Campaign Studio
               </button>
@@ -404,7 +404,7 @@ export function BwsIntelligenceView({
                 title="Market Sizing"
                 description="Market sizing data not available in this workspace (D5)."
               >
-                <div className="border border-hairline rounded-md p-4 text-ds-body text-ink-600">
+                <div className="border border-hairline rounded-ds-sm p-4 text-ds-body text-ink-600">
                   Market sizing data not available in this workspace.
                 </div>
               </SectionCard>
@@ -418,13 +418,13 @@ export function BwsIntelligenceView({
                   onChange={(e) => onSearchQueryChange(e.target.value)}
                   placeholder="Filter by brand or category…"
                   aria-label="Filter BWS prospects"
-                  className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ds-body w-full sm:w-72"
+                  className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-body w-full sm:w-72"
                 />
                 <select
                   aria-label="Filter by outreach log"
                   value={outreachFilter}
                   onChange={(e) => onOutreachFilterChange(e.target.value)}
-                  className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ds-body"
+                  className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-body"
                 >
                   <option value="">All brands</option>
                   <option value="with">With an outreach log</option>

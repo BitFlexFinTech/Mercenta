@@ -24,7 +24,7 @@ export function ConsoleBarChart({
 }) {
   if (data.length === 0) {
     return (
-      <div className="py-8 text-center text-ds-label text-faint border border-dashed border-hairline rounded-md">
+      <div className="py-8 text-center text-ds-label text-faint border border-dashed border-hairline rounded-ds-sm">
         {emptyText}
       </div>
     );
@@ -51,7 +51,7 @@ export function ConsoleBarChart({
               <div className="w-full max-w-[36px] flex items-end flex-1">
                 <div
                   title={d.hint ?? `${d.label}: ${formatValue(d.value)}`}
-                  className={`w-full rounded-t-[3px] transition-all ${
+                  className={`w-full rounded-t-ds-sm transition-all ${
                     isLast ? 'bg-[var(--mr-accent)]' : 'bg-ink-900'
                   }`}
                   style={{ height: `${pct}%` }}
@@ -89,7 +89,7 @@ export function ConsoleTrendChart({
 }) {
   if (data.length === 0) {
     return (
-      <div className="py-8 text-center text-ds-label text-faint border border-dashed border-hairline rounded-md">
+      <div className="py-8 text-center text-ds-label text-faint border border-dashed border-hairline rounded-ds-sm">
         {emptyText}
       </div>
     );
@@ -183,8 +183,8 @@ export function ConsoleProgressTrack({
           <span>{pct}%</span>
         </div>
       )}
-      <div className="h-2 w-full rounded bg-tint overflow-hidden">
-        <div className="h-full bg-ink-900 rounded" style={{ width: `${pct}%` }} />
+      <div className="h-2 w-full rounded-ds-sm bg-tint overflow-hidden">
+        <div className="h-full bg-ink-900 rounded-ds-sm" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -209,7 +209,7 @@ export function SectionCard({
   return (
     <section
       data-testid={testId}
-      className="border border-hairline bg-surface-raised rounded-md overflow-hidden"
+      className="border border-hairline bg-surface-raised rounded-ds-sm overflow-hidden"
     >
       <div className="px-4 py-3 border-b border-hairline flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -254,7 +254,7 @@ export function ConsoleTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(t.id)}
-            className={`px-3 py-1.5 rounded text-ds-label font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
+            className={`px-3 py-1.5 rounded-ds-sm text-ds-label font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
               active
                 ? 'bg-ink-950 text-on-dark'
                 : 'text-ink-600 hover:text-ink-950 hover:bg-tint'
@@ -306,7 +306,7 @@ export function NoticeBanner({
         : Info;
 
   return (
-    <div role="status" className={`rounded-md border px-3.5 py-2.5 flex items-start gap-2.5 text-ds-label ${styles}`}>
+    <div role="status" className={`rounded-ds-sm border px-3.5 py-2.5 flex items-start gap-2.5 text-ds-label ${styles}`}>
       <Icon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0">
         {title && <div className="font-semibold">{title}</div>}

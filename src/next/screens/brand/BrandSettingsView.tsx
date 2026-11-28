@@ -251,7 +251,7 @@ export function BrandSettingsView({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-ds-label font-medium transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm text-ds-label font-medium transition-colors whitespace-nowrap ${
                 active
                   ? 'bg-ink-950 text-on-dark'
                   : 'text-ink-600 hover:text-ink-950 hover:bg-tint'
@@ -283,7 +283,7 @@ export function BrandSettingsView({
                 )}
                 {bankNote && <NoticeBanner tone="success" message={bankNote} />}
 
-                <div className="divide-y divide-hairline-06 border border-hairline rounded">
+                <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                   {bankFields.map(({ key, label, value }) => (
                     <div
                       key={key}
@@ -298,7 +298,7 @@ export function BrandSettingsView({
                         }
                         placeholder="Requested change…"
                         aria-label={`New value for ${label}`}
-                        className="w-44 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ink-950 font-mono"
+                        className="w-44 px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950 font-mono"
                       />
                     </div>
                   ))}
@@ -310,7 +310,7 @@ export function BrandSettingsView({
                     onChange={(e) => setBankReason(e.target.value)}
                     placeholder="Reason for change…"
                     aria-label="Reason for bank change"
-                    className="flex-1 min-w-[200px] px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="flex-1 min-w-[200px] px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   />
                   <button
                     type="button"
@@ -328,7 +328,7 @@ export function BrandSettingsView({
                       );
                       setBankReason('');
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Submit Change
                   </button>
@@ -357,7 +357,7 @@ export function BrandSettingsView({
                 <p className="text-ds-body text-secondary">
                   {COMMERCIAL_MODELS[commercialRecord.model].summary}
                 </p>
-                <dl className="divide-y divide-hairline-06 border border-hairline rounded font-mono">
+                <dl className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm font-mono">
                   {commercialRecord.model === 'commission_agent' ? (
                     <div className="px-3.5 py-2.5 flex items-center justify-between">
                       <dt className="font-sans text-ink-600">Mercenta Commission</dt>
@@ -425,7 +425,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={() => setShowInvite(true)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Invite Team Member
@@ -436,7 +436,7 @@ export function BrandSettingsView({
             {teamMembers.length === 0 ? (
               <p className="text-ds-body text-ink-600">No team members invited yet.</p>
             ) : (
-              <div className="divide-y divide-hairline-06 border border-hairline rounded mb-4">
+              <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm mb-4">
                 {teamMembers.map((m) => (
                   <div
                     key={m.id}
@@ -480,7 +480,7 @@ export function BrandSettingsView({
                     <input
                       value={invite.name}
                       onChange={(e) => setInvite({ ...invite, name: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                   <label className="space-y-1">
@@ -488,7 +488,7 @@ export function BrandSettingsView({
                     <input
                       value={invite.email}
                       onChange={(e) => setInvite({ ...invite, email: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                   <label className="space-y-1">
@@ -498,7 +498,7 @@ export function BrandSettingsView({
                       onChange={(e) =>
                         setInvite({ ...invite, role: e.target.value as BrandPermissionRole })
                       }
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     >
                       <option value="Owner">Owner</option>
                       <option value="Shipping">Shipping</option>
@@ -516,14 +516,14 @@ export function BrandSettingsView({
                       setInvite({ name: '', email: '', role: 'Owner' });
                       setShowInvite(false);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Send Invite
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowInvite(false)}
-                    className="px-3.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-secondary"
+                    className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-secondary"
                   >
                     Cancel
                   </button>
@@ -542,7 +542,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={() => setShowNewOutage(true)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Declare Outage
@@ -553,7 +553,7 @@ export function BrandSettingsView({
             {outages.length === 0 ? (
               <p className="text-ds-body text-ink-600">No outages declared.</p>
             ) : (
-              <div className="divide-y divide-hairline-06 border border-hairline rounded mb-4">
+              <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm mb-4">
                 {outages.map((o) => {
                   const p = poOutageStatusPresentation(o.status);
                   return (
@@ -596,7 +596,7 @@ export function BrandSettingsView({
                       onChange={(e) =>
                         setOutageForm({ ...outageForm, startDate: e.target.value })
                       }
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                   <label className="space-y-1">
@@ -605,7 +605,7 @@ export function BrandSettingsView({
                       type="date"
                       value={outageForm.endDate}
                       onChange={(e) => setOutageForm({ ...outageForm, endDate: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                 </div>
@@ -614,7 +614,7 @@ export function BrandSettingsView({
                   <input
                     value={outageForm.reason}
                     onChange={(e) => setOutageForm({ ...outageForm, reason: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   />
                 </label>
                 <div className="flex gap-2">
@@ -627,14 +627,14 @@ export function BrandSettingsView({
                       setOutageForm({ startDate: '', endDate: '', reason: '' });
                       setShowNewOutage(false);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Declare Outage
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowNewOutage(false)}
-                    className="px-3.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-secondary"
+                    className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-secondary"
                   >
                     Cancel
                   </button>
@@ -653,7 +653,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={() => setShowNewAddr(true)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Add Return Address
@@ -664,7 +664,7 @@ export function BrandSettingsView({
             {returnAddresses.length === 0 ? (
               <p className="text-ds-body text-ink-600">No return addresses configured.</p>
             ) : (
-              <div className="divide-y divide-hairline-06 border border-hairline rounded mb-4">
+              <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm mb-4">
                 {returnAddresses.map((a) => (
                   <div key={a.id} className="px-3.5 py-3 text-ds-label space-y-1">
                     <div className="flex items-center justify-between gap-2">
@@ -708,7 +708,7 @@ export function BrandSettingsView({
                       value={addrForm.label}
                       onChange={(e) => setAddrForm({ ...addrForm, label: e.target.value })}
                       placeholder="UK Returns — Standard"
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                   <label className="space-y-1">
@@ -716,7 +716,7 @@ export function BrandSettingsView({
                     <input
                       value={addrForm.companyName}
                       onChange={(e) => setAddrForm({ ...addrForm, companyName: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                   <label className="space-y-1">
@@ -724,7 +724,7 @@ export function BrandSettingsView({
                     <input
                       value={addrForm.addressLine1}
                       onChange={(e) => setAddrForm({ ...addrForm, addressLine1: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                   <label className="space-y-1">
@@ -732,7 +732,7 @@ export function BrandSettingsView({
                     <input
                       value={addrForm.city}
                       onChange={(e) => setAddrForm({ ...addrForm, city: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                   <label className="space-y-1">
@@ -740,7 +740,7 @@ export function BrandSettingsView({
                     <input
                       value={addrForm.postalCode}
                       onChange={(e) => setAddrForm({ ...addrForm, postalCode: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                   <label className="space-y-1">
@@ -748,7 +748,7 @@ export function BrandSettingsView({
                     <input
                       value={addrForm.contactName}
                       onChange={(e) => setAddrForm({ ...addrForm, contactName: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                      className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                     />
                   </label>
                 </div>
@@ -764,14 +764,14 @@ export function BrandSettingsView({
                       });
                       setShowNewAddr(false);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Add Address
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowNewAddr(false)}
-                    className="px-3.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-secondary"
+                    className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-secondary"
                   >
                     Cancel
                   </button>
@@ -804,7 +804,7 @@ export function BrandSettingsView({
             {notificationPrefs.length === 0 ? (
               <p className="text-ds-body text-ink-600">No notification rules configured.</p>
             ) : (
-              <div className="divide-y divide-hairline-06 border border-hairline rounded">
+              <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                 {notificationPrefs.map((p) => (
                   <div
                     key={p.id}
@@ -818,7 +818,7 @@ export function BrandSettingsView({
                         type="button"
                         onClick={() => onToggleNotificationChannel(p, 'email')}
                         aria-label={`Toggle email notifications for ${EVENT_LABELS[p.eventType]}`}
-                        className={`p-1.5 rounded border ${
+                        className={`p-1.5 rounded-ds-sm border ${
                           p.channels.includes('email')
                             ? 'border-[var(--mr-accent)] bg-accent-tint text-[var(--mr-accent)]'
                             : 'border-hairline text-quiet'
@@ -830,7 +830,7 @@ export function BrandSettingsView({
                         type="button"
                         onClick={() => onToggleNotificationChannel(p, 'in_app')}
                         aria-label={`Toggle in-app notifications for ${EVENT_LABELS[p.eventType]}`}
-                        className={`p-1.5 rounded border ${
+                        className={`p-1.5 rounded-ds-sm border ${
                           p.channels.includes('in_app')
                             ? 'border-[var(--mr-accent)] bg-accent-tint text-[var(--mr-accent)]'
                             : 'border-hairline text-quiet'
@@ -842,7 +842,7 @@ export function BrandSettingsView({
                         type="button"
                         onClick={() => onToggleNotificationEnabled(p)}
                         aria-label={`Enable or disable ${EVENT_LABELS[p.eventType]}`}
-                        className={`p-1.5 rounded border ${
+                        className={`p-1.5 rounded-ds-sm border ${
                           p.enabled
                             ? 'border-state-success/20 bg-state-success/10 text-state-success'
                             : 'border-hairline text-quiet'
@@ -866,7 +866,7 @@ export function BrandSettingsView({
             {contactNotice && <NoticeBanner tone="success" message={contactNotice} />}
             {!editingContacts ? (
               <div className="space-y-3 text-ds-label">
-                <dl className="divide-y divide-hairline-06 border border-hairline rounded">
+                <dl className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                   {[
                     ['Signatory', brandProfile.signatory],
                     ['Email', brandProfile.email],
@@ -881,7 +881,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={() => setEditingContacts(true)}
-                  className="px-3.5 py-1.5 rounded border border-hairline-strong bg-surface-raised font-medium text-ink-900 hover:bg-surface"
+                  className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised font-medium text-ink-900 hover:bg-surface"
                 >
                   Edit
                 </button>
@@ -895,7 +895,7 @@ export function BrandSettingsView({
                     onChange={(e) =>
                       setContactForm({ ...contactForm, signatory: e.target.value })
                     }
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -903,7 +903,7 @@ export function BrandSettingsView({
                   <input
                     value={contactForm.email}
                     onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -911,7 +911,7 @@ export function BrandSettingsView({
                   <input
                     value={contactForm.phone}
                     onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   />
                 </label>
                 <div className="flex gap-2">
@@ -924,14 +924,14 @@ export function BrandSettingsView({
                       setContactNotice('Contact change request queued for admin review.');
                       setEditingContacts(false);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Request Change
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingContacts(false)}
-                    className="px-3.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-secondary"
+                    className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-secondary"
                   >
                     Cancel
                   </button>
@@ -950,7 +950,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={onOpenContracts}
-                  className="px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   Open Contracts Workspace
                 </button>
@@ -960,7 +960,7 @@ export function BrandSettingsView({
             {contracts.length === 0 ? (
               <p className="text-ds-body text-ink-600">No contracts issued yet.</p>
             ) : (
-              <div className="divide-y divide-hairline-06 border border-hairline rounded">
+              <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                 {contracts.map((c) => (
                   <div
                     key={c.id}
@@ -991,7 +991,7 @@ export function BrandSettingsView({
             title="Guided Tours"
             description="Restart any onboarding walkthrough from step one without altering your account data."
           >
-            <div className="divide-y divide-hairline-06 border border-hairline rounded">
+            <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
               {tours.map((t) => (
                 <div
                   key={t.id}
@@ -1006,7 +1006,7 @@ export function BrandSettingsView({
                     <button
                       type="button"
                       onClick={() => onRestartTour(t.id)}
-                      className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised font-medium text-ink-900 hover:bg-surface"
+                      className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised font-medium text-ink-900 hover:bg-surface"
                     >
                       Restart Tour
                     </button>

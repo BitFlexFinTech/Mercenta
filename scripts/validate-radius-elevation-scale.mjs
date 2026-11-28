@@ -204,7 +204,19 @@ function n(text, re) {
 }
 
 const rel = (f) => path.relative(ROOT, f);
-const RADIUS_BAD = /(?<![\w-])rounded(?![\w-])|rounded-(?:[trblxyse]-)?(?:sm|md|lg|xl)\b|rounded-\[/g;
+/*
+ * §PHASE 4 (2026-11-28) — GAP CLOSED IN THE PATTERN, at source (rule 07).
+ *
+ * The third alternative used to be `rounded-\[` — the BARE arbitrary form only. So a
+ * PER-SIDE arbitrary radius walked straight through, and one did: measured
+ * `src/next/components/ConsoleCharts.tsx` carried `rounded-t-[3px]` (a chart bar) while
+ * this gate reported PASS — a class list this file's own header claims to cover ("any
+ * unnamed radius … `rounded-[…]`, or a per-side form of them"). The alternative now
+ * admits the optional side prefix, so `rounded-t-[3px]` fails here, and the site was
+ * repointed onto the canonical step in the same change. Proved able to fail: the site
+ * put back → 1 failure; restored byte-identical.
+ */
+const RADIUS_BAD = /(?<![\w-])rounded(?![\w-])|rounded-(?:[trblxyse]-)?(?:sm|md|lg|xl)\b|rounded-(?:[trblxyse]-)?\[/g;
 const SHADOW_BAD = /(?<![\w-])shadow(?![\w-])|shadow-(?:sm|md|lg|xl|2xl)\b/g;
 const ARBITRARY_SHADOW = /shadow-\[([^\]]*)\]/g;
 
@@ -254,6 +266,62 @@ check(
   'an arbitrary shadow is permitted ONLY when it is `inset` (never an outer elevation)',
   arbitraryOuter.length === 0,
   arbitraryOuter.join(' · ')
+);
+
+/* ── 2b. TWO RAW-TEXT ABSENCE GUARDS — added because the scanner went blind ─
+ *
+ * §PHASE 4 (2026-11-28). The assertions above all read class-list strings from the
+ * shared scanner, so they inherit its blind spots. It had two (both rule-07 defects):
+ *
+ *   1. `STRING` in `scripts/lib/design-scale-scan.mjs` was SINGLE-LINE, so a class list
+ *      inside a WRAPPED template literal — React's ordinary
+ *      `className={`px-3 rounded-md ${flag ? 'bg-x' : ''}`}` — was invisible. FIXED at
+ *      source there (a new `TEMPLATE` pass). Measured before the fix, by plain-text grep
+ *      that uses no scanner at all: 8 × `rounded-md`, 2 × `rounded-lg`, 2 × `rounded-xl`
+ *      and 33 bare `rounded` were live while this gate reported PASS.
+ *   2. `CLASSISH` recognises `rounded-`/`shadow-` but NOT the bare token, so a
+ *      `className="rounded"` was never even treated as a class list (2 such sites, both
+ *      repointed in the same change).
+ *
+ * A gate that depends on the scanner being right cannot prove the scanner is right, so
+ * these two read the RAW text (comments stripped, preserved surfaces excluded) and hold
+ * whatever the scanner does. Both are false-positive-proof by construction: the prefixed
+ * forms `rounded-sm|md|lg|xl` do not occur in English prose, and the bare-token guard is
+ * anchored to a whole JSX class-attribute value.
+ */
+const RAW_TEXT = SRC_FILES.map((f) =>
+  fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+).join('\n');
+
+const rawPrefixed = [
+  ...RAW_TEXT.matchAll(/(?<![\w-])rounded-(?:[trblxyse]-)?(?:sm|md|lg|xl)(?![\w-])/g),
+].map((m) => m[0]);
+check(
+  'RAW-TEXT absence guard: no unnamed `rounded-sm|md|lg|xl` (with or without a side) exists anywhere in src/',
+  rawPrefixed.length === 0,
+  `${rawPrefixed.length}: ${rawPrefixed.slice(0, 8).join(' · ')}`
+);
+
+const rawBareAttr = [
+  ...RAW_TEXT.matchAll(/className=(?:"|')(rounded|shadow)(?:"|')/g),
+].map((m) => m[0]);
+check(
+  'RAW-TEXT absence guard: no JSX class attribute whose WHOLE value is a bare radius/shadow token',
+  rawBareAttr.length === 0,
+  rawBareAttr.slice(0, 5).join(' · ')
+);
+
+/*
+ * And the STRUCTURAL guard: the scanner must actually SEE multi-line templates. Without
+ * this, a regression to the single-line pattern would silently re-open blind spot 1 and
+ * both guards above would still hold only for the forms they name.
+ */
+const multiLineSeen = SRC_FILES.filter((f) => /\.(tsx|ts|jsx|js)$/.test(f)).some((f) =>
+  classStrings(fs.readFileSync(f, 'utf8')).some((s) => s.body.includes('\n'))
+);
+check(
+  'the class-list scanner SEES multi-line template literals (a regression would re-open the blind spot)',
+  multiLineSeen
 );
 
 /* ── 3. Declared is not the same as CONSUMED ─────────────────────────────── */

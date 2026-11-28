@@ -40,7 +40,7 @@ export function AdminMonitoringView({
             type="button"
             disabled={running}
             onClick={() => void onRunHealthCheck()}
-            className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40 whitespace-nowrap"
+            className="px-3.5 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40 whitespace-nowrap"
           >
             {running ? 'Running check…' : 'Run Health Check'}
           </button>

@@ -107,7 +107,7 @@ export function BrandCatalogView({
       mobilePrimary: true,
       render: ({ product: p }) => (
         <div className="flex items-center gap-2.5 min-w-0">
-          <ProductThumb product={p} size={40} className="rounded" />
+          <ProductThumb product={p} size={40} className="rounded-ds-sm" />
           <div className="min-w-0">
             <div className="font-medium text-ink-950 truncate">{p.name}</div>
             <div className="text-ds-micro font-mono text-faint">
@@ -175,7 +175,7 @@ export function BrandCatalogView({
             onToggleAvailability(p.sku, !isAvailable);
           }}
           aria-pressed={!isAvailable}
-          className={`px-2 py-0.5 rounded border text-ds-micro font-medium ${
+          className={`px-2 py-0.5 rounded-ds-sm border text-ds-micro font-medium ${
             isAvailable
               ? 'border-state-success/20 bg-state-success/10 text-state-success'
               : 'border-state-danger/20 bg-state-danger/10 text-state-danger'
@@ -241,7 +241,7 @@ export function BrandCatalogView({
                   e.stopPropagation();
                   onPollSubmission(latestSubmission.id);
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
               >
                 <RefreshCw className="w-3 h-3" aria-hidden="true" />
                 {busySku === latestSubmission.id ? 'Checking…' : 'Check result'}
@@ -254,7 +254,7 @@ export function BrandCatalogView({
                   e.stopPropagation();
                   onSubmitProduct(p);
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
               >
                 <Send className="w-3 h-3" aria-hidden="true" />
                 {busySku === p.sku ? 'Submitting…' : latestSubmission ? 'Resubmit' : 'Submit'}
@@ -322,7 +322,7 @@ export function BrandCatalogView({
               type="button"
               disabled={!gateCleared}
               onClick={() => setShowCsv((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
             >
               <Upload className="w-3.5 h-3.5" aria-hidden="true" />
               CSV Import
@@ -334,7 +334,7 @@ export function BrandCatalogView({
                 setShowAdd(true);
                 setGuidanceAcked(false);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
             >
               {gateCleared ? <Plus className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
               {gateCleared ? 'Add Product' : 'Catalog Locked'}
@@ -385,21 +385,21 @@ export function BrandCatalogView({
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
               placeholder="name,sku,barcode,exWorksPrice,ukRetailPrice,commodityCode,vatStatus,hazmat,length,width,height,weight"
-              className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised font-mono text-ds-label text-ink-950"
+              className="w-full px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised font-mono text-ds-label text-ink-950"
             />
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={csvBusy || !csvText.trim()}
                 onClick={() => void handleCsvCommit()}
-                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
               >
                 {csvBusy ? 'Importing…' : 'Validate & Import CSV'}
               </button>
               <button
                 type="button"
                 onClick={() => setShowCsv(false)}
-                className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-secondary"
+                className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-secondary"
               >
                 Close
               </button>
@@ -432,7 +432,7 @@ export function BrandCatalogView({
       >
         {!guidanceAcked ? (
           <div className="space-y-4 text-ds-label text-secondary">
-            <div className="rounded border border-hairline bg-surface p-4 space-y-2">
+            <div className="rounded-ds-sm border border-hairline bg-surface p-4 space-y-2">
               <div className="font-semibold text-ink-950 flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4 text-[var(--mr-accent)]" aria-hidden="true" />
                 Pricing, Packaging & PO Rule Confirmation
@@ -446,7 +446,7 @@ export function BrandCatalogView({
             <button
               type="button"
               onClick={() => setGuidanceAcked(true)}
-              className="w-full px-4 py-2 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+              className="w-full px-4 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               I Understand — Continue to Add Product
             </button>
@@ -458,7 +458,7 @@ export function BrandCatalogView({
               <input
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
               />
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -467,7 +467,7 @@ export function BrandCatalogView({
                 <input
                   value={form.sku}
                   onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised font-mono text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised font-mono text-ink-950"
                 />
               </label>
               <label className="block space-y-1">
@@ -475,7 +475,7 @@ export function BrandCatalogView({
                 <input
                   value={form.barcode}
                   onChange={(e) => setForm({ ...form, barcode: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised font-mono text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised font-mono text-ink-950"
                 />
               </label>
               <label className="block space-y-1">
@@ -484,7 +484,7 @@ export function BrandCatalogView({
                   type="number"
                   value={form.exWorksPrice}
                   onChange={(e) => setForm({ ...form, exWorksPrice: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised tabular-nums text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised tabular-nums text-ink-950"
                 />
               </label>
               <label className="block space-y-1">
@@ -493,7 +493,7 @@ export function BrandCatalogView({
                   type="number"
                   value={form.ukRetailPrice}
                   onChange={(e) => setForm({ ...form, ukRetailPrice: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised tabular-nums text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised tabular-nums text-ink-950"
                 />
               </label>
             </div>
@@ -503,7 +503,7 @@ export function BrandCatalogView({
                 <input
                   value={form.commodityCode}
                   onChange={(e) => setForm({ ...form, commodityCode: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised font-mono text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised font-mono text-ink-950"
                 />
               </label>
               <label className="block space-y-1">
@@ -511,7 +511,7 @@ export function BrandCatalogView({
                 <select
                   value={form.vatStatus}
                   onChange={(e) => setForm({ ...form, vatStatus: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 >
                   <option value="Standard 20%">Standard 20%</option>
                   <option value="Zero-rated">Zero-rated</option>
@@ -534,7 +534,7 @@ export function BrandCatalogView({
                     type="number"
                     value={form[fieldKey]}
                     onChange={(e) => setForm({ ...form, [fieldKey]: e.target.value })}
-                    className="w-full px-2 py-1.5 rounded border border-hairline-strong bg-surface-raised tabular-nums text-ink-950"
+                    className="w-full px-2 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised tabular-nums text-ink-950"
                   />
                 </label>
               ))}
@@ -552,7 +552,7 @@ export function BrandCatalogView({
               type="button"
               disabled={!form.name.trim() || !form.sku.trim()}
               onClick={handleSaveNewProduct}
-              className="w-full px-4 py-2 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+              className="w-full px-4 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
             >
               Save Product to Catalogue
             </button>
@@ -575,7 +575,7 @@ export function BrandCatalogView({
                 step="0.01"
                 value={costDraft}
                 onChange={(e) => setCostDraft(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised tabular-nums text-ink-950"
+                className="w-full px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised tabular-nums text-ink-950"
               />
             </label>
             <div className="flex gap-2">
@@ -588,14 +588,14 @@ export function BrandCatalogView({
                     setEditingProduct(null);
                   }
                 }}
-                className="px-4 py-2 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
+                className="px-4 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)]"
               >
                 Update Cost
               </button>
               <button
                 type="button"
                 onClick={() => setEditingProduct(null)}
-                className="px-4 py-2 rounded border border-hairline-strong bg-surface-raised text-secondary"
+                className="px-4 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-secondary"
               >
                 Cancel
               </button>

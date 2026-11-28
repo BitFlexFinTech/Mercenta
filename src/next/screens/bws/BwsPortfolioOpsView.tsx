@@ -455,14 +455,14 @@ export function BwsPortfolioOpsView({
               <button
                 type="button"
                 onClick={() => onExportCsv('pos')}
-                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                className="px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 Export POs CSV
               </button>
               <button
                 type="button"
                 onClick={() => onExportCsv('commissions')}
-                className="px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+                className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
               >
                 Export Commissions CSV
               </button>
@@ -471,7 +471,7 @@ export function BwsPortfolioOpsView({
             <button
               type="button"
               onClick={() => onNavigateView('campaign-studio')}
-              className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+              className="px-3.5 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               Open Campaign Studio
             </button>
@@ -510,7 +510,7 @@ export function BwsPortfolioOpsView({
                     aria-label="Select partner brand"
                     value={selectedBrandId}
                     onChange={(e) => onSelectBrandId(e.target.value)}
-                    className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ds-body text-ink-950"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-body text-ink-950"
                   >
                     {brands.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -751,7 +751,7 @@ export function BwsPortfolioOpsView({
                   onSelectDrawerBrand(null);
                   onNavigateView('partner-portal');
                 }}
-                className="px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-ds-label font-medium"
+                className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium"
               >
                 Open in Partner Portal
               </button>
@@ -761,7 +761,7 @@ export function BwsPortfolioOpsView({
                   onSelectDrawerBrand(null);
                   onNavigateView('product-catalogue');
                 }}
-                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900"
+                className="px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900"
               >
                 View Catalogue
               </button>

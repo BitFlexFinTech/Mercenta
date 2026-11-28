@@ -253,7 +253,7 @@ export function RetailPipelineView({
                   key={o}
                   type="button"
                   onClick={() => void onCloseDispute(d.id, o)}
-                  className="px-2 py-0.5 rounded border border-hairline text-ds-micro capitalize text-secondary hover:bg-surface"
+                  className="px-2 py-0.5 rounded-ds-sm border border-hairline text-ds-micro capitalize text-secondary hover:bg-surface"
                 >
                   {o}
                 </button>
@@ -364,7 +364,7 @@ export function RetailPipelineView({
                     setReceivedDraft({});
                     setReconcileResult(null);
                   }}
-                  className="rounded border border-hairline-strong bg-surface-raised px-2.5 py-1.5 text-ds-body"
+                  className="rounded-ds-sm border border-hairline-strong bg-surface-raised px-2.5 py-1.5 text-ds-body"
                 >
                   <option value="">Select a PO…</option>
                   {eligibleForReconcile.map((p) => (
@@ -392,7 +392,7 @@ export function RetailPipelineView({
                           onChange={(e) =>
                             setReceivedDraft((prev) => ({ ...prev, [li.sku]: Number(e.target.value) }))
                           }
-                          className="w-28 rounded border border-hairline-strong px-2 py-1 font-mono text-ds-label"
+                          className="w-28 rounded-ds-sm border border-hairline-strong px-2 py-1 font-mono text-ds-label"
                         />
                       </div>
                     ))}
@@ -400,7 +400,7 @@ export function RetailPipelineView({
                       type="button"
                       disabled={!canMutate}
                       onClick={() => setReconcileResult(onReconcileDelivery(activeReconcilePo.id, receivedDraft))}
-                      className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+                      className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                     >
                       Record delivery & reconcile
                     </button>
@@ -427,7 +427,7 @@ export function RetailPipelineView({
               testId="deductions-chargebacks"
             />
             {disputingId && (
-              <div className="mt-4 border border-hairline rounded bg-surface p-4 space-y-2">
+              <div className="mt-4 border border-hairline rounded-ds-sm bg-surface p-4 space-y-2">
                 <div className="text-ds-label font-semibold text-ink-950">
                   Open dispute for {disputingId}
                 </div>
@@ -436,7 +436,7 @@ export function RetailPipelineView({
                   onChange={(e) => setDisputeNotes(e.target.value)}
                   rows={2}
                   placeholder="Evidence / grounds for the dispute…"
-                  className="w-full rounded border border-hairline-strong bg-surface-raised px-3 py-2 text-ds-body"
+                  className="w-full rounded-ds-sm border border-hairline-strong bg-surface-raised px-3 py-2 text-ds-body"
                 />
                 <div className="flex gap-2">
                   <button
@@ -446,14 +446,14 @@ export function RetailPipelineView({
                       await onOpenDispute(disputingId, disputeNotes);
                       setDisputeNotes('');
                     }}
-                    className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                   >
                     Record dispute
                   </button>
                   <button
                     type="button"
                     onClick={() => onDisputingIdChange(null)}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label"
                   >
                     Cancel
                   </button>
@@ -479,7 +479,7 @@ export function RetailPipelineView({
                   const chosen = termChoice[po.id] ?? 30;
                   const cReason = cancelReasonDraft[po.id] ?? '';
                   return (
-                    <div key={po.id} className="border border-hairline rounded p-3 space-y-2 text-ds-body">
+                    <div key={po.id} className="border border-hairline rounded-ds-sm p-3 space-y-2 text-ds-body">
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="font-mono font-semibold text-ink-950">{po.poNumber}</span>
                         <span className="text-faint">{po.brandId}</span>
@@ -500,7 +500,7 @@ export function RetailPipelineView({
                           value={chosen}
                           disabled={Boolean(po.activeInvoiceId) || !(po.canReceive || po.canIssueInvoice)}
                           onChange={(e) => onTermChoiceChange(po.id, Number(e.target.value) as 14 | 30 | 60)}
-                          className="rounded border border-hairline-strong bg-surface-raised px-2 py-1 text-ds-label"
+                          className="rounded-ds-sm border border-hairline-strong bg-surface-raised px-2 py-1 text-ds-label"
                         >
                           <option value={14}>14-day terms</option>
                           <option value={30}>30-day terms</option>
@@ -510,7 +510,7 @@ export function RetailPipelineView({
                           type="button"
                           disabled={!po.canAck}
                           onClick={() => onSimPoAction(po.id, 'ack')}
-                          className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
                         >
                           Acknowledge
                         </button>
@@ -518,7 +518,7 @@ export function RetailPipelineView({
                           type="button"
                           disabled={!po.canFulfil}
                           onClick={() => onSimPoAction(po.id, 'fulfil')}
-                          className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
                         >
                           Fulfil / ship
                         </button>
@@ -526,7 +526,7 @@ export function RetailPipelineView({
                           type="button"
                           disabled={!po.canReceive}
                           onClick={() => onSimPoAction(po.id, 'receive')}
-                          className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
                         >
                           Receive
                         </button>
@@ -534,7 +534,7 @@ export function RetailPipelineView({
                           type="button"
                           disabled={!po.canIssueInvoice}
                           onClick={() => onSimPoAction(po.id, 'issue_invoice')}
-                          className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
                         >
                           Issue invoice
                         </button>
@@ -542,7 +542,7 @@ export function RetailPipelineView({
                           type="button"
                           disabled={!po.canRecordPayment}
                           onClick={() => onSimPoAction(po.id, 'pay')}
-                          className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label disabled:opacity-40"
                         >
                           Record payment
                         </button>
@@ -554,13 +554,13 @@ export function RetailPipelineView({
                                 setCancelReasonDraft((prev) => ({ ...prev, [po.id]: e.target.value }))
                               }
                               placeholder="Cancel reason"
-                              className="rounded border border-hairline-strong px-2 py-1 text-ds-label"
+                              className="rounded-ds-sm border border-hairline-strong px-2 py-1 text-ds-label"
                             />
                             <button
                               type="button"
                               disabled={!cReason.trim()}
                               onClick={() => onSimPoAction(po.id, 'cancel_invoice', cReason)}
-                              className="px-2.5 py-1 rounded border border-state-danger/20 text-state-danger text-ds-label disabled:opacity-40"
+                              className="px-2.5 py-1 rounded-ds-sm border border-state-danger/20 text-state-danger text-ds-label disabled:opacity-40"
                             >
                               Cancel invoice
                             </button>
@@ -569,7 +569,7 @@ export function RetailPipelineView({
                         <button
                           type="button"
                           onClick={() => onSimPoAction(po.id, 'open_case')}
-                          className="px-2.5 py-1 rounded border border-hairline text-secondary text-ds-label"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline text-secondary text-ds-label"
                         >
                           Open case
                         </button>
@@ -606,7 +606,7 @@ export function RetailPipelineView({
                     type="button"
                     disabled={channelReceivingBusy}
                     onClick={() => void onReadChannelReceiving()}
-                    className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                   >
                     {channelReceivingBusy ? 'Reading…' : 'Read channel receiving status'}
                   </button>
@@ -615,7 +615,7 @@ export function RetailPipelineView({
                   <p className="text-ds-label text-ink-600">{channelReceivingModeLabel}</p>
                 )}
                 {channelReadings.map((r) => (
-                  <div key={r.channelPurchaseOrderId} className="border border-hairline rounded p-2.5 space-y-1 text-ds-label">
+                  <div key={r.channelPurchaseOrderId} className="border border-hairline rounded-ds-sm p-2.5 space-y-1 text-ds-label">
                     <div className="font-mono font-medium text-ink-950">
                       {r.channelPurchaseOrderId} · Channel: {r.channelStatusLabel} · Mercenta: {r.mercentaStatusLabel} · {r.unitsReceived} units
                       {r.differs ? ' · Differs' : ''}
@@ -634,7 +634,7 @@ export function RetailPipelineView({
                         type="button"
                         disabled={!canMutate}
                         onClick={() => onApplyChannelReading(r.poId)}
-                        className="mt-1 px-2.5 py-1 rounded border border-hairline-strong text-ds-micro font-medium"
+                        className="mt-1 px-2.5 py-1 rounded-ds-sm border border-hairline-strong text-ds-micro font-medium"
                       >
                         Apply as canonical receipt
                       </button>
@@ -650,7 +650,7 @@ export function RetailPipelineView({
                 ) : (
                   <ul className="space-y-1.5">
                     {routingRows.map((rr) => (
-                      <li key={rr.instructionId} className="flex flex-wrap items-center justify-between gap-2 border border-hairline rounded px-3 py-2 text-ds-label">
+                      <li key={rr.instructionId} className="flex flex-wrap items-center justify-between gap-2 border border-hairline rounded-ds-sm px-3 py-2 text-ds-label">
                         <span className="font-mono">
                           {rr.poNumber} · {rr.reqId} · {rr.arn ? `ARN ${rr.arn}` : 'No ARN yet'}
                         </span>
@@ -675,7 +675,7 @@ export function RetailPipelineView({
                 ) : (
                   <ul className="space-y-1.5">
                     {invoiceSubmitRows.map((inv) => (
-                      <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 border border-hairline rounded px-3 py-2 text-ds-label">
+                      <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 border border-hairline rounded-ds-sm px-3 py-2 text-ds-label">
                         <span className="font-mono">
                           {inv.number} · {formatGbp(inv.subtotalGbp, 2)} · {inv.poNumber}
                         </span>

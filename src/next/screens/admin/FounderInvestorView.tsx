@@ -85,21 +85,21 @@ export function FounderInvestorView({
             <button
               type="button"
               onClick={onDownloadBrief}
-              className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+              className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Download founder brief
             </button>
             <button
               type="button"
               onClick={onDownloadDeck}
-              className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+              className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Download investor deck
             </button>
             <button
               type="button"
               onClick={() => setDeckOpen(true)}
-              className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+              className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               Present deck
             </button>
@@ -152,7 +152,7 @@ export function FounderInvestorView({
         {tab === 'pitches' && (
           <div className="space-y-4">
             {pitches.map((p) => (
-              <div key={p.id} className="border border-hairline rounded-md p-4 bg-surface/40">
+              <div key={p.id} className="border border-hairline rounded-ds-sm p-4 bg-surface/40">
                 <div className="text-ds-body font-semibold text-ink-950 mb-1.5">
                   {p.label} — {p.duration}
                 </div>
@@ -167,7 +167,7 @@ export function FounderInvestorView({
         {tab === 'model' && (
           <div className="space-y-4">
             {businessModel.map((s) => (
-              <div key={s.id} className="border border-hairline rounded-md p-4 bg-surface/40">
+              <div key={s.id} className="border border-hairline rounded-ds-sm p-4 bg-surface/40">
                 <div className="text-ds-body font-semibold text-ink-950 mb-1.5">{s.title}</div>
                 <p className="text-ds-body text-ink-800 whitespace-pre-line leading-relaxed">
                   {s.body}
@@ -193,7 +193,7 @@ export function FounderInvestorView({
             {questions.map((q) => {
               const isOpen = openQuestion === q.id;
               return (
-                <div key={q.id} className="border border-hairline rounded-md overflow-hidden">
+                <div key={q.id} className="border border-hairline rounded-ds-sm overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setOpenQuestion(isOpen ? null : q.id)}
@@ -238,7 +238,7 @@ export function FounderInvestorView({
       >
         <div className="space-y-4">
           {slides.map((s, idx) => (
-            <div key={s.title} className="border border-hairline rounded-md p-4 bg-surface/40">
+            <div key={s.title} className="border border-hairline rounded-ds-sm p-4 bg-surface/40">
               <div className="text-ds-micro font-mono text-faint">Slide {idx + 1}</div>
               <div className="text-ds-title font-semibold text-ink-950 mt-0.5">{s.title}</div>
               <ul className="mt-2 space-y-1 text-ds-body text-secondary">

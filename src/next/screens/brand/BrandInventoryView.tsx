@@ -127,7 +127,7 @@ export function BrandInventoryView({
         const p = products.find((x) => x.sku === r.sku);
         return (
           <div className="flex items-center gap-2.5 min-w-0">
-            <ProductThumb product={p ?? { name: r.sku }} size={32} className="rounded" />
+            <ProductThumb product={p ?? { name: r.sku }} size={32} className="rounded-ds-sm" />
             <div className="min-w-0">
               <div className="font-medium text-ink-950 truncate">{p?.name ?? r.sku}</div>
               <div className="text-ds-label font-mono text-faint">{r.sku}</div>
@@ -216,7 +216,7 @@ export function BrandInventoryView({
             e.stopPropagation();
             openManager(r);
           }}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
         >
           <PackageSearch className="w-3.5 h-3.5" aria-hidden="true" />
           Manage
@@ -297,7 +297,7 @@ export function BrandInventoryView({
                   <select
                     value={movementType}
                     onChange={(e) => setMovementType(e.target.value as InventoryMovementType)}
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   >
                     {INVENTORY_MOVEMENT_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -312,7 +312,7 @@ export function BrandInventoryView({
                     type="number"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950 tabular-nums"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950 tabular-nums"
                   />
                 </label>
                 <label className="space-y-1">
@@ -320,7 +320,7 @@ export function BrandInventoryView({
                   <select
                     value={entryUom}
                     onChange={(e) => setEntryUom(e.target.value as InventoryUom)}
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   >
                     {INVENTORY_UOMS.map((u) => (
                       <option key={u} value={u}>
@@ -335,7 +335,7 @@ export function BrandInventoryView({
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="e.g. Warehouse intake"
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   />
                 </label>
               </div>
@@ -350,7 +350,7 @@ export function BrandInventoryView({
                     reason,
                   })
                 }
-                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
               >
                 Record movement
               </button>
@@ -366,7 +366,7 @@ export function BrandInventoryView({
                   <select
                     value={entryUom}
                     onChange={(e) => setEntryUom(e.target.value as InventoryUom)}
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   >
                     {INVENTORY_UOMS.map((u) => (
                       <option key={u} value={u}>
@@ -381,7 +381,7 @@ export function BrandInventoryView({
                     type="number"
                     value={safetyStock}
                     onChange={(e) => setSafetyStock(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950 tabular-nums"
+                    className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950 tabular-nums"
                   />
                 </label>
               </div>
@@ -394,7 +394,7 @@ export function BrandInventoryView({
                     safetyStock: Number(safetyStock),
                   })
                 }
-                className="px-3.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 Save inventory settings
               </button>
@@ -417,7 +417,7 @@ export function BrandInventoryView({
                   value={asinInput}
                   onChange={(e) => setAsinInput(e.target.value)}
                   placeholder="10-character ASIN (e.g. B08N5WRWNW)"
-                  className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised font-mono text-ink-950"
+                  className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised font-mono text-ink-950"
                 />
                 <button
                   type="button"
@@ -428,7 +428,7 @@ export function BrandInventoryView({
                       productExistsOnChannel: existsOnChannel,
                     })
                   }
-                  className="px-3.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                  className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
                 >
                   Record ASIN declaration
                 </button>
@@ -442,7 +442,7 @@ export function BrandInventoryView({
               {ledger.length === 0 ? (
                 <p className="text-ds-label text-faint">No ledger movements recorded yet.</p>
               ) : (
-                <ul className="divide-y divide-hairline-06 border border-hairline rounded-md">
+                <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                   {ledger.slice(0, 15).map((m) => (
                     <li key={m.id} className="px-3 py-2 flex items-center justify-between gap-3 text-ds-label">
                       <div className="min-w-0">

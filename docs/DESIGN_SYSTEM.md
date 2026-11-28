@@ -153,6 +153,27 @@ the control, container and inline steps respectively, across the whole product. 
 class as the type scale: a scale the product does not render is a scale every author
 invents their own version of.
 
+**§PHASE 4 (2026-11-28) — the CONSOLE was the second wave here too, and it is now measured
+at ZERO.** The adopted console (`src/next/`) carried **767** unnamed radius sites in class
+lists across **52 files** (`rounded` 550 · `rounded-md` 217) — plus **39** more that a
+scanner BLIND SPOT had made invisible to both the gate and the migration, and 3 more
+(below). Both blind spots were real defects and both are fixed at source in
+`scripts/lib/design-scale-scan.mjs`: its `STRING` pattern was single-line, so a class list
+inside a WRAPPED template literal — React's ordinary
+`className={`px-3 rounded-md ${flag ? 'bg-x' : ''}`}` — could not be seen at all; and
+`CLASSISH` recognised `rounded-`/`shadow-` but not the BARE token, so `className="rounded"`
+was never even treated as a class list. Measured before the fix by plain-text grep (which
+uses no scanner): 8 × `rounded-md`, 2 × `rounded-lg`, 2 × `rounded-xl` and 33 bare
+`rounded` were live while the gate reported PASS. Two RAW-TEXT absence guards were added to
+the gate so it holds whatever the scanner does, and a third assertion pins that the scanner
+really does SEE multi-line templates. Also fixed: `rounded-t-[3px]` (a chart bar), which the
+old gate pattern let through because it matched only the BARE arbitrary form. §REPOINTED —
+the console used to declare its OWN local radius values in `src/next/next.css` (6px / 8px /
+10px for the three steps): a SECOND owner, contradicting this ramp. Those declarations are
+REMOVED, so the console renders the canonical radii from the one owner. Measured after:
+**0** unnamed radii in `src/` (non-preserved), **810** class sites repointed across **53**
+files, and a re-run is 0 changes.
+
 > **§OPENSHIP BATCH 3 (2026-10-14) — THE SIZES MOVED ONTO THE REFERENCE'S RADII.**
 > The three named steps now carry OpenShip's measured geometry
 > (`docs/OPENSHIP_REFERENCE_SPEC.md` §2.2 — container 16px · control 12px · small

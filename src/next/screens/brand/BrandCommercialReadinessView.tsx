@@ -147,7 +147,7 @@ export function BrandCommercialReadinessView({
                 <div
                   key={r.id}
                   data-testid="brand-commercial-product"
-                  className="border border-hairline bg-surface-raised rounded-md overflow-hidden"
+                  className="border border-hairline bg-surface-raised rounded-ds-sm overflow-hidden"
                 >
                   <button
                     type="button"
@@ -182,7 +182,7 @@ export function BrandCommercialReadinessView({
                               {row.reasons.map((reason) => (
                                 <li
                                   key={reason.label}
-                                  className="rounded border border-hairline bg-surface/70 p-3 text-ds-label space-y-1"
+                                  className="rounded-ds-sm border border-hairline bg-surface/70 p-3 text-ds-label space-y-1"
                                 >
                                   <div className="font-semibold text-ink-950">{reason.label}</div>
                                   <p className="text-secondary">{reason.what}</p>
@@ -216,7 +216,7 @@ export function BrandCommercialReadinessView({
                                   <li
                                     key={f.field}
                                     data-testid={`brand-commercial-field-${f.field}`}
-                                    className="rounded border border-hairline p-3 space-y-2"
+                                    className="rounded-ds-sm border border-hairline p-3 space-y-2"
                                   >
                                     <div className="text-ds-label font-medium text-ink-950">{f.what}</div>
                                     <div className="text-ds-label text-ink-600">{f.action}</div>
@@ -227,7 +227,7 @@ export function BrandCommercialReadinessView({
                                         onChange={(e) => onChangeDraft(key, { value: e.target.value })}
                                         placeholder="Enter value…"
                                         data-testid={`brand-commercial-input-${f.field}`}
-                                        className="w-36 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950 tabular-nums"
+                                        className="w-36 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950 tabular-nums"
                                       />
                                       <select
                                         aria-label={`${f.label} basis`}
@@ -238,7 +238,7 @@ export function BrandCommercialReadinessView({
                                           })
                                         }
                                         data-testid={`brand-commercial-basis-${f.field}`}
-                                        className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                                        className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                                       >
                                         {BASIS_OPTIONS.map((o) => (
                                           <option key={o.id} value={o.id}>
@@ -250,7 +250,7 @@ export function BrandCommercialReadinessView({
                                         type="button"
                                         onClick={() => onSubmitField(r, f.field)}
                                         data-testid={`brand-commercial-submit-${f.field}`}
-                                        className="px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                                        className="px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                                       >
                                         Submit for reassessment
                                       </button>

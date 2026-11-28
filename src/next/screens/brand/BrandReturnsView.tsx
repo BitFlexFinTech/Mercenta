@@ -171,7 +171,7 @@ export function BrandReturnsView({
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search PO, SKU, product, or reason…"
           aria-label="Search returns"
-          className="w-full sm:w-80 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-body text-ink-950"
+          className="w-full sm:w-80 px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-body text-ink-950"
         />
         {filterMode !== 'all' && (
           <button
@@ -202,7 +202,7 @@ export function BrandReturnsView({
       >
         {selected && (
           <div className="space-y-4 text-ds-body">
-            <div className="grid grid-cols-2 gap-3 border border-hairline rounded-md p-3 bg-surface/50 text-ds-label">
+            <div className="grid grid-cols-2 gap-3 border border-hairline rounded-ds-sm p-3 bg-surface/50 text-ds-label">
               <div>
                 <span className="text-faint block">Quantity returned</span>
                 <span className="font-mono text-ink-950 font-semibold">{selected.quantity} units</span>
@@ -232,7 +232,7 @@ export function BrandReturnsView({
               <button
                 type="button"
                 onClick={() => onOpenPo(selected.poNumber)}
-                className="px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                className="px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
               >
                 Inspect PO {selected.poNumber}
               </button>
@@ -240,7 +240,7 @@ export function BrandReturnsView({
                 <button
                   type="button"
                   onClick={onOpenDeductions}
-                  className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900"
+                  className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900"
                 >
                   Open Deduction {selected.linkedDeductionId}
                 </button>

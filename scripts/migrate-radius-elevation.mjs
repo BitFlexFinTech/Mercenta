@@ -96,16 +96,44 @@ import { fileURLToPath } from 'url';
    (`scripts/validate-radius-elevation-scale.mjs`). If the two disagreed, the gate
    would pass while the migration missed a site. */
 import { classStrings, literalEnd } from './lib/design-scale-scan.mjs';
+/* §LOVABLE SOURCE TRANSFER — the preserved-design set has ONE author (rule 03).
+ *
+ * DEFECT FIXED AT SOURCE (2026-11-28, rule 07) — the SAME defect the typography
+ * migration carried. The GATE excludes the preserved design surfaces; this script did
+ * NOT. Measured before the fix: the preserved Lovable source carries 17 × `rounded-md`,
+ * 1 × `rounded-xl` and 1 × `shadow-2xl`, so a run would have REWRITTEN the delivered
+ * design the project is required to preserve byte-for-byte. Both now exclude the same
+ * set, so script and gate can no longer disagree about which files are in scope. */
+import { isPreservedDesignSurface } from './lib/preserved-design-surfaces.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 
-/** Unambiguous Tailwind radius → canonical token. Order matters. */
+/**
+ * Unambiguous Tailwind radius → canonical token. Order matters.
+ *
+ * §PHASE 4 (2026-11-28) — REPOINTED, NOT WEAKENED (rule 07). These targets were
+ * calibrated for the OLD §PHASE C4 ramp `{ sm 6 · md 8 · lg 12 }`, where each mapping
+ * moved no pixels. §OPENSHIP BATCH 3 then repointed the ramp to the reference geometry
+ * `{ sm 8 · md 12 · lg 16 }` — and this table was never updated, so `rounded-lg` would
+ * have become a 8px → 12px RESIZE and `rounded-xl` a 12px → 16px resize. That
+ * contradicts this file's own header and the gate's own assertion that the ramp is "the
+ * RENAME-SAFE scale the app migrated onto", and `PHASE_C4_DESIGN_SCALE_SCOPE` records
+ * the intent as "the named step carrying the SAME pixel value, so 542 sites move no
+ * pixels". The targets are therefore back on the pixel they already carry:
+ *
+ *     rounded-xl  (12px) → rounded-ds-md (12px)   ← no pixel change
+ *     rounded-lg   (8px) → rounded-ds-sm  (8px)   ← no pixel change
+ *     rounded-md   (6px) → rounded-ds-sm  (8px)   ← +2px (no 6px step exists; round UP)
+ *     rounded-sm   (2px) → rounded-ds-sm  (8px)
+ *
+ * The CORE app has zero unnamed radius sites, so no already-migrated site moves.
+ */
 const RULES = [
-  { from: /rounded-xl\b/g, to: 'rounded-ds-lg', label: 'rounded-xl  (12px) → rounded-ds-lg (12px)' },
-  { from: /rounded-lg\b/g, to: 'rounded-ds-md', label: 'rounded-lg   (8px) → rounded-ds-md  (8px)' },
-  { from: /rounded-md\b/g, to: 'rounded-ds-sm', label: 'rounded-md   (6px) → rounded-ds-sm  (6px)' },
-  { from: /rounded-sm\b/g, to: 'rounded-ds-sm', label: 'rounded-sm   (2px) → rounded-ds-sm  (6px)' },
+  { from: /rounded-xl\b/g, to: 'rounded-ds-md', label: 'rounded-xl  (12px) → rounded-ds-md (12px)' },
+  { from: /rounded-lg\b/g, to: 'rounded-ds-sm', label: 'rounded-lg   (8px) → rounded-ds-sm  (8px)' },
+  { from: /rounded-md\b/g, to: 'rounded-ds-sm', label: 'rounded-md   (6px) → rounded-ds-sm  (8px)' },
+  { from: /rounded-sm\b/g, to: 'rounded-ds-sm', label: 'rounded-sm   (2px) → rounded-ds-sm  (8px)' },
   /**
    * PER-SIDE radii are the same scale applied to ONE edge, and they need their own
    * rules: a rule written for `rounded-lg` cannot see `rounded-t-lg`. That was a
@@ -113,8 +141,8 @@ const RULES = [
    * survived the first pass and was found by the gate's per-side check, which is
    * exactly the job that check exists to do.
    */
-  { from: /rounded-([trblxyse])-xl\b/g, to: 'rounded-$1-ds-lg', label: 'rounded-<side>-xl  → rounded-<side>-ds-lg' },
-  { from: /rounded-([trblxyse])-lg\b/g, to: 'rounded-$1-ds-md', label: 'rounded-<side>-lg  → rounded-<side>-ds-md' },
+  { from: /rounded-([trblxyse])-xl\b/g, to: 'rounded-$1-ds-md', label: 'rounded-<side>-xl  → rounded-<side>-ds-md' },
+  { from: /rounded-([trblxyse])-lg\b/g, to: 'rounded-$1-ds-sm', label: 'rounded-<side>-lg  → rounded-<side>-ds-sm' },
   { from: /rounded-([trblxyse])-md\b/g, to: 'rounded-$1-ds-sm', label: 'rounded-<side>-md  → rounded-<side>-ds-sm' },
   { from: /rounded-([trblxyse])-sm\b/g, to: 'rounded-$1-ds-sm', label: 'rounded-<side>-sm  → rounded-<side>-ds-sm' },
 ];
@@ -158,7 +186,16 @@ function walk(dir, out = []) {
 
 const ALL_RULES = [...RULES, ...SHADOW_RULES];
 const dryRun = process.argv.includes('--dry-run');
-const FILES = walk(SRC);
+/* The SAME exclusion the gate applies — the preserved Lovable source is delivered design,
+   not product code, and must not be rewritten by a migration pass (rule 03 / rule 07). */
+let skippedPreserved = 0;
+const FILES = walk(SRC).filter((f) => {
+  if (isPreservedDesignSurface(path.relative(ROOT, f))) {
+    skippedPreserved += 1;
+    return false;
+  }
+  return true;
+});
 let filesChanged = 0;
 let totalReplacements = 0;
 const perRule = Object.fromEntries(ALL_RULES.map((r) => [r.label, 0]));
@@ -213,9 +250,9 @@ console.log(`${dryRun ? '[DRY RUN] ' : ''}RADIUS + ELEVATION SCALE MIGRATION`);
 for (const [label, n] of Object.entries(perRule)) {
   console.log(`  ${label.padEnd(46)} ${n}`);
 }
-console.log(`  ${'bare rounded (4px) → rounded-ds-sm (6px)'.padEnd(46)} ${bareCount}`);
+console.log(`  ${'bare rounded (4px) → rounded-ds-sm (8px)'.padEnd(46)} ${bareCount}`);
 console.log(
-  `  files scanned: ${FILES.length} · files changed: ${filesChanged} · replacements: ${totalReplacements}`
+  `  files scanned: ${FILES.length} · preserved skipped: ${skippedPreserved} · files changed: ${filesChanged} · replacements: ${totalReplacements + bareCount}`
 );
 if (dryRun && bareSites.length) {
   console.log('\n  BARE `rounded` SITES (read each one — a prose hit here is a bug):');

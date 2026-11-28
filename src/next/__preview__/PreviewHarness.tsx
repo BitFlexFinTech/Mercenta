@@ -238,7 +238,7 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Back to Workspace
@@ -258,7 +258,7 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
             aria-label="Select screen to preview"
             value={screen}
             onChange={(e) => setScreen(e.target.value as PreviewScreen)}
-            className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+            className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
           >
             <option value="purchase_orders">2a · Brand Purchase Orders View</option>
             <option value="logistics">2b · Brand Logistics View</option>
@@ -273,7 +273,7 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
               aria-label="Select vertical policy"
               value={vertical}
               onChange={(e) => setVertical(e.target.value as AdsVertical)}
-              className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+              className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
             >
               <option value="core">Core Admin</option>
               <option value="bws">BWS Campaign Studio</option>
@@ -281,13 +281,13 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
             </select>
           )}
 
-          <div className="inline-flex rounded border border-hairline bg-surface p-0.5">
+          <div className="inline-flex rounded-ds-sm border border-hairline bg-surface p-0.5">
             {(['populated', 'loading', 'error', 'empty'] as PreviewStateMode[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setStateMode(mode)}
-                className={`px-2.5 py-1 rounded capitalize ${
+                className={`px-2.5 py-1 rounded-ds-sm capitalize ${
                   stateMode === mode
                     ? 'bg-ink-950 text-on-dark font-medium'
                     : 'text-ink-600 hover:text-ink-950'

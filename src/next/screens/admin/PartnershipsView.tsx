@@ -204,7 +204,7 @@ export function PartnershipsView({
                 type="email"
                 value={recipient}
                 onChange={(e) => onRecipientChange(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label"
+                className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label"
               />
             </label>
             <button
@@ -213,7 +213,7 @@ export function PartnershipsView({
                 setConfirmed(false);
                 onGenerateDraft();
               }}
-              className="px-3.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+              className="px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Generate message
             </button>
@@ -224,7 +224,7 @@ export function PartnershipsView({
               <div className="text-ds-label text-secondary">
                 <strong>Subject:</strong> {draft.subject}
               </div>
-              <pre className="whitespace-pre-wrap rounded-md border border-hairline bg-surface p-3 text-ds-label text-ink-900 font-mono">
+              <pre className="whitespace-pre-wrap rounded-ds-sm border border-hairline bg-surface p-3 text-ds-label text-ink-900 font-mono">
                 {draft.text}
               </pre>
               <div className="text-ds-micro font-mono text-faint">
@@ -250,7 +250,7 @@ export function PartnershipsView({
                     setSending(false);
                   }
                 }}
-                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
               >
                 {sending ? 'Sending…' : 'Send now'}
               </button>
@@ -274,7 +274,7 @@ export function PartnershipsView({
               <div className="text-ds-micro uppercase tracking-[0.06em] font-medium text-faint mb-2">
                 Use of funds
               </div>
-              <div className="divide-y divide-hairline-06 border border-hairline rounded-md">
+              <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                 {fundraisingPlan.useOfFunds.map((u) => (
                   <div key={u.label} className="p-3 text-ds-label">
                     <div className="flex justify-between font-medium text-ink-950">
@@ -290,7 +290,7 @@ export function PartnershipsView({
               <div className="text-ds-micro uppercase tracking-[0.06em] font-medium text-faint mb-2">
                 Milestones
               </div>
-              <div className="divide-y divide-hairline-06 border border-hairline rounded-md">
+              <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                 {fundraisingPlan.milestones.map((m) => (
                   <div key={m.label} className="p-3 text-ds-label">
                     <div className="font-medium text-ink-950">{m.label}</div>

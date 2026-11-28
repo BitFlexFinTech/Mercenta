@@ -62,13 +62,13 @@ export function AdminUsertourView({
               onChange={(e) => onTourQueryChange(e.target.value)}
               placeholder="Search tours…"
               aria-label="Search onboarding tours"
-              className="w-52 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+              className="w-52 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
             />
             <select
               value={tourStatus}
               onChange={(e) => onTourStatusChange(e.target.value as TourStatusFilter)}
               aria-label="Filter tours by status"
-              className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+              className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
             >
               <option value="all">Status: all</option>
               <option value="published">Published</option>
@@ -135,7 +135,7 @@ export function AdminUsertourView({
               return (
                 <div
                   key={t.id}
-                  className="border border-hairline rounded-md bg-surface-raised p-4 flex flex-col justify-between gap-3"
+                  className="border border-hairline rounded-ds-sm bg-surface-raised p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
@@ -170,7 +170,7 @@ export function AdminUsertourView({
                           setStepIndex(0);
                           setPreviewTour(t);
                         }}
-                        className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                        className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
                       >
                         Preview
                       </button>
@@ -208,7 +208,7 @@ export function AdminUsertourView({
               <button
                 type="button"
                 onClick={() => setPreviewTour(null)}
-                className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-secondary"
+                className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-secondary"
               >
                 Close
               </button>
@@ -217,7 +217,7 @@ export function AdminUsertourView({
                   <button
                     type="button"
                     onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-800"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-800"
                   >
                     Previous
                   </button>
@@ -231,7 +231,7 @@ export function AdminUsertourView({
                       setPreviewTour(null);
                     }
                   }}
-                  className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   {stepIndex < previewTour.steps.length - 1 ? 'Next step' : 'Done'}
                 </button>
@@ -242,14 +242,14 @@ export function AdminUsertourView({
       >
         {previewTour && step && (
           <div className="space-y-4">
-            <div className="border border-hairline rounded-md p-4 bg-surface/60 space-y-2">
+            <div className="border border-hairline rounded-ds-sm p-4 bg-surface/60 space-y-2">
               <div className="text-ds-micro font-mono text-faint">
                 Position: {step.position}
               </div>
               <h3 className="text-ds-title font-semibold text-ink-950">{step.title}</h3>
               <p className="text-ds-body text-secondary leading-relaxed">{step.description}</p>
             </div>
-            <div className="border border-hairline rounded-md p-3 text-ds-label">
+            <div className="border border-hairline rounded-ds-sm p-3 text-ds-label">
               <div className="text-faint mb-1">Target selector</div>
               <code className="font-mono text-[var(--mr-accent)]">{step.targetSelector}</code>
             </div>

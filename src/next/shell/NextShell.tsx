@@ -791,7 +791,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
           type="button"
           onClick={() => setMobileNavOpen(false)}
           aria-label="Close navigation menu"
-          className="lg:hidden p-1.5 rounded text-faint hover:text-ink-900"
+          className="lg:hidden p-1.5 rounded-ds-sm text-faint hover:text-ink-900"
         >
           <X className="w-4 h-4" />
         </button>
@@ -812,7 +812,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       type="button"
                       onClick={() => selectNavItem(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-ds-body text-left transition-colors focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-ds-sm text-ds-body text-left transition-colors focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
                         isActive
                           ? 'bg-ink-950 text-on-dark font-medium'
                           : 'text-ink-900 hover:bg-tint font-medium'
@@ -829,7 +829,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
       </nav>
 
       <div className="p-3 border-t border-hairline space-y-2 text-ds-label">
-        <div className="px-2 py-1.5 rounded bg-surface border border-hairline">
+        <div className="px-2 py-1.5 rounded-ds-sm bg-surface border border-hairline">
           <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">Session</div>
           <div className="font-medium text-ink-950 truncate">
             {session
@@ -841,7 +841,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
           <button
             type="button"
             onClick={onOpenLegacy}
-            className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
+            className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
           >
             Legacy UI
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -850,7 +850,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
             <button
               type="button"
               onClick={signOut}
-              className="px-2.5 py-1.5 rounded border border-hairline bg-surface-raised text-ds-label text-ink-600 hover:text-ink-950"
+              className="px-2.5 py-1.5 rounded-ds-sm border border-hairline bg-surface-raised text-ds-label text-ink-600 hover:text-ink-950"
             >
               Sign out
             </button>
@@ -891,7 +891,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
                 aria-label="Open navigation menu"
-                className="lg:hidden p-2 -ml-2 rounded border border-hairline text-secondary hover:bg-surface"
+                className="lg:hidden p-2 -ml-2 rounded-ds-sm border border-hairline text-secondary hover:bg-surface"
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -899,7 +899,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
               <div
                 role="tablist"
                 aria-label="Operating model surface"
-                className="inline-flex flex-wrap items-center gap-1 rounded-md border border-hairline bg-surface p-0.5"
+                className="inline-flex flex-wrap items-center gap-1 rounded-ds-sm border border-hairline bg-surface p-0.5"
               >
                 {(
                   ['core_brand', 'core_admin', 'bws', 'talent_commerce'] as OperatingSurfaceId[]
@@ -913,7 +913,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => selectSurface(sId)}
-                      className={`px-2.5 py-1 rounded text-ds-label font-medium transition-colors whitespace-nowrap ${
+                      className={`px-2.5 py-1 rounded-ds-sm text-ds-label font-medium transition-colors whitespace-nowrap ${
                         active
                           ? 'bg-surface-raised text-ink-950 shadow-xs border border-hairline'
                           : 'text-ink-600 hover:text-ink-950'
@@ -956,7 +956,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       if (surface === 'core_brand') setSurface('core_admin');
                     }
                   }}
-                  className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 >
                   {!session && <option value="none">Select session…</option>}
                   <optgroup label="Partner Brand Accounts">
@@ -980,7 +980,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                     aria-label="Acting staff member"
                     value={actingStaffId}
                     onChange={(e) => setActingStaffId(e.target.value)}
-                    className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                    className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                   >
                     {staff.map((st) => (
                       <option key={st.id} value={st.id}>
@@ -1000,7 +1000,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
               <button
                 type="button"
                 onClick={onOpenPreview}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
               >
                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                 Preview Harness
@@ -1024,7 +1024,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   aria-label="Filter portfolio by vertical"
                   value={verticalFilter}
                   onChange={(e) => setVerticalFilter(e.target.value as VerticalFilterValue)}
-                  className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 >
                   <option value="all">All verticals</option>
                   <option value="core">Core</option>
@@ -1039,7 +1039,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   aria-label="Filter portfolio by nation"
                   value={nationFilter}
                   onChange={(e) => setNationFilter(e.target.value)}
-                  className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 >
                   <option value="all">All nations</option>
                   {nations.map((n) => (
@@ -1056,7 +1056,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   aria-label="Filter portfolio by fulfillment track"
                   value={trackFilter}
                   onChange={(e) => setTrackFilter(e.target.value)}
-                  className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 >
                   <option value="all">All tracks</option>
                   <option value="financed">Financed</option>
@@ -1071,7 +1071,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   aria-label="Filter portfolio by contract status"
                   value={contractFilter}
                   onChange={(e) => setContractFilter(e.target.value)}
-                  className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                  className="px-2 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
                 >
                   <option value="all">All statuses</option>
                   {contractStatuses.map((s) => (
@@ -1091,7 +1091,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
             {verticalFilter !== 'all' && (
               <div
                 role="status"
-                className="flex items-start gap-2 rounded border border-state-warning/20 bg-state-warning/10 px-3 py-2 text-ds-label text-state-warning"
+                className="flex items-start gap-2 rounded-ds-sm border border-state-warning/20 bg-state-warning/10 px-3 py-2 text-ds-label text-state-warning"
               >
                 <AlertCircle className="w-4 h-4 text-state-warning shrink-0 mt-0.5" aria-hidden="true" />
                 <span>

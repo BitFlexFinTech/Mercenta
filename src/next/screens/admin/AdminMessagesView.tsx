@@ -107,12 +107,12 @@ export function AdminMessagesView({
               onChange={(e) => onThreadQueryChange(e.target.value)}
               placeholder="Search threads…"
               aria-label="Search message threads"
-              className="w-52 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+              className="w-52 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
             />
             <button
               type="button"
               onClick={onToggleNeedsHuman}
-              className={`px-3 py-1.5 rounded border text-ds-label font-medium ${
+              className={`px-3 py-1.5 rounded-ds-sm border text-ds-label font-medium ${
                 needsHumanOnly
                   ? 'border-state-danger/20 bg-state-danger/10 text-state-danger'
                   : 'border-hairline-strong bg-surface-raised text-ink-800 hover:bg-surface'
@@ -262,7 +262,7 @@ export function AdminMessagesView({
                         className={`flex ${outbound ? 'justify-end' : 'justify-start'}`}
                       >
                         <div
-                          className={`max-w-[80%] rounded-md border px-3.5 py-2.5 text-ds-body leading-relaxed ${
+                          className={`max-w-[80%] rounded-ds-sm border px-3.5 py-2.5 text-ds-body leading-relaxed ${
                             outbound
                               ? 'border-hairline-strong bg-surface text-ink-950'
                               : 'border-hairline bg-surface-raised text-ink-900'
@@ -295,7 +295,7 @@ export function AdminMessagesView({
                         value={draftSubject}
                         onChange={(e) => setDraftSubject(e.target.value)}
                         placeholder="Re: your wholesale enquiry"
-                        className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                        className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                       />
                     </label>
                     <textarea
@@ -303,7 +303,7 @@ export function AdminMessagesView({
                       onChange={(e) => setDraftBody(e.target.value)}
                       rows={3}
                       placeholder="Write a reply…"
-                      className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                      className="w-full px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       {sendNote && <span className="text-ds-label text-ink-600">{sendNote}</span>}
@@ -321,7 +321,7 @@ export function AdminMessagesView({
                             setSending(false);
                           }
                         }}
-                        className="ml-auto px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                        className="ml-auto px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                       >
                         {emailSandbox ? 'Send (Sandbox)' : 'Send'}
                       </button>

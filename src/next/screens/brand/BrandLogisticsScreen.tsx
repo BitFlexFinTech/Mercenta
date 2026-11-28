@@ -293,7 +293,7 @@ export function BrandLogisticsScreen() {
             {matched.map((p) => (
               <li
                 key={p.id}
-                className="flex items-center gap-3 rounded border border-hairline bg-surface p-2"
+                className="flex items-center gap-3 rounded-ds-sm border border-hairline bg-surface p-2"
               >
                 <ProductThumb product={p} size={36} />
                 <div className="min-w-0 flex-1">

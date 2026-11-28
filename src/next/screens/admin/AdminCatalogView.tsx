@@ -271,7 +271,7 @@ export function AdminCatalogView({
                   type="button"
                   onClick={() => onCategoryFilterChange(cat.id)}
                   data-testid={`catalog-cat-${cat.id}`}
-                  className={`px-2.5 py-1 rounded text-ds-label font-medium transition-colors border ${
+                  className={`px-2.5 py-1 rounded-ds-sm text-ds-label font-medium transition-colors border ${
                     categoryFilter === cat.id
                       ? 'bg-ink-950 text-on-dark border-ink-950'
                       : 'bg-surface-raised text-ink-600 border-hairline hover:border-hairline-strong hover:text-ink-950'
@@ -287,7 +287,7 @@ export function AdminCatalogView({
               onChange={(e) => onSearchQueryChange(e.target.value)}
               placeholder="Search SKU, product, brand…"
               aria-label="Search catalog products"
-              className="w-64 rounded border border-hairline-strong bg-surface-raised px-3 py-1.5 text-ds-body text-ink-900 placeholder:text-quiet focus:border-ink-900 focus:outline-none"
+              className="w-64 rounded-ds-sm border border-hairline-strong bg-surface-raised px-3 py-1.5 text-ds-body text-ink-900 placeholder:text-quiet focus:border-ink-900 focus:outline-none"
             />
           </div>
 
@@ -416,7 +416,7 @@ export function AdminCatalogView({
                         checked={avDraft}
                         disabled={!canMutate}
                         onChange={(e) => setAvDraft(e.target.checked)}
-                        className="rounded border-hairline-strong"
+                        className="rounded-ds-sm border-hairline-strong"
                       />
                       Available for new POs
                     </label>
@@ -429,7 +429,7 @@ export function AdminCatalogView({
                         disabled={!canMutate}
                         value={leadDraft}
                         onChange={(e) => setLeadDraft(Number(e.target.value) || 1)}
-                        className="w-16 rounded border border-hairline-strong px-2 py-1 text-center font-mono text-ink-900"
+                        className="w-16 rounded-ds-sm border border-hairline-strong px-2 py-1 text-center font-mono text-ink-900"
                       />
                       <span>days</span>
                     </label>
@@ -440,7 +440,7 @@ export function AdminCatalogView({
                         onSaveAvailability(selectedProduct.sku, avDraft, leadDraft);
                         setActionNotice('Availability updated.');
                       }}
-                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                     >
                       Save availability
                     </button>
@@ -488,11 +488,11 @@ export function AdminCatalogView({
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
                     {selectedProduct.images.map((url, idx) => (
-                      <div key={`${url}-${idx}`} className="border border-hairline rounded p-2 bg-surface">
+                      <div key={`${url}-${idx}`} className="border border-hairline rounded-ds-sm p-2 bg-surface">
                         <img
                           src={url}
                           alt={`${selectedProduct.name} image ${idx + 1}`}
-                          className="w-full h-36 object-contain rounded bg-surface-raised"
+                          className="w-full h-36 object-contain rounded-ds-sm bg-surface-raised"
                         />
                         <div className="mt-1 text-ds-micro font-mono text-faint truncate">
                           Slot {idx + 1}
@@ -514,7 +514,7 @@ export function AdminCatalogView({
                     disabled={!canMutate}
                     value={priceDraft}
                     onChange={(e) => setPriceDraft(Number(e.target.value))}
-                    className="w-full rounded border border-hairline-strong px-3 py-1.5 font-mono text-ink-950"
+                    className="w-full rounded-ds-sm border border-hairline-strong px-3 py-1.5 font-mono text-ink-950"
                   />
                 </label>
                 <dl className="space-y-1 text-ds-body">
@@ -540,7 +540,7 @@ export function AdminCatalogView({
                     onUpdatePrice(selectedProduct.sku, priceDraft);
                     setActionNotice('Ex-Works unit price updated.');
                   }}
-                  className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+                  className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                 >
                   Update price
                 </button>
@@ -550,7 +550,7 @@ export function AdminCatalogView({
             {drawerTab === 'inventory' && (
               <div className="space-y-5 text-ds-body">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="border border-hairline rounded p-3 space-y-1">
+                  <div className="border border-hairline rounded-ds-sm p-3 space-y-1">
                     <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                       Ledger position
                     </div>
@@ -574,7 +574,7 @@ export function AdminCatalogView({
                       <p className="text-faint">No inventory record for this product.</p>
                     )}
                   </div>
-                  <div className="border border-hairline rounded p-3 space-y-1">
+                  <div className="border border-hairline rounded-ds-sm p-3 space-y-1">
                     <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                       Channel identifier
                     </div>
@@ -604,14 +604,14 @@ export function AdminCatalogView({
                       disabled={!canMutate}
                       onChange={(e) => setOverrideAsin(e.target.value)}
                       placeholder="10-char ASIN"
-                      className="w-36 rounded border border-hairline-strong px-2.5 py-1.5 text-ds-label font-mono"
+                      className="w-36 rounded-ds-sm border border-hairline-strong px-2.5 py-1.5 text-ds-label font-mono"
                     />
                     <input
                       value={overrideReason}
                       disabled={!canMutate}
                       onChange={(e) => setOverrideReason(e.target.value)}
                       placeholder="Reason (required)"
-                      className="flex-1 min-w-[10rem] rounded border border-hairline-strong px-2.5 py-1.5 text-ds-label"
+                      className="flex-1 min-w-[10rem] rounded-ds-sm border border-hairline-strong px-2.5 py-1.5 text-ds-label"
                     />
                     <button
                       type="button"
@@ -625,7 +625,7 @@ export function AdminCatalogView({
                         );
                         setActionNotice(msg);
                       }}
-                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                     >
                       Record identifier
                     </button>
@@ -654,7 +654,7 @@ export function AdminCatalogView({
                         setPushBusy(false);
                       }
                     }}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
                   >
                     {pushBusy ? 'Submitting…' : 'Report stock to channel'}
                   </button>

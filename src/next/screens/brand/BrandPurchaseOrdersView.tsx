@@ -382,7 +382,7 @@ export function BrandPurchaseOrdersView({
               type="button"
               data-state={`brand-po-preview-${po.id}`}
               onClick={() => setPreviewPoId(po.id)}
-              className="px-2.5 py-1 rounded border border-hairline bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface whitespace-nowrap"
+              className="px-2.5 py-1 rounded-ds-sm border border-hairline bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface whitespace-nowrap"
             >
               Preview
             </button>
@@ -391,7 +391,7 @@ export function BrandPurchaseOrdersView({
                 type="button"
                 data-testid={`po-open-documents-${po.poNumber}`}
                 onClick={() => onOpenLogistics(po.poNumber)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface whitespace-nowrap"
               >
                 <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                 Docs
@@ -404,7 +404,7 @@ export function BrandPurchaseOrdersView({
                   ackingPoId === po.id ? void handleAckSubmit(po) : beginAck(po)
                 }
                 disabled={busyPoId === po.id}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] whitespace-nowrap disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] whitespace-nowrap disabled:opacity-50"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                 {ackingPoId === po.id ? 'Submit ack' : 'Acknowledge'}
@@ -418,7 +418,7 @@ export function BrandPurchaseOrdersView({
                   ackingPoId === po.id ? void handleAckSubmit(po) : beginAck(po)
                 }
                 disabled={busyPoId === po.id}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface whitespace-nowrap"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                 {ackingPoId === po.id ? 'Submit amendment' : 'Amend'}
@@ -431,7 +431,7 @@ export function BrandPurchaseOrdersView({
                 onClick={() =>
                   correctionPoId === po.id ? setCorrectionPoId(null) : beginCorrection(po)
                 }
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline bg-surface-raised text-ds-label font-medium text-secondary hover:bg-surface whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline bg-surface-raised text-ds-label font-medium text-secondary hover:bg-surface whitespace-nowrap"
               >
                 <Truck className="w-3.5 h-3.5" aria-hidden="true" />
                 Packing differs
@@ -446,7 +446,7 @@ export function BrandPurchaseOrdersView({
                 );
               }}
               aria-label={`Message Mercenta about ${po.poNumber}`}
-              className="p-1.5 rounded border border-hairline bg-surface-raised text-ink-600 hover:text-ink-950"
+              className="p-1.5 rounded-ds-sm border border-hairline bg-surface-raised text-ink-600 hover:text-ink-950"
             >
               <MessageSquare className="w-3.5 h-3.5" />
             </button>
@@ -459,7 +459,7 @@ export function BrandPurchaseOrdersView({
                 );
               }}
               aria-label={`Log call about ${po.poNumber}`}
-              className="p-1.5 rounded border border-hairline bg-surface-raised text-ink-600 hover:text-ink-950"
+              className="p-1.5 rounded-ds-sm border border-hairline bg-surface-raised text-ink-600 hover:text-ink-950"
             >
               <Phone className="w-3.5 h-3.5" />
             </button>
@@ -525,7 +525,7 @@ export function BrandPurchaseOrdersView({
                 ])
               )
             }
-            className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface whitespace-nowrap"
+            className="px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface whitespace-nowrap"
           >
             Export CSV
           </button>
@@ -545,14 +545,14 @@ export function BrandPurchaseOrdersView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search PO number…"
               aria-label="Search purchase orders"
-              className="pl-9 pr-3 py-1.5 text-ds-body border border-hairline-strong rounded-md bg-surface-raised text-ink-950 w-56 focus:outline-2 focus:outline-[var(--mr-accent)]"
+              className="pl-9 pr-3 py-1.5 text-ds-body border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950 w-56 focus:outline-2 focus:outline-[var(--mr-accent)]"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by status"
-            className="px-3 py-1.5 text-ds-body border border-hairline-strong rounded-md bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
+            className="px-3 py-1.5 text-ds-body border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950 focus:outline-2 focus:outline-[var(--mr-accent)]"
           >
             <option value="all">Status: all</option>
             {PO_STATUS_ORDER.map((s) => (
@@ -563,13 +563,13 @@ export function BrandPurchaseOrdersView({
           </select>
         </div>
 
-        <div className="inline-flex rounded-md border border-hairline bg-surface-raised p-0.5 self-start sm:self-auto">
+        <div className="inline-flex rounded-ds-sm border border-hairline bg-surface-raised p-0.5 self-start sm:self-auto">
           {(['compact', 'comfortable'] as const).map((mode) => (
             <button
               key={mode}
               type="button"
               onClick={() => setDensity(mode)}
-              className={`px-3 py-1 text-ds-label font-medium rounded capitalize ${
+              className={`px-3 py-1 text-ds-label font-medium rounded-ds-sm capitalize ${
                 density === mode ? 'bg-ink-950 text-on-dark' : 'text-ink-600 hover:text-ink-950'
               }`}
             >
@@ -582,7 +582,7 @@ export function BrandPurchaseOrdersView({
       {notice && (
         <div
           role="status"
-          className="border border-state-info/20 bg-state-info/10 rounded-md px-4 py-3 text-ds-body text-ink-900"
+          className="border border-state-info/20 bg-state-info/10 rounded-ds-sm px-4 py-3 text-ds-body text-ink-900"
         >
           {notice}
         </div>
@@ -643,14 +643,14 @@ export function BrandPurchaseOrdersView({
                 />
 
                 {contacting?.id === po.id && renderCommPanel && (
-                  <div className="border border-hairline bg-surface-raised rounded-md p-4">
+                  <div className="border border-hairline bg-surface-raised rounded-ds-sm p-4">
                     {renderCommPanel(po)}
                   </div>
                 )}
 
                 {/* Inline Ack / Amend Panel */}
                 {ackingPoId === po.id && (canAct || canAmend) && (
-                  <div className="border border-hairline-strong bg-surface-raised rounded-md p-4 space-y-3">
+                  <div className="border border-hairline-strong bg-surface-raised rounded-ds-sm p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-ds-body font-semibold text-ink-950">
                         {canAmend ? 'Amend line acknowledgements' : 'Line-item acknowledgement'}
@@ -660,14 +660,14 @@ export function BrandPurchaseOrdersView({
                           type="button"
                           onClick={() => void handleAckSubmit(po)}
                           disabled={busyPoId === po.id}
-                          className="px-3.5 py-1.5 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-50"
+                          className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-50"
                         >
                           {canAmend ? 'Submit amendment' : 'Submit acknowledgment'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setAckingPoId(null)}
-                          className="px-3 py-1.5 rounded-md border border-hairline text-ds-label font-medium text-secondary hover:bg-surface"
+                          className="px-3 py-1.5 rounded-ds-sm border border-hairline text-ds-label font-medium text-secondary hover:bg-surface"
                         >
                           Cancel
                         </button>
@@ -684,7 +684,7 @@ export function BrandPurchaseOrdersView({
                     <HoldDutyLine po={po} />
                     <SubmitCompletenessNotice po={po} lineAcks={lineAcks} />
 
-                    <div className="divide-y divide-hairline-06 border border-hairline rounded-md">
+                    <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                       {po.lineItems.map((li) => {
                         const draftLine = lineAcks[li.sku];
                         if (!draftLine) return null;
@@ -706,7 +706,7 @@ export function BrandPurchaseOrdersView({
                                   },
                                 }))
                               }
-                              className="px-2 py-1 border border-hairline-strong rounded bg-surface-raised text-ink-950"
+                              className="px-2 py-1 border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950"
                             >
                               <option value="accepted">Accepted</option>
                               {backOrderAllowed && <option value="backordered">Backordered</option>}
@@ -735,7 +735,7 @@ export function BrandPurchaseOrdersView({
                                         },
                                       }))
                                     }
-                                    className="w-16 px-2 py-1 border border-hairline-strong rounded bg-surface-raised text-ink-950 font-mono"
+                                    className="w-16 px-2 py-1 border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950 font-mono"
                                   />
                                   <span className="font-mono">/ {li.quantity}</span>
                                 </label>
@@ -755,7 +755,7 @@ export function BrandPurchaseOrdersView({
                                         },
                                       }))
                                     }
-                                    className="w-20 px-2 py-1 border border-hairline-strong rounded bg-surface-raised text-ink-950 font-mono"
+                                    className="w-20 px-2 py-1 border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950 font-mono"
                                   />
                                 </label>
                               </>
@@ -775,7 +775,7 @@ export function BrandPurchaseOrdersView({
                                       },
                                     }))
                                   }
-                                  className="px-2 py-1 border border-hairline-strong rounded bg-surface-raised text-ink-950"
+                                  className="px-2 py-1 border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950"
                                 />
                               </label>
                             )}
@@ -792,7 +792,7 @@ export function BrandPurchaseOrdersView({
                                     },
                                   }));
                                 }}
-                                className="px-2 py-1 border border-hairline-strong rounded bg-surface-raised text-ink-950"
+                                className="px-2 py-1 border border-hairline-strong rounded-ds-sm bg-surface-raised text-ink-950"
                               >
                                 <option value="">Rejection code…</option>
                                 {PO_REJECTION_CODES.map((c) => (
@@ -812,7 +812,7 @@ export function BrandPurchaseOrdersView({
                 {/* On-behalf rejection draft */}
                 {onBehalfDraft && (
                   <div
-                    className="border border-state-danger/20 bg-state-danger/10 rounded-md p-4 space-y-2"
+                    className="border border-state-danger/20 bg-state-danger/10 rounded-ds-sm p-4 space-y-2"
                     data-testid={`po-onbehalf-draft-${po.poNumber}`}
                   >
                     <div className="text-ds-body font-semibold text-state-danger">
@@ -834,7 +834,7 @@ export function BrandPurchaseOrdersView({
                         const res = await onApproveOnBehalf(po, onBehalfDraft.draftId);
                         setNotice(res.notice);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-state-danger text-on-dark text-ds-label font-medium hover:bg-state-danger"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm bg-state-danger text-on-dark text-ds-label font-medium hover:bg-state-danger"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Approve — reject all lines on my behalf
@@ -854,7 +854,7 @@ export function BrandPurchaseOrdersView({
                 {/* Mercenta channel instruction outcome */}
                 {primaryInst && (
                   <div
-                    className="border border-hairline bg-surface-raised rounded-md p-4 space-y-1.5 text-ds-label"
+                    className="border border-hairline bg-surface-raised rounded-ds-sm p-4 space-y-1.5 text-ds-label"
                     data-testid={`po-mercenta-status-${po.poNumber}`}
                   >
                     <div className="font-semibold text-ink-950">
@@ -903,7 +903,7 @@ export function BrandPurchaseOrdersView({
 
                 {/* Packing correction panel */}
                 {correctionPoId === po.id && (
-                  <div className="border border-hairline-strong bg-surface-raised rounded-md p-4 space-y-3">
+                  <div className="border border-hairline-strong bg-surface-raised rounded-ds-sm p-4 space-y-3">
                     <p className="text-ds-label text-secondary">
                       State actual packed quantities so Mercenta re-files the ASN. You do not file the ASN or select a carrier.
                     </p>
@@ -936,7 +936,7 @@ export function BrandPurchaseOrdersView({
                                       [l.sku]: Number(e.target.value),
                                     }))
                                   }
-                                  className="w-20 px-2 py-1 border border-hairline-strong rounded text-right font-mono"
+                                  className="w-20 px-2 py-1 border border-hairline-strong rounded-ds-sm text-right font-mono"
                                 />
                               </td>
                             </tr>
@@ -949,7 +949,7 @@ export function BrandPurchaseOrdersView({
                       onChange={(e) => setCorrectionNote(e.target.value)}
                       placeholder="Note for Mercenta (optional)"
                       aria-label="Packing correction note"
-                      className="w-full px-3 py-1.5 text-ds-body border border-hairline-strong rounded-md"
+                      className="w-full px-3 py-1.5 text-ds-body border border-hairline-strong rounded-ds-sm"
                     />
                     <RoutingRequestStatus
                       poFreightTerm={po.freightTerm}
@@ -971,14 +971,14 @@ export function BrandPurchaseOrdersView({
                         type="button"
                         onClick={() => void handleCorrectionSubmit(po)}
                         disabled={busyPoId === po.id}
-                        className="px-3.5 py-1.5 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                        className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                       >
                         Send packing correction to Mercenta
                       </button>
                       <button
                         type="button"
                         onClick={() => setCorrectionPoId(null)}
-                        className="px-3 py-1.5 rounded-md border border-hairline text-ds-label font-medium text-secondary"
+                        className="px-3 py-1.5 rounded-ds-sm border border-hairline text-ds-label font-medium text-secondary"
                       >
                         Close
                       </button>
@@ -987,7 +987,7 @@ export function BrandPurchaseOrdersView({
                 )}
 
                 {/* Line items & History table */}
-                <div className="border border-hairline bg-surface-raised rounded-md overflow-hidden">
+                <div className="border border-hairline bg-surface-raised rounded-ds-sm overflow-hidden">
                   <table className="w-full text-ds-label">
                     <thead className="bg-surface border-b border-hairline text-faint">
                       <tr>
@@ -1013,7 +1013,7 @@ export function BrandPurchaseOrdersView({
                 </div>
 
                 {po.lineItems.some((l) => l.ackStatus === 'backordered' && l.backorderRestockDeadline) && (
-                  <div className="border border-state-warning/20 bg-state-warning/10 rounded-md p-3 text-ds-label space-y-1">
+                  <div className="border border-state-warning/20 bg-state-warning/10 rounded-ds-sm p-3 text-ds-label space-y-1">
                     <div className="font-semibold text-state-warning">{BACKORDER_RESTOCK_TARGET.heading}</div>
                     {po.lineItems
                       .filter((l) => l.ackStatus === 'backordered' && l.backorderRestockDeadline)
@@ -1036,7 +1036,7 @@ export function BrandPurchaseOrdersView({
                 )}
 
                 {po.lineItems.some((l) => l.ackHistory && l.ackHistory.length > 0) && (
-                  <div className="border border-hairline bg-surface-raised rounded-md p-3 space-y-2">
+                  <div className="border border-hairline bg-surface-raised rounded-ds-sm p-3 space-y-2">
                     <div className="text-ds-micro font-semibold uppercase tracking-[0.06em] text-faint">
                       Acknowledgment History
                     </div>
@@ -1077,12 +1077,12 @@ export function BrandPurchaseOrdersView({
                 )}
 
                 {isFinancedBrand && (po.status === 'accepted' || po.status === 'ready_to_fulfil') && (
-                  <div className="border border-state-success/20 bg-state-success/10 rounded-md p-3 text-ds-label text-state-success">
+                  <div className="border border-state-success/20 bg-state-success/10 rounded-ds-sm p-3 text-ds-label text-state-success">
                     Accepted — Mercenta handles fulfilment and financing for this purchase order. Payouts follow your financed payment terms.
                   </div>
                 )}
                 {!isFinancedBrand && po.status === 'accepted' && (
-                  <div className="border border-state-info/20 bg-state-info/10 rounded-md p-3 text-ds-label text-state-info">
+                  <div className="border border-state-info/20 bg-state-info/10 rounded-ds-sm p-3 text-ds-label text-state-info">
                     {fulfillmentTrackLabel('direct_fulfillment')} — Mercenta raises the shipment request and files the ASN. Ship on time or submit a packing correction if physical counts differ.
                   </div>
                 )}
@@ -1117,7 +1117,7 @@ export function BrandPurchaseOrdersView({
                       beginAck(previewRecord);
                       setPreviewPoId(null);
                     }}
-                    className="px-3.5 py-1.5 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Acknowledge
                   </button>
@@ -1129,7 +1129,7 @@ export function BrandPurchaseOrdersView({
                     setExpandedPoId(previewRecord.id);
                     setPreviewPoId(null);
                   }}
-                  className="px-3.5 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ink-900 text-ds-label font-medium hover:bg-surface"
+                  className="px-3.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-900 text-ds-label font-medium hover:bg-surface"
                 >
                   Open full record
                 </button>
@@ -1171,7 +1171,7 @@ function ChannelRevisionNotice({ po }: { po: PurchaseOrder }) {
   if (state.revisionNumber === 0) return null;
   const latest = state.latest;
   return (
-    <div className="border border-state-info/20 bg-state-info/10 rounded-md p-3 text-ds-label space-y-1" data-testid={`po-revision-notice-${po.poNumber}`}>
+    <div className="border border-state-info/20 bg-state-info/10 rounded-ds-sm p-3 text-ds-label space-y-1" data-testid={`po-revision-notice-${po.poNumber}`}>
       <p className="font-medium text-state-info">
         The retail channel changed this purchase order — version {state.revisionNumber}.
       </p>
@@ -1201,7 +1201,7 @@ function AckPriceNotice({ po }: { po: PurchaseOrder }) {
   const divergences = ackPriceDivergences(po);
   if (divergences.length === 0) return null;
   return (
-    <div className="border border-state-warning/20 bg-state-warning/10 rounded-md p-3 text-ds-label space-y-1" data-testid={`ack-price-notice-${po.poNumber}`}>
+    <div className="border border-state-warning/20 bg-state-warning/10 rounded-ds-sm p-3 text-ds-label space-y-1" data-testid={`ack-price-notice-${po.poNumber}`}>
       <p className="font-medium text-state-warning">{ACK_PRICE_DISCREPANCY_TITLE}</p>
       <ul className="space-y-0.5 text-state-warning">
         {divergences.map((d) => (
@@ -1219,7 +1219,7 @@ function ChannelHoldNotice({ po }: { po: PurchaseOrder }) {
   const duty = poChannelHoldDuty(po);
   if (!po.channelHold) return null;
   return (
-    <div className="border border-state-warning/20 bg-state-warning/10 rounded-md p-3 text-ds-label space-y-1" data-testid={`po-channel-hold-${po.poNumber}`}>
+    <div className="border border-state-warning/20 bg-state-warning/10 rounded-ds-sm p-3 text-ds-label space-y-1" data-testid={`po-channel-hold-${po.poNumber}`}>
       <p className="font-medium text-ink-900">
         {duty.held ? 'Retail channel hold: this order is on hold' : 'Retail channel hold lifted'}
       </p>
@@ -1233,7 +1233,7 @@ function ImplicitRejectionNotice({ po }: { po: PurchaseOrder }) {
   const lines = po.implicitlyRejectedLines ?? [];
   if (lines.length === 0) return null;
   return (
-    <div className="border border-state-warning/20 bg-state-warning/10 rounded-md p-3 text-ds-label space-y-1" data-testid={`po-implicit-rejections-${po.poNumber}`}>
+    <div className="border border-state-warning/20 bg-state-warning/10 rounded-ds-sm p-3 text-ds-label space-y-1" data-testid={`po-implicit-rejections-${po.poNumber}`}>
       <p className="font-medium text-state-warning">
         The acknowledgement omitted {lines.length} of {po.lineItems.length} lines
       </p>
@@ -1264,7 +1264,7 @@ function OnBehalfAuthorisationBlock({
   if (authority.closingWindow || authority.pastLimit) return null;
 
   return (
-    <div className="border border-hairline bg-surface-raised rounded-md p-3 text-ds-label space-y-2" data-testid={`po-on-behalf-authorisation-${po.poNumber}`}>
+    <div className="border border-hairline bg-surface-raised rounded-ds-sm p-3 text-ds-label space-y-2" data-testid={`po-on-behalf-authorisation-${po.poNumber}`}>
       <p className="font-medium text-ink-900">
         Mercenta deciding this order for you: {authority.stateLabel}
       </p>
@@ -1277,7 +1277,7 @@ function OnBehalfAuthorisationBlock({
             onChange={(e) => setNote(e.target.value)}
             placeholder="Say what Mercenta may do (your own words)"
             aria-label="On-behalf instruction"
-            className="min-w-[220px] flex-1 px-2.5 py-1.5 border border-hairline-strong rounded text-ds-label"
+            className="min-w-[220px] flex-1 px-2.5 py-1.5 border border-hairline-strong rounded-ds-sm text-ds-label"
           />
           <button
             type="button"
@@ -1287,7 +1287,7 @@ function OnBehalfAuthorisationBlock({
               setFeedback(await onAuthorise(note));
               setBusy(false);
             }}
-            className="px-3 py-1.5 rounded bg-ink-950 text-on-dark font-medium disabled:opacity-40"
+            className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark font-medium disabled:opacity-40"
           >
             Authorise Mercenta
           </button>
@@ -1301,7 +1301,7 @@ function OnBehalfAuthorisationBlock({
             setFeedback(await onWithdraw());
             setBusy(false);
           }}
-          className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-800 font-medium"
+          className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-800 font-medium"
         >
           Withdraw authorisation
         </button>
@@ -1353,7 +1353,7 @@ function BrandPoPreviewBody({ po }: { po: PurchaseOrder }) {
       <AckPriceNotice po={po} />
       <ChannelHoldNotice po={po} />
       <ImplicitRejectionNotice po={po} />
-      <dl className="grid grid-cols-2 gap-3 text-ds-label border border-hairline rounded-md p-3">
+      <dl className="grid grid-cols-2 gap-3 text-ds-label border border-hairline rounded-ds-sm p-3">
         <div>
           <dt className="text-faint">Order date</dt>
           <dd className="font-mono text-ink-950 mt-0.5">{orderDateLabel(po.orderDate)}</dd>
@@ -1374,11 +1374,11 @@ function BrandPoPreviewBody({ po }: { po: PurchaseOrder }) {
         </div>
       </dl>
       {po.rejectionReason && (
-        <div className="border border-state-danger/20 bg-state-danger/10 rounded-md p-3 text-ds-label text-state-danger">
+        <div className="border border-state-danger/20 bg-state-danger/10 rounded-ds-sm p-3 text-ds-label text-state-danger">
           <strong>Rejection reason:</strong> {po.rejectionReason}
         </div>
       )}
-      <div className="border border-hairline rounded-md overflow-hidden">
+      <div className="border border-hairline rounded-ds-sm overflow-hidden">
         <table className="w-full text-ds-label">
           <thead className="bg-surface border-b border-hairline text-faint">
             <tr>

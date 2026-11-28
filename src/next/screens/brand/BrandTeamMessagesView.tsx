@@ -109,7 +109,7 @@ export function BrandTeamMessagesView({
                     activeList.map((m) => (
                       <div
                         key={m.id}
-                        className={`rounded-md border p-3 text-ds-label ${
+                        className={`rounded-ds-sm border p-3 text-ds-label ${
                           m.direction === 'outbound'
                             ? 'border-hairline bg-surface'
                             : 'border-hairline-strong bg-surface-raised'
@@ -142,13 +142,13 @@ export function BrandTeamMessagesView({
                         ? 'Message Mercenta support…'
                         : 'Add an internal note for your team…'
                     }
-                    className="flex-1 px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
+                    className="flex-1 px-3 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                   />
                   <button
                     type="button"
                     disabled={!draft.trim() || sending}
                     onClick={() => void submitMessage()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                   >
                     <Send className="w-3.5 h-3.5" aria-hidden="true" />
                     Send

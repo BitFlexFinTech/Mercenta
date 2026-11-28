@@ -280,7 +280,7 @@ export function AdminPurchaseOrdersView({
             data-state="admin-po-ingest"
             disabled={!canMutate || ingestBusy}
             onClick={onReadChannel}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-50 whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             {ingestBusy ? 'Reading…' : 'Read channel POs'}
@@ -300,7 +300,7 @@ export function AdminPurchaseOrdersView({
               data-state="admin-po-simulate-change"
               disabled={!canMutate || revisionBusy || ingestResult?.mode !== 'mock'}
               onClick={onSimulateRevision}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 disabled:opacity-40 hover:bg-surface"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 disabled:opacity-40 hover:bg-surface"
             >
               <FlaskConical className="w-3 h-3" aria-hidden="true" />
               Simulate channel change
@@ -310,7 +310,7 @@ export function AdminPurchaseOrdersView({
               data-state="admin-po-simulate-hold"
               disabled={!canMutate || holdBusy || ingestResult?.mode !== 'mock'}
               onClick={() => onSimulateHold('declared')}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 disabled:opacity-40 hover:bg-surface"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 disabled:opacity-40 hover:bg-surface"
             >
               Simulate hold
             </button>
@@ -319,7 +319,7 @@ export function AdminPurchaseOrdersView({
               data-state="admin-po-simulate-hold-lift"
               disabled={!canMutate || holdBusy || ingestResult?.mode !== 'mock'}
               onClick={() => onSimulateHold('cleared')}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 disabled:opacity-40 hover:bg-surface"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 disabled:opacity-40 hover:bg-surface"
             >
               Lift hold
             </button>
@@ -339,7 +339,7 @@ export function AdminPurchaseOrdersView({
           {revisionNotice && <NoticeBanner tone="info" message={revisionNotice} />}
           {holdNotice && <NoticeBanner tone="info" message={holdNotice} />}
           {ingestResult && (
-            <div className="border border-hairline rounded-md p-3 space-y-2" data-testid="channel-po-outcomes">
+            <div className="border border-hairline rounded-ds-sm p-3 space-y-2" data-testid="channel-po-outcomes">
               <div className="font-mono text-ink-800">
                 Read {ingestResult.polled} · Filed {ingestResult.ingested} · Already held {ingestResult.alreadyPresent} · Refused {ingestResult.refused}
               </div>
@@ -373,14 +373,14 @@ export function AdminPurchaseOrdersView({
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search PO or brand…"
                 aria-label="Search purchase orders"
-                className="pl-8 pr-3 py-1.5 rounded border border-hairline-strong text-ds-label text-ink-950 bg-surface-raised focus:outline-none focus:border-ink-900"
+                className="pl-8 pr-3 py-1.5 rounded-ds-sm border border-hairline-strong text-ds-label text-ink-950 bg-surface-raised focus:outline-none focus:border-ink-900"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value)}
               aria-label="Filter by status"
-              className="px-2.5 py-1.5 rounded border border-hairline-strong text-ds-label text-ink-950 bg-surface-raised"
+              className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong text-ds-label text-ink-950 bg-surface-raised"
             >
               <option value="all">All statuses</option>
               {statusOrder.map((s) => (
@@ -393,7 +393,7 @@ export function AdminPurchaseOrdersView({
               type="button"
               onClick={onToggleSimOnly}
               data-testid="po-sim-filter"
-              className={`px-2.5 py-1.5 rounded border text-ds-label font-medium ${
+              className={`px-2.5 py-1.5 rounded-ds-sm border text-ds-label font-medium ${
                 simOnly ? 'border-ink-950 bg-ink-950 text-on-dark' : 'border-hairline-strong bg-surface-raised text-secondary'
               }`}
             >
@@ -422,7 +422,7 @@ export function AdminPurchaseOrdersView({
       >
         {selectedDetail && (
           <div className="space-y-5 text-ds-body">
-            <dl className="grid grid-cols-2 gap-3 border border-hairline rounded-md p-3">
+            <dl className="grid grid-cols-2 gap-3 border border-hairline rounded-ds-sm p-3">
               <div>
                 <dt className="text-ds-micro uppercase text-faint">Order date</dt>
                 <dd className="font-mono text-ink-950">{orderDateLabel(selectedDetail.po.orderDate)}</dd>
@@ -447,7 +447,7 @@ export function AdminPurchaseOrdersView({
               <div className="text-ds-micro font-medium uppercase tracking-[0.06em] text-faint mb-2">
                 Line items ({selectedDetail.po.lineItems.length})
               </div>
-              <div className="border border-hairline rounded-md divide-y divide-hairline-06">
+              <div className="border border-hairline rounded-ds-sm divide-y divide-hairline-06">
                 {selectedDetail.po.lineItems.map((li) => (
                   <div key={li.sku} className="p-2.5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -467,7 +467,7 @@ export function AdminPurchaseOrdersView({
                           onChange={(e) =>
                             onAckStatusChange(li.sku, e.target.value as 'accepted' | 'rejected' | 'backordered')
                           }
-                          className="border border-hairline-strong rounded px-2 py-1 text-ds-label bg-surface-raised"
+                          className="border border-hairline-strong rounded-ds-sm px-2 py-1 text-ds-label bg-surface-raised"
                         >
                           <option value="accepted">Accept</option>
                           <option value="backordered">Backorder</option>
@@ -477,20 +477,20 @@ export function AdminPurchaseOrdersView({
                           type="number"
                           value={ackQtys[li.sku] ?? li.quantity}
                           onChange={(e) => onAckQtyChange(li.sku, Number(e.target.value))}
-                          className="border border-hairline-strong rounded px-2 py-1 text-ds-label font-mono bg-surface-raised"
+                          className="border border-hairline-strong rounded-ds-sm px-2 py-1 text-ds-label font-mono bg-surface-raised"
                         />
                         <input
                           type="number"
                           step="0.01"
                           value={ackPrices[li.sku] ?? li.unitPrice}
                           onChange={(e) => onAckPriceChange(li.sku, Number(e.target.value))}
-                          className="border border-hairline-strong rounded px-2 py-1 text-ds-label font-mono bg-surface-raised"
+                          className="border border-hairline-strong rounded-ds-sm px-2 py-1 text-ds-label font-mono bg-surface-raised"
                         />
                         {ackStatuses[li.sku] === 'rejected' && (
                           <select
                             value={ackRejectionCodes[li.sku] ?? ''}
                             onChange={(e) => onAckRejectionCodeChange(li.sku, e.target.value)}
-                            className="col-span-3 border border-hairline-strong rounded px-2 py-1 text-ds-label bg-surface-raised"
+                            className="col-span-3 border border-hairline-strong rounded-ds-sm px-2 py-1 text-ds-label bg-surface-raised"
                           >
                             <option value="">Select rejection code…</option>
                             {Object.entries(PO_REJECTION_CODES).map(([code, label]) => (
@@ -513,26 +513,26 @@ export function AdminPurchaseOrdersView({
                 <button
                   type="button"
                   onClick={onBeginBehalfAck}
-                  className="px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+                  className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
                 >
                   Acknowledge on behalf of {selectedDetail.brandName}
                 </button>
               )}
 
             {onBehalfAckOpen && (
-              <div className="border border-hairline rounded-md p-3 space-y-2 bg-surface">
+              <div className="border border-hairline rounded-ds-sm p-3 space-y-2 bg-surface">
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={onSubmitBehalfAck}
-                    className="px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Submit on-behalf acknowledgement
                   </button>
                   <button
                     type="button"
                     onClick={onCancelBehalfAck}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label"
+                    className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label"
                   >
                     Cancel
                   </button>
@@ -542,13 +542,13 @@ export function AdminPurchaseOrdersView({
             )}
 
             {selectedDetail.onBehalfRejectDraft?.available && (
-              <div className="border border-state-danger/20 bg-state-danger/10 rounded-md p-3 space-y-2">
+              <div className="border border-state-danger/20 bg-state-danger/10 rounded-ds-sm p-3 space-y-2">
                 <div className="font-semibold text-state-danger">On-behalf rejection draft</div>
                 <p className="text-ds-label text-secondary">{selectedDetail.onBehalfRejectDraft.ruleText}</p>
                 <button
                   type="button"
                   onClick={onApproveBehalfRejection}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-state-danger text-on-dark text-ds-label font-medium hover:bg-state-danger"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm bg-state-danger text-on-dark text-ds-label font-medium hover:bg-state-danger"
                 >
                   <Gavel className="w-3.5 h-3.5" aria-hidden="true" />
                   Approve rejection override
@@ -558,7 +558,7 @@ export function AdminPurchaseOrdersView({
             {behalfRejectNotice && <NoticeBanner tone="info" message={behalfRejectNotice} />}
 
             {selectedDetail.instruction && (
-              <div className="border border-hairline rounded-md p-3 space-y-2">
+              <div className="border border-hairline rounded-ds-sm p-3 space-y-2">
                 <div className="text-ds-micro uppercase text-faint">Proxy channel instruction</div>
                 <div className="text-ds-label">
                   State: <strong className="font-mono">{selectedDetail.instruction.state.replace(/_/g, ' ')}</strong>
@@ -571,7 +571,7 @@ export function AdminPurchaseOrdersView({
                   <button
                     type="button"
                     onClick={onRetryInstruction}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium"
                   >
                     <Truck className="w-3.5 h-3.5" aria-hidden="true" />
                     Retry channel action
@@ -585,7 +585,7 @@ export function AdminPurchaseOrdersView({
               <button
                 type="button"
                 onClick={onBeginBehalfAsn}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 <Truck className="w-3.5 h-3.5" aria-hidden="true" />
                 File / correct ASN on behalf of {selectedDetail.brandName}
@@ -593,13 +593,13 @@ export function AdminPurchaseOrdersView({
             )}
 
             {onBehalfAsnOpen && (
-              <div className="border border-hairline rounded-md p-3 space-y-2.5 bg-surface">
+              <div className="border border-hairline rounded-ds-sm p-3 space-y-2.5 bg-surface">
                 <div className="text-ds-label font-medium text-ink-950">On-behalf ASN filing</div>
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     value={asnCarrier}
                     onChange={(e) => onAsnCarrierChange(e.target.value)}
-                    className="border border-hairline-strong rounded px-2 py-1.5 text-ds-label bg-surface-raised"
+                    className="border border-hairline-strong rounded-ds-sm px-2 py-1.5 text-ds-label bg-surface-raised"
                   >
                     {selectedDetail.carrierOptions.map((o) => (
                       <option key={o.value} value={o.value}>
@@ -611,26 +611,26 @@ export function AdminPurchaseOrdersView({
                     type="date"
                     value={asnShipDate}
                     onChange={(e) => onAsnShipDateChange(e.target.value)}
-                    className="border border-hairline-strong rounded px-2 py-1.5 text-ds-label bg-surface-raised"
+                    className="border border-hairline-strong rounded-ds-sm px-2 py-1.5 text-ds-label bg-surface-raised"
                   />
                   <input
                     type="text"
                     value={asnLot}
                     onChange={(e) => onAsnLotChange(e.target.value)}
                     placeholder="Lot number (Grocery / H&PC)"
-                    className="border border-hairline-strong rounded px-2 py-1.5 text-ds-label bg-surface-raised"
+                    className="border border-hairline-strong rounded-ds-sm px-2 py-1.5 text-ds-label bg-surface-raised"
                   />
                   <input
                     type="date"
                     value={asnExpiry}
                     onChange={(e) => onAsnExpiryChange(e.target.value)}
-                    className="border border-hairline-strong rounded px-2 py-1.5 text-ds-label bg-surface-raised"
+                    className="border border-hairline-strong rounded-ds-sm px-2 py-1.5 text-ds-label bg-surface-raised"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={onSubmitBehalfAsn}
-                  className="px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   Submit On-Behalf ASN
                 </button>
@@ -656,7 +656,7 @@ export function AdminPurchaseOrdersView({
                 <div className="text-ds-micro uppercase tracking-[0.06em] text-faint mb-1.5">
                   Deductions ({selectedDetail.deductions.length})
                 </div>
-                <ul className="divide-y divide-hairline-06 border border-hairline rounded-md">
+                <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                   {selectedDetail.deductions.map((d) => (
                     <li key={d.id} className="px-3 py-2 flex items-center justify-between text-ds-label">
                       <span>{d.type.replace(/_/g, ' ')}</span>

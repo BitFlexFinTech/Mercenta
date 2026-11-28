@@ -141,7 +141,7 @@ export function BrandDocumentsView({
                   <button
                     type="button"
                     onClick={() => onDownloadAgreement(c)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface shrink-0"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     Download
@@ -160,7 +160,7 @@ export function BrandDocumentsView({
                   <button
                     type="button"
                     onClick={onDownloadRemittance}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface shrink-0"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     Download
@@ -181,7 +181,7 @@ export function BrandDocumentsView({
               <select
                 value={field}
                 onChange={(e) => setField(e.target.value as AccountChangeField)}
-                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
               >
                 {ACCOUNT_CHANGE_FIELDS.map((f) => (
                   <option key={f} value={f}>
@@ -195,7 +195,7 @@ export function BrandDocumentsView({
               <input
                 value={requestedValue}
                 onChange={(e) => setRequestedValue(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
               />
             </label>
             <label className="block space-y-1">
@@ -204,14 +204,14 @@ export function BrandDocumentsView({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Reason for Mercenta verification team…"
-                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ink-950"
+                className="w-full px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
               />
             </label>
             <button
               type="button"
               disabled={!requestedValue.trim() || !reason.trim()}
               onClick={submitForm}
-              className="px-4 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+              className="px-4 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
             >
               Submit Change Request
             </button>

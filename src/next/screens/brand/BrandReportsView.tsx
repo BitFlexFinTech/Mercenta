@@ -129,13 +129,13 @@ export function BrandReportsView({
         description={`Operational confirmation rates, ledger on-hand inventory, and dispatch volume for ${brandName || 'your brand'}.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded border border-hairline p-0.5 bg-surface-raised text-ds-label">
+            <div className="inline-flex rounded-ds-sm border border-hairline p-0.5 bg-surface-raised text-ds-label">
               {([30, 60, 90] as const).map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => onChangePeriod(p)}
-                  className={`px-2.5 py-1 rounded ${
+                  className={`px-2.5 py-1 rounded-ds-sm ${
                     period === p ? 'bg-ink-950 text-on-dark font-medium' : 'text-ink-600'
                   }`}
                 >
@@ -147,7 +147,7 @@ export function BrandReportsView({
               type="button"
               disabled={!hasPos}
               onClick={onExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Export CSV
@@ -163,7 +163,7 @@ export function BrandReportsView({
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             {metrics.map((m) => (
-              <div key={m.id} className="border border-hairline bg-surface-raised rounded-md p-4">
+              <div key={m.id} className="border border-hairline bg-surface-raised rounded-ds-sm p-4">
                 <div className="text-ds-micro font-medium uppercase tracking-[0.06em] text-faint">
                   {m.label}
                 </div>

@@ -191,7 +191,7 @@ export function AdminOverviewView({
             <button
               type="button"
               onClick={() => onNavigate('purchase_orders_admin')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 whitespace-nowrap"
             >
               Review purchase orders
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -250,7 +250,7 @@ export function AdminOverviewView({
                   key={s.id}
                   type="button"
                   onClick={() => onNavigate?.('purchase_orders_admin')}
-                  className="text-left border border-hairline rounded-md p-3 hover:bg-surface transition-colors"
+                  className="text-left border border-hairline rounded-ds-sm p-3 hover:bg-surface transition-colors"
                 >
                   <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">{s.label}</div>
                   <div className="mt-1 text-ds-page font-semibold font-mono tabular-nums text-ink-950">
@@ -282,19 +282,19 @@ export function AdminOverviewView({
           >
             <ConsoleTable rows={revenueStreams} columns={revenueColumns} rowKey={(r) => r.id} pageSize={10} />
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-hairline pt-4 text-ds-label">
-              <div className="flex items-center justify-between border border-hairline rounded-md px-3 py-2">
+              <div className="flex items-center justify-between border border-hairline rounded-ds-sm px-3 py-2">
                 <span className="text-ink-600">Total recorded revenue</span>
                 <span className="font-mono font-semibold tabular-nums text-ink-950">
                   {formatGbp(totalRevenueGbp)}
                 </span>
               </div>
-              <div className="flex items-center justify-between border border-hairline rounded-md px-3 py-2">
+              <div className="flex items-center justify-between border border-hairline rounded-ds-sm px-3 py-2">
                 <span className="text-ink-600">Monthly cost base ({providerCount} providers)</span>
                 <span className="font-mono font-semibold tabular-nums text-ink-950">
                   {formatGbp(monthlyCostGbp)}
                 </span>
               </div>
-              <div className="flex items-center justify-between border border-hairline rounded-md px-3 py-2">
+              <div className="flex items-center justify-between border border-hairline rounded-ds-sm px-3 py-2">
                 <span className="text-ink-600">Gross profit {provisional ? '(provisional)' : ''}</span>
                 <span className="font-mono font-semibold tabular-nums text-ink-950">
                   {formatGbp(grossProfitGbp)} ({marginPct}%)

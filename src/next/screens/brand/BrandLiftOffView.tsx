@@ -68,7 +68,7 @@ export function BrandLiftOffView({
             <button
               type="button"
               onClick={onOpenCases}
-              className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
+              className="px-3.5 py-2 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               Request Launch via Support
             </button>
@@ -101,7 +101,7 @@ export function BrandLiftOffView({
           <SectionCard title="Lift Off vs Managed UK Distribution">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[comparison.programme, comparison.distribution].map((item) => (
-                <div key={item.label} className="rounded border border-hairline p-4 space-y-1.5">
+                <div key={item.label} className="rounded-ds-sm border border-hairline p-4 space-y-1.5">
                   <div className="text-ds-micro font-mono uppercase tracking-[0.06em] text-[var(--mr-accent)]">
                     {item.label}
                   </div>
