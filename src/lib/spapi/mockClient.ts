@@ -440,9 +440,10 @@ export function createMockSpApiClient(_transport?: FetchLike) {
       rejectionReason?: string;
       /**
        * §P8 — the identifier the channel returns when it ACCEPTS the product
-       * (decision 10). While this client is the mock, the value is the
-       * unmistakable `SIM-ASIN-…` placeholder so the platform never fabricates a
-       * plausible-looking identifier.
+       * (decision 10). §PHASE 4 (2026-11-28): this mock returns NO identifier —
+       * `asin` is `undefined` — because a mocked channel has not really assigned an
+       * ASIN, and the platform must never fabricate a plausible-looking one. The real
+       * client populates this field from the channel's own response.
        */
       asin?: string;
       error?: string;

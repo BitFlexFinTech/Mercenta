@@ -331,10 +331,11 @@ export function declareBrandAsin(
 /**
  * DECISION 10 — MERCENTA populates the identifier from the channel.
  *
- * Called when the channel ACCEPTS the product into the catalogue (the catalog
- * submission lifecycle), so the identifier is recorded from the channel's OWN
- * response — never fabricated. While the provider is mocked that response is the
- * unmistakable `SIM-ASIN-…` placeholder and `simulated` is TRUE.
+ * Called when the channel ACCEPTS the product into the catalogue AND returns its own
+ * identifier (the catalog submission lifecycle), so the identifier is recorded from the
+ * channel's OWN response — never fabricated. §PHASE 4 (2026-11-28): the mock no longer
+ * fabricates a `SIM-ASIN-…` placeholder, so a mocked channel supplies NO identifier and
+ * this function is not reached; when the real channel answers, `simulated` is FALSE.
  *
  * Idempotent: an unchanged re-record writes no duplicate audit fact.
  */

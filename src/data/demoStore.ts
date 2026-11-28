@@ -899,8 +899,10 @@ export function recordCatalogAudit(
  *     by the brand's own declaration or by Mercenta from the channel's
  *     acceptance. See `src/lib/catalog/asin.ts`.
  *
- * The seeded identifiers are ALL the unmistakable `SIM-ASIN-…` placeholder: the
- * demo seed never fabricates a plausible real identifier (decision 10).
+ * §PHASE 4 (2026-11-28) — the seed records NO fabricated identifier: every seeded
+ * identifier is marked `simulated` and carries the "the channel has not answered yet"
+ * sentinel (`—`), never a plausible real ASIN (decision 10 / rule §data-must-be-real-sources).
+ * A `SIM-ASIN-…` placeholder was itself a fabricated value, so it is no longer used.
  * ─────────────────────────────────────────────────────────────────────── */
 
 export const demoInventoryMovements: InventoryMovement[] = [];

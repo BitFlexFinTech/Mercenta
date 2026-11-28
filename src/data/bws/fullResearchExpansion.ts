@@ -7,14 +7,27 @@ import {
   UkDistributionRecord,
 } from '@/types/bws';
 
-function makeDeterministicAsin(brandId: string, index: number): string {
+/**
+ * §PHASE 4 (2026-11-28) — NO FABRICATED IDENTIFIER (rule 07; §data-must-be-real-sources).
+ *
+ * This used to mint a PLAUSIBLE 10-character Amazon identifier by concatenating a "B0"
+ * prefix onto the brand id — the exact defect the §P8 F-block (`validate-p8-inventory` F3)
+ * exists to prevent: the platform inventing a real-looking ASIN for a brand whose real
+ * identifier it does not hold. It now returns a clearly-non-identifier reference: 11+
+ * characters containing dashes, so it FAILS `isAsinShape` and can never be mistaken for a
+ * real ASIN. A real ASIN can only come from the channel.
+ *
+ * Nothing user-visible changes: the BWS surfaces render only the listing COUNT
+ * (`bwsIntelligenceAdapter.asinCount`), never this string.
+ */
+function researchListingRef(brandId: string, index: number): string {
   const cleaned = brandId
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, 6)
     .padEnd(6, 'X');
   const suffix = String((index + 10) % 100).padStart(2, '0');
-  return `B0${cleaned}${suffix}`.slice(0, 10);
+  return `REF-${cleaned}-${suffix}`; // dashed, never a valid ASIN shape
 }
 
 export function buildFullUkDistributionExpansion(
@@ -155,7 +168,7 @@ export function buildFullAmazonUkExpansion(
         id: `amz-exp-${idx + 100}`,
         brandId: brand.id,
         brandName: brand.name,
-        asin: makeDeterministicAsin(brand.id, idx),
+        asin: researchListingRef(brand.id, idx),
         productTitle: sku ? `${sku.name} (${sku.abv} ABV)` : `${brand.name} Flagship UK Pack`,
         imageUrl: sku?.imageUrl || '',
         listingStatus,

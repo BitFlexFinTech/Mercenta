@@ -192,11 +192,12 @@ export async function pollCatalogSubmission(
 
   /**
    * §P8 — DECISION 10, the channel half: once the channel ACCEPTS the product
-   * into the catalogue, MERCENTA populates the product's canonical identifier
-   * from that response. While the provider is mocked the response is the
-   * unmistakable `SIM-ASIN-…` placeholder and the record is marked simulated.
-   * A brand declaration is never overwritten later by a brand; this path is the
-   * channel's own.
+   * into the catalogue AND returns its own identifier, MERCENTA populates the
+   * product's canonical identifier from that response. §PHASE 4 (2026-11-28): the
+   * mock no longer fabricates a `SIM-ASIN-…` placeholder, so while the provider is
+   * mocked `poll.asin` is `undefined` and NOTHING is recorded — the platform waits
+   * for the channel's real answer instead of inventing one. A brand declaration is
+   * never overwritten later by a brand; this path is the channel's own.
    */
   if (updated.status === 'live' && poll.asin) {
     populateAsinFromChannel(

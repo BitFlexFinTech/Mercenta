@@ -442,9 +442,26 @@ console.log('\nF. No invented identifier anywhere');
 const seededIdentifiers = store
   .getAllProductIdentifiers()
   .filter((i) => i.recordedBy === 'seed:demo-baseline');
-check('F1 every identifier the SEED created is the unmistakable placeholder',
+/*
+ * §PHASE 4 (2026-11-28, OWNER DECISION) — REPOINTED INTO AN ABSENCE GUARD (rule 08).
+ *
+ * F1 used to require the seed to MINT a `SIM-ASIN-…` placeholder. The owner has since
+ * decided the platform may fabricate no identifier at all — not even an "unmistakable"
+ * one, because a manufactured string is still a manufactured identifier. The seed now
+ * records the "the channel has not answered yet" sentinel (`—`). The check is KEPT
+ * (deleting it would throw away the only evidence that no fabricated identifier ships)
+ * but asserts the OPPOSITE: every seeded identifier is marked `simulated` and is NEITHER a
+ * plausible real identifier NOR a fabricated `SIM-ASIN-…` placeholder (a manufactured
+ * placeholder is still an invented identifier, so both classes are refused here).
+ */
+check('F1 every identifier the SEED created is simulated and is NOT a fabricated identifier',
   seededIdentifiers.length > 0 &&
-    seededIdentifiers.every((i) => asin.isSimulatedAsin(i.asin) && i.simulated === true),
+    seededIdentifiers.every(
+      (i) =>
+        i.simulated === true &&
+        !asin.isAsinShape(i.asin) &&
+        !asin.isSimulatedAsin(i.asin)
+    ),
   `${seededIdentifiers.length} seeded identifier(s)`);
 check('F2 no seeded identifier has the real 10-character shape',
   seededIdentifiers.every((i) => !asin.isAsinShape(i.asin)),
@@ -471,17 +488,32 @@ const registration = await client.submitCatalogItem({
 check('G0 the seam accepted the submission (mock-first)',
   registration.ok && !!registration.submissionId, registration.error ?? '');
 
-/** The seam's own response, polled until it resolves. */
+/** The seam's own response, polled until it reaches a terminal status. */
+let seamStatus;
 let seamAsin;
-for (let i = 0; i < 4 && !seamAsin; i += 1) {
+for (let i = 0; i < 4; i += 1) {
   const st = await client.getSubmissionStatus(registration.submissionId);
-  if (st.status === 'live') seamAsin = st.asin;
+  seamStatus = st.status;
+  if (st.status === 'live' || st.status === 'rejected') {
+    seamAsin = st.asin;
+    break;
+  }
 }
-check('G1 the seam returns an identifier ONLY when it accepts the product, and it is the placeholder',
-  typeof seamAsin === 'string' &&
-    seamAsin.startsWith(asin.ASIN_SIMULATION_PREFIX) &&
-    !asin.isAsinShape(seamAsin),
-  String(seamAsin));
+/*
+ * §PHASE 4 (2026-11-28, OWNER DECISION) — REPOINTED (rule 08).
+ *
+ * G1 used to assert the seam MINTED a `SIM-ASIN-…` placeholder ASIN. The owner has
+ * since decided no identifier may be fabricated at all, so the seam now returns NO
+ * identifier while the provider is mocked: `asin` is `undefined`. The check is kept (it
+ * is the ONLY evidence that the seam does not invent one) but asserts the OPPOSITE —
+ * the channel accepts the product and hands back no identifier, and certainty the value
+ * is never a prefixed/plausible ASIN string.
+ */
+check('G1 the seam ACCEPTS the product but returns NO fabricated identifier (never a prefixed ASIN)',
+  seamStatus === 'live' &&
+    (seamAsin === undefined || seamAsin === null) &&
+    !asin.isAsinShape(seamAsin ?? ''),
+  `status=${seamStatus} asin=${String(seamAsin)}`);
 
 /* The same submission, driven through the real catalog LIFECYCLE. */
 mock.resetMockAmazonState();
@@ -501,20 +533,29 @@ let last;
 for (let i = 0; i < 3; i += 1) {
   last = await catalog.pollCatalogSubmission(canonicalSubmissionId, actor);
 }
-check('G2 driving the REAL lifecycle to acceptance records the canonical identifier',
-  last?.ok && last.value.status === 'live' && !!store.getProductIdentifier(BRAND, t4),
+/*
+ * §PHASE 4 — REPOINTED (rule 08).
+ *
+ * G2/G3/G4 used to assert the lifecycle RECORDED the channel's invented placeholder.
+ * With fabrication removed there is nothing to record, so they now assert the truthful
+ * behaviour: the submission reaches `live` and NO identifier is written, because the
+ * mocked channel never supplied one.
+ */
+check('G2 driving the REAL lifecycle to acceptance records NO invented identifier',
+  last?.ok === true &&
+    last.value.status === 'live' &&
+    store.getProductIdentifier(BRAND, t4) === undefined,
   last?.ok ? last.value.status : last?.error);
 const identFromChannel = store.getProductIdentifier(BRAND, t4);
-check('G3 the recorded identifier came from the CHANNEL, marked simulated while the provider is mocked',
-  !!identFromChannel &&
-    identFromChannel.source === 'channel_assigned' &&
-    identFromChannel.simulated === true &&
-    asin.isSimulatedAsin(identFromChannel.asin),
-  identFromChannel ? `${identFromChannel.source} simulated=${identFromChannel.simulated}` : 'missing');
-check('G4 the submission and the canonical identifier CANNOT drift (both from the one response)',
+check('G3 no identifier is recorded from the channel while the provider is mocked',
+  identFromChannel === undefined,
+  identFromChannel
+    ? `${identFromChannel.source} simulated=${identFromChannel.simulated}`
+    : 'none recorded (correct)');
+check('G4 the submission and the canonical identifier CANNOT drift — neither exists',
   (() => {
     const sub = store.getCatalogSubmission(canonicalSubmissionId);
-    return !!sub && !!identFromChannel && sub.asin === identFromChannel.asin;
+    return !!sub && sub.asin === undefined && store.getProductIdentifier(BRAND, t4) === undefined;
   })());
 const identifierAuditsBefore = store.demoAuditLog.filter(
   (a) => a.action === 'inventory_identifier_recorded' && a.entityId === `${BRAND}:${t4}`
@@ -524,10 +565,37 @@ const identifierAuditsAfter = store.demoAuditLog.filter(
   (a) => a.action === 'inventory_identifier_recorded' && a.entityId === `${BRAND}:${t4}`
 ).length;
 check('G5 re-polling an accepted submission does NOT re-record or re-audit the identifier',
-  rePoll.ok &&
+  rePoll.ok === true &&
     identifierAuditsAfter === identifierAuditsBefore &&
-    store.getProductIdentifier(BRAND, t4).asin === identFromChannel.asin,
+    (store.getProductIdentifier(BRAND, t4)?.asin ?? undefined) === (identFromChannel?.asin ?? undefined),
   `audit facts ${identifierAuditsBefore} → ${identifierAuditsAfter}`);
+
+/*
+ * §PHASE 4 — REPOINTED (rule 08). The old G6 sat AFTER `process.exit()`, so it could never
+ * run — and a check that cannot fail proves nothing (rule 07 §4). The channel half IS
+ * audited whenever the channel genuinely answers, so the check is now REACHABLE: driving
+ * Mercenta's `populateAsinFromChannel` with the channel's own response records exactly ONE
+ * identifier and exactly ONE `inventory_identifier_recorded` audit fact, and a repeat drive
+ * is idempotent (no duplicate fact).
+ */
+check('G6 the channel path IS audited when the channel genuinely answers (reachable)',
+  (() => {
+    const t = makeProduct();
+    const auditsForT = () =>
+      store.demoAuditLog.filter(
+        (a) => a.action === 'inventory_identifier_recorded' && a.entityId === `${BRAND}:${t}`
+      ).length;
+    const before = auditsForT();
+    const first = lifecycle.populateAsinFromChannel(
+      { brandId: BRAND, sku: t, asin: 'B0CHANNEL9', simulated: true },
+      { staffId: `brand:${BRAND}`, canMutate: true, tenantId: BRAND }
+    );
+    const second = lifecycle.populateAsinFromChannel(
+      { brandId: BRAND, sku: t, asin: 'B0CHANNEL9', simulated: true },
+      { staffId: `brand:${BRAND}`, canMutate: true, tenantId: BRAND }
+    );
+    return first.ok && second.ok && auditsForT() === before + 1;
+  })());
 
 /* ══ H. RBAC + TENANT ISOLATION + AUDIT (in the DOMAIN) ══════════════════ */
 
@@ -678,7 +746,7 @@ if (fail > 0) {
 }
 console.log('PASS — §P8 inventory contract holds');
 process.exit(0);
-check('G6 the channel path is audited',
-  store.demoAuditLog.some(
-    (a) => a.action === 'inventory_identifier_recorded' && a.entityType === 'product_identifier'
-  ));
+/*
+ * §PHASE 4 — REPOINTED (rule 08): the unreachable G6 block that used to sit here was MOVED
+ * into the G section above (it could never run after `process.exit()`, so it proved nothing).
+ */
