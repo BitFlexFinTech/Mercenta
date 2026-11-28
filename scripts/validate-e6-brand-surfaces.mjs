@@ -4918,6 +4918,11 @@ const BRAND_REDESIGN_SCOPE = new Set([
        absence guard for the raw palette classes + the dead-class guard for the
        console's own tokens). */
     'scripts/validate-next-console-tokens.mjs',
+    /* §PHASE 5 (2026-11-28) — the console Homepage Editor gate, RETIRED into an ABSENCE GUARD.
+       It asserted a surface that `d6d59a8` (the adoption of the owner's exact console) deleted,
+       so it CRASHED on every run; it now proves the surface is GONE and pins what survived.
+       Declared, not exempted — the assertions are inverted and named, never deleted. */
+    'scripts/validate-console-homepage-editor.mjs',
     /* §PHASE 4 (2026-11-28) — the console's adoption gate ("exact code"). EDITED to
        declare six files that were ALREADY frozen-out at `c5b5717` (proved by running the
        gate on that commit in a worktree: 6 of 110 failed there too), with each reason

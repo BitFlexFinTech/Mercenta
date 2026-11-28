@@ -1,44 +1,67 @@
 #!/usr/bin/env node
 /**
- * §PHASE C BATCH C1 GATE — THE CONSOLE HOMEPAGE EDITOR.
+ * §PHASE C BATCH C1 GATE — THE CONSOLE HOMEPAGE EDITOR — §RETIRED 2026-11-28.
  *
- * WHY THIS EXISTS. The console is now the DEFAULT for a signed-in session, so this panel
- * is the ONLY way an operator reaches their own front page without finding the hidden
- * legacy switch. A surface added that way must be pinned, or the next session can quietly
- * unwire it, retype a design label that belongs to an owner, or lose one of the capabilities
- * the legacy editor had — none of which typecheck, the build or a browser test would catch.
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ * §RETIRED — WHY THIS GATE NO LONGER ASSERTS A SURFACE, AND WHAT IT ASSERTS INSTEAD.
+ * ══════════════════════════════════════════════════════════════════════════════════════
  *
- * WHAT IT ASSERTS
- *   H1  the panel exists AND is reachable: the Super Admin body renders it under the
- *       `homepage` tab id, and the screen supplies it
- *   H2  THE LABELS COME FROM THE OWNER. The design list is projected from
- *       `homepageDesign.ts`; no design label is retyped in the panel (a second copy of
- *       approved copy is the defect this project has already paid for)
- *   H3  EVERY LEGACY CAPABILITY IS STILL PRESENT: the design picker, the hero fields, the
- *       visibility + protection point editors, save-draft, publish, revert, and the
- *       wording gate that blocks both save and publish
- *   H4  THE WORDING COVERAGE IS EQUIVALENT to the legacy editor's — the outward field set
- *       is extracted from BOTH files and compared, so a section can never become
- *       publishable with banned positioning on one screen but not the other
- *   H5  THE PREVIEW IS PORTALLED OUT OF THE CONSOLE'S SCOPE. `next.css` overrides
- *       `.mercenta-next .text-strong/-muted/-faint`, which the marketing components use, so
- *       a preview rendered inside the console would show the owner the CONSOLE's colours
- *       rather than the public page's. The portal to `document.body` is the fix, and this
- *       assertion stops it being removed as "unnecessary"
- *   H6  FAIL-CLOSED: save and publish are disabled while any outward field is unsafe
- *   H7  ZERO NETWORK (the project's validation convention)
+ * Commit `330ec0d` ("feat(console): PHASE C C1 — the Homepage Editor reaches the console")
+ * CREATED the console Homepage Editor: `src/next/screens/admin/AdminHomepageEditorScreen.tsx`
+ * and `AdminHomepageEditorView.tsx`, reached from a `homepage` tab in the Super Admin body.
+ * Commit `d6d59a8` ("feat(frontend): adopt the owner's exact console (106 files, byte-identical)")
+ * DELETED both files, because the adopted console is the owner's tree and those two files are
+ * not in it. This gate was left behind, still asserting a surface that no longer exists.
  *
- * A check that reads nothing is a FAILURE, so every source it depends on is asserted
- * non-empty and present.
+ * MEASURED, before this rewrite: the gate did not merely fail its assertions — it CRASHED
+ * (`ENOENT: … AdminHomepageEditorScreen.tsx`). A crash is not a verdict, and a check that
+ * cannot run cannot be trusted in either direction.
+ *
+ * WHY AN ABSENCE GUARD AND NOT A DELETION (rule 08, `removal-coherence`).
+ * ---------------------------------------------------------------------
+ * Rule 08: "A check that asserted the removed thing is REWRITTEN into an ABSENCE GUARD — never
+ * deleted, never weakened." So the assertions below are the OLD ones INVERTED: where the gate
+ * used to require the panel to exist, be tab-reachable, carry `homepagePanel`, and render from
+ * the screen, it now requires each of those to be ABSENT — and it NAMES the removal in the
+ * failure message, so a silent re-introduction is caught as loudly as a silent deletion was.
+ *
+ * THE SURFACE WAS NOT RE-IMPLEMENTED, DELIBERATELY. The owner's standing instruction for the
+ * frontend is "use this exact code": `docs/frontend-v1-manifest.json` pins 106 adopted files
+ * byte-identical, and `validate-frontend-adoption.mjs` fails if one is missing. Rebuilding a
+ * `homepage` tab INTO that console would work against the instruction that produced this state.
+ * Whether the capability is re-implemented inside the console or withdrawn is recorded as the
+ * owner's decision **D1** in `PROJECT_STATUS.md`; until then the honest state is "removed", and
+ * that is what this gate now pins.
+ *
+ * WHAT IT STILL PINS — every one still TRUE, which is why the file is not vacuous:
+ *   H0  NON-VACUITY. Every source this gate reads is present and non-trivial, and the two files
+ *       it expects to be ABSENT really are absent. A check that reads nothing is a FAILURE — and
+ *       the ENOENT crash this file used to produce is exactly what that rule forbids.
+ *   H1  THE SURFACE IS GONE: the two files, the `homepage` tab id, the `homepagePanel` prop and
+ *       the screen's render of the panel are all absent. This is the absence guard proper.
+ *   H2  THE DESIGN CATALOGUE OWNER SURVIVES: `src/config/homepageDesign.ts` still declares the
+ *       designs. The editor was removed; the OWNER of the design catalogue was not — so the
+ *       capability is dormant, not lost, and a future rebuild has one source of truth to read.
+ *   H3  THE LEGACY EDITOR SURVIVES: `src/components/admin/HomepageEditor.tsx` still exists. The
+ *       removal took the console SURFACE, not the product's ability to edit the front page.
+ *   H4  ZERO NETWORK (the project's validation convention).
+ *
+ * Its guards were PROVED ABLE TO FAIL (rule 08 §4) — see the commit message for the mutation.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 const ROOT = '/Users/tadii/Desktop/1. Mercenta';
-const PANEL_SCREEN = `${ROOT}/src/next/screens/admin/AdminHomepageEditorScreen.tsx`;
-const PANEL_VIEW = `${ROOT}/src/next/screens/admin/AdminHomepageEditorView.tsx`;
-const SUPER_VIEW = `${ROOT}/src/next/screens/admin/SuperAdminView.tsx`;
-const SUPER_SCREEN = `${ROOT}/src/next/screens/admin/SuperAdminScreen.tsx`;
-const LEGACY = `${ROOT}/src/components/admin/HomepageEditor.tsx`;
+const REMOVED = [
+  'src/next/screens/admin/AdminHomepageEditorScreen.tsx',
+  'src/next/screens/admin/AdminHomepageEditorView.tsx',
+];
+/* The surface's former host files, and the owners that SURVIVED the removal. */
+const SUPER_VIEW = 'src/next/screens/admin/SuperAdminView.tsx';
+const SUPER_SCREEN = 'src/next/screens/admin/SuperAdminScreen.tsx';
+const DESIGN_OWNER = 'src/config/homepageDesign.ts';
+const LEGACY_EDITOR = 'src/components/admin/HomepageEditor.tsx';
+const NAV_CONFIG = 'src/next/navConfig.ts';
 
 let failures = 0;
 let assertions = 0;
@@ -54,159 +77,79 @@ globalThis.fetch = async (...args) => {
   throw new Error(`NO LIVE NETWORK ALLOWED IN VALIDATION: ${String(args[0])}`);
 };
 
-const read = (path) => readFileSync(path, 'utf8');
-const screen = read(PANEL_SCREEN);
-const view = read(PANEL_VIEW);
-const superView = read(SUPER_VIEW);
-const superScreen = read(SUPER_SCREEN);
-const legacy = read(LEGACY);
-
-console.log('§PHASE C BATCH C1 — CONSOLE HOMEPAGE EDITOR GATE\n');
-
-/* Non-vacuity first: every source this gate depends on must be there and non-trivial. */
-test(
-  'H0 every source this gate reads is present and non-trivial (a check that finds nothing is a FAILURE)',
-  [screen, view, superView, superScreen, legacy].every((s) => s.length > 1500),
-  `panel screen ${screen.length}B · panel view ${view.length}B · super view ${superView.length}B · super screen ${superScreen.length}B · legacy ${legacy.length}B`
-);
-
-/* ── H1 — the panel exists, is wired to the tab, and is supplied by the screen ── */
-test(
-  'H1a the Super Admin tab union declares the `homepage` tab',
-  /export type SuperAdminTabId =[\s\S]*?'homepage'/.test(superView)
-);
-test(
-  'H1b the tab strip offers the Homepage Editor',
-  /\{ id: 'homepage', label: 'Homepage Editor' \}/.test(superView)
-);
-test(
-  'H1c the Super Admin body renders the panel under the `homepage` tab',
-  /\{activeTab === 'homepage' && homepagePanel\}/.test(superView)
-);
-test(
-  'H1d the screen supplies the panel and passes the editor as a node',
-  /homepagePanel=\{activeTab === 'homepage' \? <AdminHomepageEditorScreen \/> : null\}/.test(superScreen)
-);
-test(
-  'H1e the view keeps its single job — the panel arrives as a ReactNode prop',
-  /homepagePanel: ReactNode;/.test(superView) && /homepagePanel,/.test(superView)
-);
-
-/* ── H2 — the design labels come from their owner, never retyped ─────────────── */
-test(
-  'H2a the screen projects the design list from its owner',
-  /HOMEPAGE_DESIGN_ORDER\.map/.test(screen) && /HOMEPAGE_DESIGNS\[id\]\.label/.test(screen)
-);
-const retypedLabels = ['Monolith', 'Grid', 'Signal', 'Mark', 'Concept 3'].filter((label) =>
-  new RegExp(`['"\`]${label}['"\`]`).test(screen) || new RegExp(`['"\`]${label}['"\`]`).test(view)
-);
-test(
-  'H2b no design label is retyped in the panel (one owner for approved copy)',
-  retypedLabels.length === 0,
-  retypedLabels.join(', ')
-);
-test(
-  'H2c the panel writes ONLY through the existing persistence seam',
-  /from '@\/data\/api'/.test(screen) && /saveHomepageDraft|publishHomepageContent|fetchHomepageContent/.test(screen)
-);
-
-/* ── H3 — every legacy capability is still present ──────────────────────────── */
-const HERO_LABELS = [
-  'Hero eyebrow',
-  'Hero heading (first part)',
-  'Hero heading (highlight)',
-  'Hero primary CTA',
-  'Nav / secondary CTA',
-  'Hero subheading',
-];
-test(
-  'H3a the panel edits all six hero fields (the legacy editor exposed exactly these)',
-  HERO_LABELS.every((l) => view.includes(`label="${l}"`)),
-  HERO_LABELS.filter((l) => !view.includes(`label="${l}"`)).join(', ')
-);
-test(
-  'H3b the design picker offers every option from the owner',
-  /designOptions\.map\(/.test(view) && /data-testid=\{`homepage-design-option-\$\{option\.id\}`\}/.test(view)
-);
-test(
-  'H3c the visibility and protection point editors are present, with their heading and subheading',
-  /homepage-section-\$\{section\.id\}/.test(view) &&
-    /onSectionHeading\(section\.id, v\)/.test(view) &&
-    /onSectionSubheading\(section\.id, v\)/.test(view) &&
-    /onSectionPoint\(section\.id, index, \{ title: v \}\)/.test(view) &&
-    /Points \(\{section\.points\.length\}\)/.test(view)
-);
-test(
-  'H3d save-draft, publish and revert all exist as real controls',
-  ['homepage-save-draft', 'homepage-publish', 'homepage-editor-revert'].every((id) =>
-    view.includes(`data-testid="${id}"`)
-  )
-);
-test(
-  'H3e the design change can be abandoned without publishing (reset to published)',
-  /homepage-design-reset/.test(view) && /resetDesignToPublished/.test(screen)
-);
-test(
-  'H3f the wording lint is attached to the fields themselves, not only to the buttons',
-  /Unsafe wording \(/.test(view) && /lintOutwardWording\(value\)/.test(view)
-);
-
-/* ── H4 — the wording coverage is EQUIVALENT to the legacy editor's ─────────── */
-const tokensBetween = (src, startMarker, endMarker) => {
-  const at = src.indexOf(startMarker);
-  if (at === -1) return null;
-  const end = src.indexOf(endMarker, at);
-  if (end === -1) return null;
-  const body = src.slice(at, end);
-  return [
-    ...new Set([...body.matchAll(/content\.[a-zA-Z]+(?:\.[a-zA-Z]+)?/g)].map((m) => m[0])),
-  ].sort();
+/** Read a file ONLY if it exists — the ENOENT crash this gate used to produce is the defect. */
+const readIfPresent = (rel) => {
+  const abs = join(ROOT, rel);
+  return existsSync(abs) ? readFileSync(abs, 'utf8') : null;
 };
-const legacyFields = tokensBetween(legacy, 'const texts = [', '];');
-const consoleFields = tokensBetween(screen, 'function outwardTexts', '];');
+
+console.log('§PHASE C BATCH C1 — CONSOLE HOMEPAGE EDITOR GATE (§RETIRED — ABSENCE GUARD)\n');
+
+/* ── H0 — non-vacuity: what this gate reads is present; what it expects gone is gone ────── */
+const presentRemoved = REMOVED.filter((rel) => existsSync(join(ROOT, rel)));
+const superView = readIfPresent(SUPER_VIEW);
+const superScreen = readIfPresent(SUPER_SCREEN);
+const designOwner = readIfPresent(DESIGN_OWNER);
+const legacy = readIfPresent(LEGACY_EDITOR);
+const navConfig = readIfPresent(NAV_CONFIG);
+const anchors = { superView, superScreen, designOwner, legacy, navConfig };
+
 test(
-  'H4a both field lists were found (a check that finds nothing is a FAILURE)',
-  Array.isArray(legacyFields) &&
-    Array.isArray(consoleFields) &&
-    legacyFields.length >= 15 &&
-    consoleFields.length >= 15,
-  `legacy ${legacyFields?.length ?? 'MISSING'} \u00b7 console ${consoleFields?.length ?? 'MISSING'}`
+  'H0a every source this gate reads is present and non-trivial (a check that finds nothing is a FAILURE)',
+  Object.values(anchors).every((s) => typeof s === 'string' && s.length > 1500),
+  Object.entries(anchors)
+    .map(([k, v]) => `${k}=${v === null ? 'MISSING' : `${v.length}B`}`)
+    .join(' · ')
 );
-const onlyLegacy = (legacyFields ?? []).filter((f) => !(consoleFields ?? []).includes(f));
-const onlyConsole = (consoleFields ?? []).filter((f) => !(legacyFields ?? []).includes(f));
 test(
-  'H4b the console editor lints EXACTLY the outward fields the legacy editor lints',
-  onlyLegacy.length === 0 && onlyConsole.length === 0,
-  onlyLegacy.length || onlyConsole.length
-    ? `missing from console: ${onlyLegacy.join(', ') || 'none'} \u00b7 new in console: ${onlyConsole.join(', ') || 'none'}`
-    : `${consoleFields.length} fields in both`
+  'H0b the two removed files really are absent (the premise of this absence guard)',
+  presentRemoved.length === 0,
+  presentRemoved.join(', ') || 'both absent'
 );
 
-/* ── H5 — the preview escapes the console's token scope ─────────────────────── */
+/* ── H1 — THE ABSENCE GUARD PROPER (the old assertions, inverted and named) ────────────── */
 test(
-  'H5a the draft preview is portalled to document.body (outside .mercenta-next)',
-  /createPortal\(/.test(view) && /document\.body\s*\n?\s*\)/.test(view)
+  'H1a the console Homepage Editor SCREEN is gone (deleted by d6d59a8)',
+  !existsSync(join(ROOT, REMOVED[0])),
+  REMOVED[0]
 );
 test(
-  'H5b the portal carries its reason, so it cannot be removed as "unnecessary"',
-  /mercenta-next/.test(view) && /text-muted/.test(view) && /text-strong/.test(view)
+  'H1b the console Homepage Editor VIEW is gone (deleted by d6d59a8)',
+  !existsSync(join(ROOT, REMOVED[1])),
+  REMOVED[1]
+);
+test(
+  'H1c the Super Admin body declares no `homepage` tab and no `homepagePanel` prop',
+  typeof superView === 'string' && !/homepagePanel/.test(superView) && !/id:\s*'homepage'/.test(superView)
+);
+test(
+  'H1d the Super Admin screen does not render the removed panel',
+  typeof superScreen === 'string' && !/AdminHomepageEditorScreen/.test(superScreen)
+);
+test(
+  'H1e no console navigation item claims the `homepage` view id',
+  typeof navConfig === 'string' && !/id:\s*'homepage'/.test(navConfig)
 );
 
-/* ── H6 — fail-closed ───────────────────────────────────────────────────────── */
-const disabledSites = [...view.matchAll(/disabled=\{unsafeReason !== null\}/g)].length;
+/* ── H2/H3 — what SURVIVED the removal, pinned so a future rebuild has ONE owner ───────── */
 test(
-  'H6 save AND publish are both disabled while any outward field is unsafe',
-  disabledSites === 2,
-  `${disabledSites} disabled site(s)`
+  'H2 the design catalogue OWNER survives and still declares the designs',
+  typeof designOwner === 'string' &&
+    /HOMEPAGE_DESIGNS\b/.test(designOwner) &&
+    /HOMEPAGE_DESIGN_ORDER\b/.test(designOwner),
+  typeof designOwner === 'string' ? `${designOwner.length}B` : 'MISSING'
 );
 test(
-  'H6b the reason is SHOWN to the operator, not only enforced',
-  /Saving and publishing are blocked/.test(view) && /unsafeReason\b/.test(screen)
+  'H2b the design owner is a real module on disk, not a stub',
+  existsSync(join(ROOT, DESIGN_OWNER)) && statSync(join(ROOT, DESIGN_OWNER)).size > 2000
+);
+test(
+  'H3 the LEGACY front-page editor survives — the removal took the console SURFACE, not the capability',
+  typeof legacy === 'string' && legacy.includes('HomepageEditor')
 );
 
-/* ── H7 — zero network ──────────────────────────────────────────────────────── */
-test('H7 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
+/* ── H4 — zero network ──────────────────────────────────────────────────────────────────── */
+test('H4 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
 
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
 process.exit(failures === 0 ? 0 : 1);
-
