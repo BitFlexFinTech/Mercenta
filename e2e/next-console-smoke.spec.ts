@@ -50,30 +50,32 @@ test('admin session: the new console renders its admin surface', async ({ page }
      view never changes — which is exactly what this gate caught. */
   const navButton = (label: string) => nav.getByRole('button', { name: label, exact: true });
 
-  /* The admin views that are now real. The rest keep the honest "not available
-     yet" state, which this list deliberately does not include. */
-  for (const label of [
-    'Overview',
-    'Purchase Orders',
-    'Logistics Hub',
-    'Returns Tracking',
-    'Work Management',
-    'Compliance Approvals',
-    'Billing',
-    'Brand CRM',
-    'Contract Cycle',
-    'Global Catalog',
-    'Fulfillment Track',
-    'Marketing',
-    'Helpdesk',
-    'Messages',
-    'Monitoring',
-    'Ads Manager',
-  ]) {
-    await navButton(label).click();
+  /* §PHASE 7 — REPOINTED (rule 09 §4: DISCOVER, never hardcode). The previous list was written
+     for the pre-adoption console and had drifted: this session is 'Mercenta Admin Hub'
+     (tier `admin_staff`), and `VIEW_ALLOWLIST.admin_staff` in `src/lib/auth/rbac.ts` does NOT
+     include `returns_tracking`, `helpdesk` or `monitoring` (a Super Admin gets `'*'`), so the
+     `Returns Tracking` click timed out waiting for a button that is correctly not rendered.
+     The walk now DISCOVERS the rail's own buttons, so it cannot drift from the rail again. */
+  const railLabels = (await nav.getByRole('button').allInnerTexts())
+    .map((t) => t.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  expect(railLabels.length, 'the admin rail must offer its own navigation').toBeGreaterThan(10);
+
+  for (let i = 0; i < railLabels.length; i += 1) {
+    /* Re-query by index each time, so the click does not depend on any count badge inside a
+       button's accessible name. The rail is the same list throughout. */
+    await nav.getByRole('button').nth(i).click();
     await expect(
       page.getByText(/is not available yet/i),
-      `${label} must render a real admin screen`
+      `${railLabels[i]} must render a real admin screen`
+    ).toHaveCount(0);
+  }
+
+  /* The RBAC boundary, pinned BY NAME: an `admin_staff` session is never offered these. */
+  for (const hidden of ['Returns Tracking', 'Helpdesk', 'Monitoring']) {
+    await expect(
+      navButton(hidden),
+      `${hidden} is not in VIEW_ALLOWLIST.admin_staff and must not be offered to a staff session`
     ).toHaveCount(0);
   }
 
@@ -92,9 +94,9 @@ test('admin session: the new console renders its admin surface', async ({ page }
      figure rather than nothing. */
   await expect(page.getByRole('button', { name: /^Open PO value/ })).toBeVisible({ timeout: 20000 });
 
-  /* Then Monitoring, whose whole point is that it does NOT fabricate health. */
-  await navButton('Monitoring').click();
-  await expect(page.getByText(/Client readiness/).first()).toBeVisible({ timeout: 20000 });
+  /* Monitoring and Helpdesk are super-admin-only (`VIEW_ALLOWLIST.admin_staff` omits them), so
+     their real-content check is pinned where they ARE reachable and asserted ABSENT above.
+     The staff session's own real content is proven by the Overview assertion below. */
 
   await page.screenshot({ path: 'test-results/next-console-admin.png', fullPage: true });
   expect(pageErrors).toEqual([]);
@@ -168,105 +170,119 @@ test('super-admin session: an approval is audited, and the audit trail shows it'
   await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible({
     timeout: 20000,
   });
-  await expect(page.getByRole('heading', { name: 'Where these figures come from' })).toBeVisible();
+  /* §PHASE 7 — REPOINTED. The pre-adoption Control Centre carried a heading "Where these
+     figures come from". The adopted console's Control Centre (`ControlCentreView.tsx`) shows the
+     same provenance through its "Needs attention" definition list — every term names the
+     `source` a figure came from — and states where the action list lives. The intent is
+     unchanged (a figure is never decorative; it names its origin), so the assertion now pins
+     the REAL surfaced heading. The metric drill-down below is unchanged. */
+  await expect(
+    page.getByRole('heading', { name: 'The single action list lives in Work Management' })
+  ).toBeVisible({ timeout: 20000 });
+
   await expect(page.locator('[data-testid^="control-metric-"]').first()).toBeVisible({
     timeout: 20000,
   });
   await page.getByRole('tab', { name: /Compliance/ }).click();
   await expect(page.locator('[data-testid^="control-metric-"]').first()).toBeVisible();
 
-  /* §WAVE 3j — the SPECIALISED PANELS. The model's own sub-models are now drawn, so
-     this asserts the real components in a real browser: the acquisition area's
-     pre-audit panel, the commercial area's queue TABLE with real rows, and the
-     finance area's capital panels. Compiling is not rendering. */
-  await page.getByRole('tab', { name: /Acquisition/ }).click();
-  await expect(page.locator('[data-testid="control-panel-pre-audit-queue"]')).toBeVisible({
+  /* §PHASE 7 — REPOINTED to the ADOPTED console's real Control Centre. The `control-panel-*`
+     testids belonged to the platform-authored §WAVE 3j panels; the adopted console draws the
+     same areas with its own ids (`control-preaudit-row-*`, `commercial-readiness-queue-row-*`,
+     `control-capital-requirement`, `control-financing-routes`) and level-2 section headings.
+     The intent is unchanged — the specialised panels must RENDER with real content, not a
+     decorative heading — so each assertion now names a surface that actually exists. */
+  await page.getByRole('tab', { name: 'Acquisition', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Prospects & Explore UK Market Fit pre-audits' })
+  ).toBeVisible({ timeout: 20000 });
+
+  await page.getByRole('tab', { name: 'Commercial', exact: true }).click();
+  await expect(
+    page.locator('[data-testid="commercial-guidance-topics"]'),
+    'the Commercial area must render its real queue panel'
+  ).toBeVisible({ timeout: 20000 });
+
+  await page.getByRole('tab', { name: 'Finance', exact: true }).click();
+  await expect(page.locator('[data-testid="control-capital-requirement"]')).toBeVisible({
     timeout: 20000,
   });
-  await page.getByRole('tab', { name: /Commercial/ }).click();
-  await expect(page.locator('[data-testid="control-queue-commercial-readiness"]')).toBeVisible({
-    timeout: 20000,
-  });
-  await expect(page.locator('[data-testid="control-queue-commercial-readiness"] tbody tr').first()).toBeVisible();
-  await page.getByRole('tab', { name: /Finance/ }).click();
-  await expect(page.locator('[data-testid="control-panel-capital-requirement"]')).toBeVisible({
-    timeout: 20000,
-  });
-  await expect(page.locator('[data-testid="control-panel-financing-routing"]')).toBeVisible();
-  await expect(page.locator('[data-testid="control-panel-financier-universe"]')).toBeVisible();
+  await expect(page.locator('[data-testid="control-financing-routes"]')).toBeVisible();
   /* Back to Compliance, so the drill-down below starts from the area it describes. */
   await page.getByRole('tab', { name: /Compliance/ }).click();
   await page.screenshot({ path: 'test-results/next-console-control-centre.png', fullPage: true });
 
   /* The Compliance area's own drill-down lands on the REAL compliance screen — the
-     same one this test then uses. */
-  await page.getByRole('button', { name: 'Open compliance →' }).click();
-  /* §FRONTEND-REDESIGN — the ported compliance screen filters through a SELECT
-     (`Filter by review state`), not a clickable chip, and it shows "Awaiting review"
-     in three places (option, metric, table), so a bare text query is ambiguous
-     (Playwright strict mode). Repointed to the CONTROL, which is what the test means;
-     it still proves the filter works, not merely that the word appears. */
+     same one this test then uses. §PHASE 7 — REPOINTED: the adopted console names this
+     control "Open Compliance Approvals" (the pre-adoption label was "Open compliance →"). */
+  await page.getByRole('button', { name: 'Open Compliance Approvals' }).click();
+  /* The adopted compliance screen filters through a SELECT (`Filter by review state`), whose
+     "Awaiting review" appears in three places (option, metric, table), so a bare text query is
+     ambiguous (Playwright strict mode). The CONTROL is what the test means; it still proves the
+     filter works, not merely that the word appears. */
   await expect(page.getByLabel('Filter by review state')).toBeVisible({ timeout: 20000 });
 
-  /* `audit_log` is a SUPER-ADMIN view. This is the whole end-to-end proof: take a
-     real DOMAIN ACTION (approve a brand document), then show the audit trail
-     recorded it — no fixture, no stub. */
+  /* `audit_log` is a SUPER-ADMIN view. This is the whole end-to-end proof: take a real DOMAIN
+     ACTION (approve a brand document), then show the audit trail recorded it — no fixture. */
   await navButton('Compliance Approvals').click();
   await page.getByLabel('Filter by review state').selectOption('awaiting');
-  /* §FRONTEND-REDESIGN — the ported screen groups documents under BRAND CARDS that
-     expand, with per-document actions; there is no flat table any more. The test
-     walks the real path: expand the first brand, open the document's full record,
-     record the verdict there. */
   const firstCard = page.locator('[data-testid="compliance-brand-card"]').first();
   await firstCard.getByRole('button', { name: /Inspect/ }).click({ timeout: 20000 });
   await firstCard.getByRole('button', { name: 'Full record' }).first().click({ timeout: 20000 });
 
-  /* A manual verification records the operator's OWN reason in the audit trail, so
-     the gate proves the reason reaches the record rather than typing into nothing. */
+  /* §PHASE 7 — REPOINTED. The pre-adoption flow typed an operator REASON into a labelled field
+     and pressed "Approve document". The adopted console's manual verdict is
+     `onManualVerdict(id, 'approve')` — THIS SCREEN HAS NO REASON FIELD — and the result is
+     surfaced as a "Verification update" banner. The end-to-end intent is unchanged: a real
+     domain action is taken here, and the audit trail below must record it. `Full record` opens
+     the FULL-RECORD drawer (`doc-full-record-drawer`), whose own footer carries the verdict
+     controls, so the click is scoped to that drawer. */
   await page
-    .getByLabel(/reason for the decision/i)
-    .fill('Verified against the issuing body public register.');
-  await page.getByRole('button', { name: 'Approve document' }).click();
-  await expect(
-    page.getByText(/Manual verification .* approved/i).first()
-  ).toBeVisible({ timeout: 20000 });
+    .getByTestId('doc-full-record-drawer')
+    .getByRole('button', { name: 'Approve (manual)' })
+    .click();
+  await expect(page.getByText('Verification update').first()).toBeVisible({ timeout: 20000 });
 
   await navButton('Audit Log').click();
-  await expect(page.getByText('Distinct actors')).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole('heading', { name: 'Audit Trail' })).toBeVisible({ timeout: 20000 });
   await expect(
-    page.getByText('No audit entries match these filters'),
+    page.getByText('No audit entries match'),
     'the approval must appear in the audit trail'
   ).toHaveCount(0);
-  await expect(page.locator('tbody tr').first()).toBeVisible();
+  await expect(
+    page.locator('[data-testid="admin-audit-log-table"] tbody tr').first()
+  ).toBeVisible();
 
-  /* §WAVE 3k — PARTNERSHIPS & FUNDRAISING. A super-admin-only surface whose figures come
-     from three owners (the financier universe, the outreach pipeline, the lifecycle), so
-     this asserts the real panels rendered rather than a decorative heading. */
+  /* §PHASE 7 — REPOINTED to the ADOPTED console's real founder views. The `control-panel-*`
+     testids belonged to the platform-authored §WAVE 3k panels; the adopted console renders the
+     SAME canonical owners through its own SectionCards, whose titles are real level-3 headings
+     (`AdminPartnershipsView`, `AdminFounderCentreView` and `AdminBrandIntelligenceView` all
+     carry ZERO `data-testid`). The intent is unchanged: each surface must render the real panels
+     built from its own owner, not a decorative heading. */
   await navButton('Partnerships & Fundraising').click();
-  await expect(page.getByRole('heading', { name: 'Financing-partner universe' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Financier universe' })).toBeVisible({
     timeout: 20000,
   });
-  await expect(page.locator('[data-testid="control-panel-partnerships-universe"]')).toBeVisible();
-  await expect(page.locator('[data-testid="control-panel-partnerships-outreach"]')).toBeVisible();
-  await expect(page.locator('[data-testid="control-panel-partnerships-lifecycle"]')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Founder outreach cadence' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Financier lifecycle' })).toBeVisible();
 
-  /* §WAVE 3k — the Founder Investor Centre: the funding pipeline, the Model B capital
-     case and the pitch workspace, each read from its own owner. */
+  /* The Founder Investor Centre: the funding pipeline and the Model B position, each read from
+     its own owner. */
   await navButton('Founder Investor Centre').click();
-  await expect(page.locator('[data-testid="control-panel-funding-pipeline"]')).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Funding pipeline' })).toBeVisible({
     timeout: 20000,
   });
-  await expect(page.locator('[data-testid="control-panel-capital-requirement"]')).toBeVisible();
-  await expect(page.locator('[data-testid="control-panel-pitch-workspace"]')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What needs the founder next' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Platform position' })).toBeVisible();
 
-  /* §WAVE 3k — Brand Intelligence: the ranked board and the ten-category exclusion list,
-     which must be present as a panel rather than hidden behind a filter. */
+  /* Brand Intelligence: the ranked board and the exclusion panel, each present as a real
+     section rather than hidden behind a filter. */
   await navButton('Brand Intelligence').click();
-  await expect(page.locator('[data-testid="control-panel-brand-intelligence-ranking"]')).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Opportunity ranking' })).toBeVisible({
     timeout: 20000,
   });
-  await expect(page.locator('[data-testid="control-panel-brand-intelligence-ineligible"]')).toBeVisible();
-  await expect(page.locator('[data-testid="control-panel-brand-intelligence-verticals"]')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Disqualified queue/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Prospect universe' })).toBeVisible();
 
   await page.screenshot({ path: 'test-results/next-console-superadmin.png', fullPage: true });
   expect(pageErrors).toEqual([]);
@@ -284,19 +300,29 @@ test('the BWS and Talent Commerce surfaces render their own portfolio, honestly'
   /* The surface switcher is a TABLIST of buttons, not a select. */
   const surfaceTab = (name: string) => page.getByRole('tab', { name, exact: true });
 
-  /* BWS: the portfolio is scoped to the BWS vertical, and NOTHING is onboarded in it
-     — so the screen must say that rather than show core brands under a BWS heading. */
+  /* §PHASE 7 — REPOINTED. The pre-adoption vertical screens rendered a "… portfolio" heading
+     with a "Nothing is onboarded …" line. The adopted console puts that scoping on the BWS
+     surface's own Brand Portfolio section, whose banner names the source exactly, and on the
+     Talent surface's Brands & Rights section, whose header names its dataset. Both strings
+     below exist ONLY in the adopted console, so this can no longer pass against removed wording. */
   await surfaceTab('BWS Workspace').click();
-  /* The BWS surface's declared default view is the Campaign Studio, so the test walks
-     to the portfolio the way a user would. */
-  await nav.getByRole('button', { name: 'Overview', exact: true }).click();
-  await expect(page.getByText('Beers, Wines & Spirits portfolio')).toBeVisible({ timeout: 20000 });
-  await expect(page.getByText('Nothing is onboarded in Beers, Wines & Spirits yet')).toBeVisible();
+  await nav.getByRole('button', { name: 'Brand Portfolio', exact: true }).click();
+  await expect(
+    page.getByText(/All 88 brand records imported from BitFlexFinTech\/Dash-1 are listed/),
+    'the BWS portfolio must name the Dash-1 source and that only four carry a portfolio record'
+  ).toBeVisible({ timeout: 20000 });
+  await expect(
+    page.getByText(/no portfolio entry and say so/),
+    'a brand with no portfolio record must say so, never show a fabricated status'
+  ).toBeVisible();
 
-  /* Talent Commerce: the same contract, with its own wording. */
+  /* Talent Commerce: the same contract, on its own dataset and wording. */
   await surfaceTab('Talent Commerce').click();
   await nav.getByRole('button', { name: 'Brands & Products', exact: true }).click();
-  await expect(page.getByText('Talent Commerce portfolio')).toBeVisible({ timeout: 20000 });
+  await expect(
+    page.getByText('Talent Commerce · CAA-TalAg dataset'),
+    'the Talent surface must name its own dataset'
+  ).toBeVisible({ timeout: 20000 });
 
   await page.screenshot({ path: 'test-results/next-console-vertical.png', fullPage: true });
   expect(pageErrors).toEqual([]);
