@@ -832,12 +832,23 @@ const submissionId = submitted.body.submissionId;
 const poll1 = await callSim(routeById('spapi.catalog.status'), { path: `/catalog-items/${submissionId}` });
 const poll2 = await callSim(routeById('spapi.catalog.status'), { path: `/catalog-items/${submissionId}` });
 const poll3 = await callSim(routeById('spapi.catalog.status'), { path: `/catalog-items/${submissionId}` });
+/*
+ * §PHASE 4 (2026-11-28) — REPOINTED TO THE OWNER'S DECISION, NOT WEAKENED (rule 08).
+ *
+ * This asserted that the simulated catalog route returned a `SIM-ASIN-…` PLACEHOLDER. The owner
+ * has since decided the platform may fabricate NO identifier at all — not even an unmistakable one,
+ * because a manufactured string is still a manufactured identifier — so `proxyRoutes.ts` and the
+ * mock client both return NO ASIN while the provider is simulated. The state machine is unchanged
+ * and still asserted end to end (submitted → under_amazon_review → live); what changed is the
+ * OPPOSITE expectation, which is what an absence guard is for: the route must now prove it did NOT
+ * invent one. `validate-p8-inventory` §G pins the same decision from the product's side.
+ */
 test(
-  'parity: a simulated catalog submission advances submitted → under_amazon_review → live, with a SIM-ASIN placeholder',
+  'parity: a simulated catalog submission advances submitted → under_amazon_review → live, and returns NO fabricated ASIN',
   poll1.body.status === 'submitted' &&
     poll2.body.status === 'under_amazon_review' &&
     poll3.body.status === 'live' &&
-    String(poll3.body.asin).startsWith('SIM-ASIN-'),
+    (poll3.body.asin === undefined || poll3.body.asin === null || poll3.body.asin === ''),
   JSON.stringify([poll1.body, poll2.body, poll3.body])
 );
 test(

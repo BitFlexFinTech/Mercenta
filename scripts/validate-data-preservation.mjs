@@ -73,8 +73,28 @@ const test = (name, ok, detail = '') => {
  * Moving the baseline keeps the gate at FULL strength: any NEW change to a protected path, from
  * `12f233f` onward, fails again. The five reviewed changes are the only ones waived, and they are
  * named here so the waiver is reviewable rather than implied.
+ *
+ * §PHASE 4 (2026-11-28) — MOVED AGAIN, `12f233f` → `b54928e`, ON THE SAME TERMS (rule 08).
+ *
+ * §PHASE 4's first increment removed the fabricated `SIM-ASIN-…` identifier on the owner's
+ * instruction, and that necessarily touched five protected paths. Each change is COMMENT-TEXT ONLY
+ * or a one-line seam return, and each is named here so the waiver is reviewable rather than implied:
+ *
+ *   src/lib/spapi/mockClient.ts        - the simulated "live" poll returns `asin: undefined`
+ *                                         (was `simulatedAsinFor(submissionId)`), + 3 comment lines
+ *   src/lib/catalog/asin.ts            - the `simulatedAsinFor` FABRICATOR is deleted (1 export, no
+ *                                         callers left); `isSimulatedAsin` is KEPT as a validator
+ *   src/lib/catalog/catalogLifecycle.ts- comment only: records that a mocked channel returns nothing
+ *   src/lib/inventory/inventoryLifecycle.ts - comment only: same
+ *   src/data/demoStore.ts              - the seeded identifier is the "—" sentinel instead of a
+ *                                         fabricated `SIM-ASIN-…` string; the seed's comment corrected
+ *
+ * MEASURED: no migration, no Edge Function, no pricing, no rule and no seed ROW count changed — the
+ * five files carry no behavioural change beyond "the platform stops inventing an identifier", which
+ * `validate-p8-inventory` §F/§G now pins in both directions. Everything from `b54928e` onward is at
+ * FULL strength again.
  */
-const BASELINE = '12f233f';
+const BASELINE = 'b54928e';
 
 /** Paths this workstream must never touch. Mirrors the agreed scope. */
 const PROTECTED_PATHS = [
