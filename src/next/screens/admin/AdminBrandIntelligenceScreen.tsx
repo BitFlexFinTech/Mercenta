@@ -40,6 +40,13 @@ import {
   getOnboardingForProspect,
   isOnboardingEligible,
 } from '@/lib/onboarding/onboardingLifecycle';
+import {
+  OPPORTUNITY_VERTICALS,
+  OPPORTUNITY_VERTICAL_ORDER,
+  rankOpportunities,
+  rollupByVertical,
+  sportsOpportunities,
+} from '@/lib/intelligence/opportunityDiscovery';
 import type { BrandProspect, OnboardingStepId, OpportunityStage } from '@/types';
 import {
   AdminBrandIntelligenceView,
@@ -77,7 +84,12 @@ function bestOfferClass(p: BrandProspect): string {
 
 const biClient = createBrandIntelligenceClient();
 
-export function AdminBrandIntelligenceScreen() {
+export interface AdminBrandIntelligenceScreenProps {
+  /** §PHASE 4 — the shell's navigation entry point, handed to the view's panel drill-down. */
+  onNavigate: (viewId: string) => void;
+}
+
+export function AdminBrandIntelligenceScreen({ onNavigate }: AdminBrandIntelligenceScreenProps) {
   const qc = useQueryClient();
   const comms = useBrandComms();
   const { integrations } = useIntegrations();
@@ -108,6 +120,37 @@ export function AdminBrandIntelligenceScreen() {
     void localTick;
     return getProspects();
   }, [storeVersion, localTick]);
+
+  /*
+   * §PHASE 4 (2026-11-28) — THE CANONICAL OPPORTUNITY OWNERS
+   * (`validate-console-founder-views.mjs` §C names these three for this surface).
+   *
+   * All three are derived from the SAME prospect list this screen already holds, so the
+   * ranking, the vertical rollup and the sports list can never disagree with the table
+   * beside them — the "two sources of truth" defect class §C exists to prevent. All three
+   * are synchronous and pure: no network, no clock, no randomness.
+   */
+  const ranking = useMemo(() => rankOpportunities(rawProspects), [rawProspects]);
+  const verticalRollup = useMemo(
+    () => rollupByVertical([...ranking.ranked, ...ranking.ineligible]),
+    [ranking]
+  );
+  const sports = useMemo(() => sportsOpportunities(), []);
+
+  const opportunity = useMemo(
+    () => ({
+      rankedCount: ranking.ranked.length,
+      ineligibleCount: ranking.ineligible.length,
+      topPoPotentialGbp: ranking.ranked[0]?.estimatedPoPotentialGbp ?? 0,
+      sportsCount: sports.length,
+      verticals: OPPORTUNITY_VERTICAL_ORDER.map((v) => ({
+        label: OPPORTUNITY_VERTICALS[v].label,
+        count: verticalRollup[v].count,
+        poPotentialGbp: verticalRollup[v].poPotentialGbp,
+      })),
+    }),
+    [ranking, sports, verticalRollup]
+  );
 
   const runs = useMemo(() => {
     void storeVersion;
@@ -262,6 +305,8 @@ export function AdminBrandIntelligenceScreen() {
       loading={loading}
       error={null}
       canMutate={canCurrentUserMutate}
+      onNavigate={onNavigate}
+      opportunity={opportunity}
       trackedCount={dash.totalBrandsTracked}
       tier1Count={dash.tier1Count}
       tier2Count={dash.tier2Count}

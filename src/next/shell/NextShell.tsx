@@ -240,14 +240,24 @@ const AdminIntegrationsScreen = lazy(() =>
     default: m.AdminIntegrationsScreen,
   }))
 );
-const FounderInvestorScreen = lazy(() =>
-  import('@/next/screens/admin/FounderInvestorScreen').then((m) => ({
-    default: m.FounderInvestorScreen,
+/*
+ * §PHASE 4 (2026-11-28) — THE TWO FOUNDER SURFACES, REBUILT ON THEIR CANONICAL OWNERS.
+ *
+ * `validate-console-founder-views.mjs` §B requires the shell to mount an `Admin*` screen for
+ * each super-admin founder view id, §C that the screen names its owners, §E that all three
+ * render through the ONE `PanelCard`, and §F that their cards drill with `onNavigate`. The
+ * adopted `FounderInvestorScreen` / `PartnershipsScreen` modules REMAIN in the tree — the
+ * adoption manifest pins them present, so deleting them would fail `validate-frontend-
+ * adoption` — but the shell mounts exactly ONE surface per nav id, and these are it.
+ */
+const AdminFounderCentreScreen = lazy(() =>
+  import('@/next/screens/admin/AdminFounderCentreScreen').then((m) => ({
+    default: m.AdminFounderCentreScreen,
   }))
 );
-const PartnershipsScreen = lazy(() =>
-  import('@/next/screens/admin/PartnershipsScreen').then((m) => ({
-    default: m.PartnershipsScreen,
+const AdminPartnershipsScreen = lazy(() =>
+  import('@/next/screens/admin/AdminPartnershipsScreen').then((m) => ({
+    default: m.AdminPartnershipsScreen,
   }))
 );
 
@@ -611,7 +621,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
           />
         );
       case 'brand_intelligence':
-        return <AdminBrandIntelligenceScreen />;
+        return <AdminBrandIntelligenceScreen onNavigate={selectNavItem} />;
       case 'catalog':
         return <AdminCatalogScreen />;
       case 'fulfillment_track':
@@ -639,9 +649,9 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
       case 'integrations':
         return <AdminIntegrationsScreen />;
       case 'founder_centre':
-        return <FounderInvestorScreen />;
+        return <AdminFounderCentreScreen onNavigate={selectNavItem} />;
       case 'partnerships':
-        return <PartnershipsScreen />;
+        return <AdminPartnershipsScreen onNavigate={selectNavItem} />;
       default:
         return (
           <EmptyStateBlock

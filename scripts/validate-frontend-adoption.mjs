@@ -71,6 +71,28 @@ const DECLARED_EDITS = {
    * and it still fails if an adopted file is MISSING. Each reason below is what the file's
    * own diff actually contains.
    */
+  /*
+   * §PHASE 4 (2026-11-28) — THE FOUNDER-SURFACE REBUILD (`validate-console-founder-views`).
+   *
+   * Five NEW platform-authored files and one adopted file that gained its owner wiring. The
+   * new files are NOT a re-implementation of the owner's console: they are the three
+   * super-admin founder surfaces built on canonical owners the platform already has, sharing
+   * the ONE `PanelCard` renderer §E requires. The adopted `FounderInvestor*` /
+   * `Partnerships*` modules are deliberately LEFT IN PLACE (this manifest requires them
+   * present); the shell simply mounts one surface per nav id.
+   */
+  'components/ConsolePanels.tsx':
+    "§WAVE 3k — NEW platform-authored console component: the ONE shared panel renderer (`PanelCard`) the three founder views render through. Presentation only; no adopted file re-implemented",
+  'screens/admin/AdminPartnershipsScreen.tsx':
+    "§WAVE 3k — NEW platform-authored founder surface: reads the three canonical partnerships owners and hands their summaries to the view as props",
+  'screens/admin/AdminPartnershipsView.tsx':
+    "§WAVE 3k — NEW platform-authored founder surface: presentation only, renders through the shared PanelCard and drills with onNavigate",
+  'screens/admin/AdminFounderCentreScreen.tsx':
+    "§WAVE 3k — NEW platform-authored founder surface: reads getFundingPipeline / fundingPipelineSummary / buildControlCentre and hands their values to the view as props",
+  'screens/admin/AdminFounderCentreView.tsx':
+    "§WAVE 3k — NEW platform-authored founder surface: presentation only, renders through the shared PanelCard and drills with onNavigate",
+  'screens/admin/AdminBrandIntelligenceScreen.tsx':
+    "§PHASE 4 — the screen now reads the three canonical opportunity owners (rankOpportunities / rollupByVertical / sportsOpportunities) it was previously reporting beside, and passes onNavigate through; no behaviour removed",
   'components/ConsolePageHeader.tsx':
     "§WORKSPACE SHELL (2026-11-28) — a NEW platform-authored console component, not part of the owner's adopted source: the ONE page-header primitive the console's views share, replacing a per-view `PageHeader` import; §PHASE 4 repointed its type sizes onto the ds tokens. Presentation only",
   'screens/admin/AdminAuditLogView.tsx':

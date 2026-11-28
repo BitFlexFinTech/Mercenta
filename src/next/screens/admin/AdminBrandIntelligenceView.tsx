@@ -11,6 +11,10 @@ import {
   type MetricItem,
 } from '@/next/components/ConsolePrimitives';
 import { ConsolePageHeader } from '@/next/components/ConsolePageHeader';
+/* §PHASE 4 (2026-11-28) — the ONE shared panel renderer (`validate-console-founder-views`
+   §E requires exactly one `PanelCard` under src/next, and all three founder views to render
+   through it). Declared in the adoption gate as a reviewed edit. */
+import { PanelCard } from '@/next/components/ConsolePanels';
 import {
   ConsoleProgressTrack,
   ConsoleTabs,
@@ -142,6 +146,19 @@ export interface AdminBrandIntelligenceViewProps {
   ) => Promise<void>;
   onCompleteOnboardingStep: (onboardingId: string, stepId: string) => void;
   onSetOpportunityStage: (opportunityId: string, stage: string) => void;
+  /** §PHASE 4 — the shell's navigation entry point; the universe panel drills through it. */
+  onNavigate: (viewId: string) => void;
+  /** §PHASE 4 — the canonical opportunity owners' figures, derived once by the screen. */
+  opportunity: OpportunitySummary;
+}
+
+/** Figures from the three canonical opportunity owners, handed in pre-derived. */
+export interface OpportunitySummary {
+  rankedCount: number;
+  ineligibleCount: number;
+  topPoPotentialGbp: number;
+  sportsCount: number;
+  verticals: { label: string; count: number; poPotentialGbp: number }[];
 }
 
 export function AdminBrandIntelligenceView({
@@ -176,6 +193,8 @@ export function AdminBrandIntelligenceView({
   onOutreachAction,
   onCompleteOnboardingStep,
   onSetOpportunityStage,
+  onNavigate,
+  opportunity,
 }: AdminBrandIntelligenceViewProps) {
   const [drawerTab, setDrawerTab] = useState<'overview' | 'amazon' | 'commercial' | 'outreach' | 'notes' | 'history'>('overview');
   const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
@@ -321,6 +340,55 @@ export function AdminBrandIntelligenceView({
       {runStatusMessage && <NoticeBanner tone="info" message={runStatusMessage} />}
 
       <MetricStrip items={metrics} loading={loading} columns={4} />
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <PanelCard
+          id="bi-universe"
+          title="Prospect universe"
+          description="What this surface is tracking, and where the work continues."
+          lead={{ value: String(trackedCount), label: 'prospect(s) tracked' }}
+          facts={[
+            { label: 'tier 1', value: String(tier1Count) },
+            { label: 'tier 2', value: String(tier2Count) },
+            { label: 'distributor gaps', value: String(distributorGaps) },
+          ]}
+          rows={[
+            { label: 'disqualified', value: String(disqualifiedCount) },
+            { label: 'discovery runs', value: String(runs.length) },
+            {
+              label: 'next scheduled check',
+              value: nextScheduledCheck ? nextScheduledCheck.slice(0, 10) : 'not scheduled',
+            },
+          ]}
+          onOpen={() => onNavigate('catalog')}
+          openLabel="Global Catalog"
+        />
+
+        <PanelCard
+          id="bi-opportunity-ranking"
+          title="Opportunity ranking"
+          description="Ranked by PO potential, then speed to revenue — from the canonical owner."
+          lead={{
+            value: String(opportunity.rankedCount),
+            label: 'eligible opportunity(ies) ranked',
+          }}
+          facts={[
+            { label: 'ineligible (outside the ten categories)', value: String(opportunity.ineligibleCount) },
+            { label: 'sports / team / club', value: String(opportunity.sportsCount) },
+            {
+              label: 'top PO potential',
+              value: `£${opportunity.topPoPotentialGbp.toLocaleString('en-GB')}`,
+            },
+          ]}
+          rows={opportunity.verticals.map((v) => ({
+            label: v.label,
+            value: `${v.count} · £${v.poPotentialGbp.toLocaleString('en-GB')}`,
+          }))}
+          onOpen={() => onNavigate('retail_pipeline')}
+          openLabel="Retail Pipeline"
+          footnote="PO potential is an ESTIMATE from the canonical ranking — never a guaranteed purchase order."
+        />
+      </div>
 
       <div className="flex flex-wrap items-center gap-3 text-ds-body">
         <input
