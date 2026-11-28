@@ -129,7 +129,7 @@ export function AdminReturnsView({
               e.stopPropagation();
               onAdvanceStage(r.entry.id);
             }}
-            className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
+            className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-strong text-ds-micro font-medium hover:bg-ink-800"
           >
             Advance
           </button>

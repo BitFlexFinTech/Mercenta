@@ -280,7 +280,7 @@ export function AdminPurchaseOrdersView({
             data-state="admin-po-ingest"
             disabled={!canMutate || ingestBusy}
             onClick={onReadChannel}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 disabled:opacity-50 whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             {ingestBusy ? 'Reading…' : 'Read channel POs'}
@@ -394,7 +394,7 @@ export function AdminPurchaseOrdersView({
               onClick={onToggleSimOnly}
               data-testid="po-sim-filter"
               className={`px-2.5 py-1.5 rounded-ds-sm border text-ds-label font-medium ${
-                simOnly ? 'border-ink-950 bg-ink-950 text-on-dark' : 'border-hairline-strong bg-surface-raised text-secondary'
+                simOnly ? 'border-ink-950 bg-ink-950 text-strong' : 'border-hairline-strong bg-surface-raised text-secondary'
               }`}
             >
               Simulated only
@@ -513,7 +513,7 @@ export function AdminPurchaseOrdersView({
                 <button
                   type="button"
                   onClick={onBeginBehalfAck}
-                  className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+                  className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800"
                 >
                   Acknowledge on behalf of {selectedDetail.brandName}
                 </button>

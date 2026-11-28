@@ -253,7 +253,7 @@ export function BrandSettingsView({
               onClick={() => setActiveTab(id)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm text-ds-label font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-ink-950 text-on-dark'
+                  ? 'bg-ink-950 text-strong'
                   : 'text-ink-600 hover:text-ink-950 hover:bg-tint'
               }`}
             >

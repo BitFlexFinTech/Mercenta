@@ -256,7 +256,7 @@ export function ConsoleTabs<T extends string>({
             onClick={() => onChange(t.id)}
             className={`px-3 py-1.5 rounded-ds-sm text-ds-label font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
               active
-                ? 'bg-ink-950 text-on-dark'
+                ? 'bg-ink-950 text-strong'
                 : 'text-ink-600 hover:text-ink-950 hover:bg-tint'
             }`}
           >

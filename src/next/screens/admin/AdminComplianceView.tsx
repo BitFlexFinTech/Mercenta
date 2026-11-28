@@ -270,7 +270,7 @@ export function AdminComplianceView({
                               <button
                                 type="button"
                                 onClick={() => void onManualVerdict(d.id, 'approve')}
-                                className="px-2 py-1 rounded-ds-sm bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
+                                className="px-2 py-1 rounded-ds-sm bg-ink-950 text-strong text-ds-micro font-medium hover:bg-ink-800"
                               >
                                 Approve (manual)
                               </button>
@@ -448,7 +448,7 @@ export function AdminComplianceView({
                   <button
                     type="button"
                     onClick={() => void onManualVerdict(fullRecordDoc.id, 'approve')}
-                    className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+                    className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800"
                   >
                     Approve (manual)
                   </button>

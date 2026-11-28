@@ -145,7 +145,7 @@ export function BwsPortfolioOpsScreen({
       carrierSeries={derived?.carrierSeries ?? []}
       reportRows={derived?.reportRows ?? []}
       integrationStatuses={integrationStatuses}
-      actingStaffName={actingStaff?.name ?? 'Mercenta Operator'}
+      actingStaffName={actingStaff?.name ?? 'Founder / Super Admin'}
       canMutate={canCurrentUserMutate}
       onExportCsv={(kind) => {
         const rows = derived?.reportRows ?? [];

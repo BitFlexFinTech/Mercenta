@@ -1485,7 +1485,7 @@ function TrackingDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+            className="px-4 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800"
           >
             Close
           </button>

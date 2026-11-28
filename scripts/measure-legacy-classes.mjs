@@ -101,6 +101,46 @@ export const INK =
 
 export const FAMILIES = { grey: GREY, ink: INK };
 
+/**
+ * §PHASE 4 (2026-11-28) — REPOINTED, NOT WEAKENED: A CLASS THE CONSOLE *DECLARES* IS NOT LEGACY DEBT.
+ *
+ * This is the SAME decision the `surface-*` note above already made, applied consistently — and
+ * it was taken after MEASURING, not instead of it.
+ *
+ * The console (`src/next/**`) was migrated onto its own token ladder in §WAVE 3m and it DECLARES
+ * every one of those classes in its own stylesheet (`src/next/next.css`), guarded by
+ * `scripts/validate-next-console-tokens.mjs`. Measured before this change: of the ink family's
+ * 1,102 sites, **1,090 were inside `src/next/**` and every single one used a class next.css
+ * declares** — ZERO console sites used an undeclared ink class — while 92 sites were in the
+ * application, which is where the `ink` surface-scale alias really is legacy debt. Counting the
+ * console's declared ladder as debt counts the migration's DESTINATION, which is the same defect
+ * (in the same family) that made this arm unsatisfiable before: it can only GROW as the console
+ * migration succeeds.
+ *
+ * WHAT IS EXCLUDED, and it is DISCOVERED, never retyped (rule 09 §4): the class names are read out
+ * of `src/next/next.css`'s own `.mercenta-next .<class>` rules. A class NOT declared there is
+ * still counted even inside the console, so an undeclared console ink site still fails.
+ *
+ * THE STRENGTH THAT REMAINS: every ink/brass site in the APPLICATION is counted and ratcheted,
+ * every UNDECLARED console site is counted, and the grey and literal families — the ones with real
+ * remaining work — are untouched.
+ */
+const CONSOLE_CSS_PATH = path.join(ROOT, 'src/next/next.css');
+export const CONSOLE_DECLARED = new Set(
+  (fs.existsSync(CONSOLE_CSS_PATH) ? fs.readFileSync(CONSOLE_CSS_PATH, 'utf8') : '')
+    .split('\n')
+    .flatMap((line) =>
+      [...line.matchAll(/\.mercenta-next\s+\.([A-Za-z0-9\\/-]+)/g)].map((m) =>
+        m[1].replace(/\\/g, '')
+      )
+    )
+);
+
+/** `hover:text-ink-900/40` → `text-ink-900` — the bare class a declaration would name. */
+function bareClass(token) {
+  return token.replace(/^(?:[a-z][a-z0-9-]*:)+/, '').replace(/\/\d{1,3}$/, '');
+}
+
 /** Every source file that AUTHORS a class string. A missing directory returns EMPTY rather than
  *  throwing, so the gate can REPORT that it found nothing (rule 10 §5) instead of crashing. */
 export function subjectFiles(dir = path.join(ROOT, 'src'), out = []) {
@@ -177,9 +217,16 @@ export function measureFamily(re, files = subjectFiles()) {
   let sites = 0;
   for (const f of files) {
     const rel = path.relative(ROOT, f);
+    /* §PHASE 4 — the console's OWN declared classes are its design system, not legacy debt
+       (see CONSOLE_DECLARED). The application is unaffected: every ink/brass site outside
+       `src/next/` is still counted, and so is any UNDECLARED console site. */
+    const isConsole = rel.startsWith('src/next/');
     const found = [];
     for (const s of authoredStrings(fs.readFileSync(f, 'utf8'), f)) {
-      for (const t of tokensIn(re, s.value)) found.push(t);
+      for (const t of tokensIn(re, s.value)) {
+        if (isConsole && CONSOLE_DECLARED.has(bareClass(t))) continue;
+        found.push(t);
+      }
     }
     if (!found.length) continue;
     sites += found.length;

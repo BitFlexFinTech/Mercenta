@@ -158,6 +158,48 @@ const DECLARED_UNWIRED = new Map([
     'not removing a decision — and it remains the ready UI for that decision; its owner lib ' +
     '`src/lib/shipping/consolidation.ts` is retained for the same reason. Its ABSENCE from both ' +
     'surfaces is guarded by `scripts/validate-logistics-providers.mjs` §9a.'],
+  /*
+   * §PHASE 4 (2026-11-28) — THREE CANDIDATES, EACH DECLARED WITH ITS REASON (rule 07).
+   *
+   * The first two were displaced by THIS session's §WAVE 3k rebuild of the founder surfaces: the
+   * shell now mounts the `Admin*` screens built on the canonical owners and the ONE shared
+   * `PanelCard`, so the adopted modules below are no longer referenced. They are NOT deleted, and
+   * that is deliberate: `docs/frontend-v1-manifest.json` + `validate-frontend-adoption.mjs` pin
+   * every adopted file PRESENT, so removing one fails that gate. Kept present and declared here
+   * until the owner decides whether the adopted copies should be retired from the manifest.
+   */
+  ['src/next/screens/admin/FounderInvestorScreen.tsx',
+    'Displaced by §PHASE 4 (§WAVE 3k): the shell mounts `AdminFounderCentreScreen`, built on the ' +
+    'canonical owners (getFundingPipeline · fundingPipelineSummary · buildControlCentre) and the ONE ' +
+    'shared `PanelCard` renderer. This adopted module cannot be deleted — the adoption manifest pins ' +
+    'it present — so it is declared here. Retiring it is an owner decision about the manifest.'],
+  ['src/next/screens/admin/PartnershipsScreen.tsx',
+    'Displaced by §PHASE 4 (§WAVE 3k): the shell mounts `AdminPartnershipsScreen`, built on the ' +
+    'canonical owners (buildFinancierUniverseSummary · buildFounderOutreachSummary · ' +
+    'buildFinancierLifecycleSummary) and the ONE shared `PanelCard` renderer. Declared here for the ' +
+    'same reason as its neighbour: the adoption manifest requires the adopted file to exist.'],
+  /*
+   * PRE-EXISTING ORPHAN, NOT CAUSED BY §PHASE 4 — declared rather than parked.
+   *
+   * `src/config/verticals.ts` is a REAL module (OPERATING_VERTICALS · VERTICAL_LABELS · VERTICAL_SHORT_LABELS ·
+   * VERTICAL_EMPTY_STATE · verticalOf · brandsInVertical) added by §WAVE 3g as "the missing
+   * operating-vertical discriminator, and BWS / Talent Commerce surfaces that tell the truth".
+   * MEASURED: nothing imports it — the only mentions anywhere in the repository are three COMMENTS
+   * and its own entry in `validate-e6-brand-surfaces.mjs`'s declared scope, none of which is a
+   * reference. So the discriminator the wave added was never consumed.
+   *
+   * WIRING IT IS A PRODUCT DECISION, not a mechanical edit: it would mean repointing the BWS and
+   * Talent surfaces' own brand filtering onto `brandsInVertical`, which changes what those surfaces
+   * show. The honest state is therefore recorded here — the module exists, is unreferenced, and its
+   * consumer is undecided — rather than deleted, because deleting it would discard a recorded
+   * §WAVE 3g decision, and rather than silently kept, because nothing said so.
+   */
+  ['src/config/verticals.ts',
+    'The §WAVE 3g operating-vertical discriminator. MEASURED: referenced by nothing — its only ' +
+    'repository mentions are comments and a scope declaration. Declaring it is the honest state: ' +
+    'wiring it means repointing the BWS/Talent surfaces onto `brandsInVertical`, which is a product ' +
+    'decision about what those surfaces show, and deleting it would discard the recorded WAVE 3g ' +
+    'decision. Kept, unreferenced, and declared until the owner chooses.'],
 ]);
 
 // ── DC1 — no undeclared unreferenced source file (the plan's "0 candidates") ──

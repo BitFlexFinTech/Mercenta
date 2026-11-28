@@ -191,7 +191,7 @@ export function AdminOverviewView({
             <button
               type="button"
               onClick={() => onNavigate('purchase_orders_admin')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 whitespace-nowrap"
             >
               Review purchase orders
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

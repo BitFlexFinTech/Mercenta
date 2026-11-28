@@ -283,7 +283,7 @@ export function BrandMarketIntelView({
                 onClick={() => setMarketDetail(d)}
                 className={`px-2.5 py-1 rounded-ds-sm text-ds-label font-medium border ${
                   marketDetail === d
-                    ? 'border-ink-950 bg-ink-950 text-on-dark'
+                    ? 'border-ink-950 bg-ink-950 text-strong'
                     : 'border-hairline bg-surface-raised text-secondary hover:bg-surface'
                 }`}
               >

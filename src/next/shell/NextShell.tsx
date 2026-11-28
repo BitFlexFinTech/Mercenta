@@ -824,7 +824,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       aria-current={isActive ? 'page' : undefined}
                       className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-ds-sm text-ds-body text-left transition-colors focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
                         isActive
-                          ? 'bg-ink-950 text-on-dark font-medium'
+                          ? 'bg-ink-950 text-strong font-medium'
                           : 'text-ink-900 hover:bg-tint font-medium'
                       }`}
                     >
@@ -870,8 +870,14 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
     </div>
   );
 
+  /*
+   * §PHASE 4 — the root's own colours are the console's THEME-DRIVEN tokens, not literal hexes.
+   * Hardcoded here, they contradicted every token the children use: in brand-dark the page stayed
+   * near-white while the text tokens resolved to white, so the console's title and its PO counts
+   * rendered at 1.04:1 — invisible. The acceptance pass caught it; every other check had passed.
+   */
   return (
-    <div className="mercenta-next min-h-screen flex bg-[#FAFAFA] text-[#09090B]">
+    <div className="mercenta-next min-h-screen flex bg-surface text-strong">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 border-r border-hairline bg-surface-raised">
         {sidebarContent}

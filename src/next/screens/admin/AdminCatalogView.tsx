@@ -273,7 +273,7 @@ export function AdminCatalogView({
                   data-testid={`catalog-cat-${cat.id}`}
                   className={`px-2.5 py-1 rounded-ds-sm text-ds-label font-medium transition-colors border ${
                     categoryFilter === cat.id
-                      ? 'bg-ink-950 text-on-dark border-ink-950'
+                      ? 'bg-ink-950 text-strong border-ink-950'
                       : 'bg-surface-raised text-ink-600 border-hairline hover:border-hairline-strong hover:text-ink-950'
                   }`}
                 >
@@ -440,7 +440,7 @@ export function AdminCatalogView({
                         onSaveAvailability(selectedProduct.sku, avDraft, leadDraft);
                         setActionNotice('Availability updated.');
                       }}
-                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                     >
                       Save availability
                     </button>
@@ -540,7 +540,7 @@ export function AdminCatalogView({
                     onUpdatePrice(selectedProduct.sku, priceDraft);
                     setActionNotice('Ex-Works unit price updated.');
                   }}
-                  className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+                  className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                 >
                   Update price
                 </button>
@@ -625,7 +625,7 @@ export function AdminCatalogView({
                         );
                         setActionNotice(msg);
                       }}
-                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                     >
                       Record identifier
                     </button>

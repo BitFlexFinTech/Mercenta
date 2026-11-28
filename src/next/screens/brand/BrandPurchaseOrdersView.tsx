@@ -570,7 +570,7 @@ export function BrandPurchaseOrdersView({
               type="button"
               onClick={() => setDensity(mode)}
               className={`px-3 py-1 text-ds-label font-medium rounded-ds-sm capitalize ${
-                density === mode ? 'bg-ink-950 text-on-dark' : 'text-ink-600 hover:text-ink-950'
+                density === mode ? 'bg-ink-950 text-strong' : 'text-ink-600 hover:text-ink-950'
               }`}
             >
               {mode}
@@ -1287,7 +1287,7 @@ function OnBehalfAuthorisationBlock({
               setFeedback(await onAuthorise(note));
               setBusy(false);
             }}
-            className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark font-medium disabled:opacity-40"
+            className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong font-medium disabled:opacity-40"
           >
             Authorise Mercenta
           </button>

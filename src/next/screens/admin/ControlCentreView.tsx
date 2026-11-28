@@ -1,4 +1,9 @@
 import { Play, ShieldAlert } from 'lucide-react';
+/* §WAVE 3j (§PHASE 4) — the ONE shared panel renderer, and the panel list this view DRAWS.
+   Before this the owner derived ~33 sub-models that no surface ever rendered; the coverage gate
+   (`validate-control-centre-panels.mjs`) now fails if a new one is added and not drawn. */
+import { PanelCard } from '@/next/components/ConsolePanels';
+import { buildControlPanels, panelsForSection } from './controlCentrePanels';
 import {
   ConsoleProgressTrack,
   ConsoleTabs,
@@ -114,6 +119,10 @@ export function ControlCentreView({
     count: s.id === 'operations' ? model.counts.overdueWork : undefined,
   }));
 
+  /* §WAVE 3j — the specialised panels for the ACTIVE capability area, built from the same model the
+     cards above read (never a second source), so a sub-model the owner derives is always shown. */
+  const sectionPanels = panelsForSection(buildControlPanels(model), section);
+
   return (
     <div className="space-y-6">
       <ConsolePageHeader
@@ -152,6 +161,32 @@ export function ControlCentreView({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <MetricStrip items={sectionMetrics} columns={4} />
+
+          {/* §WAVE 3j — every specialised sub-model of the ACTIVE area, drawn through the ONE
+              shared PanelCard. A long list says how many it is showing, so a capped view is never
+              mistaken for the whole set. */}
+          {sectionPanels.length > 0 && (
+            <div className="grid gap-4 lg:grid-cols-2">
+              {sectionPanels.map((panel) => {
+                const all = panel.groups[0]?.rows ?? [];
+                return (
+                  <PanelCard
+                    key={panel.id}
+                    id={panel.id}
+                    title={panel.title}
+                    description={panel.description}
+                    rows={all.slice(0, 12)}
+                    footnote={
+                      all.length > 12
+                        ? `Showing the first 12 of ${all.length} — the full set is in the model.`
+                        : undefined
+                    }
+                  />
+                );
+              })}
+            </div>
+          )}
+
 
           <SectionCard
             title="The single action list lives in Work Management"
@@ -915,7 +950,7 @@ export function ControlCentreView({
                     disabled={asking}
                     onClick={onAsk}
                     data-testid="ai-ask-submit"
-                    className="px-4 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-50"
+                    className="px-4 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 disabled:opacity-50"
                   >
                     {asking ? 'Asking…' : 'Ask'}
                   </button>

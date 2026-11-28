@@ -409,7 +409,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+                className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800"
               >
                 Add task
               </button>

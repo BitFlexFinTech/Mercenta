@@ -329,7 +329,7 @@ export function AdminBrandIntelligenceView({
             type="button"
             disabled={runningDiscovery}
             onClick={() => void onRunDiscovery()}
-            className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+            className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
           >
             {runningDiscovery ? 'Scanning…' : 'Run discovery'}
           </button>
@@ -688,7 +688,7 @@ export function AdminBrandIntelligenceView({
                     type="button"
                     disabled={!canMutate}
                     onClick={() => void onOutreachAction(selectedProspect.id, 'prepare')}
-                    className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
                   >
                     {workflowSnapshot.status ? 'Prepare new revision' : 'Prepare recommendation'}
                   </button>
@@ -758,7 +758,7 @@ export function AdminBrandIntelligenceView({
                       type="button"
                       disabled={!canMutate}
                       onClick={() => void onOutreachAction(selectedProspect.id, 'create_opportunity')}
-                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label"
+                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label"
                     >
                       Create opportunity
                     </button>
@@ -790,7 +790,7 @@ export function AdminBrandIntelligenceView({
                         type="button"
                         disabled={!canMutate || !workflowSnapshot.onboardingEligible}
                         onClick={() => void onOutreachAction(selectedProspect.id, 'start_onboarding')}
-                        className="mt-2 px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label disabled:opacity-40"
+                        className="mt-2 px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label disabled:opacity-40"
                       >
                         Start onboarding
                       </button>
@@ -851,7 +851,7 @@ export function AdminBrandIntelligenceView({
                       onSaveNotes(selectedProspect.id, notesDraft);
                       setNotesSavedMsg('Internal notes saved.');
                     }}
-                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium"
                   >
                     Save notes
                   </button>

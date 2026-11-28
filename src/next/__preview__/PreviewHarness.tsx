@@ -289,7 +289,7 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
                 onClick={() => setStateMode(mode)}
                 className={`px-2.5 py-1 rounded-ds-sm capitalize ${
                   stateMode === mode
-                    ? 'bg-ink-950 text-on-dark font-medium'
+                    ? 'bg-ink-950 text-strong font-medium'
                     : 'text-ink-600 hover:text-ink-950'
                 }`}
               >

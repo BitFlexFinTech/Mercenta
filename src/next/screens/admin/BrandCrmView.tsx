@@ -268,7 +268,7 @@ export function BrandCrmView({
                 onClick={() => onCategoryFilterChange(cat)}
                 className={`px-2.5 py-1 rounded-ds-sm text-ds-label font-medium border ${
                   categoryFilter === cat
-                    ? 'bg-ink-950 text-on-dark border-ink-950'
+                    ? 'bg-ink-950 text-strong border-ink-950'
                     : 'bg-surface-raised text-ink-600 border-hairline hover:text-ink-950'
                 }`}
               >
@@ -369,7 +369,7 @@ export function BrandCrmView({
                         onRenameBrand(selectedBrand.id, nameDraft.trim());
                         setFeedback('Brand name updated.');
                       }}
-                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                      className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
                     >
                       Rename
                     </button>
@@ -455,7 +455,7 @@ export function BrandCrmView({
                         onClick={() => onSetLifecycle(selectedBrand.id, st.id)}
                         className={`px-2 py-1 rounded-ds-sm border text-ds-micro ${
                           selectedBrand.lifecycleLabel === st.label
-                            ? 'bg-ink-950 text-on-dark border-ink-950'
+                            ? 'bg-ink-950 text-strong border-ink-950'
                             : 'border-hairline text-ink-600'
                         }`}
                       >
@@ -576,7 +576,7 @@ export function BrandCrmView({
                       setTaskTitle('');
                       setTaskDue('');
                     }}
-                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
                   >
                     Add task
                   </button>
@@ -623,7 +623,7 @@ export function BrandCrmView({
                     onAddNote(selectedBrand.id, noteDraft);
                     setNoteDraft('');
                   }}
-                  className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                  className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
                 >
                   Add internal note
                 </button>
@@ -684,7 +684,7 @@ export function BrandCrmView({
                       setMsgSubject('');
                       setMsgBody('');
                     }}
-                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
                   >
                     Send message
                   </button>

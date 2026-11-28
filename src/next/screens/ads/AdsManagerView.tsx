@@ -638,7 +638,7 @@ export function AdsManagerView({
                     onClick={() => setFocus(f)}
                     className={`px-3 py-1.5 rounded-ds-sm text-ds-label font-medium whitespace-nowrap ${
                       focus === f
-                        ? 'bg-ink-950 text-on-dark'
+                        ? 'bg-ink-950 text-strong'
                         : 'border border-hairline bg-surface-raised text-secondary hover:bg-surface'
                     }`}
                   >

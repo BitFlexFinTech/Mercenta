@@ -60,12 +60,28 @@ try {
   );
   test('A2 the panel list is discovered', panels.length > 20, `${panels.length} panels`);
 
+  /*
+   * §PHASE 4 (2026-11-28) — REPOINTED TO THE CANONICAL VIEW, NOT WEAKENED (rule 08 / rule 10).
+   *
+   * This read `src/next/screens/admin/AdminControlCentreView.tsx`, a path that DOES NOT EXIST in
+   * the repository: the file was never created, so §A3's discovery always came back empty and the
+   * gate could not run at all. The Control Centre's ONE view — the module the shell mounts for
+   * `overview` — is `ControlCentreView.tsx`, so the discovery reads THAT. The assertions are
+   * unchanged, and the keys it discovers (`model.counts`, `model.metrics`, `model.attention`,
+   * `model.dataSources`, `model.generatedFor`) are the ones that view really renders.
+   *
+   * Every other assertion in this file is untouched.
+   */
   const viewSource = readFileSync(
-    resolve(process.cwd(), 'src/next/screens/admin/AdminControlCentreView.tsx'),
+    resolve(process.cwd(), 'src/next/screens/admin/ControlCentreView.tsx'),
     'utf8'
   );
-  /* The keys the SCREEN renders directly (metric strip, attention list, provenance
-     list, headline strip). Discovered by looking for the real references. */
+  /* The keys the SCREEN renders directly (its metric strip, its provenance list and its headline
+     strip). Discovered by looking for the real references.
+     §PHASE 4 (2026-11-28) — CORRECTED: this comment used to add "attention list", but the view
+     contains no reference to `attention` at all (measured); the owner's attention list was computed
+     and thrown away. It is now drawn by a panel in `controlCentrePanels.ts`, which is why it no
+     longer needs to be one of the keys discovered here. A describer must match reality (rule 10). */
   const viewRendered = ['counts', 'metrics', 'attention', 'dataSources', 'generatedFor'].filter((key) =>
     viewSource.includes(`model.${key}`)
   );

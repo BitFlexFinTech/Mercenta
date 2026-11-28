@@ -413,7 +413,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onRenew(selectedContract.id)}
-                    className="px-2.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+                    className="px-2.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800"
                   >
                     Renew (advance term)
                   </button>

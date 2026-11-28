@@ -81,6 +81,8 @@ const DECLARED_EDITS = {
    * `Partnerships*` modules are deliberately LEFT IN PLACE (this manifest requires them
    * present); the shell simply mounts one surface per nav id.
    */
+  'screens/admin/controlCentrePanels.ts':
+    "§WAVE 3j — NEW platform-authored module (not adopted source): the Control Centre's specialised panels, one per sub-model `buildControlCentre` derives, so the ~33 sub-models it computed and discarded are now drawn. Reads the model it is given and derives nothing",
   'components/ConsolePanels.tsx':
     "§WAVE 3k — NEW platform-authored console component: the ONE shared panel renderer (`PanelCard`) the three founder views render through. Presentation only; no adopted file re-implemented",
   'screens/admin/AdminPartnershipsScreen.tsx':

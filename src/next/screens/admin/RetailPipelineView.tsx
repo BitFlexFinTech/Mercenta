@@ -400,7 +400,7 @@ export function RetailPipelineView({
                       type="button"
                       disabled={!canMutate}
                       onClick={() => setReconcileResult(onReconcileDelivery(activeReconcilePo.id, receivedDraft))}
-                      className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
+                      className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                     >
                       Record delivery & reconcile
                     </button>
@@ -446,7 +446,7 @@ export function RetailPipelineView({
                       await onOpenDispute(disputingId, disputeNotes);
                       setDisputeNotes('');
                     }}
-                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
                   >
                     Record dispute
                   </button>
@@ -606,7 +606,7 @@ export function RetailPipelineView({
                     type="button"
                     disabled={channelReceivingBusy}
                     onClick={() => void onReadChannelReceiving()}
-                    className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
                   >
                     {channelReceivingBusy ? 'Reading…' : 'Read channel receiving status'}
                   </button>

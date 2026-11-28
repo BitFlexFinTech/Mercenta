@@ -223,7 +223,7 @@ export function MarketingHubView({
                   onClick={() => onToggleCategory(cat)}
                   className={`px-2.5 py-1 rounded-ds-sm text-ds-label border ${
                     active
-                      ? 'bg-ink-950 text-on-dark border-ink-950'
+                      ? 'bg-ink-950 text-strong border-ink-950'
                       : 'bg-surface-raised text-ink-600 border-hairline hover:border-hairline-strong'
                   }`}
                 >
@@ -240,9 +240,20 @@ export function MarketingHubView({
                   key={r.value}
                   type="button"
                   onClick={() => onToggleRegion(r.value)}
+                  /*
+                   * §PHASE 4 — DEFECT FIXED AT SOURCE. The active chip used `bg-state-success`,
+                   * a class next.css NEVER DECLARES (it declares only `/10` and `/15`), and this
+                   * project's Tailwind build emits NO rule for a bare palette state family — so
+                   * the chip had no fill and its `text-on-dark` (#FFFFFF) landed on whatever was
+                   * behind it, measuring **1.23:1 — effectively invisible** in brand-dark. That is
+                   * exactly the inert-class class `validate-next-console-tokens.mjs` §E exists for.
+                   * It now uses the console's OWN established success pairing (a 10% tint fill with
+                   * the declared `text-state-success`), as every other success chip in the console
+                   * already does, which is readable in both appearances.
+                   */
                   className={`px-2.5 py-1 rounded-ds-sm text-ds-label border ${
                     active
-                      ? 'bg-state-success text-on-dark border-state-success/20'
+                      ? 'bg-state-success/10 text-state-success border-state-success/20'
                       : 'bg-surface-raised text-ink-600 border-hairline'
                   }`}
                 >
@@ -279,7 +290,7 @@ export function MarketingHubView({
               type="button"
               disabled={discoveryRunning || !icpValid}
               onClick={() => void onRunDiscovery()}
-              className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+              className="px-3.5 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
             >
               {discoveryRunning ? 'Scanning…' : 'Run discovery pipeline'}
             </button>

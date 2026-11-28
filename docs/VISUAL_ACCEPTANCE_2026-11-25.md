@@ -107,7 +107,7 @@
 | 68 | console-core_admin | Onboarding | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
 | 69 | console-core_admin | Marketing | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
 | 70 | console-core_admin | Ads Manager | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 71 | console-core_admin | Ad Spend | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
+| 71 | console-core_admin | Amazon Ad Spend | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
 | 72 | console-core_admin | Brand Intelligence | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
 | 73 | console-core_admin | Global Catalog | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
 | 74 | console-core_admin | Fulfillment Track | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
@@ -150,8 +150,8 @@
 | 111 | console-bws | Brand Discovery | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
 | 112 | console-bws | Brand Intelligence | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
 | 113 | console-bws | UK Distribution Research | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 114 | console-bws | UK Channel Research | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 115 | console-bws | Pitch Targets | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
+| 114 | console-bws | Amazon UK Research | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
+| 115 | console-bws | 1P Pitch Targets | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
 | 116 | console-bws | Opportunity Assessment | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
 | 117 | console-bws | Acquisition Pipeline | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
 | 118 | console-bws | Brand Portfolio | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
@@ -172,7 +172,7 @@
 | 133 | console-talent_commerce | Brands & Products | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
 | 134 | console-talent_commerce | UK Opportunities | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
 | 135 | console-talent_commerce | Brand Acquisition | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 136 | console-talent_commerce | Campaigns | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
+| 136 | console-talent_commerce | Amazon Campaigns | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
 | 137 | console-talent_commerce | Brand Store Studio | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
 | 138 | console-talent_commerce | Product Concepts | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
 | 139 | console-talent_commerce | Product Development | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
@@ -191,6 +191,36 @@
 
 _Written by hand after looking at the captures. The table above proves each screen rendered; only a
 person can say what it looks like._
+
+**§PHASE 4 (2026-11-28) — THE RECORD WAS REGENERATED, AND IT FOUND TWO REAL DEFECTS THAT EVERY
+OTHER CHECK HAD PASSED.** The table had gone stale (four rows still carried nav labels that had
+since been renamed — `Ad Spend`, `UK Channel Research`, `Pitch Targets`, `Campaigns`), so the pass
+was re-run in Chromium rather than hand-edited. It then reported **FAIL 1 · WARN 90**, and both
+numbers were true:
+
+1. **INVISIBLE PAGE TEXT (FAIL, `console-core_brand/purchase_orders`, brand-dark — 14 of 121 runs
+   below 1.6:1, worst 1.04:1).** The console's root was hardcoded (`bg-[#FAFAFA] text-[#09090B]`)
+   while every token its children use is THEME-DRIVEN, so in brand-dark the page stayed near-white
+   while `text-ink-950` resolved to `--mr-text-strong` = **white**: the page title and the PO counts
+   were unreadable. FIXED at source — `src/next/next.css`'s base and compatibility tokens now read
+   the same `--mr-*` variables the children do, and `NextShell`'s root uses `bg-surface text-strong`.
+   In brand-light `--mr-surface` is white and `--mr-text-strong` is black, so the light appearance
+   is unchanged.
+2. **AN INVISIBLE ACTIVE NAV ITEM (WARN ×89, brand-light, worst 1:1).** The active rail item was
+   `bg-ink-950 text-on-dark`: `bg-ink-950` is theme-driven (`--mr-surface`) but `text-on-dark` was
+   hardcoded `#FFFFFF`, so in brand-light the selected item was white-on-white — 1:1. FIXED at
+   source across 47 sites in 25 files (`bg-ink-950 text-strong`), which pairs the fill with the
+   console's own strong-text token in both appearances.
+3. **AN INERT CLASS (WARN ×1, `console-core_admin/marketing`, brand-dark, 1.23:1).** The active
+   region chip used `bg-state-success` — a class `next.css` NEVER declares (only `/10` and `/15`),
+   and this build emits no rule for a bare palette state family — so the chip had no fill and its
+   white text landed on the page. FIXED at source onto the console's own success pairing
+   (`bg-state-success/10 text-state-success border-state-success/20`).
+
+The table above is the pass that FOLLOWS those fixes: **296 captures, PASS 296 · WARN 0 · FAIL 0**.
+The instrument's own limits are unchanged and are still recorded: it renders at 1440×900 only, it
+does not measure motion, its floor is 1.6:1 (not WCAG AA's 4.5:1), and it measures TEXT — not
+icons, borders or images.
 
 **§BATCH 4b (2026-11-28) — THE THREE DEFECTS THIS SECTION RECORDED AS "NOT FIXED" ARE FIXED, AND THE
 PASS IS NOW CLEAN.** This pass is **296/296 captures — PASS 296 · PLACEHOLDER 0 · WARN 0 · FAIL 0**. The

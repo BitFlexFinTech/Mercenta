@@ -37,12 +37,28 @@
   --color-next-accent-tint: color-mix(in srgb, var(--mr-accent) 8%, white);
 }
 
+/*
+ * §PHASE 4 (2026-11-28) — DEFECT FIXED AT SOURCE: THE CONSOLE BASE IS THEME-DRIVEN, LIKE ITS OWN TOKENS.
+ *
+ * The two values below used to be HARDCODED (`color: #09090b` · `background-color: #fafafa`), while
+ * every token this file declares for the console's CHILDREN is theme-driven (`--mr-text-*`,
+ * `--mr-surface-*`). MEASURED, by rendering the console in the brand-dark appearance: the page
+ * background stayed near-white (#F5F5F5) while the text tokens resolved to `--mr-text-strong` =
+ * WHITE, so the page title and the PO counts rendered at **1.04:1 — invisible**. The acceptance
+ * pass caught it as a FAIL (`console-core_brand/purchase_orders`, brand-dark) after this project
+ * had been reporting every screen as passing.
+ *
+ * The fix is consistency, not a new look: the base now reads the SAME variables the children do.
+ * In brand-light `--mr-surface` is white and `--mr-text-strong` is black, so the light appearance
+ * is visually unchanged (a 2% canvas shift, #FAFAFA → #FFFFFF); in brand-dark the page becomes
+ * dark and its text legible, matching the console's own chrome, which was already dark.
+ */
 .mercenta-next {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
-  color: #09090b;
-  background-color: #fafafa;
+  color: var(--mr-text-strong);
+  background-color: var(--mr-surface);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -78,37 +94,40 @@
    (PoDocumentQueuePanel, PoDocumentPackPanel, BrandCommPanel,
    CarrierProviderConfigurationPanel, CommerceSimulationPanel)
    render cleanly on the light neutral console without modifying src/index.css. */
+/* §PHASE 4 — THEME-DRIVEN, matching the console's own ladder below (see the base note above):
+   a hardcoded light value here is invisible against the theme's surface in the dark appearance. */
 .mercenta-next .text-strong {
-  color: #09090b;
+  color: var(--mr-text-strong);
 }
 .mercenta-next .text-muted {
-  color: #52525b;
+  color: var(--mr-text-muted);
 }
 .mercenta-next .text-faint {
-  color: #71717a;
+  color: var(--mr-text-faint);
 }
 .mercenta-next .text-accent,
 .mercenta-next .text-accent-300,
 .mercenta-next .text-accent-400 {
   color: var(--mr-accent);
 }
+/* §PHASE 4 — THEME-DRIVEN (same reason as the base note above). */
 .mercenta-next .bg-surface {
-  background-color: #fafafa;
+  background-color: var(--mr-surface);
 }
 .mercenta-next .bg-surface-raised {
-  background-color: #ffffff;
+  background-color: var(--mr-surface-raised);
 }
 .mercenta-next .bg-tint {
-  background-color: #f4f4f5;
+  background-color: var(--mr-surface-tint);
 }
 .mercenta-next .bg-surface-hover {
-  background-color: rgba(9, 9, 11, 0.35);
+  background-color: var(--mr-surface-hover);
 }
 .mercenta-next .border-hairline {
-  border-color: #e4e4e7;
+  border-color: var(--mr-hairline);
 }
 .mercenta-next .border-hairline-strong {
-  border-color: #d4d4d8;
+  border-color: var(--mr-hairline-strong);
 }
 .mercenta-next .divide-hairline-06 > :not(:first-child) {
   border-color: #e4e4e7;

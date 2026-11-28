@@ -462,7 +462,7 @@ export function BwsPortfolioOpsView({
               <button
                 type="button"
                 onClick={() => onExportCsv('commissions')}
-                className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
+                className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800"
               >
                 Export Commissions CSV
               </button>
@@ -751,7 +751,7 @@ export function BwsPortfolioOpsView({
                   onSelectDrawerBrand(null);
                   onNavigateView('partner-portal');
                 }}
-                className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium"
+                className="px-3.5 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium"
               >
                 Open in Partner Portal
               </button>

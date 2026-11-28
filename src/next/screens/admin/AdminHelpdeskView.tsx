@@ -204,7 +204,7 @@ export function AdminHelpdeskView({
                       <button
                         type="button"
                         onClick={() => onReviewCase(c.id, 'approve_escalation')}
-                        className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
+                        className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-strong text-ds-micro font-medium hover:bg-ink-800"
                       >
                         Approve escalation
                       </button>
@@ -357,7 +357,7 @@ export function AdminHelpdeskView({
                       onResolveCase(c.id, caseResolution);
                       if (caseResolution.trim()) setCaseResolution('');
                     }}
-                    className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
+                    className="px-2.5 py-1 rounded-ds-sm bg-ink-950 text-strong text-ds-micro font-medium hover:bg-ink-800"
                   >
                     Resolve case
                   </button>

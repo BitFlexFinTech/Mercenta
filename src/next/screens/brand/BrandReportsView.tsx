@@ -136,7 +136,7 @@ export function BrandReportsView({
                   type="button"
                   onClick={() => onChangePeriod(p)}
                   className={`px-2.5 py-1 rounded-ds-sm ${
-                    period === p ? 'bg-ink-950 text-on-dark font-medium' : 'text-ink-600'
+                    period === p ? 'bg-ink-950 text-strong font-medium' : 'text-ink-600'
                   }`}
                 >
                   Last {p}d

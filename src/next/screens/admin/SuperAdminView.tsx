@@ -1284,7 +1284,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                                       return next;
                                     });
                                   }}
-                                  className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
+                                  className="px-3 py-1.5 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium disabled:opacity-40"
                                 >
                                   Submit Note
                                 </button>
@@ -1899,7 +1899,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                     title={s.detail}
                     className={`px-2.5 py-1 rounded-ds-sm border font-mono ${
                       s.id === confirmationWorkflow.stage
-                        ? 'border-ink-950 bg-ink-950 text-on-dark'
+                        ? 'border-ink-950 bg-ink-950 text-strong'
                         : 'border-hairline bg-surface text-secondary'
                     }`}
                   >
