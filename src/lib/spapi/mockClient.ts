@@ -36,7 +36,6 @@ import type {
   ShipmentRequestPayload,
   ShipmentRequestResult,
 } from './client';
-import { simulatedAsinFor } from '@/lib/catalog/asin';
 import { DEMO_PRODUCTS } from '@/data/demoData';
 import { declaredShipToParty } from '@/config/destinationFc';
 import { channelShipmentLabelsAvailability } from '@/config/shipping';
@@ -461,7 +460,8 @@ export function createMockSpApiClient(_transport?: FetchLike) {
         };
       }
       if (st.polls >= 3) {
-        return { ok: true, status: 'live', asin: simulatedAsinFor(submissionId) };
+        // §PHASE 4 — no fabricated identifier. A real ASIN only exists once the channel answers.
+        return { ok: true, status: "live", asin: undefined };
       }
       if (st.polls === 2) return { ok: true, status: 'under_amazon_review' };
       return { ok: true, status: 'submitted' };

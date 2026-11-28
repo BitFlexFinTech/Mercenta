@@ -343,13 +343,24 @@ check('E1 the identifier shape is 10 alphanumeric characters',
   asin.isAsinShape('B0ABCDE-GH') === false &&
   asin.isAsinShape('') === false &&
   asin.isAsinShape(undefined) === false);
-check('E2 the placeholder is unmistakable and can never be mistaken for a real identifier',
+/*
+ * §PHASE 4 (2026-11-28, OWNER DECISION) — REPOINTED INTO ABSENCE GUARDS (rule 08).
+ *
+ * E2/E3 used to assert that the platform could MINT a placeholder ASIN from a SKU:
+ * `simulatedAsinFor('SKU-1')` was required to be deterministic and to start with the
+ * prefix. The owner has since decided that no identifier may be fabricated at all, so
+ * the fabricator is deliberately GONE. Deleting these checks would throw away the only
+ * evidence that the removal is complete, so they now assert the OPPOSITE — that the
+ * fabricator cannot come back — while keeping the validator that refuses such a value.
+ */
+check('E2 a simulated ASIN is still RECOGNISED and refused as an identifier (validator kept)',
   asin.isSimulatedAsin('SIM-ASIN-FOO') === true &&
-  asin.isAsinShape(asin.simulatedAsinFor('SKU-1')) === false,
-  asin.simulatedAsinFor('SKU-1'));
-check('E3 the placeholder is DETERMINISTIC from the SKU',
-  asin.simulatedAsinFor('SKU-1') === asin.simulatedAsinFor('SKU-1') &&
-  asin.simulatedAsinFor('SKU-1').startsWith(asin.ASIN_SIMULATION_PREFIX));
+  asin.isAsinShape('SIM-ASIN-FOO') === false &&
+  asin.isSimulatedAsin('B0ABCDEFGH') === false);
+check('E3 NO fabricator exists: simulatedAsinFor is gone and cannot be re-imported',
+  typeof asin.simulatedAsinFor === 'undefined' &&
+  !/export function simulatedAsinFor/.test(fs.readFileSync('src/lib/catalog/asin.ts', 'utf8')) &&
+  !/SIM-ASIN-\$\{/.test(fs.readFileSync('supabase/functions/_shared/proxyRoutes.ts', 'utf8')));
 check('E4 a brand declaration requires the existing-listing confirmation',
   (() => {
     const res = asin.validateBrandAsin('B0ABCDEFGH', false);

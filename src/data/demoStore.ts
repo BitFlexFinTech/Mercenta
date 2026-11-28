@@ -64,7 +64,6 @@ import {
   type DemoShipment,
 } from './demoData';
 import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
-import { simulatedAsinFor } from '@/lib/catalog/asin';
 import {
   COMMERCIAL_MODEL_ORDER,
   DEMO_ACQUISITION_SHARE_PCT,
@@ -976,7 +975,7 @@ export const demoProductIdentifiers: ProductIdentifier[] = [];
         brandId: p.brandId,
         sku: p.sku,
         productId: p.id,
-        asin: simulatedAsinFor(p.sku),
+        asin: '—', // §PHASE 4 — no fabricated identifier; the channel assigns the real one.
         source: 'channel_assigned',
         simulated: true,
         recordedAt: at(8),

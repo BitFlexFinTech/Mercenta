@@ -512,8 +512,6 @@ export function resolveProxyMode(secretRef?: string | null): ProxyMode {
 export const SIMULATED_TODAY = '2026-01-15';
 /** Pinned to `src/lib/shipping/consolidation.ts → TRUCKLOAD_CONFIRMATION_LIMIT`. */
 export const TRUCKLOAD_CONFIRMATION_LIMIT = 100;
-export const SIM_ASIN_PREFIX = 'SIM-ASIN-';
-
 export const REJECTION_REASONS: readonly string[] = [
   'TITLE attribute missing required brand name element',
   'product_images: main image below 1000px minimum requirement',
@@ -624,11 +622,6 @@ export function resetSimulatedWorld(): void {
 
 export function counterRef(prefix: string, counter: number, width = 5): string {
   return `${prefix}${String(counter).padStart(width, '0')}`;
-}
-
-export function simulatedAsinFor(seed: string): string {
-  const safe = seed.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return `${SIM_ASIN_PREFIX}${safe || 'UNKNOWN'}`;
 }
 
 /** Deterministic simulated carrier cost — the SAME formula the mock uses. */
@@ -795,7 +788,8 @@ export function simulatedResponse(
       if (submission.polls >= 3) {
         return {
           status: 200,
-          body: { ...base, ok: true, status: 'live', asin: simulatedAsinFor(submissionId) },
+          /* §PHASE 4 — no ASIN is fabricated; the field is empty until the channel assigns one. */
+          body: { ...base, ok: true, status: 'live', asin: null },
         };
       }
       if (submission.polls === 2) {
