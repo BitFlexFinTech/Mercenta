@@ -271,3 +271,38 @@ the fingerprint gate still reports all 106 byte-identical.
 
 **Nothing is merged, nothing is published.** The live site still serves `4b20307` (the port), as the owner
 instructed until the new frontend is wired.
+
+---
+
+## 14. §PHASE 6 — THE OLD CONSOLE PORT ENTRY IS RETIRED (2026-11-28)
+
+**What was looked for, and what was found.** The Phase 6 brief expected the pre-adoption console to run on a
+separate port or entry point. It does not. Measured from the repository:
+
+- **ONE dev port:** `vite.config.ts` declares `server: { port: 5182, strictPort: true }`, which is the sole
+  dev port this project owns (registry `~/.cline/DEV_PORTS.md` lists it as sole owner).
+- **NO separate HTML entry.** The pre-adoption ("legacy") console is the SAME single-page app on the SAME
+  port, reached by a runtime query switch — `?console=legacy` in `src/App.tsx → readConsoleMode()` — not a
+  second `*.html` file or a second Vite config.
+- **The ONE genuine extra port** this project could start was `npm run preview` → `vite preview`, which serves
+  on Vite's **default preview port 4173** (unpinned, no `strictPort`) — the same port §13 above found hanging.
+  `serve-dist.mjs` (port 5223, one process) already replaced it for showing a build.
+- An orphaned probe file, `scripts/probe-preview.mjs`, pointed at an ad-hoc **port 4199** and was referenced by
+  nothing.
+
+**What was changed, at source.**
+
+- `package.json` → `"preview"` now runs `node scripts/serve-dist.mjs` (the ONE build server, port 5223). The old
+  `vite preview` entry — and therefore the old port 4173 — can no longer be started from package.json. The script
+  NAME is kept so anything that enumerates script names still resolves it.
+- `scripts/probe-preview.mjs` carries the required header *"DEPRECATED — replaced by frontend-v1-adoption. Do not
+  import. Remove after one release cycle."* The file is kept (not deleted) for one release cycle, per the brief.
+- `scripts/validate-dev-port-guard.mjs` gained assertions **D13–D17** so the class cannot return: the old preview
+  entry stays retired, it routes through the single-port server, exactly one Vite config exists, exactly one root
+  HTML entry exists, and the orphaned probe stays deprecated. All five are mutation-proved (each restores the
+  retired thing, the gate FAILS, the file is restored byte-identical).
+
+**What was deliberately NOT changed.** The `?console=legacy` switch is retained, because it is load-bearing for
+the browser suite and the live-verification scripts (`e2e/canonical-tables.spec.ts`,
+`scripts/visual-acceptance.mjs`, `scripts/verify-live-canonical-tables.mjs`) — none of which the brief asked to
+break, and it is on the SAME port 5182, so it is not the "old port" the brief was about.

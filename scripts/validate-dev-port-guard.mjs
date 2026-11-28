@@ -143,6 +143,57 @@ if (registryExists) {
   check('D12 NO other project holds this port', false, 'registry UNREADABLE — not evaluated, and NOT passed');
 }
 
+/* ── 6. §PHASE 6 (2026-11-28) — THE OLD CONSOLE PORT ENTRY IS RETIRED ─────────
+ *
+ * WHY THIS EXISTS (standing rule 08 — a removal without an absence guard is not a
+ * removal). The pre-adoption console left this project able to start a SECOND,
+ * unowned port: `npm run preview` ran `vite preview`, which serves on Vite's default
+ * preview port 4173 — a different port from the pinned 5182, with no `strictPort`,
+ * and the very port a measured defect once found HUNG (two instances were listening,
+ * one on IPv6 `::1` and one on IPv4 `127.0.0.1`, and a request received no response).
+ * `scripts/serve-dist.mjs` (`npm run serve:dist`, port 5223, ONE process, a clear
+ * refusal if the port is taken) replaced it for showing a build.
+ *
+ * These assertions DISCOVER each fact from its owner — never retyping it — so the old
+ * port cannot come back, and the orphaned old-port probe is pinned as deprecated rather
+ * than silently deleted.
+ */
+const previewScript = pkg.scripts.preview || '';
+check(
+  'D13 the old preview entry is RETIRED — `npm run preview` no longer runs `vite preview`',
+  !/\bvite\s+preview\b/.test(previewScript),
+  previewScript ? `preview = ${previewScript}` : '(preview script removed)'
+);
+const serveDist = fs.existsSync(path.join(ROOT, 'scripts/serve-dist.mjs'))
+  ? read('scripts/serve-dist.mjs')
+  : '';
+check(
+  'D14 the retired preview entry routes through the ONE build server (serve-dist, port 5223)',
+  previewScript.includes('serve-dist.mjs') && serveDist.includes('5223'),
+  'the old preview port (Vite default 4173) must not be startable from package.json'
+);
+const viteConfigs = fs.readdirSync(ROOT).filter((f) => /^vite\.config\./.test(f));
+check(
+  'D15 there is exactly ONE vite config — no second dev/build entry point exists',
+  viteConfigs.length === 1 && viteConfigs[0] === 'vite.config.ts',
+  viteConfigs.join(', ') || '(none)'
+);
+const rootHtml = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+check(
+  'D16 there is exactly ONE root HTML entry point (index.html)',
+  rootHtml.length === 1 && rootHtml[0] === 'index.html',
+  rootHtml.join(', ')
+);
+const probeSrc = fs.existsSync(path.join(ROOT, 'scripts/probe-preview.mjs'))
+  ? read('scripts/probe-preview.mjs')
+  : '';
+check(
+  'D17 the orphaned old-port probe (scripts/probe-preview.mjs) carries the DEPRECATED header',
+  probeSrc.includes('DEPRECATED — replaced by frontend-v1-adoption') &&
+    probeSrc.includes('Remove after one release cycle'),
+  probeSrc ? 'header present' : 'file missing'
+);
+
 console.log(
   `\nDEV_PORT_GUARD: ${fail === 0 ? 'PASS' : 'FAIL'} — ${pass} assertion(s), ${fail} failure(s)` +
     `\n  port ${PORT} · strictPort ${STRICT ? 'ON' : 'OFF'} · predev ${pkg.scripts.predev || '(none)'}`

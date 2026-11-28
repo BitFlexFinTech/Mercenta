@@ -12,7 +12,7 @@
     "dev:stop": "bash scripts/dev-stop.sh",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
+    "preview": "node scripts/serve-dist.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.e2e.json && tsc --noEmit -p tsconfig.functions.json",
     "validate:wording": "node scripts/lint-wording.mjs",
     "validate:wording-guard": "node scripts/validate-wording-guard.mjs",
