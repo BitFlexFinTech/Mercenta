@@ -194,6 +194,26 @@ check(
   probeSrc ? 'header present' : 'file missing'
 );
 
+/* ── 7. §PHASE 6 (2026-11-28) — THE ADOPTED CONSOLE IS THE DEFAULT ENTRY ─────
+ *
+ * WHY THIS EXISTS. The owner's requirement for `npm run dev` and `npm run build`:
+ * the ADOPTED console (`src/next/`) starts BY DEFAULT, and the pre-adoption
+ * ("legacy") application is reachable only when explicitly asked for. That rule
+ * lives in the app itself — `src/App.tsx → readConsoleMode()`, §OWNER DECISION
+ * 2026-11-27 — so it is DISCOVERED from that file rather than retyped here. A
+ * future edit that makes anything but `next` the fallback fails this assertion,
+ * which is what keeps "the old entry no longer starts by default" true.
+ */
+const appSrc = read('src/App.tsx');
+const modeFn = /function readConsoleMode\(\)[^]*?\n}/.exec(appSrc)?.[0] || '';
+check(
+  'D18 the ADOPTED console is the default entry — readConsoleMode() falls back to `next`',
+  modeFn.includes("return 'next'") &&
+    /get\('preview'\)\s*===\s*'1'\)\s*return\s*'preview'/.test(modeFn) &&
+    /get\('console'\)\s*===\s*'legacy'\)\s*return\s*'legacy'/.test(modeFn),
+  modeFn ? 'requirement: the fallback must be `next`; only ?console=legacy and ?preview=1 may opt out' : 'readConsoleMode() not found'
+);
+
 console.log(
   `\nDEV_PORT_GUARD: ${fail === 0 ? 'PASS' : 'FAIL'} — ${pass} assertion(s), ${fail} failure(s)` +
     `\n  port ${PORT} · strictPort ${STRICT ? 'ON' : 'OFF'} · predev ${pkg.scripts.predev || '(none)'}`

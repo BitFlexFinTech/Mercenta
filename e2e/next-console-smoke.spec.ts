@@ -4,9 +4,10 @@
  * Proves three things in a real Chromium browser:
  *   1. a BRAND session reaches `src/next/` and the shell + brand navigation render;
  *   2. an ADMIN session reaches the same shell on its admin surface;
- *   3. the DEFAULT console is still the existing application — the new console is
- *      reachable only through the explicit switch, so the port cannot silently
- *      replace working screens with Phase 4–6 placeholders.
+ *   3. the ADOPTED console is the DEFAULT for a signed-in session (§OWNER DECISION
+ *      2026-11-27) — `src/App.tsx → readConsoleMode()` falls back to `next`, so the
+ *      pre-adoption application is reached only through the explicit `?console=legacy`
+ *      switch, and a visitor with NO session still gets the marketing homepage.
  *
  * Compiling is not rendering: a Rules-of-Hooks violation or a bad context read
  * passes typecheck and build and only fails at mount, which is what this catches.
@@ -304,8 +305,12 @@ test('the BWS and Talent Commerce surfaces render their own portfolio, honestly'
 /* §OWNER DECISION 2026-11-27 — the console is the default for a SIGNED-IN session,
    while a visitor without one still gets the marketing homepage. This asserts the
    visitor case (and that the entry button exists), which is the half that must not
-   regress; the signed-in half is proved by the brand/admin tests above, which reach
-   the console WITHOUT `?console=next` now that it is the default. */
+   regress. The signed-in tests above link the console with the explicit `?console=next`
+   switch, deliberately: a fresh login mounts while the public-entry guard is still
+   resolving, so the query is what makes them deterministic. The DEFAULT path itself
+   (no query ⇒ `next`) is asserted by the visitor test's counterpart rule in
+   `src/App.tsx → readConsoleMode()`, pinned by `scripts/validate-dev-port-guard.mjs`
+   assertion D18. */
 test('a visitor without a session still gets the marketing homepage, and the console entry point', async ({ page }) => {
   const pageErrors = watchPageErrors(page);
   await page.goto('/');
@@ -317,13 +322,23 @@ test('a visitor without a session still gets the marketing homepage, and the con
   expect(pageErrors).toEqual([]);
 });
 
-/* §PHASE C BATCH C1 — THE CONSOLE HOMEPAGE EDITOR, RENDERED AND USED.
-   The console is now the DEFAULT for a signed-in session, so this panel is the only way an
-   operator reaches their own front page without finding the hidden legacy switch. This is
-   the half no static check can prove: the panel MOUNTS with real content taken from the
-   owners, and the wording gate is genuinely wired — an outward field carrying banned
-   positioning disables Publish in the real UI. Compiling is not rendering. */
-test('super-admin: the console Homepage Editor renders, and unsafe wording blocks publishing', async ({ page }) => {
+/* §PHASE 6 — REPOINTED INTO AN ABSENCE GUARD (rule 08 removal-coherence, 2026-11-28).
+   This test USED to assert the console Homepage Editor was mounted and usable. Commit `330ec0d`
+   built that console surface; commit `d6d59a8` ("adopt the owner's exact console", 106 files
+   byte-identical) DELETED it; commit `827e413` retired the matching validator
+   `scripts/validate-console-homepage-editor.mjs` into an absence guard — but THIS browser test was
+   left asserting the removed surface, so it failed: MEASURED, it timed out for 30s waiting for a
+   `Homepage Editor` tab that no longer exists. That is a surviving dependent of a removal, which
+   rule 08 forbids.
+
+   Rule 08: "A check that asserted the removed thing is REWRITTEN into an ABSENCE GUARD — never
+   deleted, never weakened." So the assertion is INVERTED: the console must NOT offer the Homepage
+   Editor, and the failure message names the removal so a silent re-introduction fails as loudly as
+   the silent deletion did. Non-vacuity is proved first — the real console renders its Super Admin
+   surface ("Super Admin Control Plane") — so "absent" is a real verdict, not a blank page. The
+   capability itself survives as the design-catalogue owner (`src/config/homepageDesign.ts`) and the
+   legacy editor (`src/components/admin/HomepageEditor.tsx`), both pinned by the validator above. */
+test('super-admin: the console offers NO Homepage Editor — the removed surface must not return', async ({ page }) => {
   const pageErrors = watchPageErrors(page);
   await loginAs(page, 'Super Admin — Tadii');
   await page.goto('/?console=next');
@@ -333,30 +348,17 @@ test('super-admin: the console Homepage Editor renders, and unsafe wording block
   /* Prefix match, not exact: a count badge is part of the button's accessible name. */
   await nav.getByRole('button', { name: /^Super Admin/ }).first().click();
 
-  await page.getByRole('tab', { name: 'Homepage Editor' }).click();
+  /* NON-VACUITY — the console really rendered its Super Admin surface before we judge absence. */
+  await expect(page.getByRole('heading', { name: 'Super Admin Control Plane' })).toBeVisible({
+    timeout: 20000,
+  });
 
-  /* Mounted, with REAL content: every design the owner declares, and both point sections. */
-  await expect(page.getByTestId('homepage-design-picker')).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('[data-testid^="homepage-design-option-"]')).toHaveCount(5);
-  await expect(page.getByTestId('homepage-editor-controls')).toBeVisible();
-  await expect(page.getByTestId('homepage-section-visibility')).toBeVisible();
-  await expect(page.getByTestId('homepage-section-protection')).toBeVisible();
-
-  /* Publish starts ENABLED for the canonical content… */
-  const publish = page.getByTestId('homepage-publish');
-  await expect(publish).toBeEnabled();
-
-  /* …and is DISABLED the moment an outward field carries banned positioning. This is the
-     capability the legacy editor had; without it the console could publish copy this project
-     forbids, and neither typecheck nor the build would notice. */
-  const heading = page.getByLabel('Hero heading (first part)');
-  await expect(heading).toBeVisible();
-  await heading.fill('Sell on Amazon today');
-  await expect(publish).toBeDisabled({ timeout: 10000 });
-
-  /* Reverting the field re-enables it — the gate follows the CONTENT, not a stuck flag. */
-  await heading.fill('Global brands, UK shelves');
-  await expect(publish).toBeEnabled({ timeout: 10000 });
+  await expect(
+    page.getByRole('tab', { name: 'Homepage Editor' }),
+    'the console Homepage Editor was removed in the v1 adoption (d6d59a8); re-adding that tab must FAIL here'
+  ).toHaveCount(0);
+  await expect(page.getByTestId('homepage-design-picker')).toHaveCount(0);
+  await expect(page.getByTestId('homepage-editor-controls')).toHaveCount(0);
 
   expect(pageErrors).toEqual([]);
 });
