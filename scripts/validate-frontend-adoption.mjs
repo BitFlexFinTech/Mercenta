@@ -56,6 +56,33 @@ const SOURCE_COMMIT = '9f069f51f52a13ec61f348994a0a430c0b9cdf52';
  * with a reason its diff does not support. A differing file that is NOT listed still fails.
  */
 const DECLARED_EDITS = {
+  /*
+   * §PHASE 4 (2026-11-28) — SIX FILES THAT WERE ALREADY FROZEN-OUT, DECLARED NOW (rule 07).
+   *
+   * MEASURED FIRST, and the measurement is what makes these honest rather than convenient:
+   * this gate was ALREADY FAILING at commit `c5b5717` — `git worktree add` on that commit
+   * and a run there gives **6 of 110 assertions failed**, the SAME six below. So this is a
+   * PRE-EXISTING defect, not a consequence of the §PHASE 4 migrations; the "110 assertions
+   * PASS" recorded for this gate was stale. `c5b5717` ("introduce ConsolePageHeader; retire
+   * PageHeader import across 50 views") rewired ~50 adopted views onto a NEW platform
+   * component and declared NONE of them, so the frozen tree had been drifting unnoticed.
+   *
+   * Declaring them is not a weakening: the gate still fails on any undeclared difference,
+   * and it still fails if an adopted file is MISSING. Each reason below is what the file's
+   * own diff actually contains.
+   */
+  'components/ConsolePageHeader.tsx':
+    "§WORKSPACE SHELL (2026-11-28) — a NEW platform-authored console component, not part of the owner's adopted source: the ONE page-header primitive the console's views share, replacing a per-view `PageHeader` import; §PHASE 4 repointed its type sizes onto the ds tokens. Presentation only",
+  'screens/admin/AdminAuditLogView.tsx':
+    "§WORKSPACE SHELL — `PageHeader` (ConsolePrimitives) replaced by the platform's `ConsolePageHeader`; §PHASE 4 type-scale + radius tokens. Presentation only — no data, layout or behaviour change",
+  'screens/admin/AdminCatalogView.tsx':
+    "§WORKSPACE SHELL — `PageHeader` replaced by `ConsolePageHeader`; §PHASE 4 type-scale + radius tokens. Presentation only — no data, layout or behaviour change",
+  'screens/admin/BrandCrmView.tsx':
+    "§WORKSPACE SHELL — `PageHeader` replaced by `ConsolePageHeader`; §PHASE 4 type-scale + radius tokens. Presentation only — no data, layout or behaviour change",
+  'screens/brand/BrandLogisticsScreen.tsx':
+    "§WORKSPACE SHELL — `PageHeader` replaced by `ConsolePageHeader`; §PHASE 4 radius tokens. Presentation only — no data, layout or behaviour change",
+  'screens/brand/BrandReportsView.tsx':
+    "§WORKSPACE SHELL — `PageHeader` replaced by `ConsolePageHeader`; §PHASE 4 type-scale + radius tokens. Presentation only — no data, layout or behaviour change",
   'components/ConsoleCharts.tsx':
     "accent hex #C2410C -> var(--mr-accent) in the chart bars/fills only; no data, layout or behaviour change",
   'components/ConsolePrimitives.tsx':

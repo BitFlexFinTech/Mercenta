@@ -4918,6 +4918,12 @@ const BRAND_REDESIGN_SCOPE = new Set([
        absence guard for the raw palette classes + the dead-class guard for the
        console's own tokens). */
     'scripts/validate-next-console-tokens.mjs',
+    /* §PHASE 4 (2026-11-28) — the console's adoption gate ("exact code"). EDITED to
+       declare six files that were ALREADY frozen-out at `c5b5717` (proved by running the
+       gate on that commit in a worktree: 6 of 110 failed there too), with each reason
+       taken from the file's own diff. Declared, not exempted: the gate still fails on any
+       undeclared difference and on any missing adopted file. */
+    'scripts/validate-frontend-adoption.mjs',
   ]);
 
   const CONCEPT3_HOMEPAGE_SCOPE = new Set([
