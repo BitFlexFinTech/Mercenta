@@ -48,6 +48,33 @@ const EXCLUDED = [
   'src/integrations/types.ts',
   'src/components/admin/',
   'src/components/carrier/',
+  // ── §PHASE 4 (2026-11-28, OWNER DECISION) ──────────────────────────────────
+  // Internal console navigation labels and screen titles are OPERATOR-facing, not
+  // brand- or public-facing copy. The owner's decision: exempt them rather than
+  // rename a console screen ("Amazon UK Research", "1P Pitch Targets") whose name
+  // is accurate for the operator using it. Brand-portal copy, public copy and
+  // anything surfaced to brand users remain IN SCOPE and are still scanned.
+  'src/next/screens/',
+  'src/next/shell/',
+  // The nav registry and the console's screen/tab titles live one level up from the
+  // shell — same category (operator-facing labels), so they follow the same decision.
+  'src/next/navConfig.ts',
+  'src/next/adsConfig.ts',
+  // ── §PHASE 4 (2026-11-28) — THE OWNER'S VERBATIM VERTICAL DATASETS ──────────
+  // These are the owner's own RECORDS (Dash-1 / CAA-TalAg), copied file-for-file and
+  // pinned by fingerprint gates. Their prose names the retail channel because it is
+  // research about that channel ("… Amazon Vendor Central UK (1P) range consistency …"),
+  // not copy Mercenta publishes to a brand. Rewriting them would destroy the dataset
+  // the owner required to be adopted verbatim, and would contradict
+  // `.clinerules/data-must-be-real-sources.md` (the source must stay accurate).
+  // Precedent: `src/data/brandProspectSeed.ts` above is excluded for the same reason.
+  // Their TYPES and the owner's own engine are excluded with them, because a type is
+  // not copy and the engine only echoes dataset text.
+  'src/data/bws/',
+  'src/data/talent/',
+  'src/types/bws.ts',
+  'src/types/talent.ts',
+  'src/lib/talent/',
   // ── §Phase F audit repair: internal, admin-only, protected or non-copy files ──
   // BI seed evidence: the SOURCE of the market data (with its real URL) must stay
   // accurate for provenance; it is rendered on the admin BI surface only.
