@@ -15,6 +15,25 @@
 import type { Page } from '@playwright/test';
 
 /**
+ * §Phase 8 — THE LEGACY SHELL IS THE ENTRY THESE SPECS WERE WRITTEN FOR.
+ *
+ * MEASURED (2026-11-28): the adopted console became the DEFAULT shell (§OWNER DECISION
+ * 2026-11-27), so a demo-card login on `/` now lands on the NEW console. 522 of 684 full-suite
+ * failures followed, ≈375 of them exactly the legacy rail (`nav[aria-label="Primary"]`), plus the
+ * legacy header (`app-menu-toggle`) and legacy testids (`dashboard-loaded`).
+ *
+ * The legacy shell was NOT removed: it is retained and user-reachable through the console's own
+ * "Legacy UI" switch — `?console=legacy` (src/App.tsx → readConsoleMode()). So these specs assert
+ * PRESENT things; converting them into absence guards would make 522 tests assert something false
+ * (rule 08 / rule 10). The honest repoint is the ENTRY: keep the shell query on the URL, because
+ * the demo-card click sets the session without navigating, so the shell choice survives.
+ *
+ * The NEW console is covered by its own specs (`next-console-smoke`, `next-console-shell`, the
+ * 296-screen visual-acceptance pass), which navigate to `/?console=next`.
+ */
+export const LEGACY_SHELL_URL = '/?console=legacy';
+
+/**
  * §RUNTIME PARITY — the runtime now RESTORES a demo session on load
  * (`src/lib/runtime/sessionPersistence.ts`), which is what makes a refresh stay
  * in the product. A spec that wants the login ENTRY therefore has to start from
@@ -34,7 +53,7 @@ async function ensureLoginEntry(page: Page): Promise<void> {
       }
     })
     .catch(() => {});
-  await page.goto('/');
+  await page.goto(LEGACY_SHELL_URL);
   await heroLogin.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
 }
 
@@ -47,7 +66,7 @@ async function ensureLoginEntry(page: Page): Promise<void> {
  * reference suites use.
  */
 export async function openLogin(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto(LEGACY_SHELL_URL);
   await ensureLoginEntry(page);
   const heroLogin = page.getByRole('button', { name: 'Partner Login' }).first();
   try {
@@ -65,8 +84,16 @@ export async function openLogin(page: Page): Promise<void> {
  * (e.g. "Mercenta Admin Hub", "Super Admin — Tadii", a brand name).
  * `waitMs` mirrors each caller's existing post-card wait.
  */
-export async function loginAs(page: Page, card: string, waitMs = 800): Promise<void> {
+export async function loginAs(
+  page: Page,
+  card: string,
+  waitMs = 800,
+  opts: { shell?: 'legacy' | 'next' } = { shell: 'legacy' }
+): Promise<void> {
   await openLogin(page);
   await page.click('text=' + card);
   await page.waitForTimeout(waitMs);
+  /* A spec that asked for the ADOPTED console re-applies the query AFTER the session exists,
+     because the entry above deliberately pins the legacy shell. */
+  if (opts.shell === 'next') await page.goto('/?console=next');
 }
