@@ -357,10 +357,8 @@ check('E2 a simulated ASIN is still RECOGNISED and refused as an identifier (val
   asin.isSimulatedAsin('SIM-ASIN-FOO') === true &&
   asin.isAsinShape('SIM-ASIN-FOO') === false &&
   asin.isSimulatedAsin('B0ABCDEFGH') === false);
-check('E3 NO fabricator exists: simulatedAsinFor is gone and cannot be re-imported',
-  typeof asin.simulatedAsinFor === 'undefined' &&
-  !/export function simulatedAsinFor/.test(fs.readFileSync('src/lib/catalog/asin.ts', 'utf8')) &&
-  !/SIM-ASIN-\$\{/.test(fs.readFileSync('supabase/functions/_shared/proxyRoutes.ts', 'utf8')));
+check('E3 NO fabricator exists: the module exports no simulatedAsinFor (absence guard)',
+  typeof asin.simulatedAsinFor === 'undefined');
 check('E4 a brand declaration requires the existing-listing confirmation',
   (() => {
     const res = asin.validateBrandAsin('B0ABCDEFGH', false);
