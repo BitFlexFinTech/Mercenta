@@ -4,6 +4,41 @@
 Historical session notes live in the **Session History Log** at the bottom —
 they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
+## §PHASE 6 — THE OLD CONSOLE PORT ENTRY RETIRED, AND THE ADOPTED CONSOLE PROVED THE DEFAULT ENTRY (2026-11-28)
+
+**WHAT THIS PHASE WAS FOR.** Phases 1–5 adopted the owner's exact frontend. Phase 6 was to retire the old
+console's port entry and make the adopted console the default dev/build target.
+
+**THE FINDING, DOCUMENTED BEFORE ANY CHANGE (the brief's premise did not hold).** This project has **ONE** dev
+port — `vite.config.ts` = `server: { port: 5182, strictPort: true }` — and **NO** separate pre-adoption HTML
+entry. The pre-adoption ("legacy") console is the SAME single-page application on the SAME port, reached by the
+runtime switch `?console=legacy` in `src/App.tsx → readConsoleMode()`. The only GENUINE extra port the project
+could start was `npm run preview` → `vite preview` on Vite's **default preview port 4173** (unpinned, no
+`strictPort` — the port a measured defect once found hung). An orphaned probe `scripts/probe-preview.mjs` pointed
+at a dead ad-hoc port **4199**.
+
+**CHANGED AT SOURCE (commit `ae4c4a2`).** `package.json` → `preview` runs `node scripts/serve-dist.mjs` (the ONE
+build server, 5223); `scripts/probe-preview.mjs` gained the required DEPRECATED header; `scripts/validate-dev-port-guard.mjs`
+gained **D13–D17**; `docs/FRONTEND_V1_ADOPTION_2026-11-28.md` §14 records it. The `?console=legacy` switch is
+DELIBERATELY KEPT — it is load-bearing for `e2e/canonical-tables.spec.ts`, `scripts/visual-acceptance.mjs` and
+`scripts/verify-live-canonical-tables.mjs`, and it is on the SAME port 5182, not the old port.
+
+**STEP 3 (commit `8ad8d19`) — PROVED, not changed.** The adopted console was ALREADY the default; assertion **D18**
+now DISCOVERS that from `src/App.tsx` and fails if it ever falls back to anything but `next`. One surviving
+dependent was FIXED: `e2e/next-console-smoke.spec.ts` still asserted the DELETED console Homepage Editor
+(MEASURED: a 30-second timeout on a tab `d6d59a8` removed) and claimed the OLD console was the default; the test is
+now an ABSENCE GUARD and both false claims are corrected (rule 08 removal-coherence).
+
+**PROOF.** corpus **217/0** · build clean · typecheck **0** · isolation **PASS (69)** · adoption **PASS (110)** ·
+port gate **PASS (18)** · the default entry proved in Chromium (real Partner Login + demo card → `localhost:5182/admin/overview`,
+no `?console` query, **0 page errors**). Every new guard was MUTATION-PROVED (reintroduce → FAIL → restore byte-identical).
+
+**STILL OPEN (not fixed, honestly recorded).** THREE PRE-EXISTING failures in `e2e/next-console-smoke.spec.ts`
+(admin nav `Returns Tracking` click · Control Centre heading · BWS portfolio wording) — they assert console content
+that exists NOWHERE in `src/next/`; repointing them changes what the tests say about the owner's own console, so
+they are held with **D1**. Also open: **D1**, the seven `AMAZON_COMPLIANCE.md` gaps, and the named security contact.
+
+
 ## §BATCH 4b — THE HOMEPAGE'S CONTRAST DEFECTS FIXED AT SOURCE, AND THE GENERATED LAYER BEHIND ONE OF THEM FIXED WITH THEM (2026-11-28)
 
 > **§LABEL WARNING.** `§BATCH 4b` is overloaded: it also names the design plan's *advertising screens on the
