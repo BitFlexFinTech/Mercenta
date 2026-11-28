@@ -4,6 +4,55 @@
 Historical session notes live in the **Session History Log** at the bottom —
 they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
+## §PHASE 7 — THE COVERAGE AUDIT, THE STALE-TEST REPOINT, AND THE PROMOTE TO `main` (2026-11-28)
+
+**STEP 1 — THE COVERAGE AUDIT (read-only).** The brief named `src/App.tsx` as the owner of `BRAND_NAV` (14),
+`ADMIN_NAV` (22) and `CARRIER_NAV` (3). **Measured: those three arrays exist NOWHERE in `src/` (0 occurrences).**
+The console navigation moved into the shells long ago — `BRAND_SECTIONS` in `src/components/layout/BrandShell.tsx`
+(**21** ids) and `ADMIN_SECTIONS` in `AdminShell.tsx` (**28** ids) — and the carrier surface does not exist at all
+(the standing Founder decision **T-2**; `scripts/validate-conversion-gate.mjs` asserts its absence). The audit was
+therefore taken from the REAL owners, id by id:
+
+| Surface | Old view ids | Present in new shell? | Rendered by the shell? | Action needed |
+|---|---|---|---|---|
+| CORE brand | 21 (`overview`, `purchase_orders`, `logistics`, `returns`, `work`, `calendar`, `catalog`, `inventory`, `commercial_readiness`, `lift_off`, `onboarding`, `compliance`, `contracts`, `analytics`, `ads_management`, `market`, `reports`, `documents`, `cases`, `team`, `settings`) | **21 / 21 yes** | **21 / 21 yes** | none |
+| CORE admin | 28 (`overview` … `partnerships`) | **28 / 28 yes** | **28 / 28 yes** | none |
+| Carrier | **0** — the surface was REMOVED (§P9 / decision T-2) | n/a | n/a | none (building it would violate the decision and two gates) |
+| BWS (new) | 22 | 22 / 22 yes | **22 / 22 yes** | none |
+| Talent (new) | 18 | 18 / 18 yes | **18 / 18 yes** | none |
+
+**NOTHING WAS MISSING TO BUILD.** There is no placeholder branch in `src/next` (a grep for
+`is not available yet` / `Coming soon` / `not implemented` returns nothing), every nav item is
+`implemented: true`, and each id has a render case. STEP 2 was therefore a no-op by MEASUREMENT, not by
+assumption — inventing screens would have contradicted the owner's "use this exact code" instruction and
+`docs/frontend-v1-manifest.json` (106 files pinned byte-identical).
+
+**STEP 3 — THE THREE STALE SMOKE TESTS REPOINTED (commit `6c44d2b`).** Was 4 passed / 3 failed → now
+**7 passed / 0 failed**. Root causes, each traced to the adopted console rather than guessed:
+- **admin session.** The session is `Mercenta Admin Hub` (`admin_staff`) and `VIEW_ALLOWLIST.admin_staff`
+  EXCLUDES `returns_tracking`, `helpdesk` and `monitoring`, so those buttons are correctly absent. The hardcoded
+  label list was replaced by a walk that DISCOVERS the rail's buttons (rule 09 §4), plus explicit RBAC absence pins.
+- **super-admin Control Centre.** `control-panel-*` and the heading "Where these figures come from" belonged to
+  the platform-authored §WAVE 3j/3k panels. Repointed to the real surfaces (the "single action list" heading,
+  `control-capital-requirement`, `control-financing-routes`, `commercial-guidance-topics`, and the real SectionCard
+  headings of Partnerships / Founder Centre / Brand Intelligence — those three views carry ZERO `data-testid`).
+  The approval flow was repointed too: the adopted screen has **no reason field** (`onManualVerdict(id,'approve')`
+  via `doc-full-record-drawer`) and reports through a "Verification update" banner; the audit trail is proven by
+  the "Audit Trail" heading plus a real row in `admin-audit-log-table`.
+- **BWS/Talent.** The "… portfolio" wording was replaced by the real sections ("All 88 brand records imported from
+  BitFlexFinTech/Dash-1 are listed … no portfolio entry and say so"; "Talent Commerce · CAA-TalAg dataset").
+
+**STEP 4 — VERIFICATION AND PROMOTE.** corpus **217/0** · typecheck **0** · build clean (9.12s) · isolation
+**PASS (69)** · adoption **PASS (110)** · smoke spec **7/7**. `frontend-v1-adoption` merged into `main`
+(`--no-ff`, merge commit `5f7fca0`) and pushed (`3003c9c..5f7fca0`).
+
+**OPEN — STATED, NOT HIDDEN.** The FULL browser suite is **not** green: `npx playwright test` runs **684** tests
+and **522 fail** across **106 of 106** spec files, because those specs drive the REMOVED legacy console
+(`nav[aria-label="Primary"]`, the legacy `?console=legacy` shell). This is PRE-EXISTING, not a Phase 7 regression,
+and it is recorded as the next build task. Also open: **D1**, the seven `AMAZON_COMPLIANCE.md` gaps, and the named
+security contact. Nothing was published: the live site is unchanged, per the owner's standing instruction.
+
+
 ## §PHASE 6 — THE OLD CONSOLE PORT ENTRY RETIRED, AND THE ADOPTED CONSOLE PROVED THE DEFAULT ENTRY (2026-11-28)
 
 **WHAT THIS PHASE WAS FOR.** Phases 1–5 adopted the owner's exact frontend. Phase 6 was to retire the old
