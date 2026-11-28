@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '@/context/GlobalStateContext';
-import { Card, Badge } from '@/components/ui';
+import { Card, Badge, DataTable } from '@/components/ui';
+import { WorkspaceFrame, WorkspaceHeader } from '@/components/shared/workspace';
 import { cn } from '@/utils/cn';
 import { demoReturns } from '@/data/api';
 import type { ReturnReason } from '@/types';
@@ -34,12 +35,12 @@ const REASON_LABELS: Record<ReturnReason, string> = {
 };
 
 const REASON_BADGES: Record<ReturnReason, string> = {
-  defective: 'bg-red-500/15 text-red-300 border-red-500/20',
-  damaged_in_transit: 'bg-amber-500/15 text-amber-300 border-amber-500/20',
+  defective: 'bg-state-danger/10 text-state-danger border-state-danger/20',
+  damaged_in_transit: 'bg-state-warning/10 text-state-warning border-state-warning/20',
   wrong_item: 'bg-purple-500/15 text-purple-300 border-purple-500/20',
   quality_issue: 'bg-orange-500/15 text-orange-300 border-orange-500/20',
-  customer_return: 'bg-blue-500/15 text-blue-300 border-blue-500/20',
-  compliance_issue: 'bg-rose-500/15 text-rose-300 border-rose-500/20',
+  customer_return: 'bg-state-info/10 text-state-info border-state-info/20',
+  compliance_issue: 'bg-state-danger/10 text-state-danger border-state-danger/20',
 };
 
 /**
@@ -72,46 +73,49 @@ export function BrandReturns() {
 
   if (returns.length === 0) {
     return (
-      <div className="p-6 max-w-[1400px] mx-auto">
+      <WorkspaceFrame className="space-y-4">
+        <WorkspaceHeader
+          eyebrow="BRAND PORTAL · RETURNS"
+          title="Returns"
+          description="Returned units per purchase order, sourced from the canonical returns record."
+        />
         <Card title="Returns">
-          <p className="text-xs text-zinc-600">No returns recorded for your brand.</p>
+          <p className="text-xs text-faint">No returns recorded for your brand.</p>
         </Card>
-      </div>
+      </WorkspaceFrame>
     );
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-[1400px] mx-auto">
-      <div className="flex items-center gap-3">
-        <RotateCcw className="w-5 h-5 text-brass-400" />
-        <div>
-          <h2 className="text-lg font-semibold text-white">Returns</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">Returned units per PO — {totalUnits} total units returned</p>
-        </div>
-      </div>
+    <WorkspaceFrame className="space-y-6">
+      <WorkspaceHeader
+        eyebrow="BRAND PORTAL · RETURNS"
+        title="Returns"
+        description={`Returned units per PO — ${totalUnits} total units returned`}
+      />
 
       {/* Summary cards — §Batch-3 UX: every card opens drill-down detail */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
           onClick={() => setDrillCard('Total returned units')}
-          className="w-full text-left bg-ink-850 border border-white/[0.06] rounded-xl p-3 hover:bg-white/[0.04] hover:border-white/[0.12] transition-all cursor-pointer"
+          className="w-full text-left bg-surface-raised border border-hairline rounded-ds-lg p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
         >
-          <p className="text-[10px] text-zinc-500">Total returned units</p>
-          <p className="text-lg font-semibold text-white">{totalUnits}</p>
+          <p className="text-ds-micro text-muted">Total returned units</p>
+          <p className="text-lg font-semibold text-strong">{totalUnits}</p>
         </button>
         <button
           onClick={() => setDrillCard('Quality/compliance flags')}
-          className="w-full text-left bg-ink-850 border border-white/[0.06] rounded-xl p-3 hover:bg-white/[0.04] hover:border-white/[0.12] transition-all cursor-pointer"
+          className="w-full text-left bg-surface-raised border border-hairline rounded-ds-lg p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
         >
-          <p className="text-[10px] text-zinc-500">Quality/compliance flags</p>
-          <p className="text-lg font-semibold text-white">{qualityIssues.length}</p>
+          <p className="text-ds-micro text-muted">Quality/compliance flags</p>
+          <p className="text-lg font-semibold text-strong">{qualityIssues.length}</p>
         </button>
         <button
           onClick={() => setDrillCard('Deductions linked')}
-          className="w-full text-left bg-ink-850 border border-white/[0.06] rounded-xl p-3 hover:bg-white/[0.04] hover:border-white/[0.12] transition-all cursor-pointer"
+          className="w-full text-left bg-surface-raised border border-hairline rounded-ds-lg p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
         >
-          <p className="text-[10px] text-zinc-500">Deductions linked</p>
-          <p className="text-lg font-semibold text-white">{deductedReturns.length}</p>
+          <p className="text-ds-micro text-muted">Deductions linked</p>
+          <p className="text-lg font-semibold text-strong">{deductedReturns.length}</p>
         </button>
       </div>
 
@@ -119,65 +123,86 @@ export function BrandReturns() {
       <Card title="Returned Items">
         <div className="px-4 pb-3">
           <div className="relative mb-3 max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-600" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-faint" />
             <input
               type="text"
               placeholder="Search by PO, product, or reason…"
+              aria-label="Search returns by PO, product or reason"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-ink-900 border border-white/[0.08] rounded-lg pl-9 pr-4 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-brass-500/40 transition-all"
+              className="w-full bg-surface border border-hairline rounded-ds-md pl-9 pr-4 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40 transition-all"
             />
           </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-white/[0.06] text-xs text-zinc-500">
-                <th className="text-left font-medium px-3 py-2">Date</th>
-                <th className="text-left font-medium px-3 py-2">PO</th>
-                <th className="text-left font-medium px-3 py-2">Product</th>
-                <th className="text-right font-medium px-3 py-2">Qty</th>
-                <th className="text-left font-medium px-3 py-2">Reason</th>
-                <th className="text-left font-medium px-3 py-2">Deduction</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.04]">
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="text-center text-xs text-zinc-600 py-8">
-                    {searchQuery ? 'No returns match your search.' : 'No returns recorded for your brand.'}
-                  </td>
-                </tr>
-              )}
-              {filtered.map((r) => {
-                const Icon = REASON_ICONS[r.reason];
-                return (
-                  <tr key={r.id} className="align-top">
-                    <td className="px-3 py-2 font-mono text-xs text-zinc-400">{r.returnDate}</td>
-                    <td className="px-3 py-2 font-mono text-xs text-zinc-400">{r.poNumber}</td>
-                    <td className="px-3 py-2 text-xs text-zinc-300">
-                      <div className="font-medium">{r.productName}</div>
-                      <div className="text-[10px] text-zinc-500">{r.productSku}</div>
-                    </td>
-                    <td className="px-3 py-2 text-xs text-zinc-400 text-right">{r.quantity}</td>
-                    <td className="px-3 py-2">
+          {/* §Phase D — canonical DataTable: labelled cards below md (every
+              field + the reason are reachable), semantic table at md+. */}
+          <DataTable
+            dataTable="brand-returns"
+            caption="Brand returns"
+            rows={filtered}
+            rowKey={(r) => r.id}
+            emptyMessage={
+              searchQuery ? 'No returns match your search.' : 'No returns recorded for your brand.'
+            }
+            columns={[
+              {
+                key: 'returnDate',
+                label: 'Date',
+                hideBelow: 'lg',
+                render: (r) => <span className="font-mono text-xs text-muted">{r.returnDate}</span>,
+              },
+              {
+                key: 'poNumber',
+                label: 'PO',
+                primary: true,
+                render: (r) => <span className="font-mono text-xs text-muted">{r.poNumber}</span>,
+              },
+              {
+                key: 'productName',
+                label: 'Product',
+                render: (r) => (
+                  <div>
+                    <div className="font-medium text-strong">{r.productName}</div>
+                    <div className="text-ds-micro text-muted">{r.productSku}</div>
+                  </div>
+                ),
+              },
+              {
+                key: 'quantity',
+                label: 'Qty',
+                align: 'right',
+                render: (r) => <span className="text-xs text-muted">{r.quantity}</span>,
+              },
+              {
+                key: 'reason',
+                label: 'Reason',
+                render: (r) => {
+                  const Icon = REASON_ICONS[r.reason];
+                  return (
+                    <div>
                       <div className="flex items-center gap-1.5">
-                        <Icon className="w-3 h-3 text-zinc-500" />
-                        <Badge className={cn('text-[9px]', REASON_BADGES[r.reason])}>{REASON_LABELS[r.reason]}</Badge>
+                        <Icon className="w-3 h-3 text-muted" />
+                        <Badge className={cn('text-ds-micro', REASON_BADGES[r.reason])}>
+                          {REASON_LABELS[r.reason]}
+                        </Badge>
                       </div>
-                      <p className="text-[10px] text-zinc-600 mt-0.5 max-w-[200px]">{r.description}</p>
-                    </td>
-                    <td className="px-3 py-2 text-xs">
-                      {r.linkedDeductionId ? (
-                        <Badge className="text-[9px] bg-red-500/15 text-red-300">{r.linkedDeductionId}</Badge>
-                      ) : (
-                        <span className="text-zinc-600">—</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <div className="text-[10px] text-zinc-600 pt-2 border-t border-white/[0.04] mt-1">
+                      <p className="text-ds-micro text-faint mt-0.5 max-w-[200px]">{r.description}</p>
+                    </div>
+                  );
+                },
+              },
+              {
+                key: 'linkedDeductionId',
+                label: 'Deduction',
+                render: (r) =>
+                  r.linkedDeductionId ? (
+                    <Badge className="text-ds-micro bg-state-danger/10 text-state-danger">{r.linkedDeductionId}</Badge>
+                  ) : (
+                    <span className="text-faint">—</span>
+                  ),
+              },
+            ]}
+          />
+          <div className="text-ds-micro text-faint pt-2 border-t border-hairline mt-1">
             {filtered.length} of {returns.length} return record{returns.length === 1 ? '' : 's'}
           </div>
         </div>
@@ -185,29 +210,29 @@ export function BrandReturns() {
 
       {/* §Batch-3 — Summary card drill-down modals */}
       {drillCard && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setDrillCard(null)}>
-          <div className="bg-ink-850 border border-white/[0.08] rounded-xl p-5 w-[480px] max-h-[80vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-hover" onClick={() => setDrillCard(null)}>
+          <div className="bg-surface-raised border border-hairline rounded-ds-lg p-5 w-[480px] max-h-[80vh] overflow-y-auto shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-white">{drillCard}</h3>
-              <button onClick={() => setDrillCard(null)} className="text-zinc-500 hover:text-white transition-colors">
+              <h3 className="text-sm font-semibold text-strong">{drillCard}</h3>
+              <button onClick={() => setDrillCard(null)} className="text-muted hover:text-strong transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
             {drillCard === 'Total returned units' && (
               <div className="space-y-2">
-                <p className="text-xs text-zinc-400 mb-2">Returns by reason:</p>
+                <p className="text-xs text-muted mb-2">Returns by reason:</p>
                 <div className="space-y-1">
                   {(Object.keys(REASON_LABELS) as ReturnReason[]).map((reason) => {
                     const count = filtered.filter((r) => r.reason === reason).reduce((s, r) => s + r.quantity, 0);
                     const Icon = REASON_ICONS[reason];
                     if (count === 0) return null;
                     return (
-                      <div key={reason} className="flex items-center justify-between text-xs border-b border-white/[0.04] py-1.5">
-                        <span className="flex items-center gap-2 text-zinc-300">
-                          <Icon className="w-3 h-3 text-zinc-500" />
+                      <div key={reason} className="flex items-center justify-between text-xs border-b border-hairline py-1.5">
+                        <span className="flex items-center gap-2 text-strong">
+                          <Icon className="w-3 h-3 text-muted" />
                           {REASON_LABELS[reason]}
                         </span>
-                        <span className="font-mono text-zinc-400">{count} units</span>
+                        <span className="font-mono text-muted">{count} units</span>
                       </div>
                     );
                   })}
@@ -216,20 +241,20 @@ export function BrandReturns() {
             )}
             {drillCard === 'Quality/compliance flags' && (
               <div className="space-y-2">
-                <p className="text-xs text-zinc-400 mb-2">Returns flagged with quality or compliance issues:</p>
+                <p className="text-xs text-muted mb-2">Returns flagged with quality or compliance issues:</p>
                 {qualityIssues.length === 0 ? (
-                  <p className="text-xs text-zinc-600">No quality/compliance flagged returns.</p>
+                  <p className="text-xs text-faint">No quality/compliance flagged returns.</p>
                 ) : (
                   <div className="max-h-60 overflow-y-auto space-y-1">
                     {qualityIssues.map((r) => {
                       const Icon = REASON_ICONS[r.reason];
                       return (
-                        <div key={r.id} className="flex items-center justify-between text-xs border-b border-white/[0.04] py-1.5">
-                          <span className="flex items-center gap-2 text-zinc-300">
-                            <Icon className="w-3 h-3 text-zinc-500" />
+                        <div key={r.id} className="flex items-center justify-between text-xs border-b border-hairline py-1.5">
+                          <span className="flex items-center gap-2 text-strong">
+                            <Icon className="w-3 h-3 text-muted" />
                             {r.productName}
                           </span>
-                          <span className="font-mono text-zinc-400">{r.quantity} u</span>
+                          <span className="font-mono text-muted">{r.quantity} u</span>
                         </div>
                       );
                     })}
@@ -239,15 +264,15 @@ export function BrandReturns() {
             )}
             {drillCard === 'Deductions linked' && (
               <div className="space-y-2">
-                <p className="text-xs text-zinc-400 mb-2">Returns that triggered deductions:</p>
+                <p className="text-xs text-muted mb-2">Returns that triggered deductions:</p>
                 {deductedReturns.length === 0 ? (
-                  <p className="text-xs text-zinc-600">No returns with linked deductions.</p>
+                  <p className="text-xs text-faint">No returns with linked deductions.</p>
                 ) : (
                   <div className="max-h-60 overflow-y-auto space-y-1">
                     {deductedReturns.map((r) => (
-                      <div key={r.id} className="flex items-center justify-between text-xs border-b border-white/[0.04] py-1.5">
-                        <span className="text-zinc-300">{r.productName} — {r.poNumber}</span>
-                        <span className="text-zinc-400 font-mono">{r.linkedDeductionId}</span>
+                      <div key={r.id} className="flex items-center justify-between text-xs border-b border-hairline py-1.5">
+                        <span className="text-strong">{r.productName} — {r.poNumber}</span>
+                        <span className="text-muted font-mono">{r.linkedDeductionId}</span>
                       </div>
                     ))}
                   </div>
@@ -257,6 +282,6 @@ export function BrandReturns() {
           </div>
         </div>
       )}
-    </div>
+    </WorkspaceFrame>
   );
 }

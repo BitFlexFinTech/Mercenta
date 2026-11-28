@@ -7,6 +7,7 @@ import { useMessages } from '@/data/queries';
 import { Button, Input } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import { MessageSquare, Phone, Send } from 'lucide-react';
+import { normalizeBrandKey } from '@/lib/intelligence/prospectPipeline';
 
 /**
  * §Stage-17 — THE brand communication layer.
@@ -15,9 +16,10 @@ import { MessageSquare, Phone, Send } from 'lucide-react';
  * of them duplicates transport or logging logic.
  */
 
-/** Deterministic demo inbox address per brand (same derivation as before). */
+/** Deterministic demo inbox address per brand — canonical `normalizeBrandKey` SSOT
+ *  (diacritics normalised, not stripped; ASCII behaviour unchanged). */
 export function brandInboxAddress(businessName: string | undefined): string {
-  const slug = businessName?.toLowerCase().replace(/[^a-z]/g, '') || 'brand';
+  const slug = normalizeBrandKey(businessName ?? '') || 'brand';
   return `hello@${slug}.example`;
 }
 
@@ -88,7 +90,7 @@ export function useBrandComms() {
     await qc.invalidateQueries({ queryKey: ['messages'] });
   }
 
-  return { sendToBrand, logCall, emailLive, emailSandbox };
+  return { sendToBrand, logCall, emailLive, emailSandbox, emailClient };
 }
 
 /**
@@ -147,19 +149,19 @@ export function BrandCommPanel({
       {/* Thread preview */}
       <div className={cn('space-y-1.5 overflow-y-auto', compact ? 'max-h-[120px]' : 'max-h-[180px]')}>
         {preview.length === 0 && (
-          <p className="text-[11px] text-zinc-600">No messages with this brand yet.</p>
+          <p className="text-ds-label text-faint">No messages with this brand yet.</p>
         )}
         {preview.map((m) => (
           <div
             key={m.id}
             className={cn(
-              'rounded-lg px-3 py-2 text-[11px] leading-relaxed',
+              'rounded-ds-md px-3 py-2 text-ds-label leading-relaxed',
               m.direction === 'outbound'
-                ? 'bg-brass-500/10 text-zinc-300'
-                : 'bg-white/[0.04] text-zinc-400'
+                ? 'bg-accent-500/10 text-strong'
+                : 'bg-tint text-muted'
             )}
           >
-            <span className="font-mono text-[9px] text-zinc-500 mr-2">
+            <span className="font-mono text-ds-micro text-muted mr-2">
               {new Date(m.createdAt).toLocaleString()} · {m.channel}
             </span>
             <span className="whitespace-pre-wrap">{m.body}</span>
@@ -172,8 +174,8 @@ export function BrandCommPanel({
         <button
           onClick={() => setTab('message')}
           className={cn(
-            'flex items-center gap-1 px-2 py-1 rounded-md text-[11px]',
-            tab === 'message' ? 'bg-brass-500/15 text-brass-300' : 'text-zinc-500 hover:text-white'
+            'flex items-center gap-1 px-2 py-1 rounded-ds-sm text-ds-label',
+            tab === 'message' ? 'bg-accent-500/15 text-accent-300' : 'text-muted hover:text-strong'
           )}
         >
           <MessageSquare className="w-3 h-3" /> Message
@@ -181,8 +183,8 @@ export function BrandCommPanel({
         <button
           onClick={() => setTab('call')}
           className={cn(
-            'flex items-center gap-1 px-2 py-1 rounded-md text-[11px]',
-            tab === 'call' ? 'bg-brass-500/15 text-brass-300' : 'text-zinc-500 hover:text-white'
+            'flex items-center gap-1 px-2 py-1 rounded-ds-sm text-ds-label',
+            tab === 'call' ? 'bg-accent-500/15 text-accent-300' : 'text-muted hover:text-strong'
           )}
         >
           <Phone className="w-3 h-3" /> Log a call
@@ -190,7 +192,7 @@ export function BrandCommPanel({
       </div>
 
       {!emailLive && !emailSandbox && tab === 'message' && (
-        <p className="text-[10px] text-zinc-600">
+        <p className="text-ds-micro text-faint">
           Power sending disabled — connect Postmark/SendGrid in Integrations. Messages are still
           logged to the thread.
         </p>
@@ -209,7 +211,7 @@ export function BrandCommPanel({
             onChange={(e) => setBody(e.target.value)}
             rows={compact ? 2 : 3}
             placeholder="Write a reply…"
-            className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:border-brass-500/40"
+            className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
           />
           <Button className="text-xs" disabled={!body.trim()} onClick={() => void handleSend()}>
             <Send className="w-3.5 h-3.5 mr-1.5" />
@@ -223,7 +225,7 @@ export function BrandCommPanel({
             onChange={(e) => setCallNote(e.target.value)}
             rows={compact ? 2 : 3}
             placeholder="What was discussed on the call?"
-            className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:border-brass-500/40"
+            className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
           />
           <Button
             className="text-xs"
@@ -236,7 +238,7 @@ export function BrandCommPanel({
         </div>
       )}
 
-      {note && <p className="text-[10px] text-zinc-400">{note}</p>}
+      {note && <p className="text-ds-micro text-muted">{note}</p>}
     </div>
   );
 }

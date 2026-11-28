@@ -13,6 +13,7 @@ dist-ssr
 
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .idea
 .DS_Store
 *.suo
@@ -22,3 +23,65 @@ dist-ssr
 *.sw?
 .env
 .env.deploy
+
+# Owner-provided company/organisation documents — personal & compliance PDFs.
+# Kept on disk and intentionally NOT tracked in Git (no secrets in the tree).
+0. Company Documents/
+Company Documents/
+Parterships/
+Partnerships/
+
+# §35 — CREDENTIALS. `Admin Accounts/` held a live Twilio 2FA recovery code that was
+# tracked in Git (removed from the index 2026-09-14; it still exists in PAST commits,
+# so the code must be treated as COMPROMISED and ROTATED). Never track this folder.
+Admin Accounts/
+Random/
+
+# ── GENERATED ARTEFACTS — NEVER TRACKED (clean-slate reconciliation 2026-09-21) ──
+# These are REPRODUCIBLE OUTPUTS of a test/export run, not source. They were tracked
+# until 2026-09-21, which made `git status` dirty after EVERY Playwright run (117
+# screenshot binaries + the 61 MB review zip rewritten each session) and made a clean
+# checkpoint impossible. They stay on disk; they are simply not versioned.
+# `scripts/validate-e6-brand-surfaces.mjs` already ignores these as GENERATED_ARTEFACTS.
+test-screenshots/
+forensic-captures/
+playwright-report/
+test-results/
+e2e-report/
+# §E2E-8 (2026-10-08) — ignore EVERYTHING under `Review Zip/` except the one file
+# that is deliberately tracked. The previous rule (`Review Zip/*.zip` only) let a
+# binder's own transient temp file (Info-ZIP creates `ziXXXXXX` beside the archive
+# while it builds) be committed by `git add -A`. `git` never reads the export
+# script, so the ignore must be broad enough on its own.
+Review Zip/*
+!Review Zip/INCIDENT-LOG.md
+
+# ── §Phase WAVE-0/4 — FOUNDER-PROVIDED AGENT SKILLS (MIT) ─────────────────────
+# Cloned reference material for the redesign, not product source:
+#   jakubkrehel/skills  → better-interface/ui/typography/colors/layout/accessibility
+#   emilkowalski/skills → emil-design-eng, apple-design, animate, pick-ui-library
+# Sourced from the Founder-provided repositories named in the master prompt and
+# read/applied during implementation. Reference material, never bundled.
+.skills/
+
+# ── §PHASE 0 (2026-11-28) — THE OWNER'S FRONTEND, CLONED FOR EXACT ADOPTION ───
+# `mercenta-frontend-v1` (github.com/BitFlexFinTech/mercenta-frontend-v1, commit
+# 9f069f5) is the frontend the owner named as the source of truth: "use this exact
+# code", not a re-implementation. It is cloned here ONLY to be read, diffed and
+# adopted file-by-file. It is never bundled, never edited, and never deployed from
+# this folder. Ignored so the canonical tree stays clean; its provenance is the
+# commit hash and the comparison table in docs/FRONTEND_V1_ADOPTION_2026-11-28.md.
+.reference/
+
+# bug-patrol run data (screenshots, findings, app map, routines) — all machine-generated
+.bugpatrol/runs/
+.bugpatrol/appmap.json
+.bugpatrol/routines/
+
+# Generated ClickUp automation reports (reproducible outputs, never tracked)
+reports/
+
+# §WAVE 2 (2026-11-25) — the Supabase CLI writes a temp marker on every run. It is
+# a GENERATED artefact (operating-model §6: generated artefacts are never tracked),
+# so it is ignored instead of committing a new timestamp every session.
+supabase/.temp/

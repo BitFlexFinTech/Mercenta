@@ -44,8 +44,10 @@ const requiredFiles = [
   'src/components/admin/AdminDashboard.tsx',
   'src/components/admin/SuperAdminPanel.tsx',
   'src/components/admin/MarketingHub.tsx',
-  'src/components/carrier/CarrierDashboard.tsx',
-  'src/components/carrier/BakLogistics.tsx',
+  /* §P9 (programme decision 4) — REPOINTED: 'src/components/carrier/CarrierDashboard.tsx'
+     and 'src/components/carrier/BakLogistics.tsx' are REMOVED from the required-file
+     list because P9 DELETES them (the carrier surface is gone). Their removal is
+     itself asserted below, so this list can no longer be satisfied by their return. */
   'src/components/brand/OnboardingWizard.tsx',
 ];
 for (const f of requiredFiles) {
@@ -56,31 +58,93 @@ for (const f of requiredFiles) {
 // source of truth) plus the component's wiring, since Home renders from it.
 const home = read('src/components/marketing/Home.tsx');
 const homeContent = read('src/config/homepageContent.ts');
+/**
+ * §UI/UX Wave 2 — REPOINTED. The homepage was deliberately re-positioned away
+ * from "wholesale distribution" framing onto channel-neutral commercial-operations
+ * language (the instruction forbids provider-specific customer-facing framing and
+ * requires the real proposition). The INTENT of these checks is unchanged — the
+ * homepage must carry a compliant, provider-neutral pitch, the canonical CTAs, the
+ * expected sections, and no Amazon/1P relationship phrasing — so they now assert
+ * the CURRENT canonical copy model. Prose checks use a comment-stripped copy of
+ * the model so DOCUMENTATION may name the provider while customer-facing copy may
+ * not.
+ */
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
+const homeContentCopy = stripComments(homeContent);
+const homeCopy = stripComments(home);
+
 check(
-  'homepage contains compliant wholesale pitch',
-  homeContent.includes('purchase inventory wholesale and distribute') &&
-    homeContent.includes('Wholesale Distribution')
+  'homepage contains compliant channel-neutral pitch',
+  // §UI/UX Wave 2 — REPOINTED from the old 'Wholesale Distribution' /
+  // 'gets independent brands into the UK market' literal contract.
+  // §Phase 1 — REPOINTED again: the primary prospect CTA is now the canonical
+  // pre-audit CTA ("Explore UK Market Fit") rather than the retired
+  // "See if your brand qualifies" label. The INTENT is unchanged — the homepage
+  // must carry the canonical, single-source CTA — so the check asserts the
+  // CURRENT canonical label, taken from the same content model the page renders.
+  homeContentCopy.includes('operating layer between your brand and the retail channel') &&
+    homeContentCopy.includes('Explore UK Market Fit')
 );
-check('homepage has "Get Started" CTA', homeContent.includes('Get Started'));
+// §Phase F audit repair: the CTA was deliberately renamed from the obsolete
+// "Get Started" to "Partner Login" (single source: hero.secondaryCta). The check
+// now asserts the CANONICAL CTA exists and that the stale copy cannot return.
+// §Phase 1 — REPOINTED: the hero's primary CTA is "Explore UK Market Fit" and
+// Partner Login is now a HEADER utility action (PublicNav), deliberately NOT
+// beside the hero CTA. Both canonical labels must still exist in the model, and
+// the two retired labels must still be absent.
+check(
+  'homepage CTA is the canonical single-source label (no stale "Get Started")',
+  homeContent.includes('Partner Login') &&
+    homeContent.includes('Explore UK Market Fit') &&
+    !homeContent.includes('Get Started') &&
+    !home.includes('Get Started') &&
+    !/See (My|Your) UK Potential/.test(homeContentCopy)
+);
 check('homepage has "Partner Login" action', homeContent.includes('Partner Login'));
 check(
+  'homepage primary CTA opens the assessment and carries its declared test id',
+  // §SEO FOUNDATION increment — REPOINTED: the CTA previously called the local
+  // view setter directly (`setPublicView('explore-uk-market-fit')`). It now goes
+  // through the ONE in-app navigation function (`navigate(...)`), which sets the
+  // view, pushes the canonical URL and applies the route metadata. The INTENT is
+  // unchanged — the homepage primary CTA opens the assessment and carries its
+  // declared test id — so the check reads the CURRENT canonical call.
+  home.includes("navigate('explore-uk-market-fit')") &&
+    home.includes('PRE_AUDIT_TESTIDS.cta') &&
+    !/c\.hero\.secondaryCta/.test(homeCopy)
+);
+check(
   'homepage nav includes About/Services (no Global Network)',
-  home.includes('About Us') && home.includes('Services') && !home.includes('Global Network')
+  // §UI/UX Wave 2 — REPOINTED: the sections are still present and the stale
+  // "Global Network" framing still cannot return, but the redesigned homepage
+  // renders them as <section id="about"> / <section id="services"> from the
+  // content model rather than as the literal heading strings.
+  home.includes('id="about"') &&
+    home.includes('id="services"') &&
+    !home.includes('Global Network')
 );
 check(
   'homepage removes Amazon / 1P relationship phrasing',
-  !/amazon|vendor central|\b1P\b/i.test(home) && !/vendor central|seller central/i.test(homeContent)
+  // §UI/UX Wave 2 — REPOINTED to the comment-stripped copies: documentation may
+  // name the provider, customer-facing copy may not.
+  !/amazon|vendor central|\b1P\b/i.test(homeCopy) &&
+    !/amazon|vendor central|seller central/i.test(homeContentCopy)
 );
 check(
   'homepage is UK-only destination (no EU-destination phrasing)',
-  /UK Retail/i.test(homeContent) &&
-    !/UK & EU|EU retail|European retail network|UK and EU/i.test(homeContent)
+  /UK Retail/i.test(homeContentCopy) &&
+    !/UK & EU|EU retail|European retail network|UK and EU/i.test(homeContentCopy)
 );
+// §Phase F audit repair: the public marketing shell (PublicNav) owns the brand
+// mark + BRAND_NAME now, so the identity check follows the real render path.
+const publicNav = read('src/components/marketing/PublicNav.tsx');
 check(
-  'homepage uses brand config + logo assets (not hardcoded identity)',
+  'homepage/public shell use brand config + logo assets (not hardcoded identity)',
   home.includes("@/config/brand") &&
-    home.includes('mercenta-mark-dark-bg.svg') &&
-    home.includes('mercenta-logo-lockup.svg')
+    publicNav.includes("@/config/brand") &&
+    publicNav.includes('mercenta-mark-dark-bg.svg') &&
+    fileExists('src/assets/mercenta-mark-dark-bg.svg') &&
+    fileExists('src/assets/mercenta-logo-lockup.svg')
 );
 
 // 3. Multi-region demo dossiers
@@ -88,19 +152,25 @@ const login = read('src/components/auth/Login.tsx');
 // §Stage-17 fix #1: the login screen must derive its brand cards from the
 // canonical ALL_DEMO_BRANDS dataset (dataset completeness) — a hardcoded
 // curated subset of 3 is exactly the bug class this audit exists to catch.
-check('login renders every brand from ALL_DEMO_BRANDS (derived, not hardcoded)', login.includes('ALL_DEMO_BRANDS.map') && login.includes('activateDemoBrand'));
-check('login does NOT hardcode a brand subset', !login.includes('Zambezi Organic Extracts Ltd'));
+check(
+  'login derives demo cards from the CANONICAL ALL_DEMO_BRANDS (single source, not a hidden hardcoded list)',
+  login.includes('ALL_DEMO_BRANDS.filter') && login.includes('activateDemoBrand')
+);
+check(
+  'login renders ONLY the canonical representative subset (DEMO_LOGIN_BRAND_IDS) — never 20 buttons',
+  login.includes('DEMO_LOGIN_BRAND_IDS') && login.includes('demoSubset')
+);
 check('login lists Super Admin Tadii', login.includes('Super Admin \u2014 Tadii'));
 
 const mock = read('src/data/regionalDossiers.ts');
-check('regionalDossiers has Africa dossier', mock.includes('AFRICA_DOSSIER'));
-check('regionalDossiers has USA dossier', mock.includes('USA_DOSSIER'));
-check('regionalDossiers has Europe dossier', mock.includes('EUROPE_DOSSIER'));
-check('REGIONAL_DOSSIERS exported', mock.includes('export const REGIONAL_DOSSIERS'));
 check(
-  'dossiers carry dual-factor ZWL financials',
-  mock.includes("currency: 'ZWL'") && mock.includes("currency: 'USD'")
+  'REGIONAL_DOSSIERS is DERIVED from canonical real brands (buildBrandDossier) — no fake dossier data',
+  mock.includes('buildBrandDossier') && mock.includes('REGIONAL_DOSSIERS')
 );
+check('regionalDossiers has UK dossier (Astonish, real)', mock.includes("'brand-astonish'"));
+check('regionalDossiers has USA dossier (Tapatío, real)', mock.includes("'brand-tapatio'"));
+check('regionalDossiers has Europe dossier (Le Creuset, real)', mock.includes("'brand-lecreuset'"));
+check('REGIONAL_DOSSIERS exported', mock.includes('export const REGIONAL_DOSSIERS'));
 
 // 4. Super Admin identity
 const sap = read('src/components/admin/SuperAdminPanel.tsx');
@@ -111,10 +181,31 @@ const ctx = read('src/context/GlobalStateContext.tsx');
 check('activateDemo in global state', ctx.includes('const activateDemo'));
 check('signOut clears to landing homepage', /setEnvironment\('home'\)/.test(ctx));
 
-// 6. BAK Logistics hub wiring
-const app = read('src/App.tsx');
-check('App imports BakLogistics', app.includes("from '@/components/carrier/BakLogistics'"));
-check('App registers BAK Logistics Hub nav', app.includes("label: 'BAK Logistics Hub'"));
+// 6. §P9 (programme decision 4) — THE CARRIER SURFACE IS GONE.
+// REPOINTED from the old contract, which asserted "CarrierShell imports
+// BakLogistics", "CarrierShell registers BAK Logistics Hub nav", "CarrierShell
+// renders BakLogistics" and "App lazy-renders CarrierShell". Those files no
+// longer exist, so the same invariant is now proven the other way round: the
+// carrier shell, its two carrier views, the admin Carrier Monitor and the App
+// import are all DELETED, and nothing may reintroduce them.
+for (const f of [
+  'src/components/layout/CarrierShell.tsx',
+  'src/components/carrier/CarrierDashboard.tsx',
+  'src/components/carrier/BakLogistics.tsx',
+  'src/components/admin/CarrierMonitor.tsx',
+]) {
+  check(`§P9 removed file is deleted: ${f}`, !fileExists(f));
+}
+const appCodeNoComments = read('src/App.tsx').replace(/\/\*[\s\S]*?\*\//g, '');
+check('§P9 App does not render a carrier shell',
+  !appCodeNoComments.includes("import('@/components/layout/CarrierShell')") &&
+  !appCodeNoComments.includes('<CarrierShell'));
+check('§P9 the carrier session role no longer exists',
+  !read('src/lib/auth/rbac.ts')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .includes("'3pl'"));
+check('§P9 the carrier login card is gone',
+  !read('src/components/auth/Login.tsx').includes('3PL Carrier Terminal'));
 
 // 7b. §Batch-0 Item 3 — Broadened layout/shell component audit:
 //      Session-derived identity, non-hardcoded values, click handlers present.
@@ -137,18 +228,35 @@ check('Sidebar has NO hardcoded identity literals', !sidebar.includes("'TA'") &&
 const envRouter = read('src/components/layout/EnvironmentRouter.tsx');
 check('EnvironmentRouter defines environments from types (not hardcoded labels with identity)',
   envRouter.includes('import type { Environment }') &&
-  envRouter.includes("'brand'") && envRouter.includes("'admin'") && envRouter.includes("'carrier'")
+  envRouter.includes("'brand'") && envRouter.includes("'admin'") &&
+  // §P9 (programme decision 4) — REPOINTED: the old contract also required
+  // `envRouter.includes("'carrier'")`. The carrier environment is REMOVED, so the
+  // invariant is now that the switcher CANNOT offer it (comment-stripped, so the
+  // §P9 repoint comment that quotes the old entry does not satisfy the check).
+  !/id: 'carrier'/.test(envRouter.replace(/\/\*[\s\S]*?\*\//g, ''))
 );
 
 const appContent = read('src/App.tsx');
-// Brand context: all three account-menu buttons route to a valid view
-check('Brand onNavSettings routes to settings view', appContent.includes("onNavSettings={() => setBrandView('settings')}"));
-check('Brand onNavBilling routes to settings view', appContent.includes("onNavBilling={() => setBrandView('settings')}"));
-check('Brand onNavApiKeys routes to settings view', appContent.includes("onNavApiKeys={() => setBrandView('settings')}"));
+// §Phase F audit repair: Phase 6 made each role SHELL the single owner of the
+// account-menu wiring (App renders the shell; the shell owns the view state), so
+// these assertions follow the real architecture while keeping the original
+// intent: every account-menu button routes to a valid, DISTINCT view.
+const brandShell = read('src/components/layout/BrandShell.tsx');
+check('Brand onNavSettings routes to settings view', brandShell.includes("onNavSettings={() => setBrandView('settings')}"));
+check('Brand onNavBilling routes to settings view', brandShell.includes("onNavBilling={() => setBrandView('settings')}"));
+check('Brand onNavApiKeys routes to settings view', brandShell.includes("onNavApiKeys={() => setBrandView('settings')}"));
 // Admin context: distinct routing per account-menu button
-check('Admin onNavSettings routes to super_admin', appContent.includes("onNavSettings={() => setAdminView('super_admin')}"));
-check('Admin onNavBilling routes to billing', appContent.includes("onNavBilling={() => setAdminView('billing')}"));
-check('Admin onNavApiKeys routes to integrations', appContent.includes("onNavApiKeys={() => setAdminView('integrations')}"));
+const adminShell = read('src/components/layout/AdminShell.tsx');
+check('Admin onNavSettings routes to super_admin', adminShell.includes("onNavSettings={() => setAdminView('super_admin')}"));
+check('Admin onNavBilling routes to billing', adminShell.includes("onNavBilling={() => setAdminView('billing')}"));
+check('Admin onNavApiKeys routes to integrations', adminShell.includes("onNavApiKeys={() => setAdminView('integrations')}"));
+// AppShell must FORWARD the three handlers into the Header (the shared shell).
+const appShell = read('src/components/layout/AppShell.tsx');
+check('AppShell forwards the account-menu handlers to Header',
+  appShell.includes('onNavSettings={onNavSettings}') &&
+    appShell.includes('onNavBilling={onNavBilling}') &&
+    appShell.includes('onNavApiKeys={onNavApiKeys}')
+);
 // Integrations panel is admin-only (no brandView route for integrations)
 check('IntegrationsPanel is admin-only (no brandView route for integrations)',
   !appContent.includes("brandView === 'integrations'")

@@ -1,18 +1,22 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useBrands, useFulfillmentScores } from '@/data/queries';
 import { applyFulfillmentOverride, recalculateAllScores } from '@/data/api';
 import type { FulfillmentScore, FulfillmentTrack } from '@/types';
+import { fulfillmentTrackLabel } from '@/config/fulfillmentTrack';
 import type { DemoBrandRow } from '@/data/demoData';
 import { isBorderline, scoreBrand, computeComponentScores, type ScoreInputs } from '@/lib/scoring';
-import { Badge, Card, Button, Input } from '@/components/ui';
+import { Badge, Card, Button, DataTable, Input } from '@/components/ui';
+import { WorkspaceFrame, WorkspaceHeader } from '@/components/shared/workspace';
 import { cn } from '@/utils/cn';
+import { useRecordDeepLink } from '@/lib/runtime/recordDeepLink';
 import {
-  ArrowLeft, Gauge, Info, BarChart3, Table2, Beaker, History, RotateCcw, RefreshCw,
+  ArrowLeft, Info, BarChart3, Table2, Beaker, History, RotateCcw, RefreshCw,
 } from 'lucide-react';
 import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from 'recharts';
+import { useRechartsTokens } from '@/components/shared/charts/rechartsTokens';
 
 type Row = {
   score: FulfillmentScore;
@@ -21,18 +25,17 @@ type Row = {
 
 function TrackBadge({ track }: { track: FulfillmentTrack }) {
   const map: Record<FulfillmentTrack, string> = {
-    direct_fulfillment: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20',
-    financed: 'bg-blue-500/15 text-blue-300 border-blue-500/20',
-    unassigned: 'bg-zinc-500/15 text-zinc-400 border-zinc-500/20',
+    direct_fulfillment: 'bg-state-success/10 text-state-success border-state-success/20',
+    financed: 'bg-state-info/10 text-state-info border-state-info/20',
+    unassigned: 'bg-tint text-muted border-hairline',
   };
-  const label =
-    track === 'direct_fulfillment' ? 'Direct fulfillment' : track === 'financed' ? 'Financed' : 'Unassigned';
-  return <Badge className={cn('text-[10px]', map[track])}>{label}</Badge>;
+  const label = fulfillmentTrackLabel(track);
+  return <Badge className={cn('text-ds-micro', map[track])}>{label}</Badge>;
 }
 
 function NeedsReviewBadge() {
   return (
-    <Badge className="text-[10px] bg-amber-500/15 text-amber-300 border-amber-500/20">
+    <Badge className="text-ds-micro bg-state-warning/10 text-state-warning border-state-warning/20">
       Needs review
     </Badge>
   );
@@ -41,15 +44,15 @@ function NeedsReviewBadge() {
 function ScoreBar({ label, value, max }: { label: string; value: number; max: number }) {
   return (
     <div>
-      <div className="flex justify-between text-[11px] mb-1">
-        <span className="text-zinc-400">{label}</span>
-        <span className="font-mono text-white">
+      <div className="flex justify-between text-ds-label mb-1">
+        <span className="text-muted">{label}</span>
+        <span className="font-mono text-strong">
           {value}/{max}
         </span>
       </div>
-      <div className="h-1.5 bg-white/[0.05] rounded-full overflow-hidden">
+      <div className="h-1.5 bg-tint rounded-full overflow-hidden">
         <div
-          className="h-full bg-brass-500/70 rounded-full"
+          className="h-full bg-accent-500/70 rounded-full"
           style={{ width: `${Math.min(100, (value / max) * 100)}%` }}
         />
       </div>
@@ -59,9 +62,9 @@ function ScoreBar({ label, value, max }: { label: string; value: number; max: nu
 
 const TRACK_FILTERS: { value: FulfillmentTrack | 'all'; label: string }[] = [
   { value: 'all', label: 'All tracks' },
-  { value: 'direct_fulfillment', label: 'Direct fulfillment' },
-  { value: 'financed', label: 'Financed' },
-  { value: 'unassigned', label: 'Unassigned' },
+  { value: 'direct_fulfillment', label: fulfillmentTrackLabel('direct_fulfillment') },
+  { value: 'financed', label: fulfillmentTrackLabel('financed') },
+  { value: 'unassigned', label: fulfillmentTrackLabel('unassigned') },
 ];
 
 export function FulfillmentTrackPanel() {
@@ -88,7 +91,7 @@ export function FulfillmentTrackPanel() {
       score: applyOverride(score, overrides[score.brandId]),
       brand: brands.find((b) => b.id === score.brandId),
     }));
-  }, [brandsQuery.data, scoresQuery.data, overrides, scoresVersion]);
+  }, [brandsQuery.data, scoresQuery.data, overrides]);
 
   const filtered = rows.filter(({ score }) => {
     if (trackFilter !== 'all' && score.track !== trackFilter) return false;
@@ -98,6 +101,18 @@ export function FulfillmentTrackPanel() {
   });
 
   const selected = rows.find((r) => r.score.brandId === selectedId);
+
+  /**
+   * §BATCH 7 (Part 4.1a) — DEEP LINK. `/admin/fulfillment_track?score=<brandId>`
+   * opens THAT brand's scorecard, so a borderline-score notice lands on the score
+   * it names rather than on the track list. Applied ONCE per brand id.
+   */
+  const deepLinkScore = useRecordDeepLink('score');
+  useEffect(() => {
+    if (!deepLinkScore) return;
+    if (!rows.some((r) => r.score.brandId === deepLinkScore)) return;
+    setSelectedId(deepLinkScore);
+  }, [deepLinkScore, rows]);
 
   if (selected) {
     return (
@@ -135,35 +150,29 @@ export function FulfillmentTrackPanel() {
   ];
 
   return (
-    <div className="p-6 space-y-4 max-w-[1400px] mx-auto">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center">
-          <Gauge className="w-5 h-5 text-blue-400" />
-        </div>
-        <div>
-          <h2 className="text-lg font-semibold text-white">Fulfillment Track</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Auto-scored brand placement — direct fulfillment vs financed
-          </p>
-        </div>
-      </div>
+    <WorkspaceFrame className="space-y-4">
+      <WorkspaceHeader
+        eyebrow="ADMIN HUB · COMMERCE"
+        title="Fulfillment Track"
+        description="Auto-scored brand placement — Brand-direct supply vs Financed, per brand."
+      />
 
       {/* Tab bar */}
-      <div className="flex items-center gap-1 flex-wrap bg-ink-850 border border-white/[0.06] rounded-xl p-1">
+      <div className="flex items-center gap-1 flex-wrap bg-surface-raised border border-hairline rounded-ds-lg p-1">
         {TABS.map(function(tab) {
           const Icon = tab.icon;
           return (
             <button key={tab.id} onClick={function() { setActiveTab(tab.id); }}
-              className={cn('flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors',
-                activeTab === tab.id ? 'bg-brass-500 text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]')}>
+              className={cn('flex items-center gap-1.5 px-3.5 py-2 rounded-ds-md text-xs font-medium transition-colors',
+                activeTab === tab.id ? 'bg-accent-500 text-strong' : 'text-muted hover:text-strong hover:bg-tint')}>
               <Icon className="w-3.5 h-3.5" /> {tab.label}
             </button>
           );
         })}
         <div className="ml-auto flex items-center gap-2">
-          {recalcMsg && <span className="text-[11px] text-emerald-400">{recalcMsg}</span>}
+          {recalcMsg && <span className="text-ds-label text-state-success">{recalcMsg}</span>}
           <button onClick={handleRecalc}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 transition-colors">
+            className="flex items-center gap-1.5 px-3 py-2 rounded-ds-md text-xs font-medium bg-state-info/10 text-state-info hover:bg-blue-500/25 transition-colors">
             <RefreshCw className="w-3.5 h-3.5" /> Bulk Recalculate
           </button>
         </div>
@@ -176,7 +185,7 @@ export function FulfillmentTrackPanel() {
         <select
           value={trackFilter}
           onChange={(e) => setTrackFilter(e.target.value as FulfillmentTrack | 'all')}
-          className="bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-1.5 text-xs text-white cursor-pointer"
+          className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-1.5 text-xs text-strong cursor-pointer"
         >
           {TRACK_FILTERS.map((f) => (
             <option key={f.value} value={f.value}>
@@ -184,105 +193,115 @@ export function FulfillmentTrackPanel() {
             </option>
           ))}
         </select>
-        <label className="text-xs text-zinc-500 flex items-center gap-1.5">
+        <label className="text-xs text-muted flex items-center gap-1.5">
           Score ≥
           <input
             type="number"
             value={minScore}
             onChange={(e) => setMinScore(e.target.value)}
             placeholder="0"
-            className="w-16 bg-ink-900 border border-white/[0.08] rounded-md px-2 py-1 text-xs text-white"
+            className="w-16 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong"
           />
         </label>
-        <label className="text-xs text-zinc-500 flex items-center gap-1.5">
+        <label className="text-xs text-muted flex items-center gap-1.5">
           Score ≤
           <input
             type="number"
             value={maxScore}
             onChange={(e) => setMaxScore(e.target.value)}
             placeholder="100"
-            className="w-16 bg-ink-900 border border-white/[0.08] rounded-md px-2 py-1 text-xs text-white"
+            className="w-16 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong"
           />
         </label>
-        <span className="text-[11px] text-zinc-600 ml-auto">
+        <span className="text-ds-label text-faint ml-auto">
           {filtered.length} of {rows.length} brands
         </span>
       </div>
 
-      {/* List view */}
+      {/* List view — §Phase D: canonical DataTable (row click opens the score
+          detail; the borderline/manual-override state stays visible on mobile). */}
       <Card>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-white/[0.06] text-xs text-zinc-500">
-                <th className="text-left font-medium px-4 py-3">Brand</th>
-                <th className="text-left font-medium px-4 py-3">Category</th>
-                <th className="text-right font-medium px-4 py-3">Score</th>
-                <th className="text-left font-medium px-4 py-3">Track</th>
-                <th className="text-left font-medium px-4 py-3">Status</th>
-                <th className="text-right font-medium px-4 py-3">Last Calculated</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.04]">
-              {filtered.map(({ score, brand }) => {
-                const borderline = isBorderline(score.totalScore) && !score.manualOverride;
-                return (
-                  <tr
-                    key={score.brandId}
-                    onClick={() => setSelectedId(score.brandId)}
-                    className="hover:bg-white/[0.02] transition-colors cursor-pointer"
-                  >
-                    <td className="px-4 py-3 text-sm font-medium text-white">
-                      {brand?.profile.businessName ?? score.brandId}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-zinc-400">{brand?.category ?? '—'}</td>
-                    <td className="px-4 py-3 text-right">
-                      <span
-                        className={cn(
-                          'font-mono font-semibold',
-                          borderline ? 'text-amber-300' : 'text-white'
-                        )}
-                      >
-                        {score.totalScore}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <TrackBadge track={score.track} />
-                    </td>
-                    <td className="px-4 py-3">
-                      {borderline ? (
-                        <NeedsReviewBadge />
-                      ) : score.manualOverride ? (
-                        <Badge className="text-[10px] bg-purple-500/15 text-purple-300 border-purple-500/20">
-                          Manual override
-                        </Badge>
-                      ) : (
-                        <span className="text-[11px] text-zinc-600">Auto</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right text-[11px] font-mono text-zinc-500">
-                      {new Date(score.lastCalculated).toLocaleDateString()}
-                    </td>
-                  </tr>
-                );
-              })}
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-xs text-zinc-600">
-                    No brands match the current filters.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          dataTable="fulfillment-scores"
+          caption="Fulfilment score by brand"
+          rows={filtered}
+          rowKey={({ score }) => score.brandId}
+          onRowClick={({ score }) => setSelectedId(score.brandId)}
+          emptyMessage="No brands match the current filters."
+          /* §Wave 3 Part 5 — the table owns the loading region: the surface no
+             longer declares "No brands match the current filters." while the
+             brand and score queries are still resolving. */
+          loading={brandsQuery.isPending || scoresQuery.isPending}
+          columns={[
+            {
+              key: 'brand',
+              label: 'Brand',
+              primary: true,
+              render: ({ score, brand }) => (
+                <span className="text-sm font-medium text-strong">
+                  {brand?.profile.businessName ?? score.brandId}
+                </span>
+              ),
+            },
+            {
+              key: 'category',
+              label: 'Category',
+              render: ({ brand }) => <span className="text-xs text-muted">{brand?.category ?? '—'}</span>,
+            },
+            {
+              key: 'totalScore',
+              label: 'Score',
+              align: 'right',
+              render: ({ score }) => (
+                <span
+                  className={cn(
+                    'font-mono font-semibold',
+                    isBorderline(score.totalScore) && !score.manualOverride ? 'text-state-warning' : 'text-strong'
+                  )}
+                >
+                  {score.totalScore}
+                </span>
+              ),
+            },
+            {
+              key: 'track',
+              label: 'Track',
+              render: ({ score }) => <TrackBadge track={score.track} />,
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              render: ({ score }) =>
+                isBorderline(score.totalScore) && !score.manualOverride ? (
+                  <NeedsReviewBadge />
+                ) : score.manualOverride ? (
+                  <Badge className="text-ds-micro bg-purple-500/15 text-purple-300 border-purple-500/20">
+                    Manual override
+                  </Badge>
+                ) : (
+                  <span className="text-ds-label text-faint">Auto</span>
+                ),
+            },
+            {
+              key: 'lastCalculated',
+              label: 'Last Calculated',
+              align: 'right',
+              hideBelow: 'lg',
+              render: ({ score }) => (
+                <span className="font-mono text-ds-label text-muted">
+                  {new Date(score.lastCalculated).toLocaleDateString()}
+                </span>
+              ),
+            },
+          ]}
+        />
       </Card>
       </>
       )}
       {activeTab === 'compare' && <ComparisonView rows={rows} onSelectBrand={function(id) { setSelectedId(id); }} />}
       {activeTab === 'simulator' && <WhatIfSimulator />}
       {activeTab === 'history' && <ScoreHistoryView rows={rows} />}
-    </div>
+    </WorkspaceFrame>
   );
 }
 
@@ -300,6 +319,8 @@ function DetailView({
   const { score, brand } = row;
   const [overrideTrack, setOverrideTrack] = useState<FulfillmentTrack>(score.track);
   const [overrideReason, setOverrideReason] = useState(score.overrideReason ?? '');
+  // §UI/UX Wave 2 — canonical chart tokens for the score radar.
+  const CHART = useRechartsTokens();
 
   const borderline = isBorderline(score.totalScore) && !score.manualOverride;
 
@@ -307,24 +328,24 @@ function DetailView({
     <div className="p-6 space-y-4 max-w-[1100px] mx-auto">
       <button
         onClick={onBack}
-        className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white transition-colors"
+        className="flex items-center gap-1.5 text-xs text-muted hover:text-strong transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back to list
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-strong">
             {brand?.profile.businessName ?? score.brandId}
           </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-muted mt-0.5">
             {brand?.category ?? '—'} · Last calculated{' '}
             {new Date(score.lastCalculated).toLocaleString()}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {borderline && <NeedsReviewBadge />}
-          <span className="font-mono text-3xl font-bold text-white">{score.totalScore}</span>
+          <span className="font-mono text-3xl font-bold text-strong">{score.totalScore}</span>
           <TrackBadge track={score.track} />
         </div>
       </div>
@@ -350,21 +371,21 @@ function DetailView({
             { component: 'Reliability', value: score.reliabilityScore, fullMark: 10 },
           ];
           return (
-            <div className="mt-4 border-t border-white/[0.06] pt-4">
-              <h4 className="text-xs font-medium text-zinc-400 mb-3">Score Radar</h4>
+            <div className="mt-4 border-t border-hairline pt-4">
+              <h4 className="text-xs font-medium text-muted mb-3">Score Radar</h4>
               <ResponsiveContainer width="100%" height={240}>
                 <RadarChart data={radarData}>
-                  <PolarGrid stroke="#ffffff20" />
-                  <PolarAngleAxis dataKey="component" tick={{ fill: '#a1a1aa', fontSize: 10 }} />
-                  <PolarRadiusAxis angle={90} domain={[0, 20]} tick={{ fill: '#52525b', fontSize: 9 }} />
-                  <Radar name="Score" dataKey="value" stroke="#D4A853" fill="#D4A853" fillOpacity={0.3} />
+                  <PolarGrid stroke={CHART.grid} />
+                  <PolarAngleAxis dataKey="component" tick={{ fill: CHART.axis, fontSize: 10 }} />
+                  <PolarRadiusAxis angle={90} domain={[0, 20]} tick={{ fill: CHART.axis, fontSize: 9 }} />
+                  <Radar name="Score" dataKey="value" stroke={CHART.palette[0]} fill={CHART.palette[0]} fillOpacity={0.3} />
                 </RadarChart>
               </ResponsiveContainer>
             </div>
           );
         })()}
         {borderline && (
-          <div className="mt-4 bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 text-[11px] text-amber-200 flex items-start gap-2">
+          <div className="mt-4 bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-3 text-ds-label text-state-warning flex items-start gap-2">
             <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
             Score falls in the 55–74 borderline band — auto-assignment is held for
             manual review and batched into the daily digest rather than applied silently.
@@ -375,7 +396,7 @@ function DetailView({
       {/* Manual override */}
       <Card title="Manual Override">
         <div className="space-y-3">
-          <p className="text-[11px] text-zinc-600">
+          <p className="text-ds-label text-faint">
             Overrides take precedence over the scoring engine and are logged to the
             audit trail.
           </p>
@@ -383,28 +404,28 @@ function DetailView({
             <select
               value={overrideTrack}
               onChange={(e) => setOverrideTrack(e.target.value as FulfillmentTrack)}
-              className="bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-2 text-xs text-white cursor-pointer"
+              className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong cursor-pointer"
             >
-              <option value="direct_fulfillment">Direct fulfillment</option>
-              <option value="financed">Financed</option>
-              <option value="unassigned">Unassigned</option>
+              <option value="direct_fulfillment">{fulfillmentTrackLabel('direct_fulfillment')}</option>
+              <option value="financed">{fulfillmentTrackLabel('financed')}</option>
+              <option value="unassigned">{fulfillmentTrackLabel('unassigned')}</option>
             </select>
             <input
               type="text"
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
               placeholder="Reason (required — logged to audit trail)"
-              className="bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-2 text-xs text-white"
+              className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong"
             />
           </div>
           <button
             onClick={() => onOverride(overrideTrack, overrideReason)}
             disabled={!overrideReason.trim()}
             className={cn(
-              'text-xs font-medium px-4 py-2 rounded-lg transition-colors',
+              'text-xs font-medium px-4 py-2 rounded-ds-md transition-colors',
               overrideReason.trim()
-                ? 'bg-brass-500 hover:bg-brass-400 text-white'
-                : 'bg-white/[0.05] text-zinc-600 cursor-not-allowed'
+                ? 'bg-accent-500 hover:bg-accent-400 text-strong'
+                : 'bg-tint text-faint cursor-not-allowed'
             )}
           >
             Apply Override
@@ -422,12 +443,12 @@ function DetailView({
               { label: 'Available Headroom', value: '£—' },
             ].map((f) => (
               <div key={f.label}>
-                <div className="text-[10px] text-zinc-600 font-medium mb-1">{f.label}</div>
-                <div className="text-sm font-mono text-white">{f.value}</div>
+                <div className="text-ds-micro text-faint font-medium mb-1">{f.label}</div>
+                <div className="text-sm font-mono text-strong">{f.value}</div>
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-zinc-600 mt-3">
+          <p className="text-ds-micro text-faint mt-3">
             Placeholder fields — a real PO-finance provider is not wired yet.
           </p>
         </Card>
@@ -456,7 +477,7 @@ function ComparisonView({ rows, onSelectBrand }: { rows: Row[]; onSelectBrand: (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/[0.06] text-xs text-zinc-500">
+            <tr className="border-b border-hairline text-xs text-muted">
               <th className="text-left font-medium px-3 py-2">Brand</th>
               <th className="text-right font-medium px-3 py-2">Total</th>
               <th className="text-right font-medium px-3 py-2">History</th><th className="text-right font-medium px-3 py-2">Export</th>
@@ -465,19 +486,19 @@ function ComparisonView({ rows, onSelectBrand }: { rows: Row[]; onSelectBrand: (
               <th className="text-left font-medium px-3 py-2">Track</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.04]">
+          <tbody className="divide-y divide-hairline-06">
             {rows.map(function({ score, brand }) {
               return (
                 <tr key={score.brandId} onClick={function() { onSelectBrand(score.brandId); }}
-                  className="hover:bg-white/[0.02] transition-colors cursor-pointer">
-                  <td className="px-3 py-2 text-xs font-medium text-white">{brand?.profile.businessName ?? score.brandId}</td>
-                  <td className="px-3 py-2 text-right font-mono text-xs text-white">{score.totalScore}</td>
-                  <td className="px-3 py-2 text-right font-mono text-xs text-zinc-300">{score.tradingHistoryScore}</td>
-                  <td className="px-3 py-2 text-right font-mono text-xs text-zinc-300">{score.exportExperienceScore}</td>
-                  <td className="px-3 py-2 text-right font-mono text-xs text-zinc-300">{score.scaleScore}</td>
-                  <td className="px-3 py-2 text-right font-mono text-xs text-zinc-300">{score.workingCapitalScore}</td>
-                  <td className="px-3 py-2 text-right font-mono text-xs text-zinc-300">{score.categoryRiskScore}</td>
-                  <td className="px-3 py-2 text-right font-mono text-xs text-zinc-300">{score.reliabilityScore}</td>
+                  className="hover:bg-tint transition-colors cursor-pointer">
+                  <td className="px-3 py-2 text-xs font-medium text-strong">{brand?.profile.businessName ?? score.brandId}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-strong">{score.totalScore}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-strong">{score.tradingHistoryScore}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-strong">{score.exportExperienceScore}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-strong">{score.scaleScore}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-strong">{score.workingCapitalScore}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-strong">{score.categoryRiskScore}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-strong">{score.reliabilityScore}</td>
                   <td className="px-3 py-2"><TrackBadge track={score.track} /></td>
                 </tr>
               );
@@ -514,57 +535,57 @@ function WhatIfSimulator() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-1">
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] text-zinc-500 font-medium block mb-1">Years Exporting</label>
+            <label className="text-ds-micro text-muted font-medium block mb-1">Years Exporting</label>
             <input type="number" value={inputs.yearsExporting} onChange={function(e) { set('yearsExporting', Number(e.target.value)); }}
-              className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-2 text-xs text-white" />
+              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong" />
           </div>
           <div className="flex items-center gap-2">
             <input type="checkbox" checked={inputs.priorUkEuExport} onChange={function(e) { set('priorUkEuExport', e.target.checked); }} />
-            <span className="text-xs text-zinc-300">Prior UK/EU export</span>
+            <span className="text-xs text-strong">Prior UK/EU export</span>
           </div>
           <div className="flex items-center gap-2">
             <input type="checkbox" checked={inputs.hasEori} onChange={function(e) { set('hasEori', e.target.checked); }} />
-            <span className="text-xs text-zinc-300">Has EORI number</span>
+            <span className="text-xs text-strong">Has EORI number</span>
           </div>
           <div>
-            <label className="text-[10px] text-zinc-500 font-medium block mb-1">Annual Revenue (GBP)</label>
+            <label className="text-ds-micro text-muted font-medium block mb-1">Annual Revenue (GBP)</label>
             <input type="number" value={inputs.annualRevenueGbp} onChange={function(e) { set('annualRevenueGbp', Number(e.target.value)); }}
-              className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-2 text-xs text-white" />
+              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong" />
           </div>
           <div>
-            <label className="text-[10px] text-zinc-500 font-medium block mb-1">Catalog Size (SKUs)</label>
+            <label className="text-ds-micro text-muted font-medium block mb-1">Catalog Size (SKUs)</label>
             <input type="number" value={inputs.catalogSize} onChange={function(e) { set('catalogSize', Number(e.target.value)); }}
-              className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-2 text-xs text-white" />
+              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong" />
           </div>
           <div>
-            <label className="text-[10px] text-zinc-500 font-medium block mb-1">Working Capital</label>
+            <label className="text-ds-micro text-muted font-medium block mb-1">Working Capital</label>
             <select value={inputs.workingCapitalAnswer} onChange={function(e) { set('workingCapitalAnswer', e.target.value as any); }}
-              className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-2 text-xs text-white cursor-pointer">
+              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong cursor-pointer">
               <option value="yes">Yes</option><option value="partially">Partially</option><option value="no">No</option>
             </select>
           </div>
           <div className="flex items-center gap-2">
             <input type="checkbox" checked={inputs.hazmatOrPerishableCategory} onChange={function(e) { set('hazmatOrPerishableCategory', e.target.checked); }} />
-            <span className="text-xs text-zinc-300">Hazmat / perishable category</span>
+            <span className="text-xs text-strong">Hazmat / perishable category</span>
           </div>
         </div>
         <div className="space-y-4">
           <div className="text-center">
-            <div className="text-5xl font-bold text-white">{result.components.totalScore}</div>
-            <div className="text-xs text-zinc-500 mt-1">Total Score</div>
+            <div className="text-5xl font-bold text-strong">{result.components.totalScore}</div>
+            <div className="text-xs text-muted mt-1">Total Score</div>
             <div className="mt-2"><TrackBadge track={result.proposedTrack} /></div>
-            {result.needsManualReview && <div className="mt-2 text-[10px] text-amber-400">Borderline score — needs manual review</div>}
+            {result.needsManualReview && <div className="mt-2 text-ds-micro text-state-warning">Borderline score — needs manual review</div>}
           </div>
           <div className="space-y-2">
             {COMPONENTS.map(function(c) {
               return (
                 <div key={c.label}>
-                  <div className="flex justify-between text-[10px] mb-0.5">
-                    <span className="text-zinc-500">{c.label}</span>
-                    <span className="text-zinc-300 font-mono">{c.value}/{c.max}</span>
+                  <div className="flex justify-between text-ds-micro mb-0.5">
+                    <span className="text-muted">{c.label}</span>
+                    <span className="text-strong font-mono">{c.value}/{c.max}</span>
                   </div>
-                  <div className="h-1.5 bg-white/[0.05] rounded-full overflow-hidden">
-                    <div className="h-full bg-brass-500/70 rounded-full" style={{ width: (c.value / c.max * 100) + '%' }} />
+                  <div className="h-1.5 bg-tint rounded-full overflow-hidden">
+                    <div className="h-full bg-accent-500/70 rounded-full" style={{ width: (c.value / c.max * 100) + '%' }} />
                   </div>
                 </div>
               );
@@ -580,43 +601,43 @@ function ScoreHistoryView({ rows }: { rows: Row[] }) {
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null);
   const selected = rows.find(function(r) { return r.score.brandId === selectedBrandId; });
   if (!rows.length) {
-    return <Card title="Score History"><p className="text-xs text-zinc-600 p-4">No score data available.</p></Card>;
+    return <Card title="Score History"><p className="text-xs text-faint p-4">No score data available.</p></Card>;
   }
   return (
     <Card title="Score History" subtitle="Score changes tracked over time">
       <div className="space-y-3 p-1">
         <select value={selectedBrandId ?? ''} onChange={function(e) { setSelectedBrandId(e.target.value || null); }}
-          className="bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-1.5 text-xs text-white cursor-pointer">
+          className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-1.5 text-xs text-strong cursor-pointer">
           <option value="">Select a brand...</option>
           {rows.map(function(r) {
             return <option key={r.score.brandId} value={r.score.brandId}>{r.brand?.profile.businessName ?? r.score.brandId}</option>;
           })}
         </select>
         {selected && (
-          <div className="bg-white/[0.02] border border-white/[0.06] rounded-lg p-4 space-y-3">
+          <div className="bg-tint border border-hairline rounded-ds-md p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-sm font-semibold text-white">{selected.brand?.profile.businessName ?? selected.score.brandId}</span>
-                <span className="text-xs text-zinc-500 ml-2">{selected.brand?.category ?? ''}</span>
+                <span className="text-sm font-semibold text-strong">{selected.brand?.profile.businessName ?? selected.score.brandId}</span>
+                <span className="text-xs text-muted ml-2">{selected.brand?.category ?? ''}</span>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-white">{selected.score.totalScore}</div>
-                <div className="text-[10px] text-zinc-500">Last: {new Date(selected.score.lastCalculated).toLocaleDateString()}</div>
+                <div className="text-2xl font-bold text-strong">{selected.score.totalScore}</div>
+                <div className="text-ds-micro text-muted">Last: {new Date(selected.score.lastCalculated).toLocaleDateString()}</div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-[10px]">
-              <div className="bg-ink-900 rounded p-2"><span className="text-zinc-500">Track:</span> <span className="text-white">{selected.score.track.replace(/_/g, ' ')}</span></div>
-              <div className="bg-ink-900 rounded p-2"><span className="text-zinc-500">Override:</span> <span className="text-white">{selected.score.manualOverride ? 'Yes' : 'No'}</span></div>
-              <div className="bg-ink-900 rounded p-2"><span className="text-zinc-500">History:</span> <span className="text-white">{selected.score.tradingHistoryScore}/20</span></div>
-              <div className="bg-ink-900 rounded p-2"><span className="text-zinc-500">Export:</span> <span className="text-white">{selected.score.exportExperienceScore}/15</span></div>
-              <div className="bg-ink-900 rounded p-2"><span className="text-zinc-500">Scale:</span> <span className="text-white">{selected.score.scaleScore}/20</span></div>
-              <div className="bg-ink-900 rounded p-2"><span className="text-zinc-500">Working Cap:</span> <span className="text-white">{selected.score.workingCapitalScore}/20</span></div>
-              <div className="bg-ink-900 rounded p-2"><span className="text-zinc-500">Category:</span> <span className="text-white">{selected.score.categoryRiskScore}/15</span></div>
-              <div className="bg-ink-900 rounded p-2"><span className="text-zinc-500">Reliability:</span> <span className="text-white">{selected.score.reliabilityScore}/10</span></div>
+            <div className="grid grid-cols-2 gap-2 text-ds-micro">
+              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Track:</span> <span className="text-strong">{selected.score.track.replace(/_/g, ' ')}</span></div>
+              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Override:</span> <span className="text-strong">{selected.score.manualOverride ? 'Yes' : 'No'}</span></div>
+              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">History:</span> <span className="text-strong">{selected.score.tradingHistoryScore}/20</span></div>
+              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Export:</span> <span className="text-strong">{selected.score.exportExperienceScore}/15</span></div>
+              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Scale:</span> <span className="text-strong">{selected.score.scaleScore}/20</span></div>
+              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Working Cap:</span> <span className="text-strong">{selected.score.workingCapitalScore}/20</span></div>
+              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Category:</span> <span className="text-strong">{selected.score.categoryRiskScore}/15</span></div>
+              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Reliability:</span> <span className="text-strong">{selected.score.reliabilityScore}/10</span></div>
             </div>
           </div>
         )}
-        <p className="text-[10px] text-zinc-600">Score history updates when "Bulk Recalculate" is run.</p>
+        <p className="text-ds-micro text-faint">Score history updates when "Bulk Recalculate" is run.</p>
       </div>
     </Card>
   );

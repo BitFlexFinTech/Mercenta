@@ -13,7 +13,16 @@
  */
 
 import { chargeService, remainingBudget } from './budget';
-import { lintOutwardWording } from './wordingSafety';
+import { authoriseAiCall, recordAiCallOutcome } from '@/lib/costs/usageLog';
+/**
+ * §PHASE 13 — the outreach copy is checked against the CLAIMS REGISTRY (the ONE
+ * governance index over every claim, `src/lib/compliance/claimsRegistry.ts`),
+ * which itself applies the canonical outward-wording owner. This replaces the
+ * direct `lintOutwardWording` call: the registry is a strict superset (it runs
+ * the channel-naming owner PLUS the programme-claim owner), so the copy that
+ * passed before still passes, and a programme claim now fails as well.
+ */
+import { lintClaims } from '@/lib/compliance/claimsRegistry';
 
 export interface RawDiscoveryLead {
   companyName: string;
@@ -44,11 +53,11 @@ export interface DirectoryClient {
 }
 
 const MOCK_DIRECTORY_POOL: RawDiscoveryLead[] = [
-  { companyName: 'Harvest Lane Organics', country: 'Zimbabwe', segment: 'Grocery', sourceDirectory: 'ZimTrade exporter directory', website: 'harvestlane.co.zw' },
-  { companyName: 'Sahara Threads Ltd', country: 'Ghana', segment: 'Apparel', sourceDirectory: 'GEPA directory', website: 'saharathreads.com' },
-  { companyName: 'Pixel Perch Electronics', country: 'United States', segment: 'Consumer Electronics', sourceDirectory: 'US CS trade leads', website: 'pixelperch.io' },
-  { companyName: 'Voltaic Home Appliance Co', country: 'Kenya', segment: 'Home', sourceDirectory: 'KEPROBA exporter register', website: 'voltaic.co.ke' },
-  { companyName: 'ApexDrive Accessories GmbH', country: 'Germany', segment: 'Automotive', sourceDirectory: 'US CS trade leads', website: 'apexdrive.de' },
+  { companyName: 'Clipper Teas', country: 'United Kingdom', segment: 'Grocery', sourceDirectory: 'UK retailer supplier directory', website: 'clipper-teas.com' },
+  { companyName: 'Regatta', country: 'United Kingdom', segment: 'Apparel', sourceDirectory: 'UK apparel exporter directory', website: 'regatta.com' },
+  { companyName: 'Logitech', country: 'Switzerland', segment: 'Personal Computer', sourceDirectory: 'EU electronics directory', website: 'logitech.com' },
+  { companyName: 'Seep', country: 'United Kingdom', segment: 'Home', sourceDirectory: 'UK consumer goods directory', website: 'seepuk.com' },
+  { companyName: 'Autoglym', country: 'United Kingdom', segment: 'Automotive', sourceDirectory: 'UK automotive care directory', website: 'autoglym.com' },
 ];
 
 export class MockDirectoryClient implements DirectoryClient {
@@ -103,6 +112,12 @@ export class RealOpenRouterResearchClient implements ResearchClient {
     private readonly transport: FetchLike
   ) {}
   async scoreFit(lead: RawDiscoveryLead, icpDescription: string): Promise<{ fitScore: number; note: string }> {
+    // §27 — the model is chosen by the runtime policy, never hardcoded here, and
+    // the call is authorised (or refused) by the runtime usage log/ceilings.
+    const decision = authoriseAiCall({ taskId: 'discovery_fit_scoring', entity: lead.companyName });
+    if (!decision.allowed || !decision.decision.model) {
+      throw new Error(`AI call not authorised: ${decision.reason}`);
+    }
     if (!chargeService('openrouter', ESTIMATED_COST_PER_RESEARCH_CALL_GBP)) {
       throw new Error(`OpenRouter budget cap reached (£${remainingBudget('openrouter').toFixed(2)} left)`);
     }
@@ -110,15 +125,26 @@ export class RealOpenRouterResearchClient implements ResearchClient {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.apiKey}` },
       body: {
-        model: 'openai/gpt-4o-mini',
+        model: decision.decision.model,
         messages: [
           { role: 'system', content: 'You score B2B export-fit 0-100 with one-line evidence. Respond as JSON {"fitScore":n,"note":"…"}.' },
           { role: 'user', content: `ICP: ${icpDescription}\nCompany: ${lead.companyName} (${lead.country}, ${lead.segment})` },
         ],
       },
     });
-    if (!res.ok) throw new Error(`OpenRouter HTTP ${res.status}`);
-    const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    if (!res.ok) {
+      recordAiCallOutcome({ taskId: 'discovery_fit_scoring', tokens: 0, status: 'error', note: `OpenRouter HTTP ${res.status}` });
+      throw new Error(`OpenRouter HTTP ${res.status}`);
+    }
+    const body = (await res.json()) as {
+      choices?: { message?: { content?: string } }[];
+      usage?: { total_tokens?: number };
+    };
+    recordAiCallOutcome({
+      taskId: 'discovery_fit_scoring',
+      tokens: Number(body.usage?.total_tokens ?? 0),
+      status: 'ok',
+    });
     const parsed = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as { fitScore?: number; note?: string };
     return { fitScore: Math.max(0, Math.min(100, Number(parsed.fitScore ?? 0))), note: String(parsed.note ?? '') };
   }
@@ -294,7 +320,7 @@ export async function runDiscoveryPipeline(
       '{{company}}',
       raw.companyName
     );
-    const lint = lintOutwardWording(subject);
+    const lint = lintClaims(subject, 'acquisition');
     if (!lint.safe) {
       dropped += 1;
       opts.onLead?.(lead, false, `wording lint: ${lint.hits[0]?.reason}`);

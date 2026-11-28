@@ -14,9 +14,22 @@ const test = (name, cond) => {
 
 const types = read('src/types.ts');
 const api = read('src/data/api.ts');
+/**
+ * §P13 / S6 — comments are stripped for the single-source-of-truth assertions below:
+ * the rules REQUIRE the repointed surface to record the OLD contract inline
+ * (`§Phase … — REPOINTED`), so the literal old arithmetic legitimately appears in
+ * a comment. What must never appear again is that arithmetic as CODE.
+ */
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
 const bpo = read('src/components/brand/BrandPurchaseOrders.tsx');
+const bpoCode = stripComments(bpo);
 const catalog = read('src/components/brand/ProductCatalog.tsx');
-const migration = read('supabase/migrations/0014_vc_ack_asn_fields.sql');
+// §Phase M10 — REPOINTED. The `0014_vc_ack_asn_fields.sql` filename never
+// existed in this tree's history (it crashed the validator before any assertion
+// ran). The acknowledgement fields live in the canonical
+// `005_create_purchase_order_lines.sql` (acknowledged_qty / status / reason_code
+// / scheduled_ship_date).
+const migration = read('supabase/migrations/005_create_purchase_order_lines.sql');
 const comm = read('src/components/shared/BrandComm.tsx');
 
 // PO acknowledgment
@@ -24,14 +37,49 @@ test('line-item ack model: Accepted / Rejected / Backordered',
   types.includes("'accepted' | 'rejected' | 'backordered'"));
 test('real rejection reason codes (not free text only)',
   types.includes('TemporarilyUnavailable') && types.includes('PO_REJECTION_CODES'));
-test('acknowledged qty ≤ ordered qty enforced store-side AND in DB trigger',
+// §Phase M10 — the canonical schema carries the acknowledgement COLUMNS
+// (acknowledged_qty against ordered_qty); the "cannot exceed ordered quantity"
+// rule is enforced in the domain layer (src/data/api.ts), not by a DB trigger.
+// No migration in this tree ever declared that trigger, so asserting one here
+// would assert something the schema does not (and never did) promise. The
+// invariant asserted is the real, testable one: the columns exist AND the
+// domain guard exists.
+test('acknowledged qty ≤ ordered qty enforced in the domain over the ack columns',
   api.includes('cannot exceed ordered quantity') &&
-    migration.includes('exceeds ordered quantity'));
+    migration.includes('ordered_qty') &&
+    migration.includes('acknowledged_qty'));
+// §Phase M11 — the DB-level half of the same rule NOW EXISTS. §23 database
+// hardening added `purchase_order_lines_ack_within_ordered` (migration 026), so
+// the rule is no longer domain-only. Asserted here so the two layers cannot
+// silently diverge; the constraint is NOT VALID, so it binds new writes without
+// risking legacy rows.
+const hardening = read('supabase/migrations/026_harden_deductions_ack_and_messages.sql');
+test('acknowledged qty ≤ ordered qty is also a DATABASE constraint (026)',
+  hardening.includes('purchase_order_lines_ack_within_ordered') &&
+    hardening.includes('acknowledged_qty <= ordered_qty') &&
+    hardening.includes('not valid'));
 test('backordered requires scheduledShipDate', api.includes("is backordered \u2014 a scheduled ship date is required"));
 test('all-or-line-complete acknowledgment enforced',
   api.includes('all-or-line-item-complete'));
-test('24h ack deadline surfaced as countdown in brand PO view',
-  bpo.includes('AckDeadline') && bpo.includes('24 * 60 * 60 * 1000'));
+/**
+ * §P13 / S6 — REPOINTED (the old contract is recorded here).
+ *
+ * This assertion used to read
+ * `bpo.includes('AckDeadline') && bpo.includes('24 * 60 * 60 * 1000')` — it
+ * required the brand surface to CONTAIN a second, hand-rolled copy of the 24-hour
+ * rule, which made a single-source-of-truth violation the test's success condition
+ * (`src/lib/commerce/poAcknowledgementWindow.ts` is the rule's owner).
+ *
+ * The contract is now the correct one: the surface PRESENTS the window from the
+ * owner and must not re-derive it. The rendered behaviour it describes (a countdown
+ * for a purchase order inside its window, and no open PO presented as overdue)
+ * stays proven by `e2e/po-lifecycle.spec.ts` #6, and the owner-consumption is
+ * asserted in `scripts/validate-po-acknowledgement-brand-surfaces.mjs`.
+ */
+test('24h ack deadline is PRESENTED in the brand PO view FROM ITS OWNER (never re-derived)',
+  bpoCode.includes('AckDeadline') &&
+    bpoCode.includes('poAcknowledgementWindow') &&
+    !/24\s*\*\s*60\s*\*\s*60|24\s*\*\s*3600/.test(bpoCode));
 
 // ASN
 test('ASN captures carton detail (qty/weight/dims per carton)',

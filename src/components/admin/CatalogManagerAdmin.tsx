@@ -1,17 +1,45 @@
-import { useState, useMemo } from 'react';
-import { useBrands, useProducts } from '@/data/queries';
-import { updateProductAvailability, updateProductCost } from '@/data/demoStore';
+import { useEffect, useState, useMemo } from 'react';
+import { useRecordDeepLink } from '@/lib/runtime/recordDeepLink';
+import { useBrands, useProducts, useCatalogSubmissions, useCanonicalStoreVersion } from '@/data/queries';
+import { updateProductAvailability, updateProductCost, latestSubmissionForProduct } from '@/data/demoStore';
+import { useApp } from '@/context/GlobalStateContext';
 import { Button } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import { DataTable } from '@/components/shared/DataTable';
 import type { DataTableColumn } from '@/components/shared/DataTable';
 import type { DemoProduct } from '@/data/demoData';
+import type { ProductSubmission } from '@/types';
+import { evaluateProductCompleteness } from '@/lib/catalog/productCompleteness';
+import { SUBMISSION_STATUS_LABELS } from '@/lib/spapi/transform';
 import { X, Package, Filter } from 'lucide-react';
 import { ImageSetEditor } from '@/components/shared/ImageUploader';
 import { APPROVED_CATEGORIES } from '@/types';
+import {
+  adminOverrideAsin,
+  inventoryForProduct,
+  listInventoryMovements,
+} from '@/lib/inventory/inventoryLifecycle';
+import {
+  INVENTORY_DERIVATION_BASIS,
+  INVENTORY_STATUS_LABELS,
+  INVENTORY_UOM_LABELS,
+} from '@/lib/inventory/inventoryRecord';
+import { ASIN_RULES, ASIN_SOURCE_LABELS } from '@/lib/catalog/asin';
+/** §P12 — the channel stock push (`submitInventoryUpdate`) goes through the seam. */
+import { pushProductInventoryToChannel } from '@/data/api';
+import {
+  ContextPanel,
+  MetricBand,
+  RecordFieldList,
+  WorkspaceFrame,
+  WorkspaceGrid,
+  WorkspaceHeader,
+  WorkspaceSection,
+  type MetricTileData,
+} from '@/components/shared/workspace';
 
-function ProductDetailModal(props: { product: DemoProduct; onClose: () => void }) {
-  const { product, onClose } = props;
+function ProductDetailModal(props: { product: DemoProduct; submission?: ProductSubmission; canMutate: boolean; onClose: () => void }) {
+  const { product, submission, canMutate, onClose } = props;
   const brands = useBrands().data?.data ?? [];
   const bn = brands.find(function(b) { return b.id === product.brandId; })?.profile.businessName ?? product.brandId;
   const bc = brands.find(function(b) { return b.id === product.brandId; })?.category ?? '';
@@ -20,18 +48,80 @@ function ProductDetailModal(props: { product: DemoProduct; onClose: () => void }
   const [lt, setLt] = useState(product.leadTimeDays ?? 14);
   const [ep, setEp] = useState(product.exWorksPrice);
   const [sv, setSv] = useState<string | null>(null);
-  function ha() { updateProductAvailability(product.sku, av, lt); setSv('Availability updated.'); setTimeout(function() { setSv(null); }, 3000); }
-  function hp() { updateProductCost(product.sku, ep); setSv('Price updated.'); setTimeout(function() { setSv(null); }, 3000); }
+  /**
+   * §P8 — the product's inventory + channel identifier (decision 5 / decision
+   * 10), read from the canonical owners. The ADMIN OVERRIDE is the attributed
+   * correction path; it requires a stated reason and is refused for a
+   * brand-pinned actor inside the domain.
+   */
+  const { actingStaffId } = useApp();
+  const canonicalVersion = useCanonicalStoreVersion();
+  void canonicalVersion;
+  /**
+   * A MERCENTA staff actor: no tenant pin, so the domain's brand-actor refusal
+   * on the override path does not apply (and the override is attributed).
+   */
+  const inventoryActor = { staffId: actingStaffId, canMutate };
+  const inventoryResult = inventoryForProduct(product.brandId, product.sku, inventoryActor);
+  const inventory = inventoryResult.ok ? inventoryResult.value : undefined;
+  const ledgerResult = listInventoryMovements(product.brandId, product.sku, inventoryActor);
+  const ledger = ledgerResult.ok ? ledgerResult.value : [];
+  const [overrideAsin, setOverrideAsin] = useState('');
+  const [overrideReason, setOverrideReason] = useState('');
+  const [invNotice, setInvNotice] = useState<string | null>(null);
+  /**
+   * §P12 — the CHANNEL stock push (`submitInventoryUpdate`). §P8 recorded this as
+   * P12's declared scope; it is MERCENTA's action (a brand never contacts the
+   * channel), and the quantity is derived by the owner from the ledger above —
+   * never typed in here.
+   */
+  const [pushNotice, setPushNotice] = useState<string | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+
+  async function handlePushStock() {
+    if (!canMutate) return;
+    setPushBusy(true);
+    try {
+      const record = await pushProductInventoryToChannel({ productId: product.id });
+      setPushNotice(
+        record.refusal
+          ? record.refusal
+          : `Reported ${record.quantity} ${record.unitOfMeasure} to the channel (${record.eaches} eaches)${
+              record.simulated ? ' — simulated submission, no live channel call was made' : ''
+            }. ${record.submissionId ?? ''}`.trim()
+      );
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  /** §P8 — the attributed admin override of the channel identifier. */
+  function handleOverrideAsin() {
+    const res = adminOverrideAsin(
+      {
+        brandId: product.brandId,
+        sku: product.sku,
+        asin: overrideAsin,
+        reason: overrideReason,
+      },
+      inventoryActor
+    );
+    setInvNotice(res.ok ? `Identifier recorded: ${res.value.asin}` : res.error);
+  }
+  // §Phase E5 (G4) — RBAC: catalog MUTATIONS require a full-permission account.
+  // The disabled buttons are an affordance; these guards are the enforcement.
+  function ha() { if (!canMutate) return; updateProductAvailability(product.sku, av, lt); setSv('Availability updated.'); setTimeout(function() { setSv(null); }, 3000); }
+  function hp() { if (!canMutate) return; updateProductCost(product.sku, ep); setSv('Price updated.'); setTimeout(function() { setSv(null); }, 3000); }
   return (
-    <div className='fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4'>
-      <div className='bg-ink-850 border border-white/[0.08] rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col'>
-        <div className='flex items-center justify-between px-5 py-4 border-b border-white/[0.06]'>
-          <div className='flex items-center gap-3'><Package className='w-5 h-5 text-brass-400' /><div><h2 className='text-sm font-semibold text-white'>{product.name}</h2><p className='text-[10px] text-zinc-500 font-mono'>{product.sku} · {product.barcode}</p></div></div>
-          <button onClick={onClose} className='text-zinc-400 hover:text-white'><X className='w-4 h-4' /></button>
+    <div className='fixed inset-0 z-50 bg-surface-hover backdrop-blur-sm flex items-center justify-center p-4'>
+      <div className='bg-surface-raised border border-hairline rounded-ds-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col'>
+        <div className='flex items-center justify-between px-5 py-4 border-b border-hairline'>
+          <div className='flex items-center gap-3'><Package className='w-5 h-5 text-accent-400' /><div><h2 className='text-sm font-semibold text-strong'>{product.name}</h2><p className='text-ds-micro text-muted font-mono'>{product.sku} · {product.barcode}</p></div></div>
+          <button onClick={onClose} className='text-muted hover:text-strong'><X className='w-4 h-4' /></button>
         </div>
-        <div className='flex gap-1 px-5 pt-3 border-b border-white/[0.06]'>
-          {['detail', 'images', 'pricing'].map(function(t) { return (
-            <button key={t} onClick={function() { setTab(t); }} className={cn('px-3 py-1.5 text-[11px] font-medium rounded-t', tab === t ? 'text-white border-b-2 border-brass-500' : 'text-zinc-500 hover:text-zinc-300')}>{t === 'detail' ? 'Details' : t === 'images' ? 'Images (5)' : 'Pricing'}</button>
+        <div className='flex gap-1 px-5 pt-3 border-b border-hairline'>
+          {['detail', 'images', 'pricing', 'inventory'].map(function(t) { return (
+            <button key={t} onClick={function() { setTab(t); }} className={cn('px-3 py-1.5 text-ds-label font-medium rounded-t', tab === t ? 'text-strong border-b-2 border-accent-500' : 'text-muted hover:text-strong')}>{t === 'detail' ? 'Details' : t === 'images' ? 'Images (5)' : t === 'pricing' ? 'Pricing' : 'Inventory'}</button>
           );})}
         </div>
         <div className='flex-1 overflow-y-auto p-5 space-y-4'>
@@ -39,36 +129,69 @@ function ProductDetailModal(props: { product: DemoProduct; onClose: () => void }
           {tab === 'detail' && (
             <div className='grid grid-cols-2 gap-4 text-xs'>
               <div className='space-y-2'>
-                <div><span className='text-zinc-500'>Brand</span><p className='text-white font-medium'>{bn}</p></div>
-                <div><span className='text-zinc-500'>Category</span><p className='text-white font-medium'>{bc}</p></div>
-                <div><span className='text-zinc-500'>Commodity Code</span><p className='text-white font-mono'>{product.commodityCode}</p></div>
-                <div><span className='text-zinc-500'>VAT Status</span><p className='text-white'>{product.vatStatus}</p></div>
-                <div><span className='text-zinc-500'>Hazmat</span><p className='text-white'>{product.hazmat ? 'Yes' : 'No'}</p></div>
+                <div><span className='text-muted'>Brand</span><p className='text-strong font-medium'>{bn}</p></div>
+                <div><span className='text-muted'>Category</span><p className='text-strong font-medium'>{bc}</p></div>
+                <div><span className='text-muted'>Commodity Code</span><p className='text-strong font-mono'>{product.commodityCode}</p></div>
+                <div><span className='text-muted'>VAT Status</span><p className='text-strong'>{product.vatStatus}</p></div>
+                <div><span className='text-muted'>Hazmat</span><p className='text-strong'>{product.hazmat ? 'Yes' : 'No'}</p></div>
               </div>
               <div className='space-y-2'>
-                <div><span className='text-zinc-500'>Unit Price (Ex-Works)</span><p className='text-white font-mono'>GBP {product.exWorksPrice.toFixed(2)}</p></div>
-                <div><span className='text-zinc-500'>UK Retail Price</span><p className='text-white font-mono'>GBP {product.ukRetailPrice.toFixed(2)}</p></div>
-                <div><span className='text-zinc-500'>Dimensions</span><p className='text-white font-mono'>{product.length} × {product.width} × {product.height} cm</p></div>
-                <div><span className='text-zinc-500'>Weight</span><p className='text-white font-mono'>{product.weight} kg</p></div>
+                <div><span className='text-muted'>Unit Price (Ex-Works)</span><p className='text-strong font-mono'>GBP {product.exWorksPrice.toFixed(2)}</p></div>
+                <div><span className='text-muted'>UK Retail Price</span><p className='text-strong font-mono'>GBP {product.ukRetailPrice.toFixed(2)}</p></div>
+                <div><span className='text-muted'>Dimensions</span><p className='text-strong font-mono'>{product.length} × {product.width} × {product.height} cm</p></div>
+                <div><span className='text-muted'>Weight</span><p className='text-strong font-mono'>{product.weight} kg</p></div>
                 {product.unitsPerCase != null && (
-                  <div><span className='text-zinc-500'>Units Per Case</span><p className='text-white font-mono'>{product.unitsPerCase} {product.caseOrderable ? '(orderable)' : ''}</p></div>
+                  <div><span className='text-muted'>Units Per Case</span><p className='text-strong font-mono'>{product.unitsPerCase} {product.caseOrderable ? '(orderable)' : ''}</p></div>
                 )}
               </div>
               {/* Availability edit section */}
-              <div className='col-span-2 border-t border-white/[0.06] pt-3 mt-2'>
-                <p className='text-zinc-400 mb-2 font-medium'>Availability</p>
+              <div className='col-span-2 border-t border-hairline pt-3 mt-2'>
+                <p className='text-muted mb-2 font-medium'>Availability</p>
                 <div className='flex items-center gap-4'>
-                  <label className='flex items-center gap-2 text-zinc-300'>
+                  <label className='flex items-center gap-2 text-strong'>
                     <input type='checkbox' checked={av} onChange={function(e) { setAv(e.target.checked); }}
-                      className='rounded border-white/[0.2] bg-ink-900 accent-brass-500' />
+                      className='rounded-ds-sm border-hairline-strong bg-surface accent-[var(--mr-accent)]' />
                     Available for new POs
                   </label>
                   <div className='flex items-center gap-2'>
-                    <span className='text-zinc-500 text-[10px]'>Lead time:</span>
+                    <span className='text-muted text-ds-micro'>Lead time:</span>
                     <input type='number' value={lt} min={1} max={90} onChange={function(e) { setLt(parseInt(e.target.value) || 1); }}
-                      className='w-16 bg-ink-900 border border-white/[0.08] rounded px-1.5 py-1 text-xs text-white text-center' /> days
+                      className='w-16 bg-surface border border-hairline rounded-ds-sm px-1.5 py-1 text-xs text-strong text-center' /> days
                   </div>
-                  <Button className='text-[10px]' onClick={ha}>Save Availability</Button>
+                  <Button className='text-ds-micro' data-state="catalog-save-availability" disabled={!canMutate}
+                    title={canMutate ? undefined : 'View-only staff cannot change product availability'} onClick={ha}>Save Availability</Button>
+                </div>
+              </div>
+              {/* §Phase E3 — readiness + the resulting submission state. Both are
+                  DERIVED (canonical prerequisites + canonical submission store);
+                  simulated provenance is stated explicitly, never implied live. */}
+              <div className='col-span-2 border-t border-hairline pt-3 mt-2'>
+                <p className='text-muted mb-2 font-medium'>Catalog readiness &amp; submission</p>
+                <div className='grid grid-cols-2 gap-3'>
+                  <div>
+                    <span className='text-muted'>Product information</span>
+                    {(() => {
+                      const c = evaluateProductCompleteness(product as unknown as Record<string, unknown>);
+                      return (
+                        <p className={c.complete ? 'text-state-success' : 'text-state-warning'}>
+                          {c.complete ? 'Complete' : `Missing: ${c.missingLabels.join(', ')}`}
+                        </p>
+                      );
+                    })()}
+                  </div>
+                  <div>
+                    <span className='text-muted'>Submission</span>
+                    {submission ? (
+                      <p className='text-strong'>
+                        {SUBMISSION_STATUS_LABELS[submission.status]}
+                        {submission.simulated ? ' (simulated)' : ''} · tracking{' '}
+                        <span className='font-mono'>{submission.submissionId || '—'}</span>
+                        {submission.rejectionReason ? ` — ${submission.rejectionReason}` : ''}
+                      </p>
+                    ) : (
+                      <p className='text-muted'>Not yet submitted</p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -87,16 +210,97 @@ function ProductDetailModal(props: { product: DemoProduct; onClose: () => void }
           {tab === 'pricing' && (
             <div className='space-y-3 max-w-sm'>
               <div>
-                <label className='text-[10px] text-zinc-500 font-medium block mb-1'>Ex-Works Price (GBP)</label>
+                <label className='text-ds-micro text-muted font-medium block mb-1'>Ex-Works Price (GBP)</label>
                 <input type='number' step='0.01' value={ep} onChange={function(e) { setEp(Number(e.target.value)); }}
-                  className='w-full bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-2 text-sm text-white' />
+                  className='w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-sm text-strong' />
               </div>
-              <div className='text-[10px] text-zinc-500 space-y-1'>
-                <p>UK Retail: <span className='font-mono text-zinc-300'>GBP {product.ukRetailPrice.toFixed(2)}</span></p>
-                <p>Implied margin: <span className='font-mono text-zinc-300'>{((product.ukRetailPrice - ep) / product.ukRetailPrice * 100).toFixed(1)}%</span></p>
+              <div className='text-ds-micro text-muted space-y-1'>
+                <p>UK Retail: <span className='font-mono text-strong'>GBP {product.ukRetailPrice.toFixed(2)}</span></p>
+                <p>Implied margin: <span className='font-mono text-strong'>{((product.ukRetailPrice - ep) / product.ukRetailPrice * 100).toFixed(1)}%</span></p>
               </div>
-              <Button className='text-xs' onClick={hp}>Update Price</Button>
-              {sv && <p className='text-[10px] text-emerald-400'>{sv}</p>}
+              <Button className='text-xs' data-state="catalog-update-price" disabled={!canMutate}
+                title={canMutate ? undefined : 'View-only staff cannot change product pricing'} onClick={hp}>Update Price</Button>
+              {sv && <p className='text-ds-micro text-state-success'>{sv}</p>}
+            </div>
+          )}
+          {/* ── §P8 Inventory Tab — decision 5 / decision 10 ── */}
+          {tab === 'inventory' && (
+            <div className='space-y-4' data-testid="catalog-inventory-tab">
+              <div className='grid grid-cols-2 gap-3 text-xs'>
+                <div>
+                  <span className='text-muted block mb-1'>Position (derived from the ledger)</span>
+                  {inventory ? (
+                    <div className='space-y-0.5 text-strong'>
+                      <p>On hand: <span className='font-mono'>{inventory.onHand}</span> · committed: <span className='font-mono'>{inventory.committed}</span> · inbound: <span className='font-mono'>{inventory.inbound}</span></p>
+                      <p>Available: <span className={cn('font-mono', inventory.available < 0 ? 'text-state-danger' : 'text-strong')}>{inventory.available}</span> · safety stock: <span className='font-mono'>{inventory.safetyStock}</span> · unit: {INVENTORY_UOM_LABELS[inventory.uom]}</p>
+                      <p className={inventory.status === 'in_stock' ? 'text-state-success' : inventory.status === 'out_of_stock' ? 'text-state-danger' : 'text-state-warning'}>{INVENTORY_STATUS_LABELS[inventory.status]}</p>
+                    </div>
+                  ) : (
+                    <p className='text-muted'>No inventory record for this product.</p>
+                  )}
+                </div>
+                <div data-testid="catalog-inventory-identifier">
+                  <span className='text-muted block mb-1'>Channel identifier</span>
+                  {inventory?.asin ? (
+                    <div className='space-y-0.5 text-strong'>
+                      <p className='font-mono'>{inventory.asin}</p>
+                      <p className='text-ds-micro text-muted'>
+                        {inventory.asinSource ? ASIN_SOURCE_LABELS[inventory.asinSource] : ''}
+                        {inventory.asinSimulated ? ' (simulated placeholder)' : ''}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className='text-muted'>No identifier recorded yet.</p>
+                  )}
+                </div>
+              </div>
+              <p className='text-ds-micro text-muted leading-relaxed'>{INVENTORY_DERIVATION_BASIS}</p>
+
+              <div className='border-t border-hairline pt-3 space-y-2'>
+                <p className='text-muted font-medium'>Override the channel identifier</p>
+                <div className='flex flex-wrap gap-2'>
+                  <input value={overrideAsin} onChange={function(e) { setOverrideAsin(e.target.value); }}
+                    placeholder='Identifier (10 alphanumeric)' disabled={!canMutate}
+                    className='bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong' />
+                  <input value={overrideReason} onChange={function(e) { setOverrideReason(e.target.value); }}
+                    placeholder='Reason (required)' disabled={!canMutate}
+                    className='bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong flex-1 min-w-[12rem]' />
+                  <Button className='text-xs' data-state="catalog-override-identifier" disabled={!canMutate}
+                    title={canMutate ? undefined : 'View-only staff cannot override the identifier'}
+                    onClick={handleOverrideAsin}>Record identifier</Button>
+                </div>
+                {invNotice && <p className='text-ds-micro text-state-warning' data-testid="catalog-inventory-notice">{invNotice}</p>}
+                <ul className='text-ds-micro text-muted space-y-0.5'>
+                  {ASIN_RULES.map(function(r) { return <li key={r}>• {r}</li>; })}
+                </ul>
+              </div>
+
+              <div className='border-t border-hairline pt-3 space-y-2' data-testid="catalog-inventory-channel-push">
+                <p className='text-muted font-medium'>Push stock to the channel</p>
+                <p className='text-ds-micro text-muted leading-relaxed'>
+                  submitInventoryUpdate — Mercenta reports this position to the channel. The quantity
+                  is DERIVED from the movement ledger above, never typed in; only Eaches/Cases are
+                  pushed, and a case push needs the product's own case pack.
+                </p>
+                <Button className='text-xs' data-state="catalog-inventory-push" disabled={!canMutate || pushBusy}
+                  title={canMutate ? undefined : 'View-only staff cannot push stock to the channel'}
+                  onClick={handlePushStock}>Report stock to channel</Button>
+                {pushNotice && <p className='text-ds-micro text-state-warning' data-testid="catalog-inventory-push-notice">{pushNotice}</p>}
+              </div>
+
+              <div className='border-t border-hairline pt-3'>
+                <p className='text-muted font-medium mb-1'>Movement ledger ({ledger.length})</p>
+                <ul className='max-h-40 overflow-y-auto space-y-0.5 text-ds-micro text-muted' data-testid="catalog-inventory-ledger">
+                  {ledger.map(function(m) { return (
+                    <li key={m.id} className='flex flex-wrap gap-x-3'>
+                      <span className='font-mono'>{m.recordedAt.slice(0, 10)}</span>
+                      <span>{m.type}</span>
+                      <span className='font-mono'>{m.quantityDelta > 0 ? '+' : ''}{m.quantityDelta}</span>
+                      <span className='text-faint'>{m.enteredQuantity} {m.enteredUom} · {m.bucket} · {m.actorId}</span>
+                    </li>
+                  ); })}
+                </ul>
+              </div>
             </div>
           )}
         </div>
@@ -107,10 +311,61 @@ function ProductDetailModal(props: { product: DemoProduct; onClose: () => void }
 
 /* ── Main Catalog Manager ── */
 export function CatalogManagerAdmin() {
-  const brands = useBrands().data?.data ?? [];
-  const products = useProducts().data?.data ?? [];
+  // §Phase E5 (G4) — the EXISTING staff permission tier gates catalog mutations.
+  const { canCurrentUserMutate } = useApp();
+  const brandsQuery = useBrands();
+  const productsQuery = useProducts();
+  const brands = useMemo(() => brandsQuery.data?.data ?? [], [brandsQuery.data]);
+  const products = useMemo(() => productsQuery.data?.data ?? [], [productsQuery.data]);
+  /** §Phase E3 — the CANONICAL submission store (all tenants; admin scope). */
+  const submissionsQuery = useCatalogSubmissions();
+  const submissions = useMemo(
+    function() { return submissionsQuery.data?.data ?? []; },
+    [submissionsQuery.data]
+  );
   const [selectedProduct, setSelectedProduct] = useState<DemoProduct | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  /* §Sprint 2 — the metric band's drill-downs narrow the SAME list (one source). */
+  const [focus, setFocus] = useState<'all' | 'not_submitted' | 'inactive'>('all');
+
+  /**
+   * §BATCH 7 (Part 4.1a) — DEEP LINK. `/admin/catalog?submission=<id>` opens the
+   * PRODUCT of that submission in the detail modal, so a rejected-submission
+   * notice lands on the record it names rather than on the catalogue. (Before
+   * this change the notice did NOTHING when clicked.) The product is resolved
+   * through the submission's OWN canonical links — `productId` first, then the
+   * (brand, sku) pair — never by re-deriving which product a submission means.
+   */
+  const deepLinkSubmission = useRecordDeepLink('submission');
+  useEffect(() => {
+    if (!deepLinkSubmission) return;
+    const sub = submissions.find(function(s) { return s.id === deepLinkSubmission; });
+    if (!sub) return;
+    const product =
+      products.find(function(p) { return p.id === sub.productId; }) ??
+      products.find(function(p) { return p.brandId === sub.brandId && p.sku === sub.sku; });
+    if (!product) return;
+    setSelectedProduct(product);
+  }, [deepLinkSubmission, submissions, products]);
+
+  /**
+   * §Phase E5 (G9) — ONE canonical latest-submission derivation.
+   *
+   * This previously re-implemented the "latest per (brand, sku)" reduce locally,
+   * duplicating logic the E3 domain already owns. It now reads the canonical
+   * `demoStore.latestSubmissionForProduct` (the same function the E3 lifecycle
+   * uses), so the admin projection can never drift from the domain. The memo is
+   * keyed on the canonical query result, so React re-renders still propagate.
+   */
+  const latestSubmission = useMemo(
+    function() {
+      void submissions; // reactivity anchor: the canonical submission query result
+      return function(brandId: string, sku: string): ProductSubmission | undefined {
+        return latestSubmissionForProduct(brandId, sku);
+      };
+    },
+    [submissions]
+  );
 
   const brandName = (id: string) => brands.find(function(b) { return b.id === id; })?.profile.businessName ?? id;
   const brandCategory = (id: string) => brands.find(function(b) { return b.id === id; })?.category ?? '';
@@ -124,11 +379,75 @@ export function CatalogManagerAdmin() {
 
   // Filter products by brand category
   const filteredProducts = useMemo(function() {
-    if (categoryFilter === 'all') return products;
-    return products.filter(function(p) {
-      return brandCategoryMap.get(p.brandId) === categoryFilter;
-    });
-  }, [products, categoryFilter, brandCategoryMap]);
+    let rows = products;
+    if (categoryFilter !== 'all') {
+      rows = rows.filter(function(p) {
+        return brandCategoryMap.get(p.brandId) === categoryFilter;
+      });
+    }
+    if (focus === 'not_submitted') {
+      rows = rows.filter(function(p) { return !latestSubmissionForProduct(p.brandId, p.sku); });
+    }
+    if (focus === 'inactive') {
+      rows = rows.filter(function(p) { return p.isAvailable === false; });
+    }
+    return rows;
+  }, [products, categoryFilter, brandCategoryMap, focus]);
+
+  const notSubmitted = products.filter(function(p) { return !latestSubmissionForProduct(p.brandId, p.sku); });
+  const inactive = products.filter(function(p) { return p.isAvailable === false; });
+  const catalogueCategoryCount = new Set(products.map(function(p) { return brandCategoryMap.get(p.brandId) ?? 'Uncategorized'; })).size;
+  const metrics: MetricTileData[] = [
+    {
+      id: 'catalog-products',
+      label: 'Products',
+      value: String(products.length),
+      size: 'hero',
+      tone: 'info',
+      statusText: `${filteredProducts.length} in view`,
+      context: 'Catalogue records across every brand tenant',
+      domain: 'catalogue',
+      onOpen: function() { setFocus('all'); setCategoryFilter('all'); },
+      testId: 'catalog-metric-products',
+      valueTestId: 'catalog-metric-products-value',
+    },
+    {
+      id: 'catalog-brands',
+      label: 'Owning brands',
+      value: String(brands.length),
+      tone: 'info',
+      statusText: `${catalogueCategoryCount} categories`,
+      context: 'Brands with catalogue records',
+      domain: 'compliance',
+      onOpen: function() { setFocus('all'); setCategoryFilter('all'); },
+      testId: 'catalog-metric-brands',
+      valueTestId: 'catalog-metric-brands-value',
+    },
+    {
+      id: 'catalog-not-submitted',
+      label: 'Not submitted',
+      value: String(notSubmitted.length),
+      tone: notSubmitted.length > 0 ? 'warning' : 'success',
+      statusText: notSubmitted.length > 0 ? 'Awaiting channel submission' : 'All submitted',
+      context: 'Products with no catalogue submission record',
+      domain: 'logistics',
+      onOpen: function() { setFocus('not_submitted'); },
+      testId: 'catalog-metric-not-submitted',
+      valueTestId: 'catalog-metric-not-submitted-value',
+    },
+    {
+      id: 'catalog-inactive',
+      label: 'Inactive',
+      value: String(inactive.length),
+      tone: inactive.length > 0 ? 'danger' : 'success',
+      statusText: inactive.length > 0 ? 'Not sellable' : 'All active',
+      context: 'Products marked unavailable',
+      domain: 'finance',
+      onOpen: function() { setFocus('inactive'); },
+      testId: 'catalog-metric-inactive',
+      valueTestId: 'catalog-metric-inactive-value',
+    },
+  ];
 
   // Count products per category
   const categoryCounts = useMemo(function() {
@@ -147,51 +466,114 @@ export function CatalogManagerAdmin() {
     { key: 'category', header: 'Category', value: function(p: DemoProduct) { return brandCategory(p.brandId); } },
     { key: 'price', header: 'Price', value: function(p: DemoProduct) { return 'GBP ' + p.exWorksPrice.toFixed(2); } },
     { key: 'status', header: 'Status', value: function(p: DemoProduct) { return p.isAvailable !== false ? 'Active' : 'Inactive'; } },
+    // §Phase E3 — the product's resulting catalog state (derived, tenant-keyed).
+    { key: 'submission', header: 'Submission', value: function(p: DemoProduct) {
+        const sub = latestSubmission(p.brandId, p.sku);
+        if (!sub) return 'Not submitted';
+        return SUBMISSION_STATUS_LABELS[sub.status] + (sub.simulated ? ' (sim)' : '');
+      } },
   ];
 
   return (
-    <div className='p-6 space-y-6 max-w-[1400px] mx-auto'>
-      <div className='flex items-center justify-between'>
-        <div>
-          <h2 className='text-lg font-semibold text-white'>Global Catalog Manager</h2>
-          <p className='text-xs text-zinc-500 mt-0.5'>{filteredProducts.length} of {products.length} products across {brands.length} brands</p>
-        </div>
-      </div>
-
-      {/* Category filter bar */}
-      <div className='flex items-center gap-1.5 flex-wrap'>
-        <Filter className='w-3.5 h-3.5 text-zinc-500 mr-1' />
-        <button onClick={function() { setCategoryFilter('all'); }}
-          className={cn('px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors',
-            categoryFilter === 'all' ? 'bg-brass-500 text-white' : 'bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08]'
-          )}>
-          All ({products.length})
-        </button>
-        {APPROVED_CATEGORIES.map(function(cat) {
-          const count = categoryCounts.get(cat) ?? 0;
-          if (count === 0) return null;
-          return (
-            <button key={cat} onClick={function() { setCategoryFilter(cat); }}
-              className={cn('px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors',
-                categoryFilter === cat ? 'bg-brass-500 text-white' : 'bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08]'
+    <WorkspaceFrame className="space-y-4">
+      <WorkspaceHeader
+        eyebrow="Admin Hub · Catalogue"
+        title="Global Catalog Manager"
+        description="Every catalogue record, its owning brand tenant and its channel-submission state. Product readiness is derived from the same canonical submission records the brand sees."
+        meta={
+          <>
+            <span className="font-mono text-ds-label text-muted">
+              {filteredProducts.length} of {products.length} products
+            </span>
+            <span className="font-mono text-ds-label text-muted">{brands.length} brands</span>
+            <span className="font-mono text-ds-label text-muted">focus: {focus.replace(/_/g, ' ')}</span>
+          </>
+        }
+        toolbar={
+          <div className='flex items-center gap-1.5 flex-wrap'>
+            <Filter className='w-3.5 h-3.5 text-muted mr-1' />
+            <button onClick={function() { setCategoryFilter('all'); }}
+              data-testid="catalog-cat-all"
+              className={cn('px-2.5 py-1 rounded-ds-md text-ds-label font-medium transition-colors',
+                categoryFilter === 'all' ? 'bg-accent-500 text-on-accent' : 'bg-tint text-muted hover:text-strong hover:bg-tint'
               )}>
-              {cat} ({count})
+              All ({products.length})
             </button>
-          );
-        })}
-      </div>
-
-      <DataTable
-        rows={filteredProducts}
-        columns={columns}
-        searchText={function(p) { return p.name + ' ' + p.sku + ' ' + brandName(p.brandId) + ' ' + brandCategory(p.brandId); }}
-        onRowClick={function(p) { setSelectedProduct(p); }}
-        emptyMessage={categoryFilter !== 'all' ? 'No products in this category.' : 'No products found.'}
+            {APPROVED_CATEGORIES.map(function(cat) {
+              const count = categoryCounts.get(cat) ?? 0;
+              if (count === 0) return null;
+              return (
+                <button key={cat} onClick={function() { setCategoryFilter(cat); }}
+                  data-testid={`catalog-cat-${cat}`}
+                  className={cn('px-2.5 py-1 rounded-ds-md text-ds-label font-medium transition-colors',
+                    categoryFilter === cat ? 'bg-accent-500 text-on-accent' : 'bg-tint text-muted hover:text-strong hover:bg-tint'
+                  )}>
+                  {cat} ({count})
+                </button>
+              );
+            })}
+          </div>
+        }
       />
 
+      <MetricBand items={metrics} columns={4} />
+
+      <WorkspaceGrid
+        rail={
+          <>
+            <ContextPanel title="Catalogue readiness">
+              <RecordFieldList
+                fields={[
+                  { label: 'Products', value: String(products.length) },
+                  { label: 'In view', value: String(filteredProducts.length) },
+                  { label: 'Not submitted', value: String(notSubmitted.length) },
+                  { label: 'Inactive', value: String(inactive.length) },
+                  { label: 'Category filter', value: categoryFilter === 'all' ? 'All approved categories' : categoryFilter },
+                ]}
+              />
+              <p className="mt-2 text-ds-label leading-snug text-muted">
+                A catalogue item becomes PO-eligible only once its compliance documents are
+                approved — the compliance gate is enforced in the domain, not on this screen.
+              </p>
+            </ContextPanel>
+            <ContextPanel title="Channel submission">
+              <p className="text-ds-label leading-snug text-muted">
+                Submission state is the canonical record the brand also sees; entries marked
+                &ldquo;(sim)&rdquo; are deterministic simulation and no channel API was contacted.
+              </p>
+            </ContextPanel>
+          </>
+        }
+      >
+        <WorkspaceSection
+          title="Catalogue records"
+          description="Owning brand, price, availability and the latest channel submission."
+          domain="catalogue"
+        >
+          <DataTable
+            rows={filteredProducts}
+            columns={columns}
+            searchText={function(p) { return p.name + ' ' + p.sku + ' ' + brandName(p.brandId) + ' ' + brandCategory(p.brandId); }}
+            onRowClick={function(p) { setSelectedProduct(p); }}
+            emptyMessage={categoryFilter !== 'all' ? 'No products in this category.' : 'No products match the current filters.'}
+            /* §Wave 3 Part 5 — the table owns the loading region, so the
+               catalogue cannot declare itself empty while the product and brand
+               queries are still resolving (browser-measured defect). */
+            loading={productsQuery.isPending || brandsQuery.isPending || submissionsQuery.isPending}
+            dataTable="global-catalogue"
+            caption="Global catalogue"
+          />
+        </WorkspaceSection>
+      </WorkspaceGrid>
+
       {selectedProduct && (
-        <ProductDetailModal product={selectedProduct} onClose={function() { setSelectedProduct(null); }} />
+        <ProductDetailModal
+          product={selectedProduct}
+          submission={latestSubmission(selectedProduct.brandId, selectedProduct.sku)}
+          canMutate={canCurrentUserMutate}
+          onClose={function() { setSelectedProduct(null); }}
+        />
       )}
-    </div>
+    </WorkspaceFrame>
   );
 }

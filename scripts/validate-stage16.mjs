@@ -10,6 +10,11 @@ import { createServer } from 'vite';
 import { renderToString } from 'react-dom/server';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+/* §P9 — the removal assertions below read the filesystem directly. */
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
 
 function fullAsn(po) {
   return {
@@ -48,19 +53,20 @@ try {
   // selected working-capital answer + confirmed track, then completes and
   // generates the Distribution Agreement for THAT track.
   const agreementForTrack = agreement.buildDistributionAgreement({
-    businessName: 'Nordhaus Living ApS',
+    businessName: 'Astonish',
     commissionRate: 12,
     monthlyFee: 250,
     category: 'Home',
     fulfillmentTrack: 'direct_fulfillment',
   });
+  /* §Batch 2p (`AV-025`) — REPOINTED: the clause header reads the ONE OWNER label. */
   test('onboarding generates contract matching SELECTED track',
-    agreementForTrack.includes('PAYMENT TERMS (DIRECT FULFILLMENT)'));
+    agreementForTrack.includes('PAYMENT TERMS (BRAND-DIRECT SUPPLY)'));
 
   // Step 3: upload product with image into the catalog.
   const newProduct = {
     id: 'prod-e2e-1',
-    brandId: 'brand-nordhaus',
+    brandId: 'brand-astonish',
     name: 'E2E Nordic Lamp',
     sku: 'E2E-LAMP-01',
     barcode: '5060000000001',
@@ -78,7 +84,7 @@ try {
 
   // Step 4: receive a purchase order for the brand (SP-API mock path).
   const po = {
-    id: 'po-e2e-1', brandId: 'brand-nordhaus', poNumber: 'PO-E2E-0001',
+    id: 'po-e2e-1', brandId: 'brand-astonish', poNumber: 'PO-E2E-0001',
     status: 'received', poValue: 3600, commissionRate: 12, commissionAmount: 432,
     orderDate: new Date().toISOString(), lineItems: [
       { sku: newProduct.sku, productName: newProduct.name, quantity: 200, unitPrice: 18, commodityCode: newProduct.commodityCode },
@@ -100,7 +106,7 @@ try {
 
   // Step 7: financed-track confirmation — contract shows FINANCED clause.
   const financedContract = agreement.buildDistributionAgreement({
-    businessName: 'Zambezi Organic Extracts Ltd',
+    businessName: 'Astonish',
     commissionRate: 12, monthlyFee: 250, category: 'Grocery',
     fulfillmentTrack: 'financed',
   });
@@ -109,12 +115,12 @@ try {
 
   // Step 8: message thread — brand replies, admin answers.
   await api.logMessage({
-    brandId: 'brand-nordhaus', channel: 'email', direction: 'inbound',
+    brandId: 'brand-astonish', channel: 'email', direction: 'inbound',
     subject: 'Re: PO-E2E-0001', body: 'Confirmed — dispatching this week.',
     sentBy: 'automation', requiresHuman: false,
   });
   store.demoMessages.push({
-    id: 'msg-e2e-admin-reply', brandId: 'brand-nordhaus', channel: 'email',
+    id: 'msg-e2e-admin-reply', brandId: 'brand-astonish', channel: 'email',
     direction: 'outbound', subject: 'Re: PO-E2E-0001 — received',
     body: 'PO-E2E-0001 accepted; shipment booked with DHL.', sentBy: 'staff',
     requiresHuman: false, createdAt: new Date().toISOString(),
@@ -161,7 +167,7 @@ try {
 
   // Admin sees the brand in CRM (list shows business names).
   const crmHtml = await renderView('/src/components/admin/BrandCRM.tsx');
-  test('Brand CRM shows the walked brand', crmHtml.includes('Nordhaus'));
+  test('Brand CRM shows the walked brand', crmHtml.includes('Astonish'));
 
   // Retail Pipeline unlocks in mock-connect mode and lists REAL POs.
   const pipelineHtml = await renderView('/src/components/admin/RetailPipeline.tsx');
@@ -175,24 +181,50 @@ try {
   test('Logistics Control shows the created shipment',
     logisticsHtml.includes('DHL-PO-E2E-0001') || logisticsHtml.includes('PO-E2E-0001'));
 
-  // 3PL Carrier Terminal view removed — component deleted.
-  test('Carrier Terminal placeholder', true);
+  // §P9 (programme decision 4) — REPOINTED. This used to be
+  // `test('Carrier Terminal placeholder', true)` — a test that COULD NOT FAIL,
+  // for a surface that was already gone. It is replaced by a real assertion on
+  // the removal contract: the carrier surface stays removed, and the capability
+  // it carried (advancing a consignment's carrier milestone) now lives in the
+  // canonical Mercenta owner, the admin Logistics Hub.
+  test('§P9 the carrier terminal files stay deleted',
+    !existsSync(resolve(root, 'src/components/carrier/CarrierDashboard.tsx')) &&
+      !existsSync(resolve(root, 'src/components/carrier/BakLogistics.tsx')) &&
+      !existsSync(resolve(root, 'src/components/layout/CarrierShell.tsx')) &&
+      !existsSync(resolve(root, 'src/components/admin/CarrierMonitor.tsx')));
+  test('§P9 the carrier-event console is rehomed on the admin Logistics Hub',
+    readFileSync(resolve(root, 'src/components/admin/LogisticsControl.tsx'), 'utf8')
+      .includes('dataTable="carrier-manifest"') &&
+      readFileSync(resolve(root, 'src/components/admin/LogisticsControl.tsx'), 'utf8')
+        .includes('DHL status → next milestone (sim)'));
 
   // Messages Hub renders threads incl. brand name + subjects.
   const messagesHtml = await renderView('/src/components/admin/MessagesHub.tsx');
   test('Messages Hub renders the walked brand thread',
-    messagesHtml.includes('Nordhaus') && messagesHtml.includes('Re:'));
+    messagesHtml.includes('Astonish') && messagesHtml.includes('Re:'));
 
   // Contract document viewer: list shows contracts with View action;
   // real clause text proven at stage 14/16 brand path.
   const contractsHtml = await renderView('/src/components/admin/ContractsAdminPanel.tsx');
   test('Contracts panel lists real contracts with view action',
-    contractsHtml.includes('Nordhaus') || contractsHtml.includes('Zambezi'));
+    contractsHtml.includes('Astonish') || contractsHtml.includes('Astonish'));
 
   // Compliance Approvals shows actual documents by type.
   const complianceHtml = await renderView('/src/components/admin/ComplianceApprovals.tsx');
-  test('Compliance Approvals shows uploaded document types',
-    /letter_of_authorization|UKCA|insurance/i.test(complianceHtml));
+  // §Phase M10 — REPOINTED. The Phase-D card groups documents per brand and
+  // COLLAPSES the rows by default, so document TYPE labels are not present in
+  // the SSR output (they render on expand, which SSR cannot perform). The
+  // invariant — every uploaded document reaches the admin surface, with no
+  // curated subset — is asserted through the per-brand summary the card does
+  // render, and through the number of brand groups matching the canonical
+  // dataset exactly (§06 dataset-completeness check).
+  const plainCompliance = complianceHtml.replace(/<!--[\s\S]*?-->/g, '');
+  const brandsWithDocs = new Set(store.demoComplianceDocs.map((d) => d.brandId));
+  const renderedGroups = (plainCompliance.match(/\d+ docs ·/g) ?? []).length;
+  test('Compliance Approvals lists EVERY brand holding documents (no subset)',
+    renderedGroups === brandsWithDocs.size);
+  test('Compliance Approvals shows each brand its document counts',
+    /\d+ docs · \d+ pending · \d+ approved/.test(plainCompliance));
 
 
   console.log(failures === 0 ? '\nSTAGE16_E2E_PASS' : `\nSTAGE16_E2E_FAIL (${failures})`);

@@ -1,74 +1,54 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useRecordDeepLink } from '@/lib/runtime/recordDeepLink';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { useBrands, useDeductions, usePurchaseOrders, useCatalogSubmissions } from '@/data/queries';
 import { disputeDeduction, recordDisputeOutcome } from '@/data/api';
 import { COMMISSION_AUTO_APPROVE_THRESHOLD_PLACEHOLDER_GBP } from '@/config/commercial';
 import { DemoBanner } from "@/components/shared/DemoBanner";
-import type { SeedSubmission } from '@/data/demoData';
-import { reconcileDelivery, type DeliveryReconciliationResult } from '@/data/demoStore';
+import { latestSubmissionForProduct, reconcileDelivery, type DeliveryReconciliationResult } from '@/data/demoStore';
 import { useApp } from '@/context/GlobalStateContext';
-import { SUBMISSION_STATUS_LABELS, UK_MARKETPLACE_ID } from '@/lib/spapi/transform';
-import { Badge, Button, Card } from '@/components/ui';
+import { UK_MARKETPLACE_ID } from '@/lib/spapi/transform';
+import { Badge, Button, Card, DataTable, StatusBadge } from '@/components/ui';
+import { WorkspaceFrame, WorkspaceHeader } from '@/components/shared/workspace';
+import {
+  billingDecisionPresentation,
+  deductionStatusPresentation,
+  poStatusPresentation,
+  submissionStatusPresentation,
+} from '@/lib/statusPresentation';
 import { cn } from '@/utils/cn';
 import { AdminPurchaseOrderDetail } from '@/components/admin/AdminPurchaseOrderDetail';
+import { CommerceOperationsPanel } from '@/components/admin/CommerceOperationsPanel';
+import { ChannelOperationsPanel } from '@/components/admin/ChannelOperationsPanel';
 import {
   AlertTriangle,
-  CheckCircle2,
-  Clock,
   Eye,
-  Lock,
   PlugZap,
-  XCircle,
 } from 'lucide-react';
 
-function StatusBadge({ status }: { status: SeedSubmission['status'] }) {
-  const map: Record<SeedSubmission['status'], string> = {
-    live: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20',
-    under_amazon_review: 'bg-blue-500/15 text-blue-300 border-blue-500/20',
-    submitted: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/20',
-    rejected: 'bg-red-500/15 text-red-300 border-red-500/20',
-  };
-  const icon =
-    status === 'live' ? (
-      <CheckCircle2 className="w-3 h-3 mr-1" />
-    ) : status === 'rejected' ? (
-      <XCircle className="w-3 h-3 mr-1" />
-    ) : status === 'under_amazon_review' ? (
-      <Clock className="w-3 h-3 mr-1" />
-    ) : null;
-  return (
-    <Badge className={cn('text-[10px]', map[status])}>
-      {icon}
-      {SUBMISSION_STATUS_LABELS[status]}
-    </Badge>
-  );
-}
+/* §Phase D2 — the local StatusBadge duplicated the canonical status
+   presentation (and collided with the kit's name); submissions now render
+   through the canonical StatusBadge with the shared submission tones. */
 
 function LockedPipeline({ onGoToIntegrations }: { onGoToIntegrations?: () => void }) {
   return (
-    <div className="p-6 space-y-4 max-w-[1400px] mx-auto">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-white/[0.04] flex items-center justify-center">
-          <Lock className="w-5 h-5 text-zinc-500" />
-        </div>
-        <div>
-          <h2 className="text-lg font-semibold text-white">Retail Pipeline</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Catalog submissions, purchase orders and deductions
-          </p>
-        </div>
-      </div>
+    <WorkspaceFrame className="space-y-4">
+      <WorkspaceHeader
+        eyebrow="ADMIN HUB · COMMERCE"
+        title="Retail Pipeline"
+        description="Catalog submissions, purchase orders and deductions."
+      />
 
-      <Card className="p-8 bg-ink-850 border-white/[0.06]">
+      <Card className="p-8 bg-surface-raised border-hairline">
         <div className="max-w-md mx-auto text-center">
-          <div className="w-12 h-12 rounded-full bg-white/[0.04] flex items-center justify-center mx-auto mb-4">
-            <PlugZap className="w-6 h-6 text-zinc-500" />
+          <div className="w-12 h-12 rounded-full bg-tint flex items-center justify-center mx-auto mb-4">
+            <PlugZap className="w-6 h-6 text-muted" />
           </div>
-          <h3 className="text-sm font-semibold text-white mb-2">
+          <h3 className="text-sm font-semibold text-strong mb-2">
             Connect Amazon SP-API to enable this
           </h3>
-          <p className="text-xs text-zinc-500 leading-relaxed mb-5">
+          <p className="text-xs text-muted leading-relaxed mb-5">
             Catalog submission, purchase-order polling and shipment confirmation all run
             through the Selling Partner API connection managed in Integration Settings.
             Every feature on this page stays locked until that card shows a verified
@@ -81,23 +61,57 @@ function LockedPipeline({ onGoToIntegrations }: { onGoToIntegrations?: () => voi
           )}
         </div>
       </Card>
-    </div>
+    </WorkspaceFrame>
   );
 }
 
 function UnlockedPipeline() {
   const qc = useQueryClient();
-  const deductions = useDeductions().data?.data ?? [];
-  const purchaseOrders = usePurchaseOrders().data?.data ?? [];
-  const submissions = useCatalogSubmissions().data?.data ?? [];
+  const deductionsQuery = useDeductions();
+  const posQuery = usePurchaseOrders();
+  const submissionsQuery = useCatalogSubmissions();
+  const brandsQuery = useBrands();
+  const deductions = useMemo(() => deductionsQuery.data?.data ?? [], [deductionsQuery.data]);
+  const purchaseOrders = useMemo(() => posQuery.data?.data ?? [], [posQuery.data]);
+  const submissions = submissionsQuery.data?.data ?? [];
   const brandNames = new Map(
-    (useBrands().data?.data ?? []).map((b) => [b.id, b.profile.businessName] as const)
+    (brandsQuery.data?.data ?? []).map((b) => [b.id, b.profile.businessName] as const)
   );
+  /**
+   * §Wave 3 Part 5 — ONE LOADING FLAG for this surface. Every read used to
+   * destructure `.data` only, so while the queries resolved the surface stated
+   * "No deductions posted." (measured in a real browser with a slow data source:
+   * painted during load, gone once the deductions arrived).
+   */
+  const pipelinePending =
+    deductionsQuery.isPending || posQuery.isPending || submissionsQuery.isPending || brandsQuery.isPending;
   /** §19.1 — dispute workflow state per deduction row. */
   const [disputingId, setDisputingId] = useState<string | null>(null);
   const [disputeNotes, setDisputeNotes] = useState('');
   /** §Batch-0.5 — PO detail drill-down (full line-item, ASN, deductions). */
   const [detailPoId, setDetailPoId] = useState<string | null>(null);
+
+  /**
+   * §BATCH 7 (Part 4.1a) — DEEP LINKS, on the operator's commerce surface.
+   *
+   * `/admin/retail_pipeline?deduction=<id>` opens THAT deduction's dispute row and
+   * `?po=<poNumber>` opens THAT purchase order's drill-down, so a notice about a
+   * deduction or an outstanding-invoice PO lands on the record it names rather
+   * than on this section. Both are applied ONCE per value by the shared reader.
+   */
+  const deepLinkDeduction = useRecordDeepLink('deduction');
+  const deepLinkPo = useRecordDeepLink('po');
+  useEffect(() => {
+    if (!deepLinkDeduction) return;
+    if (!deductions.some((d) => d.id === deepLinkDeduction)) return;
+    setDisputingId(deepLinkDeduction);
+  }, [deepLinkDeduction, deductions]);
+  useEffect(() => {
+    if (!deepLinkPo) return;
+    const match = purchaseOrders.find((p) => p.poNumber === deepLinkPo);
+    if (!match) return;
+    setDetailPoId(match.id);
+  }, [deepLinkPo, purchaseOrders]);
 
   async function openDispute(id: string) {
     if (!disputeNotes.trim()) return;
@@ -112,44 +126,60 @@ function UnlockedPipeline() {
     await qc.invalidateQueries({ queryKey: ['deductions'] });
   }
   return (
-    <div className="p-6 space-y-4 max-w-[1400px] mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-white">Retail Pipeline</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Marketplace {UK_MARKETPLACE_ID} · catalog, orders & deductions
-          </p>
-        </div>
-      </div>
+    <WorkspaceFrame className="space-y-4">
+      <WorkspaceHeader
+        eyebrow="ADMIN HUB · COMMERCE"
+        title="Retail Pipeline"
+        description={`Marketplace ${UK_MARKETPLACE_ID} · catalog, orders and deductions.`}
+      />
 
       <DemoBanner />
 
       {/* ASIN-level submission status list */}
       <Card title="Catalog Submissions">
-        <div className="divide-y divide-white/[0.04]">
+        <div className="divide-y divide-hairline-06">
           {submissions.map((sub) => (
             <div key={sub.id} className="flex items-start justify-between gap-4 px-1 py-3">
               <div className="min-w-0">
-                <div className="text-sm font-medium text-white truncate">{sub.productName}</div>
-                <div className="text-[11px] font-mono text-zinc-600 mt-0.5">
+                <div className="text-sm font-medium text-strong truncate">{sub.productName}</div>
+                <div className="text-ds-label font-mono text-faint mt-0.5">
                   {sub.sku}
                   {sub.asin ? ` · ASIN ${sub.asin}` : ''} · submitted{' '}
                   {new Date(sub.submittedAt).toLocaleDateString()}
                 </div>
                 {sub.status === 'rejected' && sub.rejectionReason && (
-                  <div className="mt-1.5 bg-red-500/10 border border-red-500/20 rounded p-2 text-[11px] text-red-300 flex items-start gap-1.5">
+                  <div className="mt-1.5 bg-state-danger/10 border border-state-danger/20 rounded-ds-sm p-2 text-ds-label text-state-danger flex items-start gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
                     <span>
                       {sub.rejectionReason}
                       <br />
-                      <span className="text-red-400/70">
+                      <span className="text-state-danger/70">
                         Needs human review — never auto-resubmitted.
                       </span>
                     </span>
                   </div>
                 )}
               </div>
-              <StatusBadge status={sub.status} />
+              <div className="flex flex-col items-end gap-1">
+                <StatusBadge
+                  className="text-ds-micro"
+                  dataStatus={submissionStatusPresentation(sub.status).dataStatus}
+                  tone={submissionStatusPresentation(sub.status).tone}
+                >
+                  {submissionStatusPresentation(sub.status).label}
+                </StatusBadge>
+                {/* §Phase E5 (G2) — truthful provenance on the admin submission list. */}
+                {sub.simulated && (
+                  <span className="text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-accent-500/15 text-accent-400 border border-accent-500/20">(sim)</span>
+                )}
+                {/* §Phase E5 (G9) — ONE canonical latest-submission derivation: the
+                    SAME `demoStore.latestSubmissionForProduct` the E3 domain and the
+                    Global Catalog use, so a superseded record can never be mistaken
+                    for the product's current state. */}
+                {latestSubmissionForProduct(sub.brandId, sub.sku)?.id !== sub.id && (
+                  <span className="text-ds-micro text-muted">superseded</span>
+                )}
+              </div>
             </div>
           ))}
         </div>
@@ -157,7 +187,7 @@ function UnlockedPipeline() {
 
       {/* Purchase order board — REAL data (single source of truth), auto-approve per §13 */}
       <Card title="Purchase Orders — Commission Board">
-        <div className="divide-y divide-white/[0.04]">
+        <div className="divide-y divide-hairline-06">
           {purchaseOrders.map((po) => {
             // §13 threshold applies to PO VALUE (consistent with invoice.ts +
             // spapi/transform.ts), not the commission amount.
@@ -166,29 +196,34 @@ function UnlockedPipeline() {
             return (
               <div key={po.id} className="flex items-center justify-between px-1 py-3">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs text-white">{po.poNumber}</span>
-                  <span className="text-[10px] text-zinc-500">{brandNames.get(po.brandId) ?? po.brandId}</span>
+                  <span className="font-mono text-xs text-strong">{po.poNumber}</span>
+                  {/* §Phase E5 (G2) — simulated POs are identified, never implied real. */}
+                  {po.simulated === true && (
+                    <span className="text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-accent-500/15 text-accent-400 border border-accent-500/20">(sim)</span>
+                  )}
+                  <span className="text-ds-micro text-muted">{brandNames.get(po.brandId) ?? po.brandId}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs text-zinc-400 capitalize">
-                    {po.status.replace(/_/g, ' ')}
-                  </span>
-                  <span className="font-mono text-xs text-zinc-400">
+                  <StatusBadge
+                    className="text-ds-micro"
+                    dataStatus={poStatusPresentation(po.status).dataStatus}
+                    tone={poStatusPresentation(po.status).tone}
+                  >
+                    {poStatusPresentation(po.status).label}
+                  </StatusBadge>
+                  <span className="font-mono text-xs text-muted">
                     £{po.poValue.toLocaleString()}
                   </span>
-                  <Badge
-                    className={cn(
-                      'text-[10px]',
-                      auto
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20'
-                        : 'bg-amber-500/15 text-amber-300 border-amber-500/20'
-                    )}
+                  <StatusBadge
+                    className="text-ds-micro"
+                    dataStatus={billingDecisionPresentation(auto, po.commissionAmount).dataStatus}
+                    tone={billingDecisionPresentation(auto, po.commissionAmount).tone}
                   >
-                    {auto ? `Auto-invoice (£${po.commissionAmount.toLocaleString()} commission)` : 'Held for approval'}
-                  </Badge>
+                    {billingDecisionPresentation(auto, po.commissionAmount).label}
+                  </StatusBadge>
                   <button
                     onClick={() => setDetailPoId(po.id)}
-                    className="p-1 text-zinc-500 hover:text-white transition-colors"
+                    className="p-1 text-muted hover:text-strong transition-colors"
                     title="View PO detail"
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -205,60 +240,94 @@ function UnlockedPipeline() {
 
       {/* Deduction / chargeback log */}
       <Card title="Deductions & Chargebacks">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-white/[0.06] text-xs text-zinc-500">
-              <th className="text-left font-medium px-4 py-2.5">Date</th>
-              <th className="text-left font-medium px-4 py-2.5">Brand</th>
-              <th className="text-left font-medium px-4 py-2.5">PO</th>
-              <th className="text-left font-medium px-4 py-2.5">Type</th>
-              <th className="text-left font-medium px-4 py-2.5">Reason</th>
-              <th className="text-left font-medium px-4 py-2.5">Status</th>
-              <th className="text-right font-medium px-4 py-2.5">Amount</th>
-              <th className="text-right font-medium px-4 py-2.5">Dispute</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/[0.04]">
-            {deductions.map((d) => (
-              <tr key={d.id} className="text-zinc-300 align-top">
-                <td className="px-4 py-2.5 text-xs font-mono">{d.date}</td>
-                <td className="px-4 py-2.5 text-xs">{brandNames.get(d.brandId) ?? d.brandId}</td>
-                <td className="px-4 py-2.5 text-xs font-mono">{d.purchaseOrderId}</td>
-                <td className="px-4 py-2.5 text-xs capitalize">{d.type.replace(/_/g, ' ')}</td>
-                <td className="px-4 py-2.5 text-xs max-w-[240px]">
+        {/* §Phase D — canonical DataTable. Column order is UNCHANGED (the
+            deduction assertions read td indices 5/6), the status stays
+            canonical, and every Dispute/outcome control is reachable at all
+            widths via labelled cards below md. */}
+        <DataTable
+          dataTable="deductions-chargebacks"
+          caption="Deductions and chargebacks"
+          rows={deductions}
+          rowKey={(d) => d.id}
+          emptyMessage="No deductions posted."
+          loading={pipelinePending}
+          columns={[
+            {
+              key: 'date',
+              label: 'Date',
+              render: (d) => <span className="font-mono text-xs">{d.date}</span>,
+            },
+            {
+              key: 'brandId',
+              label: 'Brand',
+              render: (d) => <span className="text-xs">{brandNames.get(d.brandId) ?? d.brandId}</span>,
+            },
+            {
+              key: 'purchaseOrderId',
+              label: 'PO',
+              render: (d) => <span className="font-mono text-xs">{d.purchaseOrderId}</span>,
+            },
+            {
+              key: 'type',
+              label: 'Type',
+              primary: true,
+              render: (d) => (
+                <span className="text-xs capitalize">
+                  {d.type.replace(/_/g, ' ')}
+                  {/* §Phase E5 (G2) — in-cell marker only: column indices are
+                      deliberately unchanged for the existing dispute assertions. */}
+                  {d.simulated && <span className="ml-1 text-ds-micro text-accent-400">(sim)</span>}
+                </span>
+              ),
+            },
+            {
+              key: 'reason',
+              label: 'Reason',
+              render: (d) => (
+                <span className="text-xs">
                   {d.reason}
                   {d.dispute && (
-                    <div className="mt-1 text-[10px] text-zinc-500">
+                    <span className="mt-1 block text-ds-micro text-muted">
                       Disputed {d.dispute.openedAt}: {d.dispute.notes}
                       {d.dispute.outcome && (
-                        <span className="ml-1 capitalize text-zinc-400">
+                        <span className="ml-1 capitalize text-muted">
                           → outcome: {d.dispute.outcome}
                         </span>
                       )}
-                    </div>
+                    </span>
                   )}
-                </td>
-                <td className="px-4 py-2.5">
-                  <Badge
-                    className={cn(
-                      'text-[10px] capitalize',
-                      d.status === 'open' && 'bg-amber-500/15 text-amber-300 border-amber-500/20',
-                      d.status === 'disputed' && 'bg-blue-500/15 text-blue-300 border-blue-500/20',
-                      d.status === 'accepted' && 'bg-red-500/15 text-red-300 border-red-500/20',
-                      d.status === 'resolved' && 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20'
-                    )}
-                  >
-                    {d.status}
-                  </Badge>
-                </td>
-                <td className="px-4 py-2.5 text-right text-xs font-mono">
-                  −£{d.amountGbp.toFixed(2)}
-                </td>
-                <td className="px-4 py-2.5 text-right">
+                </span>
+              ),
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              render: (d) => (
+                <StatusBadge
+                  className="text-ds-micro capitalize"
+                  dataStatus={deductionStatusPresentation(d.status).dataStatus}
+                  tone={deductionStatusPresentation(d.status).tone}
+                >
+                  {deductionStatusPresentation(d.status).label}
+                </StatusBadge>
+              ),
+            },
+            {
+              key: 'amountGbp',
+              label: 'Amount',
+              align: 'right',
+              render: (d) => <span className="font-mono text-xs">−£{d.amountGbp.toFixed(2)}</span>,
+            },
+            {
+              key: 'dispute',
+              label: 'Dispute',
+              align: 'right',
+              render: (d) => (
+                <span className="inline-flex flex-wrap items-center justify-end gap-1">
                   {d.status === 'open' && disputingId !== d.id && (
                     <Button
                       variant="ghost"
-                      className="text-[11px] text-blue-300"
+                      className="text-ds-label text-state-info"
                       onClick={() => {
                         setDisputingId(d.id);
                         setDisputeNotes('');
@@ -268,36 +337,29 @@ function UnlockedPipeline() {
                     </Button>
                   )}
                   {d.status === 'disputed' && !d.dispute?.outcome && (
-                    <div className="flex gap-1 justify-end">
+                    <span className="flex gap-1 justify-end">
                       {(['won', 'partial', 'lost'] as const).map((o) => (
                         <Button
                           key={o}
                           variant="ghost"
-                          className="text-[10px] capitalize text-zinc-400 hover:text-white"
+                          className="text-ds-micro capitalize text-muted hover:text-strong"
                           onClick={() => void closeDispute(d.id, o)}
                         >
                           {o}
                         </Button>
                       ))}
-                    </div>
+                    </span>
                   )}
-                </td>
-              </tr>
-            ))}
-            {deductions.length === 0 && (
-              <tr>
-                <td colSpan={8} className="text-center text-xs text-zinc-600 py-6">
-                  No deductions posted.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                </span>
+              ),
+            },
+          ]}
+        />
 
         {/* Dispute note entry */}
         {disputingId && (
-          <div className="mt-3 bg-blue-500/10 border border-blue-500/20 rounded-lg p-3 space-y-2">
-            <p className="text-[11px] text-blue-200">
+          <div className="mt-3 bg-blue-500/10 border border-state-info/20 rounded-ds-md p-3 space-y-2">
+            <p className="text-ds-label text-state-info">
               Opening a dispute marks this deduction as disputed and records your
               pushback notes for tracking against the retail channel.
             </p>
@@ -306,7 +368,7 @@ function UnlockedPipeline() {
               onChange={(e) => setDisputeNotes(e.target.value)}
               rows={2}
               placeholder="Evidence / grounds for the dispute…"
-              className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-3 py-2 text-xs text-white"
+              className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong"
             />
             <Button className="text-xs" disabled={!disputeNotes.trim()} onClick={() => void openDispute(disputingId)}>
               Record dispute
@@ -319,7 +381,19 @@ function UnlockedPipeline() {
       {detailPoId && (
         <AdminPurchaseOrderDetail poId={detailPoId} onClose={() => setDetailPoId(null)} />
       )}
-    </div>
+
+      {/* §Phase E4 — the operational commerce simulation overview (admin-facing).
+          Deliberately rendered AFTER the existing pipeline sections so the
+          pre-existing catalog/PO/deduction DOM order — and every existing
+          browser assertion that selects by order — is unchanged. */}
+      <CommerceOperationsPanel />
+
+      {/* §P12 — the CHANNEL OPERATIONS the seam now covers (`AV-040`): the
+          receiving sync, the routing instructions (the ARN), invoice submission
+          and the shipment-label rule. Rendered after the pre-existing sections,
+          for the same DOM-order reason. */}
+      <ChannelOperationsPanel />
+    </WorkspaceFrame>
   );
 }
 
@@ -357,13 +431,13 @@ export function DeliveryReconciliation({
   return (
     <Card title="Delivery Reconciliation — received vs confirmed">
       <div className="px-1 pb-2 space-y-2">
-        <p className="text-[10px] text-zinc-600 max-w-2xl">
+        <p className="text-ds-micro text-faint max-w-2xl">
           When the retail channel logs what actually arrived, record it here.
           Shortfalls against confirmed quantities raise shortage deductions
           automatically — operations and billing stay reconciled by construction.
         </p>
         {eligible.length === 0 ? (
-          <p className="text-[11px] text-zinc-600">No POs awaiting delivery reconciliation.</p>
+          <p className="text-ds-label text-faint">No POs awaiting delivery reconciliation.</p>
         ) : (
           <>
             <select
@@ -373,7 +447,7 @@ export function DeliveryReconciliation({
                 setReceived({});
                 setResult(null);
               }}
-              className="bg-ink-900 border border-white/[0.08] rounded-md px-2 py-1.5 text-xs text-zinc-300"
+              className="bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong"
             >
               <option value="">Select a PO…</option>
               {eligible.map((p) => (
@@ -390,9 +464,9 @@ export function DeliveryReconciliation({
                     li.acknowledgedQty ?? (li.ackStatus === 'accepted' ? li.quantity : 0);
                   return (
                     <div key={li.sku} className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-[11px] text-zinc-300 w-24 truncate">{li.sku}</span>
-                      <span className="text-[10px] text-zinc-500 w-56 truncate">{li.productName}</span>
-                      <Badge className="text-[9px] bg-white/[0.05] text-zinc-400 border-white/[0.08]">
+                      <span className="font-mono text-ds-label text-strong w-24 truncate">{li.sku}</span>
+                      <span className="text-ds-micro text-muted w-56 truncate">{li.productName}</span>
+                      <Badge className="text-ds-micro bg-tint text-muted border-hairline">
                         confirmed {confirmed || '—'}
                       </Badge>
                       <input
@@ -404,7 +478,7 @@ export function DeliveryReconciliation({
                           setReceived((prev) => ({ ...prev, [li.sku]: Number(e.target.value) }))
                         }
                         disabled={!canCurrentUserMutate}
-                        className="w-28 bg-ink-900 border border-white/[0.08] rounded-md px-2 py-1 text-[11px] text-white disabled:opacity-50"
+                        className="w-28 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-ds-label text-strong disabled:opacity-50"
                       />
                     </div>
                   );
@@ -420,7 +494,7 @@ export function DeliveryReconciliation({
                   Record delivery & reconcile
                 </Button>
                 {!canCurrentUserMutate && (
-                  <span className="text-[10px] text-zinc-600 ml-2">view-only staff</span>
+                  <span className="text-ds-micro text-faint ml-2">view-only staff</span>
                 )}
               </div>
             )}
@@ -428,10 +502,10 @@ export function DeliveryReconciliation({
             {result && (
               <div
                 className={cn(
-                  'rounded-lg p-3 text-[11px] border',
+                  'rounded-ds-md p-3 text-ds-label border',
                   result.shortfalls.length === 0
-                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-200'
-                    : 'bg-amber-500/10 border-amber-500/20 text-amber-200'
+                    ? 'bg-state-success/10 border-state-success/20 text-state-success'
+                    : 'bg-state-warning/10 border-state-warning/20 text-state-warning'
                 )}
               >
                 {result.shortfalls.length === 0 ? (

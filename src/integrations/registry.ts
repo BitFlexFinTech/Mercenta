@@ -1,4 +1,12 @@
-import type { IntegrationDefinition, IntegrationId } from './types';
+import {
+  INITIAL_INTEGRATIONS,
+  modeForState,
+  type IntegrationDefinition,
+  type IntegrationCategory,
+  type IntegrationId,
+  type IntegrationMode,
+  type ProviderResolutionMode,
+} from './types';
 
 /**
  * Registry of every §14 integration card. Order = display order.
@@ -108,6 +116,34 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     ],
     testCallDescription: 'Validate the key against the OpenRouter auth endpoint',
   },
+  /**
+   * §IMAGERY (2026-11-20) — Google Gemini.
+   *
+   * Generates the public site's marketing imagery (the four homepage designs).
+   * A single API-key field, stored in Supabase Vault by the connect wizard, so
+   * the key never reaches the browser bundle.
+   *
+   * HONEST LIMIT (verified 2026-11-20 against the live API): the free tier
+   * returns `limit: 0` for image generation — `429 RESOURCE_EXHAUSTED` on
+   * `generate_content_free_tier_requests`. Image generation therefore requires
+   * billing enabled on the Google Cloud project. Text models are unaffected.
+   */
+  gemini: {
+    id: 'gemini',
+    name: 'Google Gemini',
+    description:
+      'Image generation for the public site (four homepage designs). Requires billing enabled on the Google Cloud project — the free tier allows zero image requests.',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'API Key',
+        placeholder: 'Paste the Google AI Studio API key (starts with AQ. or AIza)',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'List one model from the Generative Language API to verify the key',
+  },
   hunter: {
     id: 'hunter',
     name: 'Hunter.io',
@@ -184,44 +220,152 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     ],
     testCallDescription: 'Fetch Usertour health endpoint to verify connectivity',
   },
-  rocketchat: {
-    id: 'rocketchat',
-    name: 'Rocket.Chat',
-    description:
-      'Self-hosted messaging engine behind the CRM Support Inbox. Community Edition — SSO-bridged with Mercenta auth; one private Group per brand. Mobile app white-label via Rocket.Chat.ReactNative.',
+  // §Phase 4 — registered so their MODE is authoritative for scenario safety.
+  // Deliberately NOT added to INTEGRATION_ORDER: they have dedicated
+  // non-wizard integration paths (Xero: services/xero + AccountingPanel;
+  // DHL: provider adapter to be wired when credentials arrive). The wizard
+  // must not render an API-key form for an OAuth/enterprise provider.
+  dhl: {
+    id: 'dhl',
+    name: 'DHL UK',
+    description: 'Logistics / shipment API. Simulated until production credentials are configured.',
     authMethod: 'api_key',
-    fields: [
-      { key: 'api_url', label: 'Rocket.Chat URL', placeholder: 'http://localhost:3000', secret: false },
-      { key: 'admin_username', label: 'Admin Username', placeholder: 'mercenta-admin', secret: false },
-      { key: 'admin_password', label: 'Admin Password', placeholder: 'Admin password', secret: true },
-    ],
-    testCallDescription: 'Fetch Rocket.Chat info endpoint to verify server is reachable',
+    fields: [],
+    testCallDescription: 'Shipment status query against the connected DHL account',
   },
-  twilio_whatsapp: {
-    id: 'twilio_whatsapp',
-    name: 'Twilio WhatsApp',
+  palletline: {
+    id: 'palletline',
+    name: 'Palletline',
     description:
-      'WhatsApp escalation channel for time-sensitive hot-lead notifications and support escalations. Sends brief, actionable alerts to the founder/team when a brand explicitly asks for a human. Additive to the existing in-app/email notification — never replaces it.',
+      "UK-domestic palletised-freight carrier — Mercenta's Palletline account, used for UK domestic shipments by the canonical routing rule. Simulated end-to-end (booking, label, collection, depot milestones, exception and failed-delivery recovery, carrier invoice) until real Palletline credentials are entered; the live adapter activates with no code change.",
     authMethod: 'api_key',
     fields: [
-      { key: 'account_sid', label: 'Twilio Account SID', placeholder: 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', secret: true },
-      { key: 'auth_token', label: 'Twilio Auth Token', placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', secret: true },
-      { key: 'from_number', label: 'WhatsApp Sender Number', placeholder: 'whatsapp:+14155238886', secret: false },
-      { key: 'notify_phone', label: 'Notify Phone (E.164)', placeholder: '+447700900000', secret: false },
+      {
+        key: 'api_key',
+        label: 'API credential (via Edge Function)',
+        placeholder: 'Palletline account credential',
+        secret: true,
+      },
     ],
-    testCallDescription: 'Ping Twilio API to verify the Account SID and Auth Token',
+    testCallDescription: 'Palletline consignment query against the connected Mercenta account',
   },
-  postiz: {
-    id: 'postiz',
-    name: 'Postiz',
+  /**
+   * §PHASE 3 — the 3PL FULFILMENT partner. A 3PL fulfils, it does NOT carry, so
+   * this card sits beside the carriers but is not one of them; goods still move on
+   * DHL (international) and Palletline (UK domestic). Simulated end-to-end until
+   * real credentials are entered.
+   */
+  delta_fulfillment: {
+    id: 'delta_fulfillment',
+    name: 'Delta Fulfillment (3PL)',
     description:
-      'Self-hosted social media scheduler (AGPL-3.0). Schedule posts to Instagram, TikTok, LinkedIn, X, Facebook, YouTube, and more from the admin Marketing section. Supports AI drafting, agent CLI, and public REST API.',
+      "Mercenta's 3PL fulfilment partner — UK warehousing, an inventory buffer, consolidation and the final-mile hand-off to the channel's fulfilment centre. A 3PL fulfils, it does not carry: goods still move on DHL (international) and Palletline (UK domestic). Simulated end-to-end (inbound receipt, putaway, inventory buffer, outbound dispatch, exception recovery, fulfilment invoice) until real Delta Fulfillment credentials are entered; the live adapter activates with no code change.",
     authMethod: 'api_key',
     fields: [
-      { key: 'api_url', label: 'Postiz URL', placeholder: 'http://localhost:8100', secret: false },
-      { key: 'api_key', label: 'API Key', placeholder: 'Postiz admin API key', secret: true },
+      {
+        key: 'api_key',
+        label: 'Account credential (via Edge Function)',
+        placeholder: 'Delta Fulfillment account credential',
+        secret: true,
+      },
     ],
-    testCallDescription: 'Fetch Postiz health endpoint to verify the server is reachable',
+    testCallDescription:
+      'Delta Fulfillment inventory query against the connected Mercenta account',
+  },
+  xero: {
+    id: 'xero',
+    name: 'Xero',
+    description: 'Accounting / financial records. Demo mode (28-day reset + auto-reseed) until live OAuth credentials are configured.',
+    authMethod: 'api_key',
+    fields: [],
+    testCallDescription: 'OAuth connection verified via the dedicated Xero panel',
+  },
+  companies_house: {
+    id: 'companies_house',
+    name: 'Companies House',
+    description:
+      'UK company registry — brand company verification and incorporation lookups (compliance workflow). Simulated registrar until a real API key is configured. Free-tier API key from Companies House.',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'API Key (free tier)',
+        placeholder: 'Paste the Companies House API key',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'Search the registrar for the company record',
+  },
+  hmrc: {
+    id: 'hmrc',
+    name: 'HMRC (Making Tax Digital)',
+    description:
+      'HMRC — VAT registration status and VAT/CT return filing for the compliance workflow. Simulated until real MTD OAuth credentials are configured. Requires an HMRC developer account + fraud-prevention headers.',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'OAuth access token (via Edge Function)',
+        placeholder: 'Paste the MTD access token',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'Read VAT registration status for the connected VRN',
+  },
+  // §Canonical model §6 / T-1 — payout rails. Mercenta pays the BRAND through
+  // Payoneer (the canonical PRIMARY/default business + retail-channel payment
+  // account) and Wise as the secondary rail. Both are simulated until real
+  // credentials are configured; the transfer NEVER auto-sends (human approval).
+  wise: {
+    id: 'wise',
+    name: 'Wise (secondary payout rail)',
+    description:
+      'Secondary rail, used only when deliberately selected. Simulated until real Wise API credentials are configured; a payout is only ever submitted after Founder / Super Admin approval.',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'API token (via Edge Function)',
+        placeholder: 'Wise API token',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'Read the Mercenta Wise business profile (read-only)',
+  },
+  payoneer: {
+    id: 'payoneer',
+    name: 'Payoneer (default payout rail)',
+    description:
+      'Default rail Mercenta pays brand settlements through, and the canonical retail-channel payment account. Simulated until real Payoneer program credentials are configured; never auto-sent without Founder / Super Admin approval.',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'Program credentials (via Edge Function)',
+        placeholder: 'Payoneer program credentials',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'Read the Mercenta Payoneer program status (read-only)',
+  },
+  /**
+   * §21 (M13 Phase 8) — Google. OAuth only (never an API-key form): the founder
+   * authorizes the personal account and the tokens stay server-side. The setup
+   * wizard in Super Admin drives the flow and creates the Drive structure.
+   */
+  google: {
+    id: 'google',
+    name: 'Google (Drive, Docs, Sheets, Slides, Calendar)',
+    description:
+      'The founder\'s personal Google account (mercentapartners@gmail.com). OAuth only — Mercenta never asks for or stores the Google password, and the refresh token is held by the server-side secret store, never the browser.',
+    authMethod: 'oauth',
+    fields: [],
+    testCallDescription: 'Create a test document and read it back through the Drive API',
+    oauth: {
+      authorizeUrlBase: 'https://accounts.google.com/o/oauth2/v2/auth',
+      clientIdParam: 'client_id',
+      clientIdLabel: 'Google OAuth Client ID (from Google Cloud Console)',
+    },
   },
 };
 
@@ -233,12 +377,130 @@ export const INTEGRATION_ORDER: IntegrationId[] = [
   'amazon_ads',
   'lead_sourcing',
   'openrouter',
+  // §IMAGERY (2026-11-20) — Gemini's key lives in Vault like the other API-key
+  // providers, so it must be in the probe order for integration-secrets-status.
+  'gemini',
   'hunter',
   'instantly',
   'keepa',
   'firecrawl',
   'usertour',
-  'rocketchat',
-  'twilio_whatsapp',
-  'postiz',
+  // §Priority-1 — provider control-plane coverage: logistics + compliance +
+  // finance providers with authoritative simulation defaults.
+  'dhl',
+  'palletline',
+  'delta_fulfillment',
+  'xero',
+  'companies_house',
+  'hmrc',
+  // §Canonical model §6 — payout rails, default first.
+  'wise',
+  'payoneer',
+  // §21 (M13 Phase 8) — Google drives the Docs/Sheets/Slides/Drive integration,
+  // so its card belongs in the wizard order (OAuth connect).
+  'google',
 ];
+
+/**
+ * §2A — per-integration operating metadata (single source of truth for the
+ * Integrations Hub). `defaultMode` is what the integration reports while it
+ * has never been connected or explicitly configured. `liveCredentialHint`
+ * reflects only the absence/presence of a developer-provided demo key — it is
+ * NOT a verified live connection.
+ */
+export interface IntegrationMeta {
+  category: IntegrationCategory;
+  defaultMode: IntegrationMode;
+  /**
+   * §PHASE B (2026-10-13) — the NAME of the server-side Vault secret that holds
+   * this provider's key, or absent when the provider needs none.
+   *
+   * REPOINTED from `demoKeyHint`, which named a BROWSER environment variable
+   * (`VITE_OPENROUTER_API_KEY`, …). Every `VITE_*` value is inlined into the
+   * public bundle at build time, so naming one here and reading it in the browser
+   * meant a provider key would be readable by anyone who opened the site. The
+   * browser now never holds a provider secret: it asks the server whether one
+   * EXISTS (`integration-secrets-status`) and receives a name and a boolean.
+   */
+  serverSecretName?: string;
+}
+
+export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
+  amazon_sp_api: { category: 'commerce', defaultMode: 'simulation' },
+  amazon_ads: { category: 'marketing', defaultMode: 'available' },
+  stripe: { category: 'finance', defaultMode: 'simulation' },
+  esignature: { category: 'commerce', defaultMode: 'available' },
+  email: { category: 'communications', defaultMode: 'available', serverSecretName: 'POSTMARK_API_KEY' },
+  lead_sourcing: { category: 'marketing', defaultMode: 'available' },
+  openrouter: { category: 'ai', defaultMode: 'available', serverSecretName: 'OPENROUTER_API_KEY' },
+  // §IMAGERY (2026-11-20) — Gemini holds the imagery-generation key server-side.
+  gemini: { category: 'ai', defaultMode: 'available', serverSecretName: 'GEMINI_API_KEY' },
+  hunter: { category: 'data', defaultMode: 'available', serverSecretName: 'HUNTER_API_KEY' },
+  instantly: { category: 'marketing', defaultMode: 'available', serverSecretName: 'INSTANTLY_API_KEY' },
+  keepa: { category: 'data', defaultMode: 'available' },
+  firecrawl: { category: 'data', defaultMode: 'available' },
+  usertour: { category: 'communications', defaultMode: 'simulation' },
+  // §Phase 4 — scenario-required providers. Docs-verified simulation state:
+  // DHL waiting/simulation, Xero demo/simulation. Registered so every scenario
+  // provider resolves authoritatively (never falls to UNKNOWN).
+  dhl: { category: 'logistics', defaultMode: 'simulation' },
+  // §Canonical model §11/§13 — the UK-domestic Mercenta carrier account. The
+  // mock/real adapter now EXISTS (`src/lib/palletline`), so simulation is the
+  // authoritative state: a simulated Palletline consignment is fully demoable
+  // with zero network calls, and entering credentials activates the live path.
+  palletline: { category: 'logistics', defaultMode: 'simulation' },
+  // §PHASE 3 — the 3PL fulfilment partner (Delta Fulfillment). The mock/real
+  // adapter now EXISTS (`src/lib/fulfillment/`), so simulation is the
+  // authoritative state: a simulated 3PL route is fully demoable with zero
+  // network calls, and entering credentials activates the live path.
+  delta_fulfillment: { category: 'logistics', defaultMode: 'simulation' },
+  xero: { category: 'finance', defaultMode: 'simulation' },
+  // §Priority-1 — compliance providers. No live credentials held today;
+  // simulation is the authoritative documented state.
+  companies_house: { category: 'compliance', defaultMode: 'simulation' },
+  hmrc: { category: 'compliance', defaultMode: 'simulation' },
+  // §21 (M13 Phase 8) — Google. No OAuth exchange has been completed, so the
+  // authoritative documented state is simulation (the setup wizard's mock client).
+  google: { category: 'infrastructure', defaultMode: 'simulation' },
+  // §Canonical model §6 — payout rails. Simulation is authoritative until real
+  // rail credentials exist, and a simulated transfer is unmistakably labelled.
+  wise: { category: 'finance', defaultMode: 'simulation' },
+  payoneer: { category: 'finance', defaultMode: 'simulation' },
+};
+
+export function integrationMeta(id: IntegrationId): IntegrationMeta {
+  return INTEGRATION_META[id];
+}
+
+/**
+ * §M2 — THE canonical default provider-mode resolution for any provider id.
+ *
+ * Previously this logic existed only inside the investor-demo orchestration.
+ * M2's document-verification seam needs the same answer, so it lives here —
+ * with the rest of the provider metadata — and the demo delegates to it. One
+ * implementation, so a provider can never resolve differently in two places.
+ *
+ * `not_registered` for anything unknown: never silently simulated.
+ */
+export function defaultIntegrationMode(providerId: string): ProviderResolutionMode {
+  const id = INTEGRATION_ORDER.find((x) => x === providerId);
+  if (!id) return 'not_registered';
+  return modeForState(INITIAL_INTEGRATIONS[id], integrationMeta(id).defaultMode);
+}
+
+/**
+ * §PHASE B (2026-10-13) — the SERVER-side Vault secret NAME for a provider, or
+ * null when it needs none.
+ *
+ * REPOINTED from `hasLiveCredentialHint(id)`, which read `import.meta.env[hint]`
+ * in the BROWSER — a `VITE_*` value is inlined into the public bundle, so a
+ * provider key held that way was readable by anyone who opened the site.
+ *
+ * The browser can no longer observe a provider secret at all. Whether one EXISTS
+ * is asked of the server (`src/integrations/serverSecrets.ts` →
+ * `integration-secrets-status`), which answers with a boolean. This function is
+ * PURE and returns only the name, so it is safe to render.
+ */
+export function serverSecretNameFor(id: IntegrationId): string | null {
+  return INTEGRATION_META[id]?.serverSecretName ?? null;
+}

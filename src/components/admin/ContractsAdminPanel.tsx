@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { createEsignClient } from '@/lib/esign/esign';
+import { useRecordDeepLink } from '@/lib/runtime/recordDeepLink';
 import { useBrands, useContracts, useFulfillmentScores } from '@/data/queries';
 import {
   CONTRACT_STATUS_LABELS,
@@ -9,25 +10,35 @@ import {
   createTrackAmendment,
 } from '@/lib/contracts';
 import { buildDistributionAgreement } from '@/lib/agreement';
+import { fulfillmentTrackLabel } from '@/config/fulfillmentTrack';
 import { COMMISSION_RATE_PLACEHOLDER, MONTHLY_FEE_PLACEHOLDER_GBP } from '@/config/commercial';
+import { useApp } from '@/context/GlobalStateContext';
+/**
+ * §SSOT S7 — THE contract-cycle writers. The panel's drafts now go to the
+ * CANONICAL store (never local component state), and the panel offers the two
+ * real closing paths — renew (advance the term) and terminate — so the work
+ * layer's `contract_renewal` item clears BY DOING THE WORK.
+ */
+import { saveContractDraft, renewContract, terminateContract } from '@/data/demoStore';
 import type { Contract, FulfillmentTrack } from '@/types';
 import type { DemoBrandRow } from '@/data/demoData';
 import { Badge, Button, Card, Input } from '@/components/ui';
+import { WorkspaceFrame, WorkspaceHeader } from '@/components/shared/workspace';
 import { DataTable } from '@/components/shared/DataTable';
 import { cn } from '@/utils/cn';
-import { FileText, Lock, Plus, Eye, X, History, RotateCcw, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
+import { FileText, Lock, Plus, Eye, X, History, RotateCcw, CheckCircle2, Clock, AlertTriangle, Ban } from 'lucide-react';
 
 function UrgencyBadge({ renewalDate }: { renewalDate: string }) {
   const urgency = renewalUrgency(renewalDate, new Date().toISOString());
   if (urgency === 'ok') return null;
   const map: Record<string, string> = {
-    expired: 'bg-red-500/15 text-red-300 border-red-500/20',
-    '7d': 'bg-red-500/15 text-red-300 border-red-500/20',
-    '30d': 'bg-amber-500/15 text-amber-300 border-amber-500/20',
-    '60d': 'bg-blue-500/15 text-blue-300 border-blue-500/20',
+    expired: 'bg-state-danger/10 text-state-danger border-state-danger/20',
+    '7d': 'bg-state-danger/10 text-state-danger border-state-danger/20',
+    '30d': 'bg-state-warning/10 text-state-warning border-state-warning/20',
+    '60d': 'bg-state-info/10 text-state-info border-state-info/20',
   };
   const label = urgency === 'expired' ? 'Expired' : `≤ ${urgency.replace('d', '')} days`;
-  return <Badge className={cn('text-[10px]', map[urgency])}>{label}</Badge>;
+  return <Badge className={cn('text-ds-micro', map[urgency])}>{label}</Badge>;
 }
 
 /** Pre-fill commercial terms from the brand's fulfillment-track data (§5). */
@@ -45,6 +56,8 @@ function prefillTerms(
 
 export function ContractsAdminPanel() {
   const { integrations } = useIntegrations();
+  const { actingStaffId, canCurrentUserMutate } = useApp();
+  const actor = actingStaffId ?? 'staff:contracts';
   const esign = integrations.esignature;
   const esignLive = esign?.status === 'connected' && !esign.sandbox;
 
@@ -54,48 +67,58 @@ export function ContractsAdminPanel() {
   const contractsQuery = useContracts();
   const scoresQuery = useFulfillmentScores();
 
-  const [extraDrafts, setExtraDrafts] = useState<Contract[]>([]);
   const [generateFor, setGenerateFor] = useState<DemoBrandRow | null>(null);
   const [viewingContract, setViewingContract] = useState<Contract | null>(null);
 
   const brands = brandsQuery.data?.data ?? [];
-  const allContracts = useMemo(
-    () => [...extraDrafts, ...(contractsQuery.data?.data ?? [])],
-    [contractsQuery.data, extraDrafts]
-  );
+  /**
+   * §SSOT S7 — the table is the CANONICAL store, drafts included. The panel no
+   * longer keeps a parallel `extraDrafts` array in local state; every draft is
+   * written through `saveContractDraft` and returns via `useContracts`, which the
+   * canonical change signal refetches.
+   */
+  const allContracts = useMemo(() => contractsQuery.data?.data ?? [], [contractsQuery.data]);
+
+  /**
+   * §BATCH 7 (Part 4.1a) — DEEP LINK. `/admin/contracts_admin?contract=<id>` opens
+   * THAT agreement's document viewer, so a renewal notice lands on the contract it
+   * names rather than on the contract list. Applied ONCE per id.
+   */
+  const deepLinkContract = useRecordDeepLink('contract');
+  useEffect(() => {
+    if (!deepLinkContract) return;
+    const match = allContracts.find((c) => c.id === deepLinkContract);
+    if (!match) return;
+    setViewingContract(match);
+  }, [deepLinkContract, allContracts]);
 
   return (
-    <div className="p-6 space-y-4 max-w-[1400px] mx-auto">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brass/15 flex items-center justify-center">
-            <FileText className="w-5 h-5 text-brass" />
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold text-white">Contract Cycle</h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Full CRM — generate from template, send for e-signature, track renewals
-            </p>
-          </div>
-        </div>
-        <Button
-          onClick={() => setGenerateFor(brands[0] ?? null)}
-          className="text-xs"
-          disabled={brands.length === 0}
-        >
-          <Plus className="w-3.5 h-3.5 mr-1" /> New Contract
-        </Button>
-      </div>
+    <WorkspaceFrame className="space-y-4">
+      <WorkspaceHeader
+        eyebrow="ADMIN HUB · CONTRACTS"
+        title="Contract Cycle"
+        description="Full CRM — generate from template, send for e-signature, track renewals."
+        actions={
+          <Button
+            variant="accent"
+            onClick={() => setGenerateFor(brands[0] ?? null)}
+            className="text-xs"
+            disabled={brands.length === 0}
+          >
+            <Plus className="w-3.5 h-3.5 mr-1" /> New Contract
+          </Button>
+        }
+      />
 
       {lastEnvelope && (
-        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-2.5 text-[11px] text-emerald-200">
+        <div className="bg-state-success/10 border border-state-success/20 rounded-ds-md p-2.5 text-ds-label text-state-success">
           Last e-sign envelope sent: <code className="font-mono">{lastEnvelope}</code>
         </div>
       )}
 
       {!esignLive && (
-        <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 text-[11px] text-amber-200 flex items-start gap-2">
-          <Lock className="w-3.5 h-3.5 mt-0.5 text-amber-300 flex-shrink-0" />
+        <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-3 text-ds-label text-state-warning flex items-start gap-2">
+          <Lock className="w-3.5 h-3.5 mt-0.5 text-state-warning flex-shrink-0" />
           <span>
             E-signature runs in <strong>(Mock) mode</strong> — envelopes are
             simulated (ids like <code>mock:env-…</code>, lifecycles advance on
@@ -121,12 +144,12 @@ export function ContractsAdminPanel() {
               render: (c) => (
                 <Badge
                   className={cn(
-                    'text-[10px]',
+                    'text-ds-micro',
                     c.status === 'active' || c.status === 'signed'
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20'
+                      ? 'bg-state-success/10 text-state-success border-state-success/20'
                       : c.status === 'draft'
-                        ? 'bg-zinc-500/15 text-zinc-400 border-zinc-500/20'
-                        : 'bg-blue-500/15 text-blue-300 border-blue-500/20'
+                        ? 'bg-tint text-muted border-hairline'
+                        : 'bg-state-info/10 text-state-info border-state-info/20'
                   )}
                 >
                   {CONTRACT_STATUS_LABELS[c.status]}
@@ -141,11 +164,11 @@ export function ContractsAdminPanel() {
                 <span className="whitespace-nowrap">
                   <button
                     onClick={() => setViewingContract(c)}
-                    className="text-[11px] text-brass hover:underline mr-3 inline-flex items-center gap-1"
+                    className="text-ds-label text-accent hover:underline mr-3 inline-flex items-center gap-1"
                   >
                     <Eye className="w-3 h-3" /> View
                   </button>
-                  <span className="font-mono text-[11px]">{c.renewalDate}</span>{' '}
+                  <span className="font-mono text-ds-label">{c.renewalDate}</span>{' '}
                   <UrgencyBadge renewalDate={c.renewalDate} />
                 </span>
               ),
@@ -164,6 +187,11 @@ export function ContractsAdminPanel() {
             },
           ]}
           emptyMessage="No contracts match."
+          /* §Wave 3 Part 5 — the table owns the loading region now, so the surface
+             cannot declare "No contracts match." while its queries still resolve. */
+          loading={contractsQuery.isPending || brandsQuery.isPending}
+          dataTable="contract-cycle"
+          caption="Contract cycle"
         />
       </Card>
 
@@ -173,7 +201,7 @@ export function ContractsAdminPanel() {
           scores={scoresQuery.data?.data ?? []}
           esignLive={esignLive}
           onClose={() => setGenerateFor(null)}
-          onCreate={(draft) => setExtraDrafts((prev) => [draft, ...prev])}
+          onCreate={(draft) => saveContractDraft(draft, actor)}
           onSend={(envelopeId) => setLastEnvelope(envelopeId)}
         />
       )}
@@ -184,11 +212,12 @@ export function ContractsAdminPanel() {
           contract={viewingContract}
           allContracts={allContracts}
           brands={brands}
+          canMutate={canCurrentUserMutate}
+          actor={actor}
           onClose={() => setViewingContract(null)}
-          onCreateDraft={(draft) => setExtraDrafts((prev) => [draft, ...prev])}
         />
       )}
-    </div>
+    </WorkspaceFrame>
   );
 }
 
@@ -260,15 +289,15 @@ function GenerateModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <Card className="w-full max-w-xl bg-ink-850 border-white/[0.08] max-h-[85vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[60] bg-surface-hover backdrop-blur-sm flex items-center justify-center p-4">
+      <Card className="w-full max-w-xl bg-surface-raised border-hairline max-h-[85vh] overflow-y-auto">
         <div className="flex items-center gap-3 mb-1">
-          <FileText className="w-5 h-5 text-brass" />
-          <h3 className="text-base font-semibold text-white">
+          <FileText className="w-5 h-5 text-accent" />
+          <h3 className="text-base font-semibold text-strong">
             New Contract — {brand.profile.businessName}
           </h3>
         </div>
-        <p className="text-xs text-zinc-500 mb-4">
+        <p className="text-xs text-muted mb-4">
           Pre-filled from the brand's fulfillment-track assessment ({track.replace(/_/g, ' ')}).
         </p>
 
@@ -276,25 +305,25 @@ function GenerateModal({
           <Input label="Commission (%)" value={rate} onChange={(e) => setRate(e.target.value)} />
           <Input label="Monthly Fee (£)" value={fee} onChange={(e) => setFee(e.target.value)} />
           <div>
-            <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Track</label>
+            <label className="text-xs font-medium text-muted mb-1.5 block">Track</label>
             <select
               value={track}
               onChange={(e) => setTrack(e.target.value as FulfillmentTrack)}
-              className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-2.5 py-2 text-xs text-white cursor-pointer"
+              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong cursor-pointer"
             >
-              <option value="direct_fulfillment">Direct fulfillment</option>
-              <option value="financed">Financed</option>
-              <option value="unassigned">Unassigned</option>
+              <option value="direct_fulfillment">{fulfillmentTrackLabel('direct_fulfillment')}</option>
+              <option value="financed">{fulfillmentTrackLabel('financed')}</option>
+              <option value="unassigned">{fulfillmentTrackLabel('unassigned')}</option>
             </select>
           </div>
         </div>
 
-        <pre className="bg-ink rounded-lg border border-white/[0.05] p-3 text-[10px] text-zinc-400 whitespace-pre-wrap max-h-48 overflow-y-auto mb-4">
+        <pre className="bg-surface rounded-ds-md border border-hairline p-3 text-ds-micro text-muted whitespace-pre-wrap max-h-48 overflow-y-auto mb-4">
           {previewText}
         </pre>
 
         {!esignLive && (
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 text-[11px] text-amber-200 mb-3 flex items-start gap-1.5">
+          <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-2.5 text-ds-label text-state-warning mb-3 flex items-start gap-1.5">
             <Lock className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
             No verified e-sign connection — the envelope will be SIMULATED
             (mock client, id like mock:env-…).
@@ -326,68 +355,75 @@ function ContractVersionHistory({ contracts, currentVersion }: { contracts: Cont
         const isLast = i === sorted.length - 1;
         return (
           <div key={c.id} className="relative flex gap-4 pb-6 last:pb-0">
-            {!isLast && <div className="absolute left-[11px] top-5 bottom-0 w-px bg-white/[0.08]" />}
-            <div className={cn('w-[22px] h-[22px] rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 border-2 border-ink-850 z-10', isCurrent ? 'bg-brass-500' : c.status === 'active' || c.status === 'signed' ? 'bg-emerald-500' : 'bg-zinc-600')}>
-              {isCurrent ? <FileText className="w-3 h-3 text-white" /> : <Clock className="w-3 h-3 text-white" />}
+            {!isLast && <div className="absolute left-[11px] top-5 bottom-0 w-px bg-tint" />}
+            <div className={cn('w-[22px] h-[22px] rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 border-2 border-hairline z-10', isCurrent ? 'bg-accent-500' : c.status === 'active' || c.status === 'signed' ? 'bg-emerald-500' : 'bg-surface-hover')}>
+              {isCurrent ? <FileText className="w-3 h-3 text-strong" /> : <Clock className="w-3 h-3 text-strong" />}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-xs font-medium text-white">Version {c.version}{isCurrent && <span className="text-[10px] text-brass-400 ml-1.5">(Current)</span>}</span>
-                <Badge className={cn('text-[9px]', c.status === 'active' || c.status === 'signed' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20' : c.status === 'draft' ? 'bg-zinc-500/15 text-zinc-400 border-zinc-500/20' : 'bg-blue-500/15 text-blue-300 border-blue-500/20')}>{CONTRACT_STATUS_LABELS[c.status]}</Badge>
+                <span className="text-xs font-medium text-strong">Version {c.version}{isCurrent && <span className="text-ds-micro text-accent-400 ml-1.5">(Current)</span>}</span>
+                <Badge className={cn('text-ds-micro', c.status === 'active' || c.status === 'signed' ? 'bg-state-success/10 text-state-success border-state-success/20' : c.status === 'draft' ? 'bg-tint text-muted border-hairline' : 'bg-state-info/10 text-state-info border-state-info/20')}>{CONTRACT_STATUS_LABELS[c.status]}</Badge>
               </div>
-              <div className="text-[10px] text-zinc-500 space-y-0.5">
+              <div className="text-ds-micro text-muted space-y-0.5">
                 <span>{c.type.replace(/_/g, ' ')} - {c.commissionRate}% - {c.monthlyFee}/mo - {c.fulfillmentTrack.replace(/_/g, ' ')}</span>
                 <div className="flex items-center gap-3"><span>Effective: {c.effectiveDate}</span><span>Renewal: {c.renewalDate}</span></div>
-                {c.signatories.length > 0 && <div className="flex items-center gap-1 mt-0.5"><CheckCircle2 className="w-3 h-3 text-emerald-400" /><span className="text-emerald-400/80">{c.signatories.length} signator{c.signatories.length === 1 ? 'y' : 'ies'}</span></div>}
+                {c.signatories.length > 0 && <div className="flex items-center gap-1 mt-0.5"><CheckCircle2 className="w-3 h-3 text-state-success" /><span className="text-state-success/80">{c.signatories.length} signator{c.signatories.length === 1 ? 'y' : 'ies'}</span></div>}
               </div>
             </div>
           </div>
         );
       })}
-      {sorted.length === 0 && <p className="text-xs text-zinc-600 text-center py-6">No version history available.</p>}
+      {sorted.length === 0 && <p className="text-xs text-faint text-center py-6">No version history available.</p>}
     </div>
   );
 }
 
 
 /** Contract detail modal with document view and version history tabs */
-function ContractDetailModal({ contract, allContracts, brands, onClose, onCreateDraft }: {
+function ContractDetailModal({ contract, allContracts, brands, canMutate, actor, onClose }: {
   contract: Contract;
   allContracts: Contract[];
   brands: DemoBrandRow[];
+  canMutate: boolean;
+  actor: string;
   onClose: () => void;
-  onCreateDraft: (draft: Contract) => void;
 }) {
   const [tab, setTab] = useState<'document' | 'history'>('document');
   const brandId = contract.brandId;
   const brandName = brands.find((b) => b.id === brandId)?.profile.businessName ?? brandId;
   const brandCategory = brands.find((b) => b.id === brandId)?.category ?? 'Home';
   const brandVersions = useMemo(() => allContracts.filter((c) => c.brandId === brandId), [allContracts, brandId]);
-  const handleCreateRenewalDraft = () => { const draft = createRenewalDraft(contract); onCreateDraft(draft); };
-  const handleCreateAmendment = () => { const newTrack = contract.fulfillmentTrack === 'financed' ? 'direct_fulfillment' : 'financed'; const draft = createTrackAmendment(contract, newTrack); onCreateDraft(draft); };
+  /* §SSOT S7 — all four write paths go to the CANONICAL store (no local state). */
+  const handleCreateRenewalDraft = () => { saveContractDraft(createRenewalDraft(contract), actor); onClose(); };
+  const handleCreateAmendment = () => { const newTrack = contract.fulfillmentTrack === 'financed' ? 'direct_fulfillment' : 'financed'; saveContractDraft(createTrackAmendment(contract, newTrack), actor); onClose(); };
+  /* The two real CLOSING paths for the work layer's `contract_renewal` item. */
+  const handleRenew = () => { renewContract(contract.id, actor); onClose(); };
+  const handleTerminate = () => { terminateContract(contract.id, actor, 'Terminated from the Contract Cycle console'); onClose(); };
   return (
-    <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <Card className="w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col bg-ink-850 border-white/[0.08]">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+    <div className="fixed inset-0 z-[60] bg-surface-hover backdrop-blur-sm flex items-center justify-center p-4">
+      <Card className="w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col bg-surface-raised border-hairline">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
           <div>
-            <h3 className="text-sm font-semibold text-white">{contract.type.replace(/_/g, ' ')} - {brandName}<Badge className={cn('text-[10px] ml-2', 'bg-blue-500/15 text-blue-300 border-blue-500/20')}>v{contract.version} - {CONTRACT_STATUS_LABELS[contract.status]}</Badge></h3>
-            <p className="text-[10px] text-zinc-500 mt-0.5">{contract.fulfillmentTrack.replace(/_/g, ' ')} track - {contract.commissionRate}% - {contract.monthlyFee}/mo</p>
+            <h3 className="text-sm font-semibold text-strong">{contract.type.replace(/_/g, ' ')} - {brandName}<Badge className={cn('text-ds-micro ml-2', 'bg-state-info/10 text-state-info border-state-info/20')}>v{contract.version} - {CONTRACT_STATUS_LABELS[contract.status]}</Badge></h3>
+            <p className="text-ds-micro text-muted mt-0.5">{contract.fulfillmentTrack.replace(/_/g, ' ')} track - {contract.commissionRate}% - {contract.monthlyFee}/mo</p>
           </div>
-          <button onClick={onClose} className="text-zinc-500 hover:text-white"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="text-muted hover:text-strong"><X className="w-4 h-4" /></button>
         </div>
-        <div className="flex gap-1 px-5 pt-3 border-b border-white/[0.06]">
-          <button onClick={() => setTab('document')} className={cn('px-3 py-1.5 text-[11px] font-medium rounded-t transition-colors', tab === 'document' ? 'text-white border-b-2 border-brass-500' : 'text-zinc-500 hover:text-zinc-300')}><FileText className="w-3.5 h-3.5 inline mr-1" /> Document</button>
-          <button onClick={() => setTab('history')} className={cn('px-3 py-1.5 text-[11px] font-medium rounded-t transition-colors', tab === 'history' ? 'text-white border-b-2 border-brass-500' : 'text-zinc-500 hover:text-zinc-300')}><History className="w-3.5 h-3.5 inline mr-1" /> Version History ({brandVersions.length})</button>
+        <div className="flex gap-1 px-5 pt-3 border-b border-hairline">
+          <button onClick={() => setTab('document')} className={cn('px-3 py-1.5 text-ds-label font-medium rounded-t transition-colors', tab === 'document' ? 'text-strong border-b-2 border-accent-500' : 'text-muted hover:text-strong')}><FileText className="w-3.5 h-3.5 inline mr-1" /> Document</button>
+          <button onClick={() => setTab('history')} className={cn('px-3 py-1.5 text-ds-label font-medium rounded-t transition-colors', tab === 'history' ? 'text-strong border-b-2 border-accent-500' : 'text-muted hover:text-strong')}><History className="w-3.5 h-3.5 inline mr-1" /> Version History ({brandVersions.length})</button>
         </div>
         {tab === 'document' && (
           <>
-            <pre className="flex-1 overflow-y-auto px-6 py-4 text-[11px] leading-relaxed text-zinc-300 whitespace-pre-wrap font-mono">
+            <pre className="flex-1 overflow-y-auto px-6 py-4 text-ds-label leading-relaxed text-strong whitespace-pre-wrap font-mono">
               {buildDistributionAgreement({ businessName: brandName, commissionRate: contract.commissionRate, monthlyFee: contract.monthlyFee, category: brandCategory, fulfillmentTrack: contract.fulfillmentTrack === 'unassigned' ? 'financed' : contract.fulfillmentTrack })}
             </pre>
-            <div className="flex items-center justify-between px-5 py-3 border-t border-white/[0.06]">
+            <div className="flex items-center justify-between px-5 py-3 border-t border-hairline">
               <div className="flex items-center gap-2">
-                {contract.status !== 'draft' && <Button className="text-[10px]" variant="ghost" onClick={handleCreateRenewalDraft}><RotateCcw className="w-3 h-3 mr-1" /> Create Renewal Draft</Button>}
-                {contract.status === 'active' && <Button className="text-[10px]" variant="ghost" onClick={handleCreateAmendment}><AlertTriangle className="w-3 h-3 mr-1" /> Create Track Amendment</Button>}
+                {canMutate && contract.status !== 'draft' && <Button className="text-ds-micro" variant="ghost" onClick={handleCreateRenewalDraft}><RotateCcw className="w-3 h-3 mr-1" /> Create Renewal Draft</Button>}
+                {canMutate && contract.status === 'active' && <Button className="text-ds-micro" variant="ghost" onClick={handleCreateAmendment}><AlertTriangle className="w-3 h-3 mr-1" /> Create Track Amendment</Button>}
+                {canMutate && contract.status !== 'terminated' && <Button className="text-ds-micro" variant="ghost" onClick={handleRenew}><CheckCircle2 className="w-3 h-3 mr-1" /> Renew (advance term)</Button>}
+                {canMutate && contract.status !== 'terminated' && <Button className="text-ds-micro" variant="ghost" onClick={handleTerminate}><Ban className="w-3 h-3 mr-1" /> Terminate</Button>}
               </div>
               <Button variant="ghost" onClick={onClose}>Close</Button>
             </div>
@@ -395,7 +431,7 @@ function ContractDetailModal({ contract, allContracts, brands, onClose, onCreate
         )}
         {tab === 'history' && (
           <div className="flex-1 overflow-y-auto px-6 py-5">
-            <p className="text-[11px] text-zinc-500 mb-4">{brandVersions.length} version(s) of {brandName}'s distribution agreement.</p>
+            <p className="text-ds-label text-muted mb-4">{brandVersions.length} version(s) of {brandName}'s distribution agreement.</p>
             <ContractVersionHistory contracts={brandVersions} currentVersion={contract.version} />
           </div>
         )}

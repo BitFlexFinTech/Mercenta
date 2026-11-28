@@ -10,8 +10,16 @@
  * parcel/pallet pricing. DHL is the primary parcel carrier; Palletline is
  * the dedicated palletised-freight option (Amazon IPCP).
  */
-import type { CarrierId, ShippingEstimate, ShippingEstimateInput, ShippingMargin } from '@/types';
+import type {
+  CarrierId,
+  ShippingCommercialBreakdown,
+  ShippingEstimate,
+  ShippingEstimateInput,
+  ShippingLane,
+  ShippingMargin,
+} from '@/types';
 import { demoCarrierMarkup } from '@/data/demoStore';
+import { SHIPPING_COMMERCIAL_TERMS } from '@/config/shipping';
 
 /* ── Mock carrier rate tables ─────────────────────────────────────── */
 
@@ -23,22 +31,12 @@ function mockDhlRate(totalWeightKg: number, totalCbm: number): number {
   return base + perKg + volumeFactor;
 }
 
-/** FedEx International Economy rates (approximate). */
-function mockFedExRate(totalWeightKg: number, totalCbm: number): number {
-  const base = 18.00;
-  const perKg = totalWeightKg * 2.10;
-  const volWeight = totalCbm * 200;
-  const chargeable = Math.max(totalWeightKg, volWeight);
-  return base + chargeable * 2.10;
-}
-
-/** BAK Logistics consolidated sea-freight rates (long lead time, bulk). */
-function mockBakRate(totalWeightKg: number, totalCbm: number): number {
-  const base = 45.00;
-  const perCbm = totalCbm * 85;
-  const perKg = totalWeightKg * 0.35;
-  return base + perCbm + perKg;
-}
+/**
+ * §P9 (programme decision 1) — REPOINTED: `mockFedExRate` (FedEx International
+ * Economy) and `mockBakRate` (BAK consolidated sea freight) are REMOVED with the
+ * carriers they priced. Mercenta holds DHL and Palletline accounts only, so a
+ * rate card for a carrier Mercenta cannot book was a fabrication.
+ */
 
 /** Palletline IPCP palletised-freight rates (per pallet + per-kg above threshold). */
 function mockPalletlineRate(palletCount: number, totalWeightKg: number): number {
@@ -82,12 +80,10 @@ export function computeShippingEstimate(input: ShippingEstimateInput): ShippingE
     case 'dhl':
       baseCarrierCost = mockDhlRate(totalWeightKg, totalCbm);
       break;
-    case 'fedex':
-      baseCarrierCost = mockFedExRate(totalWeightKg, totalCbm);
-      break;
-    case 'bak':
-      baseCarrierCost = mockBakRate(totalWeightKg, totalCbm);
-      break;
+    /* §P9 (programme decision 1) — REPOINTED: the `case 'fedex'` and `case 'bak'`
+       branches are REMOVED. `CarrierId` is now exactly `'dhl' | 'palletline'`, so
+       a retired carrier cannot even reach this calculator; an unexpected value
+       falls through to the conservative DHL band below. */
     case 'palletline': {
       const pc = palletCount ?? Math.max(1, Math.ceil(cartonCount / 8));
       baseCarrierCost = mockPalletlineRate(pc, totalWeightKg);
@@ -131,5 +127,83 @@ export function buildShippingMargin(
     carrierCostPrice,
     brandBilledPrice,
     createdAt: new Date().toISOString(),
+  };
+}
+
+/* ── §12 Canonical shipping commercial model ──────────────────────────── */
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Compute the FULL shipping commercial breakdown for a lane/carrier and its
+ * carrier LIST cost.
+ *
+ * This is the canonical model: it keeps BOTH sides of the transaction — the
+ * carrier list cost, the negotiated discount, what Mercenta actually pays the
+ * carrier, the brand-facing charge, fees/surcharge and the VAT treatment —
+ * and derives the shipping margin. It NEVER overwrites the carrier cost with
+ * the customer price.
+ *
+ * The terms live in `src/config/shipping.ts` (per-carrier negotiated discount,
+ * mark-up, fees, VAT) and are all placeholder-configurable pending sign-off.
+ * Nothing here assumes a fixed mark-up such as "90%".
+ */
+export function computeShippingCommercials(input: {
+  lane: ShippingLane;
+  carrier: CarrierId;
+  /** Carrier list cost (pre-discount). Use computeShippingEstimate().baseCarrierCost. */
+  carrierListCost: number;
+  /** Whether the carrier cost is a mock rate (defaults to true in simulation). */
+  mockRate?: boolean;
+}): ShippingCommercialBreakdown {
+  const terms = SHIPPING_COMMERCIAL_TERMS;
+  const { lane, carrier } = input;
+
+  const carrierListCost = round2(Math.max(0, input.carrierListCost));
+  const negotiatedDiscountPct = terms.negotiatedDiscountPct[carrier] ?? 0;
+  const negotiatedDiscountAmount = round2(carrierListCost * negotiatedDiscountPct);
+  const carrierInvoiceCost = round2(carrierListCost - negotiatedDiscountAmount);
+
+  const markUpAmount = round2(carrierInvoiceCost * (terms.markUpPct[carrier] ?? 0));
+  const surchargeAmount = round2(carrierInvoiceCost * terms.surchargePct);
+  const handlingFee = round2(terms.handlingFeeGbp);
+
+  const brandAmountCharged = round2(
+    carrierInvoiceCost + markUpAmount + surchargeAmount + handlingFee
+  );
+
+  const vatTreatment = terms.vatTreatment;
+  const vatRate = vatTreatment === 'standard' ? terms.vatRate : 0;
+  const vatAmount = round2(brandAmountCharged * vatRate);
+  const brandAmountChargedIncVat = round2(brandAmountCharged + vatAmount);
+
+  const inputVatRecoverable = round2(carrierInvoiceCost * vatRate);
+  const vatPayableToHmrc = round2(vatAmount - inputVatRecoverable);
+
+  const grossShippingMargin = round2(brandAmountCharged - carrierInvoiceCost);
+  const netMercentaRevenue = round2(grossShippingMargin - vatPayableToHmrc);
+
+  return {
+    carrier,
+    lane,
+    carrierListCost,
+    negotiatedDiscountPct,
+    negotiatedDiscountAmount,
+    carrierInvoiceCost,
+    markUpAmount,
+    surchargeAmount,
+    handlingFee,
+    brandAmountCharged,
+    vatTreatment,
+    vatRate,
+    vatAmount,
+    inputVatRecoverable,
+    vatPayableToHmrc,
+    brandAmountChargedIncVat,
+    grossShippingMargin,
+    netMercentaRevenue,
+    currency: 'GBP',
+    mockRate: input.mockRate ?? true,
+    placeholderTerms: terms.placeholder,
   };
 }

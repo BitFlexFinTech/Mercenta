@@ -1,23 +1,350 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+@config "../tailwind.config.js";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* ── LOVABLE DESIGN TOKENS (Concept 3) ──────────────────────────────────────
+ * These tokens come from the original Lovable Concept 3 stylesheet and are used
+ * by the e-concept homepage design. They coexist with Mercenta's --mr-* tokens
+ * which are managed by ThemeContext for the rest of the application.
+ * The Lovable tokens use oklch color space and define the ink/paper/signal
+ * palette plus tracker-specific colors and animations.
+ */
+@theme inline {
+  /* Brand colors */
+  --color-ink: #000000;
+  --color-paper: #FFFFFF;
+  --color-signal: #FF6A00;
+  --color-live: oklch(0.696 0.17 162.48);
+
+  /* Shipment Tracker colors (exact demo.mercenta.co.uk values) */
+  --color-tracker-surface: #0C1219;
+  --color-tracker-well: rgba(0, 0, 0, 0.6);
+  --color-tracker-text: oklch(0.871 0.006 286.286);
+  --color-tracker-muted: oklch(0.705 0.015 286.067);
+  --color-tracker-faint: oklch(0.552 0.016 285.938);
+  --color-tracker-ring: oklch(0.442 0.017 285.786);
+  --color-tracker-line: rgba(55, 55, 55, 0.6);
+
+  /* Fonts */
+  --font-brand: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-archivo: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+  --font-schibsted: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-geist: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-bricolage: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  /* Animations */
+  --animate-tracker-ping: tracker-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-route-dot: route-dot 6s linear infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-dash: dash 1.4s linear infinite;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-geist);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-ink);
+  }
+}
+
+@utility font-expanded {
+  font-stretch: 125%;
+}
+@utility font-condensed {
+  font-stretch: 75%;
+}
+
+@utility text-outline-ink {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-ink);
+}
+@utility text-outline-paper {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-paper);
+}
+
+@keyframes tracker-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes route-dot {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-route-dot,
+  .animate-tracker-ping,
+  .animate-dash {
+    animation: none;
+  }
+}
 
 html, body, #root {
   height: 100%;
 }
 
+/* §UI/UX Wave 1 — base surfaces are THEME tokens (defaults = Minimal Light).
+   ThemeContext applies the canonical variable set from src/config/themes.ts
+   on <html data-mercenta-theme="..."> at boot and on switch. */
 body {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  background-color: #000000;
-  color: #E5E5E5;
+  /* §OPENSHIP BATCH 3 — the UI typeface is Plus Jakarta Sans (OFL 1.1). Gellix,
+     the reference's own face, is "Personal Use Only" and is NOT shipped. */
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--mr-bg, #FFFFFF);
+  color: var(--mr-text, #000000);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ── §OPENSHIP BATCH 3 — THE PRIMARY-ACTION (CTA) TREATMENT ────────────────
+   The reference's accent CTA is not a flat fill: it is a radial highlight over
+   a three-stop gradient, differing per theme (spec §2.6, and the orange-to-pink
+   button in the supplied screenshot). The two tokens are COMPLETE
+   `background-image` values so the state pair (rest + hover) lives inside the
+   same property an image layer would otherwise swallow.
+
+   `bold` declares both tokens as `none`, so `background-image` is not painted
+   and its primary button is untouched — flat accent, its own hover colour.
+
+   `in oklab` is the reference's own interpolation space. A browser that does not
+   support it ignores the declaration and falls back to the button's flat
+   `bg-brass-500` colour, so the degradation is graceful rather than broken. */
+.ds-btn-accent {
+  background-image: var(--mr-accent-image, none);
+}
+.ds-btn-accent:hover:not(:disabled) {
+  background-image: var(--mr-accent-image-hover, var(--mr-accent-image, none));
+}
+
+/* ── §OPENSHIP MAPPING BATCH 3 — THE SOLID PRIMARY-ACTION TREATMENT ────────
+   The reference has TWO button treatments, and they are not the same thing:
+
+   · `.th-btn` — the SOLID fill (`--th-btn-bg` with `--th-btn-text` on it,
+     spec §2.7). This is the PAGE's primary action: near-black in the light
+     design (`rgba(0,0,0,.92)`), WHITE in the dim and dark designs.
+   · `.th-btn-accent` — the per-theme GRADIENT CTA above (`.ds-btn-accent`),
+     which the reference uses for create-style actions (its empty state's
+     "Create project" button, spec §5.4; its header CTA, §5.1).
+
+   Before this batch the `primary` Button variant carried ONLY the gradient, so
+   every primary action in the product — 274 call sites — was an accent CTA.
+   That is what the reference does not do: an accent everywhere is no accent at
+   all. The gradient therefore moves onto an `accent` variant reserved for
+   create-style actions, and the solid treatment takes these three tokens.
+
+   The values live in the theme (`--mr-btn-*`), so `bold` reproduces exactly
+   what its button computed before the swap (its own flat accent) and moves no
+   pixel — preserved BY VALUE, which the browser spec measures.
+
+   THE RULES THEMSELVES LIVE IN THE `components` LAYER (below), NOT here — this
+   project's own convention for a themed DEFAULT, exactly as `.ds-card` states it:
+   a caller that supplies its own colour still wins (26 call sites supply their own
+   border colour for that reason). One call site depends on it here —
+   `src/components/shared/TourEngine.tsx:372` gives the "Skip Tour" confirm button
+   `bg-zinc-700` / `hover:bg-zinc-600` / `text-white`, a deliberate NEUTRAL inside a
+   modal, beside a ghost "Continue Tour". An unlayered rule would silently beat those
+   utilities; the layer placement prevents it, and §6 of
+   `scripts/validate-theme-distinctness.mjs` asserts the placement so it cannot drift. */
+
+/* ── §OPENSHIP BATCH 4 — THE CARD / CONTAINER SURFACE TREATMENT ────────────
+   The reference makes a card BORDERLESS in all three of its designs
+   (`--th-card-bd: transparent`, spec §2.3–§2.5, and §2.7: "the borderless-card
+   rule is the heart of the look"). The value lives in the theme
+   (`--mr-card-border`), so `bold` keeps the border it draws today.
+
+   Two rules, deliberately in DIFFERENT layers:
+
+   · `.ds-card` sits in the `components` layer, so a caller's own border utility
+     still WINS where a screen supplies one (26 call sites do — dialog shells).
+     Those hardcoded sites are the legacy-styling migration's work (spec §12,
+     the programme's "Batch 10"), not this batch's; they must not be silently
+     overridden here.
+
+   · the NESTED rule must beat the element's own `bg-ink-850` utility, so it sits
+     outside the layers (equal specificity, later source order). Without it an
+     inner card is the SAME fill as its outer card and, with the outer border now
+     transparent, it would VANISH on the four themes — the reference states this
+     rule for exactly that reason (spec §2.7). `bold`'s token reproduces its own
+     card fill, so the rule is a no-op there. */
+/* ── §OPENSHIP BATCH 5 — THE NAVIGATION RAIL IS A FLOATING CARD ─────────────
+   The reference's sidebar is a floating card with its own edge — and that edge
+   is NOT the card rule: its cards are transparent-bordered, while the rail
+   explicitly draws `border border-border/50` (spec §3.2/§3.3, `sidebar.tsx:307`,
+   and the same class the borderless-card rule carves out as an exception in
+   §2.7). So the rail's edge is HALF the theme's own border colour.
+
+   ONE owner for that colour: `--mr-hairline` is the theme's border token (it
+   equals the reference's `--th-bd-default` in every theme), so the rail DERIVES
+   its edge rather than declaring a second border value nobody else uses.
+
+   The first declaration is the graceful fallback for a browser without
+   `color-mix`: the rail then draws the full-strength hairline (a sane edge)
+   instead of falling back to `currentColor`, which `border` alone would give. */
+@layer components {
+  .ds-card {
+    border-color: var(--mr-card-border);
+  }
+  .ds-rail {
+    border-color: var(--mr-hairline);
+    border-color: color-mix(in srgb, var(--mr-hairline) 50%, transparent);
+  }
+  /* ── §OPENSHIP BATCH 6 — THE TOP BAR'S EDGE ────────────────────────────────
+     The reference's ONLY header is its mobile one, and it is the one piece of
+     evidence a desktop top bar can be DERIVED from (spec §3.1): a `h-14` band
+     whose bottom edge is `border-border/40` — 40% of the theme's border — and
+     which carries NO surface fill of its own, so it sits on the page.
+
+     Same ONE owner as `.ds-rail` (`--mr-hairline` is the theme's border token,
+     equal to the reference's `--th-bd-default`), stated at the reference's own
+     40% here, with the full-strength fallback declared first so a browser
+     without `color-mix` still gets a real edge. */
+  .ds-bar {
+    border-bottom-color: var(--mr-hairline);
+    border-bottom-color: color-mix(in srgb, var(--mr-hairline) 40%, transparent);
+  }
+  /* ── §OPENSHIP BATCH 8 — THE CARD'S HOVER EDGE ──────────────────────────────
+     §9.4's first interaction row is the reference's ONLY treatment on a card:
+     `.th-card:has(a:hover) { border-color: var(--th-card-bd-hover) }`, carried
+     over its own `transition: border-color .2s` (spec §2.7). It sits in the SAME
+     `components` layer as `.ds-card` deliberately: a caller that supplies its own
+     border colour still wins, exactly as it does today (26 call sites do).
+
+     TWO selectors, ONE token, because this project writes a link two ways:
+     `:has(a:hover)` is the reference's own mechanism and is REACHABLE here (four
+     surfaces render an `<a>` inside a card), while `.ds-card-interactive` is the
+     same edge for a card that is a click target without an anchor. Both consume
+     `--mr-card-border-hover`, whose `bold` value IS bold's card border — so that
+     theme is unchanged by MECHANISM, not by promise. */
+  .ds-card {
+    transition: border-color 0.2s;
+  }
+  .ds-card:has(a:hover),
+  .ds-card-interactive:hover {
+    border-color: var(--mr-card-border-hover);
+  }
+  /* ── §OPENSHIP MAPPING BATCH 3 — THE SOLID PRIMARY ACTION'S DEFAULT ────────
+     In the SAME layer as `.ds-card` and for the SAME reason (see the batch's
+     comment above): this is the theme's DEFAULT fill and label for the `primary`
+     Button variant, and a caller's own utility must still win over it. */
+  .ds-btn {
+    background-color: var(--mr-btn-bg);
+    color: var(--mr-btn-text);
+  }
+  .ds-btn:hover:not(:disabled) {
+    background-color: var(--mr-btn-bg-hover);
+  }
+}
+.ds-card .ds-card {
+  background-color: var(--mr-card-nested);
+}
+
+::selection {
+  background: var(--mr-accent-300, #FFC499);
+  color: var(--mr-text-strong, #000000);
+}
+
 * {
   box-sizing: border-box;
+}
+
+/* ── §Phase 5 — canonical focus-visible (accessibility foundation) ──────── */
+/* §PHASE C4 (2026-10-13) — THE FOCUS RING NOW FOLLOWS THE ELEMENT'S OWN RADIUS.
+   This rule used to add `border-radius: 4px`, which is not a step of the radius
+   scale (`rounded-ds-sm` 6 · `ds-md` 8 · `ds-lg` 12): focusing an 8px control or a
+   12px card visibly snapped its corners to a radius the design system does not
+   declare. An `outline` already follows whatever radius the element has, so the
+   override is removed rather than re-tokenised — one radius scale, and no hidden
+   second one applied only while a control is focused.
+   Guarded by `npm run validate:radius-elevation`. */
+:focus-visible {
+  outline: 2px solid var(--mr-focus, rgba(255, 106, 0, 0.5));
+  outline-offset: 2px;
+}
+
+/* Legacy focus treatment: keep inputs' existing custom focus, but always
+   guarantee a visible keyboard indicator for interactive elements. */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+}
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--mr-focus, rgba(255, 106, 0, 0.5));
+  outline-offset: 2px;
+}
+
+/* §Phase 5 — semantic status text helpers (machine + human readable). */
+.status-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+}
+
+/* Consistent motion-reduce for the new design-system transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -28,19 +355,24 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2A2A2E;
-  border-radius: 4px;
+  background: var(--mr-scrollbar, #DCDCDC);
+  /* §PHASE C4 — this was `4px`, a radius the ramp does not declare. The thumb is
+     8px wide, so a 4px radius IS half its width: the intent was a pill. Expressed
+     as the pill step (9999px) it is pixel-identical and inside the scale. */
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3A3A3E;
+  background: var(--mr-hairline-strong, #BFBFBF);
 }
 
 @keyframes pulse-neon {
+  /* §BRAND IDENTITY — the glow was brass/gold (201,161,90), a non-brand hue.
+     Now the approved brand orange (#FF6A00 = 255,106,0). */
   0%, 100% {
-    box-shadow: 0 0 5px rgba(201, 161, 90, 0.5), 0 0 20px rgba(201, 161, 90, 0.3);
+    box-shadow: 0 0 5px rgba(255, 106, 0, 0.5), 0 0 20px rgba(255, 106, 0, 0.3);
   }
   50% {
-    box-shadow: 0 0 15px rgba(201, 161, 90, 0.8), 0 0 40px rgba(201, 161, 90, 0.5);
+    box-shadow: 0 0 15px rgba(255, 106, 0, 0.8), 0 0 40px rgba(255, 106, 0, 0.5);
   }
 }
 
@@ -97,6 +429,36 @@ body {
   animation: tracker-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/* ── §HOMEPAGE CONCEPT 3 (2026-11-21) — THE TWO MISSING ANIMATIONS ─────────
+   The approved Concept 3 direction draws its step connectors as a dashed line
+   that travels, and its closing band as a moving tagline strip. Both were
+   declared only in the blueprint's Tailwind v4 stylesheet, so neither existed
+   in this app. They are added here as PLAIN CSS (this project is Tailwind v3)
+   and use the SAME class names the approved design uses, so the markup needs no
+   translation.
+
+   `dash` drives a dashed stroke's offset forward — the connector between two
+   journey steps reads as "the route is moving" without any element entering or
+   leaving. `marquee` slides a doubled strip by exactly half its width, so the
+   loop is seamless.
+
+   Both are pure decoration: nothing depends on them to be readable or operable,
+   and BOTH are disabled under `prefers-reduced-motion` below. */
+@keyframes dash {
+  to { stroke-dashoffset: -24; }
+}
+.animate-dash {
+  animation: dash 1.4s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+
 /* Scroll reveal — elements start hidden/offset, .is-revealed brings them in.
    Applied only when the user has no reduced-motion preference (see below). */
 .reveal {
@@ -111,7 +473,13 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-route-dot,
-  .animate-tracker-ping {
+  .animate-tracker-ping,
+  /* §HOMEPAGE CONCEPT 3 — the two new decorative animations are covered by the
+     SAME guarantee as the two original ones. A visitor who asks their system to
+     reduce motion sees the dashed connector as a static dashed line and the
+     tagline strip as a still strip; neither loses any meaning. */
+  .animate-dash,
+  .animate-marquee {
     animation: none;
   }
   /* With motion reduced, reveal elements are simply visible — no transform */
@@ -122,3 +490,139 @@ body {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   §UI/UX WAVE 2 — MERCENTA MOTION LANGUAGE
+   ───────────────────────────────────────────────────────────────────────
+   One coherent, purposeful motion system. Motion communicates CHANGE,
+   PROGRESSION, ARRIVAL, STATUS, HIERARCHY and INTERACTION — never
+   decoration. Durations/easing come from the canonical theme tokens
+   (src/config/themes.ts) so all five themes share one motion language.
+   Every animation below is disabled for `prefers-reduced-motion` users
+   (global rule further down plus the explicit block after these).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Arrival — content rising into place (page/section/drawer entrance). */
+@keyframes mr-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise {
+  animation: mr-rise var(--mr-motion-base, 240ms) var(--mr-ease-standard, cubic-bezier(0.2, 0, 0, 1)) both;
+}
+
+/* Arrival — drawer / context panel sliding in from the right edge. */
+@keyframes mr-slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-drawer-in {
+  animation: mr-slide-in-right var(--mr-motion-base, 240ms) var(--mr-ease-emphasized, cubic-bezier(0.2, 0.9, 0.1, 1)) both;
+}
+
+/* Progression — chart line drawing itself in (stroke-dashoffset). */
+@keyframes mr-draw {
+  from { stroke-dashoffset: var(--mr-draw-length, 1200); }
+  to { stroke-dashoffset: 0; }
+}
+.animate-chart-draw {
+  animation: mr-draw 900ms var(--ease-chart, cubic-bezier(0.22, 0.61, 0.36, 1)) both;
+}
+
+/* Progression — doughnut arc sweeping from its start angle. */
+@keyframes mr-arc {
+  from { stroke-dashoffset: var(--mr-arc-from, 0); }
+  to { stroke-dashoffset: var(--mr-arc-to, 0); }
+}
+.animate-chart-arc {
+  animation: mr-arc 900ms var(--ease-chart, cubic-bezier(0.22, 0.61, 0.36, 1)) both;
+}
+
+/* Change — KPI value/delta transition (a short emphasis, not a bounce). */
+@keyframes mr-value-pop {
+  0% { opacity: 0.35; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-value-change {
+  animation: mr-value-pop var(--mr-motion-fast, 140ms) var(--ease-chart, cubic-bezier(0.22, 0.61, 0.36, 1)) both;
+}
+
+/* Progression — pipeline stage fill growing to its share. */
+@keyframes mr-pipeline-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.animate-pipeline-grow {
+  transform-origin: left center;
+  animation: mr-pipeline-grow var(--mr-motion-base, 240ms) var(--ease-emphasized, cubic-bezier(0.2, 0.9, 0.1, 1)) both;
+}
+
+/* Status — arrival attention marker for new operational work. */
+@keyframes mr-work-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mr-palette-red) 45%, transparent); }
+  55% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--mr-palette-red) 0%, transparent); }
+}
+.animate-work-pulse {
+  animation: mr-work-pulse 2.4s ease-out 2;
+}
+
+/* ── §LOGISTICS OPERATIONAL MAP — ambient motion ──────────────────────────
+   A shipment that is genuinely IN TRANSIT drifts a few pixels along its own
+   route. This is MEANINGFUL motion, not decoration: a stationary marker means
+   the leg is not moving. It is slow (18s), low-amplitude (3px) and never
+   seizure-inducing, and it is disabled outright under prefers-reduced-motion
+   below — the marker then simply sits at its true progress position. */
+@keyframes mr-ambient-drift {
+  0%   { transform: translate(0px, 0px); }
+  25%  { transform: translate(1.5px, -2px); }
+  50%  { transform: translate(3px, 0px); }
+  75%  { transform: translate(1.5px, 2px); }
+  100% { transform: translate(0px, 0px); }
+}
+.animate-ambient-drift {
+  animation: mr-ambient-drift 18s ease-in-out infinite;
+}
+
+/* An in-transit leg's halo breathes once every 4s so the eye can find moving
+   consignments without the whole map flashing. */
+@keyframes mr-ambient-halo {
+  0%, 100% { opacity: 0.22; transform: scale(1); }
+  50%      { opacity: 0.06; transform: scale(1.9); }
+}
+.animate-ambient-halo {
+  animation: mr-ambient-halo 4s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-drawer-in,
+  .animate-chart-draw,
+  .animate-chart-arc,
+  .animate-value-change,
+  .animate-pipeline-grow,
+  .animate-work-pulse,
+  .animate-ambient-drift,
+  .animate-ambient-halo {
+    animation: none !important;
+  }
+}
+
+
+/**
+ * §BATCH 7 (Part 4.1a) — THE RECORD A DEEP LINK FOCUSED.
+ *
+ * `useFocusRecordElement` marks the record's OWN element with this attribute on a
+ * surface that has no detail view of its own (a ledger row, a tile, a card), so a
+ * notice's destination is visible, not merely scrolled to. The ring uses the
+ * existing focus token, so it follows the active theme.
+ */
+/* §PHASE C4 — the `border-radius: 6px` this rule used to carry is REMOVED, for the
+   same reason as the `:focus-visible` override above: it snapped the focused
+   record's corners to the inline step regardless of what the element was (a 12px
+   card, an 8px tile). The outline follows the element's own radius from the ramp,
+   so the ring still shows and the geometry stops contradicting the scale. */
+[data-record-focused='true'] {
+  outline: 2px solid var(--mr-focus, rgba(255, 106, 0, 0.5));
+  outline-offset: 2px;
+}

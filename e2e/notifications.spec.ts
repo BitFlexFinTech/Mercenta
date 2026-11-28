@@ -1,140 +1,97 @@
 /**
- * §E2E — PO Notification & Fulfillment tests.
- * Tests the brand notification flow: PO created → email triggered,
- * auto-shipment draft creation on ack, ASN auto-push on shipment submit.
+ * Phase 7D - PO Notification & Auto-Fulfilment automations.
+ *
+ * Exercises the real automation contracts: the admin channel-read entry point,
+ * the acknowledgement flow that AUTO-creates the consignment (surfaced in the
+ * brand's Logistics Hub feed), Mercenta's channel action, and the Labels modal.
+ * Email sending itself goes through the Postmark (Mock) adapter and is not
+ * observable in the demo browser, so it is not asserted.
+ *
+ * §P4 — REPOINTED (old contract recorded). The acknowledgement previously
+ * auto-created a "shipment DRAFT" whose audit reason read "Brand must add carton
+ * details", and ASN filing was a BRAND action. Under the proxy model the brand's
+ * decision is an INSTRUCTION to Mercenta, which transmits the acknowledgement,
+ * raises the routing request and files the ASN; the consignment that appears is
+ * the real one, not a draft.
+ *
+ * §P11 — REPOINTED (old contract recorded). Test 1 previously asserted the
+ * admin "Create PO" button. Decision 3 removed it — Mercenta never creates a
+ * purchase order — so test 1 now asserts the CHANNEL READ entry point (and that
+ * the create action is gone). The remaining tests are unchanged.
  */
 import { test, expect } from '@playwright/test';
+import { loginAs } from './helpers/auth';
 
-async function loginAsAdmin(page: any) {
-  await page.goto('/');
-  await page.click('text=Partner Login');
-  await page.waitForTimeout(500);
-  await page.click('text=Mercenta Admin Hub');
-  await page.waitForTimeout(800);
-}
-
-async function loginAsBrand(page: any, name: string) {
-  await page.goto('/');
-  await page.click('text=Partner Login');
-  await page.waitForTimeout(500);
-  await page.click('text=' + name);
-  await page.waitForTimeout(800);
-  // Dismiss onboarding tour if visible
-  const tourClose = page.locator('button[aria-label="Dismiss tour"]').or(
-    page.locator('text=Skip Tour').or(page.locator('text=Got it'))
-  ).first();
-  if (await tourClose.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await tourClose.click();
+async function deskForgePO(page: any) {
+  await loginAs(page, 'Tapatío', 1100);
+  const ob = page.locator('text=Onboarding').first();
+  if (await ob.isVisible({ timeout: 1500 }).catch(() => false)) {
+    await ob.click();
     await page.waitForTimeout(300);
   }
+  await page.click('nav[aria-label="Primary"] >> text=Purchase Orders');
+  await page.waitForTimeout(1000);
 }
 
-test.describe('PO Notifications & Auto-Fulfillment', () => {
-  test('1. New PO created → Postmark email triggered', async ({ page }) => {
-    await loginAsAdmin(page);
-    await page.click('text=Purchase Orders');
-    await page.waitForTimeout(800);
-
-    // Look for PO creation audit entry
-    const auditEntries = page.locator('text=po_created');
-    const count = await auditEntries.count().catch(() => 0);
-    if (count > 0) {
-      await expect(auditEntries.first()).toBeVisible({ timeout: 2000 });
-    } else {
-      test.fixme(true, 'No PO creation entry found on this page');
-    }
+test.describe('PO Notifications & Auto-Fulfilment', () => {
+  test('1. Admin channel-read entry exists (the ONLY way a PO arrives)', async ({ page }) => {
+    await loginAs(page, 'Mercenta Admin Hub', 1100);
+    await page.click('nav[aria-label="Primary"] >> text=Purchase Orders');
+    await page.waitForTimeout(900);
+    /**
+     * §P11 — REPOINTED (old contract recorded). This test previously asserted the
+     * "Create PO" button. Decision 3 removed that action: a purchase order is
+     * addressed to Mercenta BY the retail channel, so the admin entry point is the
+     * CHANNEL READ. The entry must exist — and the removed create action must NOT.
+     */
+    await expect(page.locator('[data-state="admin-po-ingest"]').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('button', { hasText: 'Create PO' })).toHaveCount(0);
   });
 
-  test('2. Brand with no email → notification warning logged', async ({ page }) => {
-    await loginAsBrand(page, 'Zambezi Organic Extracts Ltd');
-    await page.click('text=Purchase Orders');
-    await page.waitForTimeout(800);
-
-    const poList = page.locator('text=po-').or(page.locator('text=PO-'));
-    if (await poList.first().isVisible({ timeout: 3000 }).catch(() => false)) {
-      await expect(poList.first()).toBeVisible({ timeout: 2000 });
-    } else {
-      test.fixme(true, 'No purchase orders visible for this brand');
-    }
+  test('2. Brand accepts all lines -> Mercenta acts and the consignment appears in logistics', async ({ page }) => {
+    await deskForgePO(page);
+    const ackBtn = page.locator('button', { hasText: 'Acknowledge' }).first();
+    await expect(ackBtn).toBeVisible({ timeout: 5000 });
+    await ackBtn.click();
+    await page.waitForTimeout(400);
+    await page.locator('button', { hasText: 'Submit acknowledgment' }).click();
+    // §P4 — the brand ISSUES the decision; MERCENTA performs the channel action.
+    await expect(page.getByText(/Decision issued to Mercenta/i).first()).toBeVisible({ timeout: 8000 });
+    await page.click('nav[aria-label="Primary"] >> text=Logistics Hub');
+    await page.waitForTimeout(1000);
+    // Mercenta's filed ASN created the real consignment (its card title carries
+    // the PO number) — no brand-supplied carton detail was required.
+    await expect(page.getByText(/Tapatío — PO-9002/).first()).toBeVisible({ timeout: 7000 });
   });
 
-  test('3. Brand accepts all lines → shipment draft auto-created', async ({ page }) => {
-    await loginAsBrand(page, 'DeskForge Supplies Inc');
-    await page.click('text=Purchase Orders');
-    await page.waitForTimeout(800);
-
-    const viewBtn = page.locator('button', { hasText: 'View Details' }).first();
-    if (await viewBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await viewBtn.click();
-      await page.waitForTimeout(500);
-
-      const sel = page.locator('select').first();
-      if (await sel.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await sel.selectOption('accepted');
-        await page.waitForTimeout(200);
-      }
-
-      const subBtn = page.locator('button', { hasText: 'Submit Acknowledgment' });
-      if (await subBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await subBtn.click();
-        await page.waitForTimeout(800);
-
-        const acceptedBadge = page.locator('text=Accepted').first();
-        if (await acceptedBadge.isVisible({ timeout: 3000 }).catch(() => false)) {
-          await expect(acceptedBadge).toBeVisible({ timeout: 2000 });
-        }
-      }
-    } else {
-      test.fixme(true, 'No PO detail button visible');
-    }
-
-    await page.click('text=Logistics');
-    await page.waitForTimeout(800);
-    const draftRef = page.locator('text=DRAFT-').first();
-    if (await draftRef.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await expect(draftRef).toBeVisible({ timeout: 2000 });
-    } else {
-      test.fixme(true, 'No auto-created shipment draft found');
-    }
+  test('3. Mercenta transmits the acknowledgement to the retail channel (simulated)', async ({ page }) => {
+    await deskForgePO(page);
+    await page.locator('button', { hasText: 'Acknowledge' }).first().click();
+    await page.waitForTimeout(400);
+    await page.locator('button', { hasText: 'Submit acknowledgment' }).click();
+    /**
+     * §P4 — the channel acknowledgement is MERCENTA's step and it is recorded
+     * with its simulated provenance, so the surface never presents a mock
+     * submission as a live channel transaction.
+     */
+    await expect(page.getByText(/Acknowledgement transmitted by Mercenta/i).first()).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText(/simulated \(no live channel call\)/i).first()).toBeVisible({ timeout: 5000 });
   });
 
-  test('4. Audit log entries created for PO and auto-shipment', async ({ page }) => {
-    await loginAsAdmin(page);
-    await page.click('text=Purchase Orders');
-    await page.waitForTimeout(800);
-
-    const auditSection = page.locator('text=Audit').or(page.locator('text=audit_log')).first();
-    if (await auditSection.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await auditSection.click();
-      await page.waitForTimeout(800);
-      const poCreated = page.locator('text=po_created').first();
-      const draftCreated = page.locator('text=shipment_draft_created').first();
-      const foundAny = (await poCreated.isVisible({ timeout: 2000 }).catch(() => false)) ||
-                       (await draftCreated.isVisible({ timeout: 2000 }).catch(() => false));
-      expect(foundAny).toBe(true);
-    } else {
-      test.fixme(true, 'No audit log section visible');
-    }
-  });
-
-  test('5. Labels modal opens for shipment', async ({ page }) => {
-    await loginAsBrand(page, 'DeskForge Supplies Inc');
-    await page.click('text=Logistics');
-    await page.waitForTimeout(800);
-
+  test('4. Labels modal opens for the consignment Mercenta filed', async ({ page }) => {
+    // The demo dataset has no ready/shipped seed POs for the cleared tenants, so
+    // the label surface only exists after Mercenta files a real ASN — which it
+    // does automatically when the brand accepts the PO.
+    await deskForgePO(page);
+    await page.locator('button', { hasText: 'Acknowledge' }).first().click();
+    await page.waitForTimeout(400);
+    await page.locator('button', { hasText: 'Submit acknowledgment' }).click();
+    await page.waitForTimeout(1400);
+    await page.click('nav[aria-label="Primary"] >> text=Logistics Hub');
+    await page.waitForTimeout(1000);
     const labelsBtn = page.locator('button', { hasText: 'Labels' }).first();
-    if (await labelsBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await labelsBtn.click();
-      await page.waitForTimeout(500);
-
-      const modal = page.locator('text=Shipping Label');
-      if (await modal.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await expect(modal).toBeVisible({ timeout: 1000 });
-        await page.locator('button', { hasText: 'Close' }).click();
-        await page.waitForTimeout(300);
-      }
-    } else {
-      test.fixme(true, 'No Labels button visible');
-    }
+    await expect(labelsBtn).toBeVisible({ timeout: 7000 });
+    await labelsBtn.click();
+    await expect(page.getByText('Shipping Label').first()).toBeVisible({ timeout: 4000 });
   });
 });

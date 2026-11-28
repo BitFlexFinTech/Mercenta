@@ -28,11 +28,11 @@ try {
 
   // Generated customs docs embed Mercenta's values, never the brand's.
   const po = {
-    id: 'po-x', brandId: 'brand-zambezi', poNumber: 'PO-9999', status: 'accepted',
+    id: 'po-x', brandId: 'brand-astonish', poNumber: 'PO-9999', status: 'accepted',
     poValue: 5000, commissionRate: 12, commissionAmount: 600, orderDate: '2026-08-01',
     lineItems: [{ sku: 'S1', productName: 'P', quantity: 10, unitPrice: 100, commodityCode: '3924909990' }],
   };
-  const bundle = docs.generateCustomsDocBundle({ po, brandName: 'Zambezi Organic Extracts Ltd', products: [] });
+  const bundle = docs.generateCustomsDocBundle({ po, brandName: 'Astonish', products: [] });
   const allText = bundle.map((b) => JSON.stringify(b)).join('\n');
   test('every customs doc embeds Mercenta EORI placeholder', allText.includes('GB-EORI-PENDING-REGISTRATION'));
   test('every customs doc embeds Mercenta VAT placeholder', allText.includes('GB-VAT-PENDING-REGISTRATION'));
@@ -74,12 +74,14 @@ try {
   const directOut = agreement.buildDistributionAgreement({ ...base, fulfillmentTrack: 'direct_fulfillment' });
   const financedOut = agreement.buildDistributionAgreement({ ...base, fulfillmentTrack: 'financed' });
   test('generated contracts differ between tracks', directOut !== financedOut);
-  test('direct output contains DIRECT FULFILLMENT payment clause',
-    directOut.includes('PAYMENT TERMS (DIRECT FULFILLMENT)'));
+  /* §Batch 2p (`AV-025`) — REPOINTED: the clause header reads the track's ONE OWNER
+     label "BRAND-DIRECT SUPPLY", never the retail channel's programme name. */
+  test('direct output contains BRAND-DIRECT SUPPLY payment clause',
+    directOut.includes('PAYMENT TERMS (BRAND-DIRECT SUPPLY)'));
   test('financed output contains FINANCED payment clause',
     financedOut.includes('PAYMENT TERMS (FINANCED)'));
   test('neither output leaks the other variant',
-    !directOut.includes('(FINANCED)') && !financedOut.includes('(DIRECT FULFILLMENT)'));
+    !directOut.includes('(FINANCED)') && !financedOut.includes('(BRAND-DIRECT SUPPLY)'));
   test('both outputs wording-safe (no retail-channel naming)',
     !/amazon|vendor central|\b1P\b/i.test(directOut + financedOut));
   test('legal entity pulled from BRAND_LEGAL_NAME config in both',

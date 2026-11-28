@@ -1,5 +1,9 @@
 # Batch B/C - Self-hosted services
 # Start: docker compose -f docker-compose.services.yml up -d
+# Phase D1 (2026-09-11): Rocket.Chat removed from the platform — its service
+# and Mongo volume were deleted from this stack. Mercenta's communications are
+# §BATCH 5 (2026-10-10): Mercenta Social removed — the Postiz engine, its
+# Postgres/Redis and the social-sso bridge were deleted from this stack.
 
 services:
   usertour-db:
@@ -47,91 +51,10 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  rocketchat-db:
-    image: mongo:7
-    command: ["mongod", "--oplogSize", "128", "--replSet", "rs0"]
-    ports:
-      - "27018:27017"
-    volumes:
-      - rocketchat_mongodb:/data/db
-    healthcheck:
-      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"rocketchat-db:27017\"}]}) }" | mongosh
-      interval: 10s
-      timeout: 30s
-      start_period: 30s
-      retries: 5
-
-  rocketchat:
-    image: registry.rocket.chat/rocketchat/rocket.chat:latest
-    ports:
-      - "3000:3000"
-    environment:
-      MONGO_URL: "mongodb://rocketchat-db:27017/rocketchat?replicaSet=rs0"
-      MONGO_OPLOG_URL: "mongodb://rocketchat-db:27017/local?replicaSet=rs0"
-      ROOT_URL: "http://localhost:3000"
-      PORT: "3000"
-      ADMIN_USERNAME: "mercenta-admin"
-      ADMIN_PASS: "mercenta_rocket_pw"
-      ADMIN_EMAIL: "admin@mercenta.co.uk"
-    depends_on:
-      rocketchat-db:
-        condition: service_healthy
-    restart: unless-stopped
-
-  postiz-db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: postiz
-      POSTGRES_USER: postiz
-      POSTGRES_PASSWORD: postiz_dev_pw
-    ports:
-      - "5434:5432"
-    volumes:
-      - postiz_pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postiz"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  postiz-redis:
-    image: redis:7-alpine
-    ports:
-      - "6380:6379"
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  postiz:
-    image: ghcr.io/gitroomhq/postiz-app:latest
-    ports:
-      - "8100:5000"
-    environment:
-      MAIN_URL: "http://localhost:5000"
-      FRONTEND_URL: "http://localhost:5000"
-      NEXT_PUBLIC_BACKEND_URL: "http://localhost:5000/api"
-      JWT_SECRET: "mercenta-postiz-jwt-secret-change-me"
-      DATABASE_URL: "postgresql://postiz:postiz_dev_pw@postiz-db:5432/postiz-db-local"
-      REDIS_URL: "redis://postiz-redis:6379"
-      TEMPORAL_ADDRESS: "temporal:7233"
-      BACKEND_INTERNAL_URL: "http://localhost:3000"
-      IS_GENERAL: "true"
-      DISABLE_REGISTRATION: "false"
-      RUN_CRON: "true"
-      STORAGE_PROVIDER: "local"
-      UPLOAD_DIRECTORY: "/uploads"
-      NEXT_PUBLIC_UPLOAD_DIRECTORY: "/uploads"
-    depends_on:
-      postiz-db:
-        condition: service_healthy
-      postiz-redis:
-        condition: service_healthy
-      temporal:
-        condition: service_healthy
-    restart: unless-stopped
+  # §BATCH 5 (2026-10-10) — MERCENTA SOCIAL REMOVED. The Postiz engine, its
+  # Postgres/Redis pair and the `social-sso` bridge (`scripts/social-sso/server.mjs`,
+  # `supabase/functions/social-session`) were deleted from the platform and from
+  # this stack. `scripts/validate-retired-platforms.mjs` asserts their absence.
 
   temporal-postgresql:
     container_name: temporal-postgresql
@@ -151,25 +74,14 @@ services:
     volumes:
       - temporal_postgres_data:/var/lib/postgresql/data
 
-  temporal-elasticsearch:
-    container_name: temporal-elasticsearch
-    image: elasticsearch:7.17.27
-    restart: always
-    environment:
-      ES_JAVA_OPTS: "-Xms256m -Xmx256m"
-      discovery.type: single-node
-      xpack.security.enabled: "false"
-    expose:
-      - "9200"
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' || exit 1"]
-      interval: 10s
-      timeout: 10s
-      retries: 10
-      start_period: 60s
-    volumes:
-      - temporal_elasticsearch_data:/usr/share/elasticsearch/data
-
+  # §BATCH 5 (2026-10-10) — REPOINTED. This stack used to justify itself by the
+  # Postiz backend that required it ("connect ECONNREFUSED ::1:7233" made every
+  # /api/* call answer 502). That engine has been removed, so the justification
+  # above is no longer true of the current product: Temporal is retained as
+  # general workflow infrastructure and NOTHING in the shipped product depends on
+  # it today. Its Elasticsearch visibility store is kept for the same reason
+  # (with SQL visibility, the previous engine's search attributes exceeded the
+  # 3-Text-attribute limit).
   temporal:
     container_name: temporal
     restart: always
@@ -188,6 +100,33 @@ services:
       ENABLE_ES: "true"
       ES_SEEDS: temporal-elasticsearch
       ES_VERSION: v7
+
+  # Minimal-heap Elasticsearch purely for Temporal's advanced visibility (this
+  # droplet also runs the engine, two Postgres instances, Redis and the
+  # orchestrator; 192 MB keeps it resident alongside a swap file).
+  temporal-elasticsearch:
+    container_name: temporal-elasticsearch
+    image: elasticsearch:7.17.27
+    restart: always
+    environment:
+      ES_JAVA_OPTS: "-Xms192m -Xmx192m"
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      bootstrap.memory_lock: "true"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    expose:
+      - "9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    volumes:
+      - temporal_elasticsearch_data:/usr/share/elasticsearch/data
     healthcheck:
       test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "temporal:7233"]
       interval: 10s
@@ -197,7 +136,5 @@ services:
 
 volumes:
   usertour_pgdata:
-  rocketchat_mongodb:
-  postiz_pgdata:
   temporal_postgres_data:
   temporal_elasticsearch_data:

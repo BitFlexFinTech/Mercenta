@@ -4,9 +4,10 @@ import { generateRemittanceStatement } from '@/lib/billing/remittance';
 import { requestProfileChange, demoProfileChangeRequests } from '@/data/api';
 import { assertBrandScope, scopedBrandId } from '@/lib/auth/rbac';
 import { useApp } from '@/context/GlobalStateContext';
-import { Badge, Button, Card, Input } from '@/components/ui';
+import { Badge, Button, Card, Input, LoadingState } from '@/components/ui';
+import { WorkspaceFrame, WorkspaceHeader } from '@/components/shared/workspace';
 import { cn } from '@/utils/cn';
-import { Download, FileText, Landmark, ScrollText } from 'lucide-react';
+import { Download, FileText, Landmark } from 'lucide-react';
 
 const CHANGE_FIELDS = [
   'businessName',
@@ -35,12 +36,12 @@ function buildAgreementHtml(documentUrl: string): string {
 function RemittanceRow({ statement }: { statement: ReturnType<typeof generateRemittanceStatement> | null }) {
   if (!statement) return null;
   return (
-    <div className="flex items-center justify-between border-b border-white/[0.04] py-1.5">
-      <span className="flex items-center gap-2 text-[11px] text-zinc-300">
-        <FileText className="w-3.5 h-3.5 text-zinc-500" />
+    <div className="flex items-center justify-between border-b border-hairline py-1.5">
+      <span className="flex items-center gap-2 text-ds-label text-strong">
+        <FileText className="w-3.5 h-3.5 text-muted" />
         Remittance statement {statement.statementNumber} · net £{statement.netPaid.toFixed(2)}
       </span>
-      <Button className="text-[10px]" onClick={() => download(`${statement.statementNumber}.html`, statement.html)}>
+      <Button className="text-ds-micro" onClick={() => download(`${statement.statementNumber}.html`, statement.html)}>
         <Download className="w-3 h-3 mr-1" /> Download
       </Button>
     </div>
@@ -111,32 +112,31 @@ export function BrandSelfService() {
   const myRequests = demoProfileChangeRequests.filter((r) => r.brandId === brandId);
 
   return (
-    <div className="p-6 space-y-4 max-w-[1100px] mx-auto">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-brass-500/15 flex items-center justify-center">
-          <ScrollText className="w-5 h-5 text-brass-400" />
-        </div>
-        <div>
-          <h2 className="text-lg font-semibold text-white">Documents & Account</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Your contracts, remittance statements and approved account changes
-          </p>
-        </div>
-      </div>
+    <WorkspaceFrame className="space-y-4" testId="brand-documents-account">
+      <WorkspaceHeader
+        eyebrow="BRAND PORTAL · ACCOUNT"
+        title="Documents & Account"
+        description="Your contracts, remittance statements and approved account changes"
+      />
 
       <Card title="Document Library">
         <div className="px-1 pb-2 space-y-1.5">
-          {signed.length === 0 && (
-            <p className="text-[11px] text-zinc-600">No signed contract yet.</p>
+          {/* §Wave 3 Part 5 — "No signed contract yet." was shown while the
+              contracts query was still resolving (measured in a real browser). */}
+          {contractsQuery.isPending && (
+            <LoadingState rows={2} label="Loading your signed documents…" />
           )}
-          {signed.map((c) => (
-            <div key={c.id} className="flex items-center justify-between border-b border-white/[0.04] py-1.5">
-              <span className="flex items-center gap-2 text-[11px] text-zinc-300">
-                <FileText className="w-3.5 h-3.5 text-zinc-500" />
+          {!contractsQuery.isPending && signed.length === 0 && (
+            <p className="text-ds-label text-faint">No signed contract yet.</p>
+          )}
+          {!contractsQuery.isPending && signed.map((c) => (
+            <div key={c.id} className="flex items-center justify-between border-b border-hairline py-1.5">
+              <span className="flex items-center gap-2 text-ds-label text-strong">
+                <FileText className="w-3.5 h-3.5 text-muted" />
                 Distribution Agreement v{c.version} · {c.status}
               </span>
               <Button
-                className="text-[10px]"
+                className="text-ds-micro"
                 onClick={() =>
                   download(`mercenta-agreement-v${c.version}.html`, buildAgreementHtml(c.documentUrl))
                 }
@@ -151,18 +151,18 @@ export function BrandSelfService() {
 
       <Card title="Request an account change">
         <div className="px-1 pb-2 space-y-2">
-          <p className="text-[10px] text-zinc-600 flex items-center gap-1">
+          <p className="text-ds-micro text-faint flex items-center gap-1">
             <Landmark className="w-3 h-3" />
             Banking changes always require Mercenta verification before they apply —
             they are never directly self-service.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label className="block text-[10px] text-zinc-500 mb-1">Field</label>
+              <label className="block text-ds-micro text-muted mb-1">Field</label>
               <select
                 value={field}
                 onChange={(e) => setField(e.target.value as (typeof CHANGE_FIELDS)[number])}
-                className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-2 py-1.5 text-xs text-zinc-300"
+                className="w-full bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong"
               >
                 {CHANGE_FIELDS.map((f) => (
                   <option key={f} value={f}>{f}</option>
@@ -214,24 +214,24 @@ export function BrandSelfService() {
           >
             Submit Request
           </Button>
-          {note && <p className="text-[10px] text-zinc-400">{note}</p>}
+          {note && <p className="text-ds-micro text-muted">{note}</p>}
 
           {myRequests.length > 0 && (
             <div className="pt-1">
-              <p className="text-[10px] font-medium text-zinc-500 mb-1">Your requests</p>
+              <p className="text-ds-micro font-medium text-muted mb-1">Your requests</p>
               {myRequests.map((r) => (
-                <div key={r.id} className="flex items-center justify-between border-b border-white/[0.04] py-1">
-                  <span className="text-[11px] text-zinc-300 capitalize">
+                <div key={r.id} className="flex items-center justify-between border-b border-hairline py-1">
+                  <span className="text-ds-label text-strong capitalize">
                     {r.field}: {r.requestedValue}
                   </span>
                   <Badge
                     className={cn(
-                      'text-[9px]',
+                      'text-ds-micro',
                       r.status === 'pending'
-                        ? 'bg-amber-500/15 text-amber-300 border-amber-500/20'
+                        ? 'bg-state-warning/10 text-state-warning border-state-warning/20'
                         : r.status === 'approved'
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20'
-                          : 'bg-red-500/15 text-red-300 border-red-500/20'
+                          ? 'bg-state-success/10 text-state-success border-state-success/20'
+                          : 'bg-state-danger/10 text-state-danger border-state-danger/20'
                     )}
                   >
                     {r.status}
@@ -243,6 +243,6 @@ export function BrandSelfService() {
 
         </div>
       </Card>
-    </div>
+    </WorkspaceFrame>
   );
 }

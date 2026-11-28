@@ -1,15 +1,27 @@
 import { useMemo, useState } from 'react';
 import { brandInboxAddress, useBrandComms } from '@/components/shared/BrandComm';
 import { useBrands, useMessages } from '@/data/queries';
+import { getProspect } from '@/data/prospectStore';
 import type { Message } from '@/types';
-import { Badge, Button, Card, Input } from '@/components/ui';
+import { Badge, Button, Card, Input, LoadingState } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import {
   AlertTriangle,
-  Inbox,
   Lock,
   Send,
 } from 'lucide-react';
+import {
+  ContextPanel,
+  MetricBand,
+  RecordFieldList,
+  WorkspaceFrame,
+  WorkspaceGrid,
+  WorkspaceHeader,
+  WorkspaceSection,
+  type MetricTileData,
+} from '@/components/shared/workspace';
+import { useWorkItems } from '@/lib/work/useWork';
+import { WORK_SOURCE_LABELS } from '@/lib/work/workStore';
 
 type Thread = {
   key: string;
@@ -33,19 +45,19 @@ function ThreadListItem({
     <button
       onClick={onClick}
       className={cn(
-        'w-full text-left px-4 py-3 border-b border-white/[0.04] transition-colors',
-        active ? 'bg-brass-500/10' : 'hover:bg-white/[0.02]'
+        'w-full text-left px-4 py-3 border-b border-hairline transition-colors',
+        active ? 'bg-accent-500/10' : 'hover:bg-tint'
       )}
     >
       <div className="flex items-center justify-between gap-2 mb-1">
-        <span className="text-sm font-medium text-white truncate">{thread.brandName}</span>
+        <span className="text-sm font-medium text-strong truncate">{thread.brandName}</span>
         {hot && (
-          <Badge className="text-[10px] bg-red-500/15 text-red-300 border-red-500/20 flex-shrink-0">
+          <Badge className="text-ds-micro bg-state-danger/10 text-state-danger border-state-danger/20 flex-shrink-0">
             <AlertTriangle className="w-3 h-3 mr-1" /> Hot lead
           </Badge>
         )}
       </div>
-      <p className="text-[11px] text-zinc-500 truncate">
+      <p className="text-ds-label text-muted truncate">
         {last ? last.body.slice(0, 60) : ''}
       </p>
     </button>
@@ -58,22 +70,22 @@ function MessageBubble({ m }: { m: Message }) {
     <div className={cn('flex', outbound ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
-          'max-w-[75%] rounded-xl px-4 py-3 text-xs leading-relaxed',
+          'max-w-[75%] rounded-ds-lg px-4 py-3 text-xs leading-relaxed',
           outbound
-            ? 'bg-brass-500/15 text-zinc-200'
-            : 'bg-white/[0.04] text-zinc-300'
+            ? 'bg-accent-500/15 text-strong'
+            : 'bg-tint text-strong'
         )}
       >
         {m.subject && (
-          <div className="font-medium text-white mb-1">{m.subject}</div>
+          <div className="font-medium text-strong mb-1">{m.subject}</div>
         )}
         <div className="whitespace-pre-wrap">{m.body}</div>
-        <div className="mt-1.5 flex items-center gap-2 text-[9px] font-mono text-zinc-500">
+        <div className="mt-1.5 flex items-center gap-2 text-ds-micro font-mono text-muted">
           <span>{new Date(m.createdAt).toLocaleString()}</span>
           <span>· {m.channel}</span>
           <span>· {m.sentBy}</span>
           {m.requiresHuman && (
-            <Badge className="text-[9px] bg-red-500/20 text-red-300 border-red-500/30">
+            <Badge className="text-ds-micro bg-red-500/20 text-state-danger border-red-500/30">
               needs human
             </Badge>
           )}
@@ -90,6 +102,12 @@ export function MessagesHub() {
 
   const brandsQuery = useBrands();
   const messagesQuery = useMessages();
+  /**
+   * §Wave 3 Part 5 — ONE LOADING FLAG: "No threads match the current filters."
+   * and "No conversations yet." were shown while the brand + message queries
+   * were still resolving (measured in a real browser with a slow data source).
+   */
+  const commsPending = brandsQuery.isPending || messagesQuery.isPending;
 
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [sendNote, setSendNote] = useState<string | null>(null);
@@ -105,10 +123,15 @@ export function MessagesHub() {
     for (const m of allMessages) {
       if (!map.has(m.brandId)) {
         const brand = brands.find((b) => b.id === m.brandId);
+        // §Phase C — a thread keyed by a CANONICAL BI prospect id (prospect-* /
+        // p-*) is an acquisition conversation, not a demo brand: resolve its
+        // display name from the same canonical store so the ONE message thread
+        // is intelligible here without a second conversation store.
+        const prospect = brand ? undefined : getProspect(m.brandId);
         map.set(m.brandId, {
           key: m.brandId,
           brandId: m.brandId,
-          brandName: brand?.profile.businessName ?? m.brandId,
+          brandName: brand?.profile.businessName ?? (prospect ? `${prospect.brand} (prospect)` : m.brandId),
           messages: [],
         });
       }
@@ -119,6 +142,87 @@ export function MessagesHub() {
 
   const activeThread =
     threads.find((t) => t.key === selectedKey) ?? threads[0] ?? null;
+
+  /* §Sprint 2 — real thread filtering (search + needs-human), over the ONE
+     canonical message set. */
+  const [threadQuery, setThreadQuery] = useState('');
+  const [needsHumanOnly, setNeedsHumanOnly] = useState(false);
+  const visibleThreads = useMemo(() => {
+    const q = threadQuery.trim().toLowerCase();
+    return threads.filter((t) => {
+      if (needsHumanOnly && !t.messages.some((m) => m.requiresHuman)) return false;
+      if (!q) return true;
+      return (
+        t.brandName.toLowerCase().includes(q) ||
+        t.messages.some((m) => (m.subject ?? '').toLowerCase().includes(q) || m.body.toLowerCase().includes(q))
+      );
+    });
+  }, [threads, threadQuery, needsHumanOnly]);
+
+  const needsHumanThreads = threads.filter((t) => t.messages.some((m) => m.requiresHuman));
+  const acquisitionThreads = threads.filter((t) => !brandsQuery.data?.data.some((b) => b.id === t.brandId));
+
+  /* §Sprint 2 — the SAME work layer: outreach follow-ups are the CRM side of
+     this inbox, so the operator sees the chase list beside the thread. */
+  const outreachWork = useWorkItems('admin').filter((w) => w.source === 'outreach_followup');
+
+  const metrics: MetricTileData[] = [
+    {
+      id: 'messages-threads',
+      label: 'Threads',
+      value: String(threads.length),
+      size: 'hero',
+      tone: 'info',
+      statusText: `${visibleThreads.length} in view`,
+      context: 'One thread per brand or acquisition prospect',
+      domain: 'catalogue',
+      onOpen: () => {
+        setThreadQuery('');
+        setNeedsHumanOnly(false);
+      },
+      testId: 'messages-metric-threads',
+      valueTestId: 'messages-metric-threads-value',
+    },
+    {
+      id: 'messages-count',
+      label: 'Messages',
+      value: String(allMessages.length),
+      tone: 'info',
+      statusText: `${acquisitionThreads.length} acquisition`,
+      context: 'Full canonical history across automation and staff',
+      domain: 'compliance',
+      onOpen: () => setNeedsHumanOnly(false),
+      testId: 'messages-metric-count',
+      valueTestId: 'messages-metric-count-value',
+    },
+    {
+      id: 'messages-needs-human',
+      label: 'Needs human',
+      value: String(needsHumanThreads.length),
+      tone: needsHumanThreads.length > 0 ? 'danger' : 'success',
+      statusText: needsHumanThreads.length > 0 ? 'Hot leads' : 'Nothing waiting',
+      context: 'Threads the automation has flagged for a person',
+      domain: 'finance',
+      onOpen: () => setNeedsHumanOnly(true),
+      testId: 'messages-metric-needs-human',
+      valueTestId: 'messages-metric-needs-human-value',
+    },
+    {
+      id: 'messages-followups',
+      label: 'Open follow-ups',
+      value: String(outreachWork.length),
+      tone: outreachWork.length > 0 ? 'warning' : 'success',
+      statusText: 'Outreach work items',
+      context: 'CRM follow-ups raised into the canonical work layer',
+      domain: 'logistics',
+      onOpen: () => {
+        setThreadQuery('');
+        setNeedsHumanOnly(false);
+      },
+      testId: 'messages-metric-followups',
+      valueTestId: 'messages-metric-followups-value',
+    },
+  ];
 
   /** §9 send via THE shared brand communication layer — no local pipeline. */
   async function handleSend(threadKey: string, subject: string, body: string) {
@@ -139,32 +243,105 @@ export function MessagesHub() {
   }
 
   return (
-    <div className="p-6 space-y-4 max-w-[1400px] mx-auto">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center">
-          <Inbox className="w-5 h-5 text-blue-400" />
-        </div>
-        <div>
-          <h2 className="text-lg font-semibold text-white">Messages</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Unified inbox — one thread per brand/lead, full history across
-            automation and staff
-          </p>
-        </div>
-      </div>
+    <WorkspaceFrame className="space-y-4">
+      <WorkspaceHeader
+        eyebrow="Admin Hub · Communications"
+        title="Messages"
+        description="Unified inbox — one thread per brand/lead, full history across automation and staff. Sending goes through the shared brand-communication layer; when no live provider is connected every send is logged as a labelled sandbox send, never claimed as delivered."
+        meta={
+          <>
+            <span className="font-mono text-ds-label text-muted">
+              {visibleThreads.length} of {threads.length} threads
+            </span>
+            <span className="font-mono text-ds-label text-muted">{allMessages.length} messages</span>
+            <span className="font-mono text-ds-label text-muted">
+              {emailLive ? 'email live' : emailSandbox ? 'email sandbox' : 'sending disabled'}
+            </span>
+          </>
+        }
+        toolbar={
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              label=""
+              value={threadQuery}
+              onChange={(e) => setThreadQuery(e.target.value)}
+              placeholder="Search threads…"
+              className="w-48"
+              dataTestid="messages-search"
+            />
+            <button
+              type="button"
+              onClick={() => setNeedsHumanOnly((v) => !v)}
+              data-testid="messages-needs-human-filter"
+              className={cn(
+                'rounded-ds-md px-2.5 py-1 text-ds-label font-medium transition-colors',
+                needsHumanOnly
+                  ? 'bg-red-500/20 text-state-danger'
+                  : 'bg-tint text-muted hover:bg-tint hover:text-strong'
+              )}
+            >
+              Needs human only
+            </button>
+          </div>
+        }
+      />
+
+      <MetricBand items={metrics} columns={4} />
 
       {!emailLive && !emailSandbox && (
-        <div className="bg-white/[0.02] border border-white/[0.05] rounded-lg p-3 text-[11px] text-zinc-500 flex items-start gap-2">
-          <Lock className="w-3.5 h-3.5 mt-0.5 text-zinc-600 flex-shrink-0" />
+        <div className="bg-tint border border-hairline rounded-ds-md p-3 text-ds-label text-muted flex items-start gap-2">
+          <Lock className="w-3.5 h-3.5 mt-0.5 text-faint flex-shrink-0" />
           Power sending is disabled — connect Postmark or SendGrid in Integration
           Settings. Viewing threads and logging notes still works.
         </div>
       )}
 
+      <WorkspaceGrid
+        rail={
+          <>
+            <ContextPanel title="Open outreach follow-ups">
+              <RecordFieldList
+                fields={[
+                  { label: 'Open items', value: String(outreachWork.length) },
+                  { label: 'Threads', value: String(threads.length) },
+                  { label: 'Needs human', value: String(needsHumanThreads.length) },
+                ]}
+              />
+              <ul className="mt-2 space-y-1.5">
+                {outreachWork.slice(0, 5).map((w) => (
+                  <li key={w.id} className="text-ds-label leading-snug text-muted">
+                    <span className="font-medium text-strong">{WORK_SOURCE_LABELS[w.source]}</span>
+                    {' · '}
+                    {w.title}
+                    {w.dueDate && <span className="font-mono text-faint"> · due {w.dueDate}</span>}
+                  </li>
+                ))}
+                {outreachWork.length === 0 && (
+                  <li className="text-ds-label text-muted">No outreach follow-ups open.</li>
+                )}
+              </ul>
+              <p className="mt-2 text-ds-label leading-snug text-muted">
+                These are the same CRM follow-ups Work Management lists — resolving one there
+                clears it here.
+              </p>
+            </ContextPanel>
+            <ContextPanel title="Delivery truth">
+              <p className="text-ds-label leading-snug text-muted">
+                Nothing on this screen claims a live delivery. Every send is attributed to its
+                actor, written to the brand thread and recorded in the platform audit log.
+              </p>
+            </ContextPanel>
+          </>
+        }
+      >
       <div className="grid grid-cols-12 gap-4">
         {/* Thread list */}
-        <Card className="col-span-12 md:col-span-4 overflow-hidden p-0">
-          {threads.map((t) => (
+        <Card className="col-span-12 md:col-span-4 overflow-hidden p-0" data-testid="messages-thread-list">
+          {/* §Wave 3 Part 5 — the list must not say "No threads match the current
+              filters." while the brand + message queries are still resolving
+              (measured in a real browser with a slow data source). */}
+          {commsPending && <LoadingState rows={5} label="Loading conversations…" />}
+          {!commsPending && visibleThreads.map((t) => (
             <ThreadListItem
               key={t.key}
               thread={t}
@@ -172,13 +349,16 @@ export function MessagesHub() {
               onClick={() => setSelectedKey(t.key)}
             />
           ))}
+          {!commsPending && visibleThreads.length === 0 && (
+            <p className="px-4 py-4 text-ds-label text-faint">No threads match the current filters.</p>
+          )}
         </Card>
 
         {/* Thread view */}
         <Card className="col-span-12 md:col-span-8 p-5">
           {activeThread ? (
             <>
-              <h3 className="text-sm font-semibold text-white mb-4">
+              <h3 className="text-sm font-semibold text-strong mb-4">
                 {activeThread.brandName}
               </h3>
               <div className="space-y-3 mb-5 max-h-[420px] overflow-y-auto pr-1">
@@ -198,12 +378,15 @@ export function MessagesHub() {
                 />
               )}
             </>
+          ) : commsPending ? (
+            <LoadingState rows={4} label="Loading conversations…" />
           ) : (
-            <p className="text-xs text-zinc-600">No conversations yet.</p>
+            <p className="text-xs text-faint">No conversations yet.</p>
           )}
         </Card>
       </div>
-    </div>
+      </WorkspaceGrid>
+    </WorkspaceFrame>
   );
 }
 
@@ -222,7 +405,7 @@ function ComposeBox({
   const [draftBody, setDraftBody] = useState('');
 
   return (
-    <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+    <div className="space-y-2 pt-3 border-t border-hairline">
       <Input
         label="Subject"
         value={draftSubject}
@@ -234,10 +417,10 @@ function ComposeBox({
         onChange={(e) => setDraftBody(e.target.value)}
         rows={3}
         placeholder="Write a reply…"
-        className="w-full bg-ink-900 border border-white/[0.08] rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:border-brass-500/40"
+        className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
       />
       <div className="flex items-center justify-between">
-        {sendNote && <span className="text-[11px] text-zinc-400">{sendNote}</span>}
+        {sendNote && <span className="text-ds-label text-muted">{sendNote}</span>}
         <Button
           className="text-xs ml-auto"
           disabled={!draftBody.trim()}
