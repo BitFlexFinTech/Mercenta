@@ -238,22 +238,22 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Back to Workspace
           </button>
           <div>
-            <div className="text-[14px] font-semibold text-ink-950">
+            <div className="text-ds-body font-semibold text-ink-950">
               Pure Presentation Preview Harness
             </div>
-            <div className="text-[12px] text-faint">
+            <div className="text-ds-label text-faint">
               Renders View components offline without data-layer or context dependencies
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+        <div className="flex flex-wrap items-center gap-2 text-ds-label">
           <select
             aria-label="Select screen to preview"
             value={screen}
@@ -351,17 +351,17 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
             acceptedUnshippedPos={[]}
             onDownloadHtml={() => {}}
             renderDocumentQueueSlot={() => (
-              <p className="text-[12px] text-ink-600">
+              <p className="text-ds-label text-ink-600">
                 Preview slot: PoDocumentQueuePanel renders accepted POs inside the 24h/dispatch window.
               </p>
             )}
             renderDocumentPackSlot={() => (
-              <p className="text-[12px] text-ink-600">
+              <p className="text-ds-label text-ink-600">
                 Preview slot: PoDocumentPackPanel renders commercial invoice, packing list, and carrier labels.
               </p>
             )}
             providerConfigsSlot={
-              <p className="text-[12px] text-ink-600">
+              <p className="text-ds-label text-ink-600">
                 Preview slot: DHL Express (simulation), Palletline (simulation).
               </p>
             }

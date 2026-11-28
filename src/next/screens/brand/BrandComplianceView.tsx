@@ -109,9 +109,9 @@ export function BrandComplianceView({
       render: (r) => (
         <div data-record-id={r.type}>
           <div className="font-medium text-ink-950 capitalize">{r.label}</div>
-          {r.blockingReason && <div className="text-[11px] text-ink-600 mt-0.5">{r.blockingReason}</div>}
+          {r.blockingReason && <div className="text-ds-micro text-ink-600 mt-0.5">{r.blockingReason}</div>}
           {r.verificationSummary && (
-            <div className="text-[11px] font-mono text-faint mt-0.5">{r.verificationSummary}</div>
+            <div className="text-ds-micro font-mono text-faint mt-0.5">{r.verificationSummary}</div>
           )}
         </div>
       ),
@@ -121,7 +121,7 @@ export function BrandComplianceView({
       header: 'Scope',
       hideOnMobile: true,
       render: (r) => (
-        <span className="text-[12px] text-ink-600 capitalize">{r.scope ?? 'universal'}</span>
+        <span className="text-ds-label text-ink-600 capitalize">{r.scope ?? 'universal'}</span>
       ),
     },
     {
@@ -129,7 +129,7 @@ export function BrandComplianceView({
       header: 'Expiry',
       hideOnMobile: true,
       render: (r) => (
-        <span className="text-[12px] font-mono text-ink-600">{r.expiryLabel ?? '—'}</span>
+        <span className="text-ds-label font-mono text-ink-600">{r.expiryLabel ?? '—'}</span>
       ),
     },
     {
@@ -150,7 +150,7 @@ export function BrandComplianceView({
             <button
               type="button"
               onClick={() => onReplaceDoc(r.type)}
-              className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+              className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Replace
             </button>
@@ -160,7 +160,7 @@ export function BrandComplianceView({
               type="button"
               disabled={busyType === r.type}
               onClick={() => onUploadDoc(r.type)}
-              className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+              className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
             >
               {busyType === r.type ? 'Uploading…' : 'Upload'}
             </button>
@@ -213,7 +213,7 @@ export function BrandComplianceView({
         {loading ? (
           <LoadingRows rows={3} label="Loading PO customs bundles…" />
         ) : customsGroups.length === 0 ? (
-          <p className="text-[12px] text-faint">
+          <p className="text-ds-label text-faint">
             No accepted purchase orders yet — customs bundles generate automatically once a PO is accepted.
           </p>
         ) : (
@@ -221,7 +221,7 @@ export function BrandComplianceView({
             {customsGroups.map(({ po, brandName, docs }) => (
               <div key={po.id} className="rounded border border-hairline p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-[13px]">
+                  <div className="text-ds-body">
                     <span className="font-mono font-semibold text-ink-950">{po.poNumber}</span>
                     <span className="ml-2 text-ink-600">{brandName}</span>
                   </div>
@@ -244,21 +244,21 @@ export function BrandComplianceView({
                         <div className="flex items-center justify-between gap-2">
                           <FileCheck2 className="w-4 h-4 text-[var(--mr-accent)]" aria-hidden="true" />
                           {confirmed && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-state-success">
+                            <span className="inline-flex items-center gap-1 text-ds-micro font-medium text-state-success">
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                               Confirmed
                             </span>
                           )}
                         </div>
-                        <div className="mt-2 text-[13px] font-medium text-ink-950">{doc.title}</div>
-                        <ul className="mt-1 space-y-0.5 text-[11px] font-mono text-faint">
+                        <div className="mt-2 text-ds-body font-medium text-ink-950">{doc.title}</div>
+                        <ul className="mt-1 space-y-0.5 text-ds-micro font-mono text-faint">
                           {doc.preFilled.slice(0, 2).map((f) => (
                             <li key={f.label} className="truncate">
                               {f.label}: {f.value}
                             </li>
                           ))}
                         </ul>
-                        <div className="mt-2 text-[11px] font-medium text-[var(--mr-accent)]">
+                        <div className="mt-2 text-ds-micro font-medium text-[var(--mr-accent)]">
                           {confirmed ? 'Review document' : 'Review & confirm'}
                         </div>
                       </button>
@@ -282,17 +282,17 @@ export function BrandComplianceView({
               <button
                 type="button"
                 onClick={onClosePreview}
-                className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-secondary"
+                className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-secondary"
               >
                 Close
               </button>
               {isCustomsConfirmed(previewDoc.poId, previewDoc.doc.type) ? (
-                <span className="text-[12px] font-medium text-state-success">Already Confirmed</span>
+                <span className="text-ds-label font-medium text-state-success">Already Confirmed</span>
               ) : (
                 <button
                   type="button"
                   onClick={onConfirmPreview}
-                  className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   Confirm Pre-Filled Values
                 </button>

@@ -15,14 +15,14 @@ export function PageHeader({ title, description, meta, actions }: PageHeaderProp
     <div className="border-b border-hairline pb-4 mb-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-[20px] font-semibold tracking-tight text-ink-950 text-balance">
+          <h1 className="text-ds-page font-semibold tracking-tight text-ink-950 text-balance">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 text-[14px] text-ink-600 max-w-3xl">{description}</p>
+            <p className="mt-1 text-ds-body text-ink-600 max-w-3xl">{description}</p>
           )}
           {meta && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-faint">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ds-label text-faint">
               {meta}
             </div>
           )}
@@ -81,8 +81,8 @@ export function ErrorStateBlock({
       <div className="flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-state-danger shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <h2 className="text-[14px] font-semibold text-ink-950">{title}</h2>
-          <p className="mt-1 text-[14px] text-secondary">
+          <h2 className="text-ds-body font-semibold text-ink-950">{title}</h2>
+          <p className="mt-1 text-ds-body text-secondary">
             {message || 'An unexpected error occurred while reading the data store.'}
           </p>
         </div>
@@ -91,7 +91,7 @@ export function ErrorStateBlock({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] shrink-0 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] shrink-0 whitespace-nowrap"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           Retry
@@ -115,13 +115,13 @@ export function EmptyStateBlock({
   return (
     <div className="border border-hairline bg-surface-raised rounded-md p-8 text-center">
       <Inbox className="w-6 h-6 text-quiet mx-auto" aria-hidden="true" />
-      <h2 className="mt-3 text-[16px] font-semibold text-ink-950">{title}</h2>
-      <p className="mt-1 text-[14px] text-ink-600 max-w-md mx-auto">{description}</p>
+      <h2 className="mt-3 text-ds-title font-semibold text-ink-950">{title}</h2>
+      <p className="mt-1 text-ds-body text-ink-600 max-w-md mx-auto">{description}</p>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] whitespace-nowrap"
+          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)] whitespace-nowrap"
         >
           {actionLabel}
         </button>
@@ -177,17 +177,17 @@ export function MetricStrip({
       {items.map((item) => {
         const inner = (
           <>
-            <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-faint">
+            <div className="text-ds-micro font-medium uppercase tracking-[0.06em] text-faint">
               {item.label}
             </div>
             <div
-              className="mt-1.5 text-[20px] font-semibold text-ink-950 tabular-nums font-mono"
+              className="mt-1.5 text-ds-page font-semibold text-ink-950 tabular-nums font-mono"
               data-testid={item.valueTestId}
             >
               {item.value}
             </div>
             {item.context && (
-              <div className="mt-1 text-[12px] text-ink-600 truncate">{item.context}</div>
+              <div className="mt-1 text-ds-label text-ink-600 truncate">{item.context}</div>
             )}
           </>
         );
@@ -250,7 +250,7 @@ export function InlineStatus({
     <span
       role="status"
       data-status={dataStatus}
-      className={`text-[12px] font-medium whitespace-nowrap ${TONE_TEXT[tone]}`}
+      className={`text-ds-label font-medium whitespace-nowrap ${TONE_TEXT[tone]}`}
     >
       {label}
     </span>
@@ -331,7 +331,7 @@ export function ConsoleTable<T>({
                 <th
                   key={col.key}
                   scope="col"
-                  className={`px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-faint whitespace-nowrap ${
+                  className={`px-4 py-2.5 text-ds-micro font-medium uppercase tracking-[0.06em] text-faint whitespace-nowrap ${
                     col.align === 'right' ? 'text-right' : 'text-left'
                   }`}
                 >
@@ -378,9 +378,9 @@ export function ConsoleTable<T>({
                 .map((col) => (
                   <div
                     key={col.key}
-                    className="flex items-baseline justify-between gap-3 text-[14px]"
+                    className="flex items-baseline justify-between gap-3 text-ds-body"
                   >
-                    <span className="text-[11px] uppercase tracking-[0.06em] text-faint shrink-0">
+                    <span className="text-ds-micro uppercase tracking-[0.06em] text-faint shrink-0">
                       {col.header}
                     </span>
                     <div className="min-w-0 text-right">{col.render(row)}</div>
@@ -391,7 +391,7 @@ export function ConsoleTable<T>({
                   <button
                     type="button"
                     onClick={() => onRowClick(row)}
-                    className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)]"
+                    className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mr-accent)]"
                   >
                     Inspect record
                   </button>
@@ -407,7 +407,7 @@ export function ConsoleTable<T>({
 
       {/* Pagination footer when > pageSize */}
       {totalPages > 1 && (
-        <div className="border-t border-hairline bg-surface/40 px-4 py-2.5 flex items-center justify-between gap-4 text-[12px] text-ink-600">
+        <div className="border-t border-hairline bg-surface/40 px-4 py-2.5 flex items-center justify-between gap-4 text-ds-label text-ink-600">
           <span className="tabular-nums font-mono">
             Showing {start + 1}–{Math.min(start + pageSize, rows.length)} of {rows.length}
           </span>
@@ -469,7 +469,7 @@ function FragmentRow<T>({
         {columns.map((col) => (
           <td
             key={col.key}
-            className={`px-4 py-3 text-[14px] text-ink-900 align-top ${
+            className={`px-4 py-3 text-ds-body text-ink-900 align-top ${
               col.align === 'right' ? 'text-right tabular-nums font-mono' : 'text-left'
             }`}
           >
@@ -534,9 +534,9 @@ export function SlideOverDrawer({
       <aside className="relative z-10 w-full max-w-xl h-full bg-surface-raised border-l border-hairline flex flex-col">
         <div className="px-6 py-4 border-b border-hairline flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
-            <h2 className="text-[16px] font-semibold text-ink-950 truncate">{title}</h2>
+            <h2 className="text-ds-title font-semibold text-ink-950 truncate">{title}</h2>
             {subtitle && (
-              <p className="mt-0.5 text-[12px] text-faint truncate">{subtitle}</p>
+              <p className="mt-0.5 text-ds-label text-faint truncate">{subtitle}</p>
             )}
           </div>
           <button

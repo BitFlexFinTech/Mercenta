@@ -68,7 +68,7 @@ export function BrandLiftOffView({
             <button
               type="button"
               onClick={onOpenCases}
-              className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+              className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               Request Launch via Support
             </button>
@@ -85,14 +85,14 @@ export function BrandLiftOffView({
               {terms.map((t) => (
                 <li key={t.id} className="py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[14px] font-medium text-ink-950">{t.label}</span>
+                    <span className="text-ds-body font-medium text-ink-950">{t.label}</span>
                     {t.basis === 'requires_verification' && (
-                      <span className="text-[11px] font-medium text-state-warning">
+                      <span className="text-ds-micro font-medium text-state-warning">
                         Checked per launch
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-[12px] text-ink-600">{t.detail}</p>
+                  <p className="mt-1 text-ds-label text-ink-600">{t.detail}</p>
                 </li>
               ))}
             </ul>
@@ -102,11 +102,11 @@ export function BrandLiftOffView({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[comparison.programme, comparison.distribution].map((item) => (
                 <div key={item.label} className="rounded border border-hairline p-4 space-y-1.5">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--mr-accent)]">
+                  <div className="text-ds-micro font-mono uppercase tracking-[0.06em] text-[var(--mr-accent)]">
                     {item.label}
                   </div>
-                  <div className="text-[14px] font-medium text-ink-950">{item.for}</div>
-                  <p className="text-[12px] text-ink-600">{item.gets}</p>
+                  <div className="text-ds-body font-medium text-ink-950">{item.for}</div>
+                  <p className="text-ds-label text-ink-600">{item.gets}</p>
                 </div>
               ))}
             </div>
@@ -122,7 +122,7 @@ export function BrandLiftOffView({
               <LoadingRows rows={4} label="Checking Lift Off criteria…" />
             ) : (
               <div className="space-y-3">
-                <p className="text-[12px] text-secondary font-medium">
+                <p className="text-ds-label text-secondary font-medium">
                   {eligibility.met} of {eligibility.total} criteria met.{' '}
                   {eligibility.eligible
                     ? 'Your brand satisfies every criterion Mercenta can check.'
@@ -130,7 +130,7 @@ export function BrandLiftOffView({
                 </p>
                 <ul className="space-y-2.5">
                   {eligibility.outcomes.map(({ rule, state }) => (
-                    <li key={rule.id} className="flex items-start gap-2.5 text-[12px]">
+                    <li key={rule.id} className="flex items-start gap-2.5 text-ds-label">
                       {state === 'met' ? (
                         <CheckCircle2 className="w-4 h-4 text-state-success shrink-0 mt-0.5" aria-hidden="true" />
                       ) : (
@@ -140,7 +140,7 @@ export function BrandLiftOffView({
                         <div className={state === 'met' ? 'font-medium text-ink-950' : 'text-secondary'}>
                           {rule.label}
                         </div>
-                        <p className="text-[11px] text-faint mt-0.5">{rule.detail}</p>
+                        <p className="text-ds-micro text-faint mt-0.5">{rule.detail}</p>
                       </div>
                     </li>
                   ))}

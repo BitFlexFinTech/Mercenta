@@ -24,7 +24,7 @@ export function ConsoleBarChart({
 }) {
   if (data.length === 0) {
     return (
-      <div className="py-8 text-center text-[12px] text-faint border border-dashed border-hairline rounded-md">
+      <div className="py-8 text-center text-ds-label text-faint border border-dashed border-hairline rounded-md">
         {emptyText}
       </div>
     );
@@ -45,7 +45,7 @@ export function ConsoleBarChart({
           const isLast = idx === data.length - 1;
           return (
             <div key={d.label} className="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-1">
-              <span className="text-[11px] font-mono tabular-nums text-ink-600 truncate max-w-full">
+              <span className="text-ds-micro font-mono tabular-nums text-ink-600 truncate max-w-full">
                 {formatValue(d.value)}
               </span>
               <div className="w-full max-w-[36px] flex items-end flex-1">
@@ -65,7 +65,7 @@ export function ConsoleBarChart({
         {data.map((d) => (
           <div
             key={d.label}
-            className="flex-1 min-w-0 text-center text-[11px] text-faint truncate font-mono"
+            className="flex-1 min-w-0 text-center text-ds-micro text-faint truncate font-mono"
           >
             {d.label}
           </div>
@@ -89,7 +89,7 @@ export function ConsoleTrendChart({
 }) {
   if (data.length === 0) {
     return (
-      <div className="py-8 text-center text-[12px] text-faint border border-dashed border-hairline rounded-md">
+      <div className="py-8 text-center text-ds-label text-faint border border-dashed border-hairline rounded-md">
         {emptyText}
       </div>
     );
@@ -116,7 +116,7 @@ export function ConsoleTrendChart({
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-faint">
+      <div className="flex items-center justify-between text-ds-micro font-mono tabular-nums text-faint">
         <span>Peak: {formatValue(maxVal)}</span>
         <span>Latest: {formatValue(data[data.length - 1].value)}</span>
       </div>
@@ -151,7 +151,7 @@ export function ConsoleTrendChart({
           </circle>
         ))}
       </svg>
-      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-faint">
+      <div className="flex items-center justify-between gap-2 text-ds-micro font-mono text-faint">
         {data.map((d) => (
           <span key={d.label} className="truncate">
             {d.label}
@@ -178,7 +178,7 @@ export function ConsoleProgressTrack({
   return (
     <div className="space-y-1">
       {label && (
-        <div className="flex items-center justify-between text-[12px] text-ink-600 tabular-nums font-mono">
+        <div className="flex items-center justify-between text-ds-label text-ink-600 tabular-nums font-mono">
           <span>{label}</span>
           <span>{pct}%</span>
         </div>
@@ -213,9 +213,9 @@ export function SectionCard({
     >
       <div className="px-4 py-3 border-b border-hairline flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[14px] font-semibold text-ink-950">{title}</h2>
+          <h2 className="text-ds-body font-semibold text-ink-950">{title}</h2>
           {description && (
-            <p className="mt-0.5 text-[12px] text-ink-600 max-w-3xl">{description}</p>
+            <p className="mt-0.5 text-ds-label text-ink-600 max-w-3xl">{description}</p>
           )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
@@ -254,7 +254,7 @@ export function ConsoleTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(t.id)}
-            className={`px-3 py-1.5 rounded text-[12px] font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
+            className={`px-3 py-1.5 rounded text-ds-label font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
               active
                 ? 'bg-ink-950 text-on-dark'
                 : 'text-ink-600 hover:text-ink-950 hover:bg-tint'
@@ -263,7 +263,7 @@ export function ConsoleTabs<T extends string>({
             {t.label}
             {typeof t.count === 'number' && (
               <span
-                className={`ml-1.5 font-mono text-[11px] tabular-nums ${
+                className={`ml-1.5 font-mono text-ds-micro tabular-nums ${
                   active ? 'text-quiet' : 'text-faint'
                 }`}
               >
@@ -306,7 +306,7 @@ export function NoticeBanner({
         : Info;
 
   return (
-    <div role="status" className={`rounded-md border px-3.5 py-2.5 flex items-start gap-2.5 text-[12px] ${styles}`}>
+    <div role="status" className={`rounded-md border px-3.5 py-2.5 flex items-start gap-2.5 text-ds-label ${styles}`}>
       <Icon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0">
         {title && <div className="font-semibold">{title}</div>}

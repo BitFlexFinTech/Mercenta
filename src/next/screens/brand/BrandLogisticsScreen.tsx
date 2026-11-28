@@ -255,7 +255,7 @@ export function BrandLogisticsScreen() {
         const selectedPo = selectedLeg?.poNumber ? poByNumber.get(selectedLeg.poNumber) : null;
         if (!selectedPo) {
           return (
-            <p className="text-[12px] text-ink-600" data-testid="po-documents-unavailable">
+            <p className="text-ds-label text-ink-600" data-testid="po-documents-unavailable">
               This consignment is not linked to a purchase order in your scope, so no document pack applies.
             </p>
           );
@@ -297,8 +297,8 @@ export function BrandLogisticsScreen() {
               >
                 <ProductThumb product={p} size={36} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-medium text-ink-950">{p.name}</div>
-                  <div className="text-[11px] font-mono text-faint">
+                  <div className="truncate text-ds-body font-medium text-ink-950">{p.name}</div>
+                  <div className="text-ds-micro font-mono text-faint">
                     SKU {p.sku} · EAN {p.barcode || '—'}
                   </div>
                 </div>

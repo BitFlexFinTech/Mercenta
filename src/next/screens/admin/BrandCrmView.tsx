@@ -221,7 +221,7 @@ export function BrandCrmView({
           <button
             type="button"
             onClick={onExportCsv}
-            className="px-3.5 py-2 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+            className="px-3.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
           >
             Export CSV
           </button>
@@ -237,16 +237,16 @@ export function BrandCrmView({
         description={`In acquisition: ${acquisitionSummary.enrolled} · Responses: ${acquisitionSummary.responded} · Opportunities: ${acquisitionSummary.opportunities} · In onboarding: ${acquisitionSummary.onboardedCount} · Operational: ${acquisitionSummary.operationalCount} · Persistence: ${acquisitionSummary.persistenceState}`}
       >
         {acquisitionRows.length === 0 ? (
-          <p className="text-[13px] text-faint">
+          <p className="text-ds-body text-faint">
             No acquisition opportunities created yet. Prepare & qualify outreach in Brand Intelligence.
           </p>
         ) : (
-          <ul className="divide-y divide-hairline-06 text-[13px]">
+          <ul className="divide-y divide-hairline-06 text-ds-body">
             {acquisitionRows.map((row) => (
               <li key={row.prospectId} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="font-medium text-ink-950">{row.brandName}</span>
-                  <div className="text-[12px] font-mono text-faint">
+                  <div className="text-ds-label font-mono text-faint">
                     {row.opportunityId} · BI {row.biScore}/100 · owner {row.ownerStaffId} · {row.responseCount} response(s)
                     {row.onboardingStatus ? ` · Onboarding ${row.onboardingStatus} (${row.onboardingBrandId})` : ''}
                   </div>
@@ -266,7 +266,7 @@ export function BrandCrmView({
                 key={cat}
                 type="button"
                 onClick={() => onCategoryFilterChange(cat)}
-                className={`px-2.5 py-1 rounded text-[12px] font-medium border ${
+                className={`px-2.5 py-1 rounded text-ds-label font-medium border ${
                   categoryFilter === cat
                     ? 'bg-ink-950 text-on-dark border-ink-950'
                     : 'bg-surface-raised text-ink-600 border-hairline hover:text-ink-950'
@@ -281,7 +281,7 @@ export function BrandCrmView({
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
             placeholder="Search brands…"
-            className="w-60 rounded border border-hairline-strong bg-surface-raised px-3 py-1.5 text-[13px]"
+            className="w-60 rounded border border-hairline-strong bg-surface-raised px-3 py-1.5 text-ds-body"
           />
         </div>
 
@@ -308,13 +308,13 @@ export function BrandCrmView({
                 className="w-full px-4 py-3 text-left flex flex-wrap items-center justify-between gap-3 hover:bg-surface transition-colors"
               >
                 <div className="min-w-0">
-                  <div className="text-[14px] font-semibold text-ink-950">{b.businessName}</div>
-                  <div className="text-[12px] text-faint">
+                  <div className="text-ds-body font-semibold text-ink-950">{b.businessName}</div>
+                  <div className="text-ds-label text-faint">
                     {b.category} · {b.trackLabel} · Owner: {b.accountOwnerName}
                     {b.tags.length > 0 ? ` · ${b.tags.join(', ')}` : ''}
                   </div>
                 </div>
-                <div className="flex items-center gap-4 text-[12px]">
+                <div className="flex items-center gap-4 text-ds-label">
                   <span className="font-mono text-ink-600">{b.recentPos.length} PO(s)</span>
                   <InlineStatus
                     label={b.contractStatus.replace(/_/g, ' ')}
@@ -336,7 +336,7 @@ export function BrandCrmView({
         }
       >
         {selectedBrand && (
-          <div className="space-y-5 text-[13px]">
+          <div className="space-y-5 text-ds-body">
             <ConsoleTabs
               tabs={[
                 { id: 'overview', label: 'Overview' },
@@ -369,7 +369,7 @@ export function BrandCrmView({
                         onRenameBrand(selectedBrand.id, nameDraft.trim());
                         setFeedback('Brand name updated.');
                       }}
-                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium disabled:opacity-40"
+                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                     >
                       Rename
                     </button>
@@ -381,16 +381,16 @@ export function BrandCrmView({
                     <h3 className="font-semibold text-ink-950">Pending profile change requests</h3>
                     {selectedBrand.changeRequests.map((cr) => (
                       <div key={cr.id} className="border border-hairline rounded p-2.5 space-y-1">
-                        <div className="font-mono text-[12px]">
+                        <div className="font-mono text-ds-label">
                           {cr.field}: {cr.currentValue || '(empty)'} → {cr.requestedValue}
                         </div>
-                        <div className="text-[12px] text-faint">Reason: {cr.reason}</div>
+                        <div className="text-ds-label text-faint">Reason: {cr.reason}</div>
                         <div className="flex gap-2 pt-1">
                           <button
                             type="button"
                             disabled={!canMutate}
                             onClick={() => onReviewChangeRequest(cr.id, true)}
-                            className="px-2.5 py-1 rounded bg-state-success text-on-dark text-[11px] disabled:opacity-40"
+                            className="px-2.5 py-1 rounded bg-state-success text-on-dark text-ds-micro disabled:opacity-40"
                           >
                             Approve
                           </button>
@@ -398,7 +398,7 @@ export function BrandCrmView({
                             type="button"
                             disabled={!canMutate}
                             onClick={() => onReviewChangeRequest(cr.id, false)}
-                            className="px-2.5 py-1 rounded border border-state-danger/20 text-state-danger text-[11px] disabled:opacity-40"
+                            className="px-2.5 py-1 rounded border border-state-danger/20 text-state-danger text-ds-micro disabled:opacity-40"
                           >
                             Reject
                           </button>
@@ -438,7 +438,7 @@ export function BrandCrmView({
                       onOverrideTrack(selectedBrand.id, trackDraft, overrideReason);
                       setFeedback('Fulfillment track updated.');
                     }}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium disabled:opacity-40"
                   >
                     Apply track override
                   </button>
@@ -453,7 +453,7 @@ export function BrandCrmView({
                         type="button"
                         disabled={!canMutate}
                         onClick={() => onSetLifecycle(selectedBrand.id, st.id)}
-                        className={`px-2 py-1 rounded border text-[11px] ${
+                        className={`px-2 py-1 rounded border text-ds-micro ${
                           selectedBrand.lifecycleLabel === st.label
                             ? 'bg-ink-950 text-on-dark border-ink-950'
                             : 'border-hairline text-ink-600'
@@ -468,7 +468,7 @@ export function BrandCrmView({
                       value={tagDraft}
                       onChange={(e) => setTagDraft(e.target.value)}
                       placeholder="Add segmentation tag…"
-                      className="flex-1 rounded border border-hairline-strong px-2.5 py-1 text-[12px]"
+                      className="flex-1 rounded border border-hairline-strong px-2.5 py-1 text-ds-label"
                     />
                     <button
                       type="button"
@@ -477,7 +477,7 @@ export function BrandCrmView({
                         onAddTag(selectedBrand.id, selectedBrand.tags, tagDraft.trim());
                         setTagDraft('');
                       }}
-                      className="px-3 py-1 rounded border border-hairline-strong text-[12px]"
+                      className="px-3 py-1 rounded border border-hairline-strong text-ds-label"
                     >
                       Add tag
                     </button>
@@ -488,7 +488,7 @@ export function BrandCrmView({
                       staffOptions.find((s) => s.name === selectedBrand.accountOwnerName)?.id ?? ''
                     }
                     onChange={(e) => onSetAccountOwner(selectedBrand.id, e.target.value || null)}
-                    className="w-full rounded border border-hairline-strong px-2.5 py-1.5 text-[12px]"
+                    className="w-full rounded border border-hairline-strong px-2.5 py-1.5 text-ds-label"
                   >
                     <option value="">(unassigned account owner)</option>
                     {staffOptions.map((s) => (
@@ -499,7 +499,7 @@ export function BrandCrmView({
                   </select>
                 </div>
 
-                <div className="border-t border-hairline pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12px]">
+                <div className="border-t border-hairline pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-ds-label">
                   <div>
                     <h4 className="font-semibold text-ink-950 mb-1">Compliance docs ({selectedBrand.docs.length})</h4>
                     {selectedBrand.docs.map((d) => (
@@ -529,11 +529,11 @@ export function BrandCrmView({
                 ) : (
                   selectedBrand.timeline.map((e) => (
                     <div key={e.id} className="border-b border-hairline pb-2">
-                      <div className="flex items-center justify-between text-[12px]">
+                      <div className="flex items-center justify-between text-ds-label">
                         <span className="font-semibold text-ink-950">{e.label}</span>
                         <span className="font-mono text-faint">{e.at}</span>
                       </div>
-                      <p className="text-[12px] text-ink-600 mt-0.5">{e.detail}</p>
+                      <p className="text-ds-label text-ink-600 mt-0.5">{e.detail}</p>
                     </div>
                   ))
                 )}
@@ -576,7 +576,7 @@ export function BrandCrmView({
                       setTaskTitle('');
                       setTaskDue('');
                     }}
-                    className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                   >
                     Add task
                   </button>
@@ -588,7 +588,7 @@ export function BrandCrmView({
                         <span className={t.status === 'done' ? 'line-through text-quiet' : 'text-ink-950'}>
                           {t.title}
                         </span>
-                        <div className="text-[11px] font-mono text-faint">
+                        <div className="text-ds-micro font-mono text-faint">
                           Due {t.dueDate} · {t.assigneeName}
                           {t.overdue ? ' · Overdue' : ''}
                         </div>
@@ -597,7 +597,7 @@ export function BrandCrmView({
                         type="button"
                         disabled={!canMutate}
                         onClick={() => onToggleTask(t.id, t.status)}
-                        className="px-2 py-1 rounded border border-hairline text-[11px]"
+                        className="px-2 py-1 rounded border border-hairline text-ds-micro"
                       >
                         {t.status === 'open' ? 'Mark done' : 'Reopen'}
                       </button>
@@ -623,14 +623,14 @@ export function BrandCrmView({
                     onAddNote(selectedBrand.id, noteDraft);
                     setNoteDraft('');
                   }}
-                  className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium disabled:opacity-40"
+                  className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                 >
                   Add internal note
                 </button>
                 <div className="divide-y divide-hairline-06">
                   {selectedBrand.notes.map((n) => (
                     <div key={n.id} className="py-2">
-                      <div className="text-[11px] font-mono text-faint">
+                      <div className="text-ds-micro font-mono text-faint">
                         {n.createdAt} · {n.authorName}
                       </div>
                       <p className="text-ink-900 mt-0.5">{n.body}</p>
@@ -644,11 +644,11 @@ export function BrandCrmView({
               <div className="space-y-4">
                 <div className="space-y-2 max-h-48 overflow-y-auto border border-hairline rounded p-3 bg-surface">
                   {selectedBrand.messages.length === 0 ? (
-                    <p className="text-[12px] text-faint">No messages logged yet.</p>
+                    <p className="text-ds-label text-faint">No messages logged yet.</p>
                   ) : (
                     selectedBrand.messages.map((m) => (
-                      <div key={m.id} className="border-b border-hairline pb-1.5 last:border-0 text-[12px]">
-                        <div className="font-mono text-[11px] text-faint">
+                      <div key={m.id} className="border-b border-hairline pb-1.5 last:border-0 text-ds-label">
+                        <div className="font-mono text-ds-micro text-faint">
                           {m.createdAt} · {m.direction} · {m.channel}
                         </div>
                         <div className="text-ink-900">{m.body}</div>
@@ -684,7 +684,7 @@ export function BrandCrmView({
                       setMsgSubject('');
                       setMsgBody('');
                     }}
-                    className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
                   >
                     Send message
                   </button>
@@ -705,7 +705,7 @@ export function BrandCrmView({
                       setFeedback(res);
                       setCallNote('');
                     }}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium"
+                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium"
                   >
                     Log call to timeline
                   </button>

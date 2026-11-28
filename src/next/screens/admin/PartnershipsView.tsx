@@ -102,12 +102,12 @@ export function PartnershipsView({
     {
       key: 'objective',
       header: 'Objective',
-      render: (r) => <span className="text-[12px] text-ink-600">{r.objective}</span>,
+      render: (r) => <span className="text-ds-label text-ink-600">{r.objective}</span>,
     },
     {
       key: 'status',
       header: 'Status',
-      render: (r) => <span className="text-[12px] text-state-warning">{r.statusLabel}</span>,
+      render: (r) => <span className="text-ds-label text-state-warning">{r.statusLabel}</span>,
     },
   ];
 
@@ -198,13 +198,13 @@ export function PartnershipsView({
       >
         <div className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
-            <label className="block flex-1 min-w-[240px] text-[12px]">
+            <label className="block flex-1 min-w-[240px] text-ds-label">
               <span className="text-ink-600 font-medium block mb-1">Recipient address</span>
               <input
                 type="email"
                 value={recipient}
                 onChange={(e) => onRecipientChange(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px]"
+                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label"
               />
             </label>
             <button
@@ -213,7 +213,7 @@ export function PartnershipsView({
                 setConfirmed(false);
                 onGenerateDraft();
               }}
-              className="px-3.5 py-2 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+              className="px-3.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Generate message
             </button>
@@ -221,17 +221,17 @@ export function PartnershipsView({
 
           {draft && (
             <div className="space-y-3 border-t border-hairline pt-3">
-              <div className="text-[12px] text-secondary">
+              <div className="text-ds-label text-secondary">
                 <strong>Subject:</strong> {draft.subject}
               </div>
-              <pre className="whitespace-pre-wrap rounded-md border border-hairline bg-surface p-3 text-[12px] text-ink-900 font-mono">
+              <pre className="whitespace-pre-wrap rounded-md border border-hairline bg-surface p-3 text-ds-label text-ink-900 font-mono">
                 {draft.text}
               </pre>
-              <div className="text-[11px] font-mono text-faint">
+              <div className="text-ds-micro font-mono text-faint">
                 Basis: {draft.basis} · wording gate:{' '}
                 {draft.lintPassed ? 'PASS' : `FAIL (${draft.lintReasons.join('; ')})`}
               </div>
-              <label className="flex items-center gap-2 text-[12px] text-secondary">
+              <label className="flex items-center gap-2 text-ds-label text-secondary">
                 <input
                   type="checkbox"
                   checked={confirmed}
@@ -250,7 +250,7 @@ export function PartnershipsView({
                     setSending(false);
                   }
                 }}
-                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
               >
                 {sending ? 'Sending…' : 'Send now'}
               </button>
@@ -265,18 +265,18 @@ export function PartnershipsView({
         description={`Target ${formatGbp(fundraisingPlan.targetGbp)} · Committed ${formatGbp(fundraisingPlan.committedGbp)} · Commitments claimed: ${String(fundraisingPlan.commitmentsClaimed)}`}
       >
         <div className="space-y-4">
-          <div className="text-[12px] text-ink-600">
+          <div className="text-ds-label text-ink-600">
             <div>{fundraisingPlan.instrument}</div>
             <div className="text-faint mt-0.5">{fundraisingPlan.note}</div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <div className="text-[11px] uppercase tracking-[0.06em] font-medium text-faint mb-2">
+              <div className="text-ds-micro uppercase tracking-[0.06em] font-medium text-faint mb-2">
                 Use of funds
               </div>
               <div className="divide-y divide-hairline-06 border border-hairline rounded-md">
                 {fundraisingPlan.useOfFunds.map((u) => (
-                  <div key={u.label} className="p-3 text-[12px]">
+                  <div key={u.label} className="p-3 text-ds-label">
                     <div className="flex justify-between font-medium text-ink-950">
                       <span>{u.label}</span>
                       <span className="font-mono text-[var(--mr-accent)]">{u.pct}%</span>
@@ -287,12 +287,12 @@ export function PartnershipsView({
               </div>
             </div>
             <div>
-              <div className="text-[11px] uppercase tracking-[0.06em] font-medium text-faint mb-2">
+              <div className="text-ds-micro uppercase tracking-[0.06em] font-medium text-faint mb-2">
                 Milestones
               </div>
               <div className="divide-y divide-hairline-06 border border-hairline rounded-md">
                 {fundraisingPlan.milestones.map((m) => (
-                  <div key={m.label} className="p-3 text-[12px]">
+                  <div key={m.label} className="p-3 text-ds-label">
                     <div className="font-medium text-ink-950">{m.label}</div>
                     <p className="text-ink-600 mt-0.5">{m.detail}</p>
                   </div>

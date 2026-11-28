@@ -76,13 +76,13 @@ export function BrandDocumentsView({
     {
       key: 'val',
       header: 'Requested Value',
-      render: (r) => <span className="font-mono text-[12px] text-ink-950">{r.requestedValue}</span>,
+      render: (r) => <span className="font-mono text-ds-label text-ink-950">{r.requestedValue}</span>,
     },
     {
       key: 'reason',
       header: 'Reason',
       hideOnMobile: true,
-      render: (r) => <span className="text-[12px] text-ink-600">{r.reason}</span>,
+      render: (r) => <span className="text-ds-label text-ink-600">{r.reason}</span>,
     },
     {
       key: 'status',
@@ -125,12 +125,12 @@ export function BrandDocumentsView({
           ) : (
             <div className="space-y-2">
               {signedContracts.length === 0 && !remittance && (
-                <p className="text-[12px] text-faint">No signed documents available yet.</p>
+                <p className="text-ds-label text-faint">No signed documents available yet.</p>
               )}
               {signedContracts.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between gap-3 py-2 border-b border-hairline last:border-0 text-[12px]"
+                  className="flex items-center justify-between gap-3 py-2 border-b border-hairline last:border-0 text-ds-label"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText className="w-4 h-4 text-faint shrink-0" aria-hidden="true" />
@@ -141,7 +141,7 @@ export function BrandDocumentsView({
                   <button
                     type="button"
                     onClick={() => onDownloadAgreement(c)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface shrink-0"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     Download
@@ -150,7 +150,7 @@ export function BrandDocumentsView({
               ))}
 
               {remittance && (
-                <div className="flex items-center justify-between gap-3 py-2 text-[12px]">
+                <div className="flex items-center justify-between gap-3 py-2 text-ds-label">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText className="w-4 h-4 text-[var(--mr-accent)] shrink-0" aria-hidden="true" />
                     <span className="font-medium text-ink-950 truncate">
@@ -160,7 +160,7 @@ export function BrandDocumentsView({
                   <button
                     type="button"
                     onClick={onDownloadRemittance}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface shrink-0"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     Download
@@ -175,7 +175,7 @@ export function BrandDocumentsView({
           title="Request an Account or Banking Change"
           description="Banking and signatory changes always require Mercenta verification before applying."
         >
-          <div className="space-y-3 text-[12px]">
+          <div className="space-y-3 text-ds-label">
             <label className="block space-y-1">
               <span className="text-ink-600">Field to update</span>
               <select

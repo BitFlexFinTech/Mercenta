@@ -25,14 +25,14 @@ export function ConsolePageHeader({ title, description, meta, actions }: Console
     <div className="border-b border-hairline pb-4 mb-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-[20px] font-semibold tracking-tight text-ink-950 text-balance">
+          <h1 className="text-ds-page font-semibold tracking-tight text-ink-950 text-balance">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 text-[14px] text-ink-600 max-w-3xl">{description}</p>
+            <p className="mt-1 text-ds-body text-ink-600 max-w-3xl">{description}</p>
           )}
           {meta && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-faint">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ds-label text-faint">
               {meta}
             </div>
           )}

@@ -130,7 +130,7 @@ export function MarketingHubView({
       render: (r) => (
         <div>
           <div className="font-medium text-ink-950">{r.brand}</div>
-          <div className="text-[12px] text-faint">{r.category}</div>
+          <div className="text-ds-label text-faint">{r.category}</div>
         </div>
       ),
     },
@@ -167,7 +167,7 @@ export function MarketingHubView({
           type="button"
           disabled={!canMutate || !r.canPrepare}
           onClick={() => onPrepareOutreach(r.prospectId)}
-          className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline disabled:opacity-40"
+          className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline disabled:opacity-40"
         >
           {r.hasCurrentRevision ? 'New revision' : 'Prepare outreach'}
         </button>
@@ -206,7 +206,7 @@ export function MarketingHubView({
           />
         }
       >
-        <div className="space-y-4 text-[13px]">
+        <div className="space-y-4 text-ds-body">
           <textarea
             value={icpDescription}
             onChange={(e) => onIcpDescriptionChange(e.target.value)}
@@ -221,7 +221,7 @@ export function MarketingHubView({
                   key={cat}
                   type="button"
                   onClick={() => onToggleCategory(cat)}
-                  className={`px-2.5 py-1 rounded text-[12px] border ${
+                  className={`px-2.5 py-1 rounded text-ds-label border ${
                     active
                       ? 'bg-ink-950 text-on-dark border-ink-950'
                       : 'bg-surface-raised text-ink-600 border-hairline hover:border-hairline-strong'
@@ -240,7 +240,7 @@ export function MarketingHubView({
                   key={r.value}
                   type="button"
                   onClick={() => onToggleRegion(r.value)}
-                  className={`px-2.5 py-1 rounded text-[12px] border ${
+                  className={`px-2.5 py-1 rounded text-ds-label border ${
                     active
                       ? 'bg-state-success text-on-dark border-state-success/20'
                       : 'bg-surface-raised text-ink-600 border-hairline'
@@ -279,21 +279,21 @@ export function MarketingHubView({
               type="button"
               disabled={discoveryRunning || !icpValid}
               onClick={() => void onRunDiscovery()}
-              className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium disabled:opacity-40"
+              className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium disabled:opacity-40"
             >
               {discoveryRunning ? 'Scanning…' : 'Run discovery pipeline'}
             </button>
           }
         >
           {discoverySummary ? (
-            <div className="space-y-2 text-[13px]">
-              <div className="font-mono text-[12px] text-secondary">
+            <div className="space-y-2 text-ds-body">
+              <div className="font-mono text-ds-label text-secondary">
                 Discovered {discoverySummary.discovered} · Enrolled {discoverySummary.enrolled} · Dropped{' '}
                 {discoverySummary.dropped}
               </div>
               <ul className="divide-y divide-hairline-06 max-h-44 overflow-y-auto">
                 {discoverySummary.leads.map((l, idx) => (
-                  <li key={`${l.name}-${idx}`} className="py-1.5 flex justify-between text-[12px]">
+                  <li key={`${l.name}-${idx}`} className="py-1.5 flex justify-between text-ds-label">
                     <span className="font-medium text-ink-900">{l.name}</span>
                     <InlineStatus
                       label={l.enrolled ? 'Enrolled' : l.reason ?? 'Dropped'}
@@ -304,7 +304,7 @@ export function MarketingHubView({
               </ul>
             </div>
           ) : (
-            <p className="text-[13px] text-faint">
+            <p className="text-ds-body text-faint">
               Run discovery to simulate trade-directory prospecting against your current ICP.
             </p>
           )}
@@ -314,13 +314,13 @@ export function MarketingHubView({
           title="CSV lead import"
           description="Zero-API launch ingestion (`company,persona,email,location,region,segment`)."
         >
-          <div className="space-y-3 text-[13px]">
+          <div className="space-y-3 text-ds-body">
             <textarea
               value={csvDraft}
               onChange={(e) => setCsvDraft(e.target.value)}
               rows={3}
               placeholder="Acme Organics,Jane Doe,jane@acme.com,Austin TX,us,Health & Personal Care"
-              className="w-full rounded border border-hairline-strong px-3 py-2 font-mono text-[12px]"
+              className="w-full rounded border border-hairline-strong px-3 py-2 font-mono text-ds-label"
             />
             <div className="flex items-center justify-between gap-2">
               <button
@@ -331,11 +331,11 @@ export function MarketingHubView({
                   setCsvFeedback('CSV imported into acquisition pipeline.');
                   setCsvDraft('');
                 }}
-                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium disabled:opacity-40"
+                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium disabled:opacity-40"
               >
                 Import leads
               </button>
-              {csvFeedback && <span className="text-[12px] text-state-success">{csvFeedback}</span>}
+              {csvFeedback && <span className="text-ds-label text-state-success">{csvFeedback}</span>}
             </div>
           </div>
         </SectionCard>
@@ -349,18 +349,18 @@ export function MarketingHubView({
             type="button"
             disabled={autoEnrollCount === 0 || !icpValid}
             onClick={onRunAutoEnroll}
-            className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium disabled:opacity-40"
+            className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium disabled:opacity-40"
           >
             Auto-enroll qualified ({autoEnrollCount})
           </button>
         }
       >
-        <div className="divide-y divide-hairline-06 text-[13px]">
+        <div className="divide-y divide-hairline-06 text-ds-body">
           {scoredLeads.slice(0, 8).map((l) => (
             <div key={l.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-medium text-ink-950">{l.company}</div>
-                <div className="text-[11px] font-mono text-faint">
+                <div className="text-ds-micro font-mono text-faint">
                   {l.region.toUpperCase()} · {l.segment} · {l.prospectId ?? 'unlinked'}
                 </div>
               </div>
@@ -385,18 +385,18 @@ export function MarketingHubView({
             const stageLeads = pipelineLeads.filter((l) => l.outreachStatus === stage);
             return (
               <div key={stage} className="border border-hairline rounded p-2.5 bg-surface/50">
-                <div className="flex justify-between text-[11px] font-medium uppercase tracking-[0.06em] text-faint mb-2">
+                <div className="flex justify-between text-ds-micro font-medium uppercase tracking-[0.06em] text-faint mb-2">
                   <span>{stage}</span>
                   <span className="font-mono">{stageLeads.length}</span>
                 </div>
                 <div className="space-y-1.5">
                   {stageLeads.length === 0 ? (
-                    <span className="text-[11px] text-quiet">Empty</span>
+                    <span className="text-ds-micro text-quiet">Empty</span>
                   ) : (
                     stageLeads.map((l) => (
-                      <div key={l.id} className="bg-surface-raised border border-hairline rounded px-2 py-1 text-[12px]">
+                      <div key={l.id} className="bg-surface-raised border border-hairline rounded px-2 py-1 text-ds-label">
                         <div className="font-medium text-ink-900 truncate">{l.company}</div>
-                        <div className="font-mono text-[11px] text-faint">fit {l.fitScore}</div>
+                        <div className="font-mono text-ds-micro text-faint">fit {l.fitScore}</div>
                       </div>
                     ))
                   )}
@@ -405,7 +405,7 @@ export function MarketingHubView({
             );
           })}
         </div>
-        <div className="border-t border-hairline pt-3 space-y-1.5 text-[12px]">
+        <div className="border-t border-hairline pt-3 space-y-1.5 text-ds-label">
           {sequenceSteps.map((s) => (
             <div key={s.step} className="flex flex-wrap items-center gap-3">
               <span className="font-mono text-faint w-14">Day {s.dayOffset}</span>

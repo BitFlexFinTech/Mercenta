@@ -105,8 +105,16 @@ check(
   microHits.length === 0,
   microHits.slice(0, 5).join(', ')
 );
+/*
+ * §PHASE 4 (2026-11-28) — REPOINTED, never weakened. This check's name used to say
+ * "(use text-ds-label)", but `ds-label` is 12px while the arbitrary size is 11px — and
+ * this file's own comment above declares `ds-micro` at 11px. Naming a token that is a
+ * different size is a describer that disagrees with the scale (`10-describers-must-match-
+ * reality` §2), so the hint now names the token whose size IS 11px. The ASSERTION is
+ * unchanged: no arbitrary 11px site may remain.
+ */
 check(
-  'no arbitrary text-[11px] remains in src/ (use text-ds-label)',
+  'no arbitrary text-[11px] remains in src/ (use text-ds-micro — the 11px step)',
   elevenHits.length === 0,
   elevenHits.slice(0, 5).join(', ')
 );

@@ -122,7 +122,7 @@ export function FulfillmentTrackView({
     {
       key: 'category',
       header: 'Category',
-      render: (r) => <span className="text-[12px] text-ink-600">{r.category}</span>,
+      render: (r) => <span className="text-ds-label text-ink-600">{r.category}</span>,
     },
     {
       key: 'totalScore',
@@ -159,7 +159,7 @@ export function FulfillmentTrackView({
         ) : r.manualOverride ? (
           <InlineStatus label="Manual override" tone="info" />
         ) : (
-          <span className="text-[12px] text-faint">Auto</span>
+          <span className="text-ds-label text-faint">Auto</span>
         ),
     },
     {
@@ -167,7 +167,7 @@ export function FulfillmentTrackView({
       header: 'Calculated',
       align: 'right',
       hideOnMobile: true,
-      render: (r) => <span className="font-mono text-[12px] text-faint">{r.lastCalculated}</span>,
+      render: (r) => <span className="font-mono text-ds-label text-faint">{r.lastCalculated}</span>,
     },
   ];
 
@@ -182,7 +182,7 @@ export function FulfillmentTrackView({
           <button
             type="button"
             onClick={onBulkRecalculate}
-            className="px-3.5 py-2 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+            className="px-3.5 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
           >
             Bulk recalculate
           </button>
@@ -206,7 +206,7 @@ export function FulfillmentTrackView({
 
       {activeTab === 'list' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3 text-[13px]">
+          <div className="flex flex-wrap items-center gap-3 text-ds-body">
             <select
               value={trackFilter}
               onChange={(e) => onTrackFilterChange(e.target.value as FulfillmentTrackKey | 'all')}
@@ -239,7 +239,7 @@ export function FulfillmentTrackView({
                 className="w-16 rounded border border-hairline-strong bg-surface-raised px-2 py-1 font-mono text-ink-900"
               />
             </label>
-            <span className="ml-auto font-mono text-[12px] text-faint">
+            <span className="ml-auto font-mono text-ds-label text-faint">
               {filteredRows.length} of {rows.length} brands
             </span>
           </div>
@@ -306,7 +306,7 @@ export function FulfillmentTrackView({
           description="Adjust scoring inputs to preview the deterministic track assignment without writing any record."
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="space-y-3 text-[13px]">
+            <div className="space-y-3 text-ds-body">
               <label className="block space-y-1">
                 <span className="text-ink-600">Years exporting</span>
                 <input
@@ -399,7 +399,7 @@ export function FulfillmentTrackView({
                 <div className="text-[36px] font-semibold font-mono text-ink-950">
                   {simulatorOutput.totalScore}
                 </div>
-                <div className="text-[12px] text-faint">Projected Total Score</div>
+                <div className="text-ds-label text-faint">Projected Total Score</div>
                 <div className="mt-2">
                   <InlineStatus
                     label={simulatorOutput.proposedTrackLabel}
@@ -407,7 +407,7 @@ export function FulfillmentTrackView({
                   />
                 </div>
                 {simulatorOutput.needsManualReview && (
-                  <p className="mt-2 text-[12px] text-state-warning">
+                  <p className="mt-2 text-ds-label text-state-warning">
                     Borderline score (55–74) — held for manual review
                   </p>
                 )}
@@ -433,7 +433,7 @@ export function FulfillmentTrackView({
             <select
               value={historyBrandId}
               onChange={(e) => setHistoryBrandId(e.target.value)}
-              className="rounded border border-hairline-strong bg-surface-raised px-2.5 py-1.5 text-[13px]"
+              className="rounded border border-hairline-strong bg-surface-raised px-2.5 py-1.5 text-ds-body"
             >
               <option value="">Select a brand…</option>
               {rows.map((r) => (
@@ -443,23 +443,23 @@ export function FulfillmentTrackView({
               ))}
             </select>
             {historyTarget && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[13px]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-ds-body">
                 <div className="border border-hairline rounded p-3">
-                  <div className="text-faint text-[11px] uppercase">Total</div>
+                  <div className="text-faint text-ds-micro uppercase">Total</div>
                   <div className="font-mono font-semibold text-ink-950">{historyTarget.totalScore}</div>
                 </div>
                 <div className="border border-hairline rounded p-3">
-                  <div className="text-faint text-[11px] uppercase">Track</div>
+                  <div className="text-faint text-ds-micro uppercase">Track</div>
                   <div className="text-ink-950">{historyTarget.trackLabel}</div>
                 </div>
                 <div className="border border-hairline rounded p-3">
-                  <div className="text-faint text-[11px] uppercase">History / Export</div>
+                  <div className="text-faint text-ds-micro uppercase">History / Export</div>
                   <div className="font-mono">
                     {historyTarget.tradingHistoryScore}/20 · {historyTarget.exportExperienceScore}/15
                   </div>
                 </div>
                 <div className="border border-hairline rounded p-3">
-                  <div className="text-faint text-[11px] uppercase">Last run</div>
+                  <div className="text-faint text-ds-micro uppercase">Last run</div>
                   <div className="font-mono">{historyTarget.lastCalculated}</div>
                 </div>
               </div>
@@ -480,7 +480,7 @@ export function FulfillmentTrackView({
           <div className="space-y-6">
             <div className="flex items-center justify-between border border-hairline rounded p-4 bg-surface">
               <div>
-                <div className="text-[11px] uppercase tracking-[0.06em] text-faint">Total score</div>
+                <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">Total score</div>
                 <div className="text-[28px] font-semibold font-mono text-ink-950">
                   {selectedRow.totalScore} / 100
                 </div>
@@ -499,7 +499,7 @@ export function FulfillmentTrackView({
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-[13px] font-semibold text-ink-950">Score breakdown</h3>
+              <h3 className="text-ds-body font-semibold text-ink-950">Score breakdown</h3>
               <ConsoleProgressTrack
                 label={`Trading history (${selectedRow.tradingHistoryScore}/20)`}
                 value={selectedRow.tradingHistoryScore}
@@ -533,14 +533,14 @@ export function FulfillmentTrackView({
             </div>
 
             <div className="border-t border-hairline pt-4 space-y-3">
-              <h3 className="text-[13px] font-semibold text-ink-950">Manual track override</h3>
-              <p className="text-[12px] text-ink-600">
+              <h3 className="text-ds-body font-semibold text-ink-950">Manual track override</h3>
+              <p className="text-ds-label text-ink-600">
                 Overrides take precedence over the auto-scoring engine and are logged to the audit trail.
               </p>
               <select
                 value={overrideTrack}
                 onChange={(e) => setOverrideTrack(e.target.value as FulfillmentTrackKey)}
-                className="w-full rounded border border-hairline-strong bg-surface-raised px-2.5 py-2 text-[13px]"
+                className="w-full rounded border border-hairline-strong bg-surface-raised px-2.5 py-2 text-ds-body"
               >
                 {trackOptions.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -553,22 +553,22 @@ export function FulfillmentTrackView({
                 value={overrideReason}
                 onChange={(e) => setOverrideReason(e.target.value)}
                 placeholder="Reason (required — logged to audit trail)"
-                className="w-full rounded border border-hairline-strong px-2.5 py-2 text-[13px]"
+                className="w-full rounded border border-hairline-strong px-2.5 py-2 text-ds-body"
               />
               <button
                 type="button"
                 disabled={!overrideReason.trim()}
                 onClick={() => onApplyOverride(selectedRow.brandId, overrideTrack, overrideReason)}
-                className="px-4 py-2 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                className="px-4 py-2 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
               >
                 Apply override
               </button>
             </div>
 
             {selectedRow.track === 'financed' && (
-              <div className="border-t border-hairline pt-4 space-y-2 text-[13px]">
+              <div className="border-t border-hairline pt-4 space-y-2 text-ds-body">
                 <h3 className="font-semibold text-ink-950">Financing status</h3>
-                <p className="text-[12px] text-faint">
+                <p className="text-ds-label text-faint">
                   PO Finance Facility A · Drawn: {formatGbp(0)} · Headroom unallocated until external credit provider is connected.
                 </p>
               </div>

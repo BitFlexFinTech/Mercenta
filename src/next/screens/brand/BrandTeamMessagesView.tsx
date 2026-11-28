@@ -100,7 +100,7 @@ export function BrandTeamMessagesView({
               <div className="space-y-4">
                 <div className="max-h-[420px] overflow-y-auto space-y-2.5 pr-1">
                   {activeList.length === 0 ? (
-                    <p className="text-[12px] text-faint py-8 text-center">
+                    <p className="text-ds-label text-faint py-8 text-center">
                       {tab === 'support'
                         ? 'No support messages yet. Start a conversation below.'
                         : 'No internal team notes recorded yet.'}
@@ -109,13 +109,13 @@ export function BrandTeamMessagesView({
                     activeList.map((m) => (
                       <div
                         key={m.id}
-                        className={`rounded-md border p-3 text-[12px] ${
+                        className={`rounded-md border p-3 text-ds-label ${
                           m.direction === 'outbound'
                             ? 'border-hairline bg-surface'
                             : 'border-hairline-strong bg-surface-raised'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-faint mb-1">
+                        <div className="flex items-center justify-between gap-2 text-ds-micro text-faint mb-1">
                           <span className="font-medium text-ink-800">{m.sentBy}</span>
                           <span className="font-mono">
                             {new Date(m.createdAt).toLocaleString()}
@@ -142,13 +142,13 @@ export function BrandTeamMessagesView({
                         ? 'Message Mercenta support…'
                         : 'Add an internal note for your team…'
                     }
-                    className="flex-1 px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                    className="flex-1 px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                   />
                   <button
                     type="button"
                     disabled={!draft.trim() || sending}
                     onClick={() => void submitMessage()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                   >
                     <Send className="w-3.5 h-3.5" aria-hidden="true" />
                     Send
@@ -162,17 +162,17 @@ export function BrandTeamMessagesView({
         <div>
           <SectionCard title={`Team Roster (${teamMembers.length})`}>
             {teamMembers.length === 0 ? (
-              <p className="text-[12px] text-faint flex items-center gap-1.5">
+              <p className="text-ds-label text-faint flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-quiet" aria-hidden="true" />
                 No team members invited yet. Manage roles in Settings.
               </p>
             ) : (
               <ul className="divide-y divide-hairline-06">
                 {teamMembers.map((m) => (
-                  <li key={m.id} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-[12px]">
+                  <li key={m.id} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-ds-label">
                     <div className="min-w-0">
                       <div className="font-medium text-ink-950 truncate">{m.name}</div>
-                      <div className="text-[11px] text-faint truncate">{m.email}</div>
+                      <div className="text-ds-micro text-faint truncate">{m.email}</div>
                     </div>
                     <InlineStatus
                       label={m.active ? m.role : `${m.role} (Invited)`}

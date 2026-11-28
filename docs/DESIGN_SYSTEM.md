@@ -80,6 +80,18 @@ authors invented one: the measured debt was 1,202 arbitrary sub-12px sizes
 files, plus 644 `text-[11px]`. That is a design-system failure, not 1,202
 individual mistakes.
 
+**§PHASE 4 (2026-11-28) — the CONSOLE was the second wave of the same debt, and it is now
+measured at ZERO.** The adopted console (`src/next/`) was written before the scale existed,
+so it carried **1,379** arbitrary sizes in the 8–20px range across **54 files**
+(`text-[11px]` 291 · `[12px]` 850 · `[13px]` 115 · `[14px]` 95 · `[15px]` 2 · `[16px]` 11 ·
+`[18px]` 9 · `[20px]` 6). Every one was repointed onto the tokens above — **1,379
+replacements, and a re-run is 0 changes** — and the gate now measures **0**. The preserved
+Lovable source is excluded from BOTH the gate and the migration, because that source is the
+delivered design, not product code. Four sizes above 20px (26 / 28 / 30 / 36px display
+figures) remain and are deliberately out of scope: no token exists for them. Mapping an
+off-scale size rounds UP to the next declared step (13px, 15px and 18px each move up one
+step), so a migration can only raise text toward the readable scale, never shrink it.
+
 | Token | Size | Used for |
 |---|---|---|
 | `text-ds-micro` | **11px** (floor) | eyebrows, nav section labels, dense meta, badges |
@@ -361,7 +373,7 @@ Overview and the Brand dashboard. All cells/rows build on the canonical kit
 | `AttentionPanel` | Scannable exceptions list | Severity-group headings (`<li>` group rows); each item = semantic `StatusBadge` (never colour-only, `data-status`) + title + meta + optional `Review` `Button`; empty list renders an "All clear" success row instead of a blank panel |
 
 Guidance:
-- KPI values use `font-mono` (numeric/data) with the label in muted `text-[11px]`.
+- KPI values use `font-mono` (numeric/data) with the label in muted `text-ds-micro` (11px).
 - Do not add icons to every cell; keep the band dense and scannable.
 - Dashboard sections are `<section aria-label>` elements — do not wrap every
   section in an elevated `Card`.

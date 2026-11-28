@@ -785,7 +785,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
               chosen because this rail is the light surface; the box, spacing and the
               surface label beneath it are unchanged. */}
           <BrandLockup variant="light" className="h-7 w-auto" />
-          <div className="text-[12px] text-faint">{surfaceCfg.label}</div>
+          <div className="text-ds-label text-faint">{surfaceCfg.label}</div>
         </div>
         <button
           type="button"
@@ -800,7 +800,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Workspace navigation">
         {groupedItems.map((group) => (
           <div key={group.group} className="space-y-1">
-            <div className="px-2 text-[11px] font-medium uppercase tracking-[0.06em] text-faint">
+            <div className="px-2 text-ds-micro font-medium uppercase tracking-[0.06em] text-faint">
               {group.group}
             </div>
             <ul className="space-y-0.5">
@@ -812,7 +812,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       type="button"
                       onClick={() => selectNavItem(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-[14px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-ds-body text-left transition-colors focus-visible:outline-2 focus-visible:outline-[var(--mr-accent)] ${
                         isActive
                           ? 'bg-ink-950 text-on-dark font-medium'
                           : 'text-ink-900 hover:bg-tint font-medium'
@@ -828,9 +828,9 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
         ))}
       </nav>
 
-      <div className="p-3 border-t border-hairline space-y-2 text-[12px]">
+      <div className="p-3 border-t border-hairline space-y-2 text-ds-label">
         <div className="px-2 py-1.5 rounded bg-surface border border-hairline">
-          <div className="text-[11px] uppercase tracking-[0.06em] text-faint">Session</div>
+          <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">Session</div>
           <div className="font-medium text-ink-950 truncate">
             {session
               ? `${session.role}${session.tenantId ? ` (${session.tenantId})` : ''}`
@@ -841,7 +841,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
           <button
             type="button"
             onClick={onOpenLegacy}
-            className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-800 hover:bg-surface"
+            className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
           >
             Legacy UI
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -850,7 +850,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
             <button
               type="button"
               onClick={signOut}
-              className="px-2.5 py-1.5 rounded border border-hairline bg-surface-raised text-[12px] text-ink-600 hover:text-ink-950"
+              className="px-2.5 py-1.5 rounded border border-hairline bg-surface-raised text-ds-label text-ink-600 hover:text-ink-950"
             >
               Sign out
             </button>
@@ -913,7 +913,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => selectSurface(sId)}
-                      className={`px-2.5 py-1 rounded text-[12px] font-medium transition-colors whitespace-nowrap ${
+                      className={`px-2.5 py-1 rounded text-ds-label font-medium transition-colors whitespace-nowrap ${
                         active
                           ? 'bg-surface-raised text-ink-950 shadow-xs border border-hairline'
                           : 'text-ink-600 hover:text-ink-950'
@@ -927,7 +927,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
             </div>
 
             {/* Zone 2: Demo Actor / Brand Switcher */}
-            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+            <div className="flex flex-wrap items-center gap-2 text-ds-label">
               <label className="inline-flex items-center gap-1.5 text-ink-600">
                 <UserCheck className="w-3.5 h-3.5 text-faint" aria-hidden="true" />
                 <span className="hidden sm:inline">Demo actor</span>
@@ -989,7 +989,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                     ))}
                   </select>
                   {!canCurrentUserMutate && (
-                    <span className="text-[11px] font-mono text-state-warning">Read-only</span>
+                    <span className="text-ds-micro font-mono text-state-warning">Read-only</span>
                   )}
                 </label>
               )}
@@ -1000,7 +1000,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
               <button
                 type="button"
                 onClick={onOpenPreview}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-800 hover:bg-surface"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
               >
                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                 Preview Harness
@@ -1012,7 +1012,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
         {/* Super-Admin Portfolio Filter Strip */}
         {showSuperAdminFilterBar && (
           <div className="border-b border-hairline bg-surface/70 px-4 sm:px-6 py-2.5 space-y-2">
-            <div className="flex flex-wrap items-center gap-3 text-[12px]">
+            <div className="flex flex-wrap items-center gap-3 text-ds-label">
               <span className="inline-flex items-center gap-1.5 font-medium text-secondary">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-faint" aria-hidden="true" />
                 Portfolio scope
@@ -1091,7 +1091,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
             {verticalFilter !== 'all' && (
               <div
                 role="status"
-                className="flex items-start gap-2 rounded border border-state-warning/20 bg-state-warning/10 px-3 py-2 text-[12px] text-state-warning"
+                className="flex items-start gap-2 rounded border border-state-warning/20 bg-state-warning/10 px-3 py-2 text-ds-label text-state-warning"
               >
                 <AlertCircle className="w-4 h-4 text-state-warning shrink-0 mt-0.5" aria-hidden="true" />
                 <span>

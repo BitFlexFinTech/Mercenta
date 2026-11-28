@@ -251,7 +251,7 @@ export function BrandSettingsView({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-[12px] font-medium transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-ds-label font-medium transition-colors whitespace-nowrap ${
                 active
                   ? 'bg-ink-950 text-on-dark'
                   : 'text-ink-600 hover:text-ink-950 hover:bg-tint'
@@ -271,9 +271,9 @@ export function BrandSettingsView({
             description="Bank account mutations require admin verification before payouts route to new details."
           >
             {!bankInfo ? (
-              <p className="text-[14px] text-ink-600">Banking details are not configured yet.</p>
+              <p className="text-ds-body text-ink-600">Banking details are not configured yet.</p>
             ) : (
-              <div className="space-y-3 text-[12px]">
+              <div className="space-y-3 text-ds-label">
                 {bankInfo.status === 'pending_approval' && bankInfo.requestedChange && (
                   <NoticeBanner
                     tone="warning"
@@ -344,7 +344,7 @@ export function BrandSettingsView({
             description="Read-only record of your commercial model agreed with Mercenta (managed by Super Admin)."
           >
             {commercialRecord && isCommercialModel(commercialRecord.model) ? (
-              <div className="space-y-3 text-[12px]">
+              <div className="space-y-3 text-ds-label">
                 <div className="flex items-center justify-between gap-3">
                   <InlineStatus
                     label={COMMERCIAL_MODELS[commercialRecord.model].label}
@@ -354,7 +354,7 @@ export function BrandSettingsView({
                     Recorded {commercialRecord.recordedAt.slice(0, 10)}
                   </span>
                 </div>
-                <p className="text-[14px] text-secondary">
+                <p className="text-ds-body text-secondary">
                   {COMMERCIAL_MODELS[commercialRecord.model].summary}
                 </p>
                 <dl className="divide-y divide-hairline-06 border border-hairline rounded font-mono">
@@ -383,7 +383,7 @@ export function BrandSettingsView({
                 message={`${COMMERCIAL_MODEL_NOT_SELECTED_LABEL} — contact your Mercenta account manager.`}
               />
             )}
-            <p className="mt-4 text-[12px] text-faint">
+            <p className="mt-4 text-ds-label text-faint">
               This commercial agreement is separate from — and never changes or waives — UK
               compliance document requirements.
             </p>
@@ -395,7 +395,7 @@ export function BrandSettingsView({
             title="Login Settings"
             description="Authentic session authentication posture — Mercenta does not store local passwords or run built-in 2FA."
           >
-            <dl className="divide-y divide-hairline-06 text-[12px]">
+            <dl className="divide-y divide-hairline-06 text-ds-label">
               <div className="py-2.5 flex items-center justify-between gap-4">
                 <dt className="text-ink-600">Sign-in method</dt>
                 <dd className="font-medium text-ink-950">
@@ -425,7 +425,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={() => setShowInvite(true)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Invite Team Member
@@ -434,13 +434,13 @@ export function BrandSettingsView({
             }
           >
             {teamMembers.length === 0 ? (
-              <p className="text-[14px] text-ink-600">No team members invited yet.</p>
+              <p className="text-ds-body text-ink-600">No team members invited yet.</p>
             ) : (
               <div className="divide-y divide-hairline-06 border border-hairline rounded mb-4">
                 {teamMembers.map((m) => (
                   <div
                     key={m.id}
-                    className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]"
+                    className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-ds-label"
                   >
                     <div>
                       <span className="font-medium text-ink-950">{m.name}</span>
@@ -473,7 +473,7 @@ export function BrandSettingsView({
             )}
 
             {showInvite && (
-              <div className="space-y-3 border-t border-hairline pt-4 text-[12px]">
+              <div className="space-y-3 border-t border-hairline pt-4 text-ds-label">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <label className="space-y-1">
                     <span className="text-ink-600">Name</span>
@@ -542,7 +542,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={() => setShowNewOutage(true)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Declare Outage
@@ -551,7 +551,7 @@ export function BrandSettingsView({
             }
           >
             {outages.length === 0 ? (
-              <p className="text-[14px] text-ink-600">No outages declared.</p>
+              <p className="text-ds-body text-ink-600">No outages declared.</p>
             ) : (
               <div className="divide-y divide-hairline-06 border border-hairline rounded mb-4">
                 {outages.map((o) => {
@@ -559,7 +559,7 @@ export function BrandSettingsView({
                   return (
                     <div
                       key={o.id}
-                      className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]"
+                      className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-ds-label"
                     >
                       <div>
                         <div className="font-mono font-medium text-ink-950">
@@ -586,7 +586,7 @@ export function BrandSettingsView({
             )}
 
             {showNewOutage && (
-              <div className="space-y-3 border-t border-hairline pt-4 text-[12px]">
+              <div className="space-y-3 border-t border-hairline pt-4 text-ds-label">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="space-y-1">
                     <span className="text-ink-600">Start Date</span>
@@ -653,7 +653,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={() => setShowNewAddr(true)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Add Return Address
@@ -662,11 +662,11 @@ export function BrandSettingsView({
             }
           >
             {returnAddresses.length === 0 ? (
-              <p className="text-[14px] text-ink-600">No return addresses configured.</p>
+              <p className="text-ds-body text-ink-600">No return addresses configured.</p>
             ) : (
               <div className="divide-y divide-hairline-06 border border-hairline rounded mb-4">
                 {returnAddresses.map((a) => (
-                  <div key={a.id} className="px-3.5 py-3 text-[12px] space-y-1">
+                  <div key={a.id} className="px-3.5 py-3 text-ds-label space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-ink-950">{a.label}</span>
                       {a.isDefault && <InlineStatus label="Default" tone="success" />}
@@ -700,7 +700,7 @@ export function BrandSettingsView({
             )}
 
             {showNewAddr && (
-              <div className="space-y-3 border-t border-hairline pt-4 text-[12px]">
+              <div className="space-y-3 border-t border-hairline pt-4 text-ds-label">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="space-y-1">
                     <span className="text-ink-600">Label</span>
@@ -802,13 +802,13 @@ export function BrandSettingsView({
             description="Select operational events and delivery channels (email and in-app alerts)."
           >
             {notificationPrefs.length === 0 ? (
-              <p className="text-[14px] text-ink-600">No notification rules configured.</p>
+              <p className="text-ds-body text-ink-600">No notification rules configured.</p>
             ) : (
               <div className="divide-y divide-hairline-06 border border-hairline rounded">
                 {notificationPrefs.map((p) => (
                   <div
                     key={p.id}
-                    className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]"
+                    className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-ds-label"
                   >
                     <span className={p.enabled ? 'font-medium text-ink-950' : 'text-faint'}>
                       {EVENT_LABELS[p.eventType]}
@@ -865,7 +865,7 @@ export function BrandSettingsView({
           >
             {contactNotice && <NoticeBanner tone="success" message={contactNotice} />}
             {!editingContacts ? (
-              <div className="space-y-3 text-[12px]">
+              <div className="space-y-3 text-ds-label">
                 <dl className="divide-y divide-hairline-06 border border-hairline rounded">
                   {[
                     ['Signatory', brandProfile.signatory],
@@ -887,7 +887,7 @@ export function BrandSettingsView({
                 </button>
               </div>
             ) : (
-              <div className="space-y-3 text-[12px]">
+              <div className="space-y-3 text-ds-label">
                 <label className="block space-y-1">
                   <span className="text-ink-600">Signatory Name</span>
                   <input
@@ -950,7 +950,7 @@ export function BrandSettingsView({
                 <button
                   type="button"
                   onClick={onOpenContracts}
-                  className="px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+                  className="px-3 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                 >
                   Open Contracts Workspace
                 </button>
@@ -958,13 +958,13 @@ export function BrandSettingsView({
             }
           >
             {contracts.length === 0 ? (
-              <p className="text-[14px] text-ink-600">No contracts issued yet.</p>
+              <p className="text-ds-body text-ink-600">No contracts issued yet.</p>
             ) : (
               <div className="divide-y divide-hairline-06 border border-hairline rounded">
                 {contracts.map((c) => (
                   <div
                     key={c.id}
-                    className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]"
+                    className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-ds-label"
                   >
                     <div>
                       <div className="font-medium text-ink-950 capitalize">
@@ -995,7 +995,7 @@ export function BrandSettingsView({
               {tours.map((t) => (
                 <div
                   key={t.id}
-                  className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[12px]"
+                  className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-ds-label"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="font-medium text-ink-950">{t.name}</div>

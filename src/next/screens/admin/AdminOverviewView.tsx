@@ -152,18 +152,18 @@ export function AdminOverviewView({
   const revenueColumns: ConsoleColumn<OverviewRevenueRow>[] = [
     { key: 'label', header: 'Revenue stream', render: (r) => <span className="font-medium text-ink-950">{r.label}</span> },
     { key: 'gbp', header: 'Recorded', align: 'right', render: (r) => formatGbp(r.gbp) },
-    { key: 'source', header: 'Basis', hideOnMobile: true, render: (r) => <span className="text-[12px] text-ink-600">{r.source}</span> },
+    { key: 'source', header: 'Basis', hideOnMobile: true, render: (r) => <span className="text-ds-label text-ink-600">{r.source}</span> },
   ];
 
   const fulfilmentColumns: ConsoleColumn<OverviewFulfilmentRow>[] = [
-    { key: 'ref', header: 'Reference', render: (r) => <span className="font-mono text-[12px] font-medium text-ink-950">{r.ref}</span> },
+    { key: 'ref', header: 'Reference', render: (r) => <span className="font-mono text-ds-label font-medium text-ink-950">{r.ref}</span> },
     {
       key: 'title',
       header: 'Consignment / Order',
       render: (r) => (
         <div>
           <div className="font-medium text-ink-950">{r.title}</div>
-          <div className="text-[12px] text-faint">{r.meta}</div>
+          <div className="text-ds-label text-faint">{r.meta}</div>
         </div>
       ),
     },
@@ -191,7 +191,7 @@ export function AdminOverviewView({
             <button
               type="button"
               onClick={() => onNavigate('purchase_orders_admin')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-[12px] font-medium hover:bg-ink-800 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 whitespace-nowrap"
             >
               Review purchase orders
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -214,13 +214,13 @@ export function AdminOverviewView({
       >
         <MetricStrip items={moneyMetrics} columns={4} />
         <div className="pt-2 border-t border-hairline">
-          <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-faint mb-3">
+          <div className="text-ds-micro font-medium uppercase tracking-[0.06em] text-faint mb-3">
             Operations
           </div>
           <MetricStrip items={operationalMetrics} columns={4} />
         </div>
         <div className="pt-2 border-t border-hairline">
-          <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-faint mb-3">
+          <div className="text-ds-micro font-medium uppercase tracking-[0.06em] text-faint mb-3">
             Portfolio volume
           </div>
           <MetricStrip items={volumeMetrics} columns={4} />
@@ -237,7 +237,7 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigate('purchase_orders_admin')}
-                  className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                  className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                 >
                   Open queue
                 </button>
@@ -252,14 +252,14 @@ export function AdminOverviewView({
                   onClick={() => onNavigate?.('purchase_orders_admin')}
                   className="text-left border border-hairline rounded-md p-3 hover:bg-surface transition-colors"
                 >
-                  <div className="text-[11px] uppercase tracking-[0.06em] text-faint">{s.label}</div>
-                  <div className="mt-1 text-[20px] font-semibold font-mono tabular-nums text-ink-950">
+                  <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">{s.label}</div>
+                  <div className="mt-1 text-ds-page font-semibold font-mono tabular-nums text-ink-950">
                     {s.count}
                   </div>
                   <div className="mt-2">
                     <ConsoleProgressTrack value={s.count} max={Math.max(1, pipelineTotal)} />
                   </div>
-                  <div className="mt-1 text-[11px] font-mono tabular-nums text-faint">{s.sharePct}% of POs</div>
+                  <div className="mt-1 text-ds-micro font-mono tabular-nums text-faint">{s.sharePct}% of POs</div>
                 </button>
               ))}
             </div>
@@ -273,7 +273,7 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigate('super_admin')}
-                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                  className="inline-flex items-center gap-1 text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                 >
                   Open Accounting <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -281,7 +281,7 @@ export function AdminOverviewView({
             }
           >
             <ConsoleTable rows={revenueStreams} columns={revenueColumns} rowKey={(r) => r.id} pageSize={10} />
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-hairline pt-4 text-[12px]">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-hairline pt-4 text-ds-label">
               <div className="flex items-center justify-between border border-hairline rounded-md px-3 py-2">
                 <span className="text-ink-600">Total recorded revenue</span>
                 <span className="font-mono font-semibold tabular-nums text-ink-950">
@@ -313,7 +313,7 @@ export function AdminOverviewView({
                 emptyText="No dated purchase orders recorded yet."
               />
               {orderCountTrend.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-hairline flex flex-wrap gap-3 text-[11px] font-mono text-faint">
+                <div className="mt-3 pt-3 border-t border-hairline flex flex-wrap gap-3 text-ds-micro font-mono text-faint">
                   {orderCountTrend.map((pt) => (
                     <span key={pt.label}>
                       {pt.label}: {pt.value} POs
@@ -342,7 +342,7 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigate('logistics')}
-                  className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                  className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                 >
                   Open Logistics
                 </button>
@@ -375,7 +375,7 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigate('compliance')}
-                  className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                  className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                 >
                   Open
                 </button>
@@ -383,7 +383,7 @@ export function AdminOverviewView({
             }
           >
             {docStatusBreakdown.length === 0 ? (
-              <p className="text-[12px] text-faint">No compliance documents recorded yet.</p>
+              <p className="text-ds-label text-faint">No compliance documents recorded yet.</p>
             ) : (
               <ul className="space-y-2.5">
                 {docStatusBreakdown.map((seg) => (
@@ -407,7 +407,7 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigate('logistics')}
-                  className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                  className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                 >
                   Open
                 </button>
@@ -415,16 +415,16 @@ export function AdminOverviewView({
             }
           >
             {shipmentsCount === 0 ? (
-              <p className="text-[12px] text-faint">
+              <p className="text-ds-label text-faint">
                 No consignments yet. Distribution appears once a PO moves into dispatch.
               </p>
             ) : (
               <div className="space-y-4">
                 <div>
-                  <div className="text-[11px] uppercase tracking-[0.06em] text-faint mb-2">
+                  <div className="text-ds-micro uppercase tracking-[0.06em] text-faint mb-2">
                     By status
                   </div>
-                  <ul className="space-y-1.5 text-[12px]">
+                  <ul className="space-y-1.5 text-ds-label">
                     {shipmentStatusBreakdown.map((s) => (
                       <li key={s.label} className="flex items-center justify-between">
                         <span className="text-secondary">{s.label}</span>
@@ -434,10 +434,10 @@ export function AdminOverviewView({
                   </ul>
                 </div>
                 <div className="border-t border-hairline pt-3">
-                  <div className="text-[11px] uppercase tracking-[0.06em] text-faint mb-2">
+                  <div className="text-ds-micro uppercase tracking-[0.06em] text-faint mb-2">
                     By carrier
                   </div>
-                  <ul className="space-y-1.5 text-[12px]">
+                  <ul className="space-y-1.5 text-ds-label">
                     {carrierBreakdown.map((c) => (
                       <li key={c.label} className="flex items-center justify-between">
                         <span className="text-secondary">{c.label}</span>
@@ -446,7 +446,7 @@ export function AdminOverviewView({
                     ))}
                   </ul>
                 </div>
-                <div className="border-t border-hairline pt-3 text-[12px] text-ink-600 font-mono tabular-nums">
+                <div className="border-t border-hairline pt-3 text-ds-label text-ink-600 font-mono tabular-nums">
                   {shipmentExceptions} exception(s) · {delayedShipments} delayed · {formatGbp(valueInMotionGbp)} in motion
                 </div>
               </div>
@@ -460,7 +460,7 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigate('messages')}
-                  className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                  className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                 >
                   Open Messages
                 </button>
@@ -468,7 +468,7 @@ export function AdminOverviewView({
             }
           >
             {recentMessages.length === 0 ? (
-              <p className="text-[12px] text-faint">No recent communications recorded.</p>
+              <p className="text-ds-label text-faint">No recent communications recorded.</p>
             ) : (
               <ul className="divide-y divide-hairline-06">
                 {recentMessages.map((m) => (
@@ -478,13 +478,13 @@ export function AdminOverviewView({
                       <button
                         type="button"
                         onClick={() => onNavigate?.('messages')}
-                        className="text-[11px] font-medium text-[var(--mr-accent)] hover:underline"
+                        className="text-ds-micro font-medium text-[var(--mr-accent)] hover:underline"
                       >
                         Open
                       </button>
                     </div>
-                    <p className="mt-1 text-[13px] font-medium text-ink-950 line-clamp-2">{m.subject}</p>
-                    <p className="mt-0.5 text-[11px] text-faint">{m.meta}</p>
+                    <p className="mt-1 text-ds-body font-medium text-ink-950 line-clamp-2">{m.subject}</p>
+                    <p className="mt-0.5 text-ds-micro text-faint">{m.meta}</p>
                   </li>
                 ))}
               </ul>

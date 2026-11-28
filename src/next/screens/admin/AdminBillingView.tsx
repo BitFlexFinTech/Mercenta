@@ -177,7 +177,7 @@ export function AdminBillingView({
                     className="border border-hairline bg-surface-raised rounded-md flex flex-col justify-between"
                   >
                     <div className="px-4 py-3 border-b border-hairline flex items-center justify-between gap-2">
-                      <span className="text-[14px] font-semibold text-ink-950 truncate">
+                      <span className="text-ds-body font-semibold text-ink-950 truncate">
                         {b.brandName}
                       </span>
                       {b.planTier && (
@@ -187,7 +187,7 @@ export function AdminBillingView({
                         />
                       )}
                     </div>
-                    <div className="p-4 space-y-2 text-[13px]">
+                    <div className="p-4 space-y-2 text-ds-body">
                       <div className="flex justify-between">
                         <span className="text-faint">Invoice ({b.invoiceNumber})</span>
                         <span className="font-mono font-medium text-ink-950">
@@ -211,7 +211,7 @@ export function AdminBillingView({
                         </span>
                       </div>
                       {b.invoiceNotes.length > 0 && (
-                        <p className="text-[11px] text-faint pt-1">{b.invoiceNotes.join(' · ')}</p>
+                        <p className="text-ds-micro text-faint pt-1">{b.invoiceNotes.join(' · ')}</p>
                       )}
                     </div>
                     <div className="px-4 py-2.5 border-t border-hairline bg-surface/40 flex justify-end">
@@ -219,7 +219,7 @@ export function AdminBillingView({
                         type="button"
                         disabled={!b.hasCommissions}
                         onClick={() => onExportCommissionCsv(b.brandId)}
-                        className="text-[12px] font-medium text-secondary hover:text-ink-950 disabled:opacity-40"
+                        className="text-ds-label font-medium text-secondary hover:text-ink-950 disabled:opacity-40"
                       >
                         Export CSV
                       </button>
@@ -241,8 +241,8 @@ export function AdminBillingView({
                         className="py-3 flex flex-wrap items-center justify-between gap-3"
                       >
                         <div>
-                          <div className="text-[13px] font-medium text-ink-950">{b.brandName}</div>
-                          <div className="text-[12px] font-mono text-faint">
+                          <div className="text-ds-body font-medium text-ink-950">{b.brandName}</div>
+                          <div className="text-ds-label font-mono text-faint">
                             {b.remittance.statementNumber} · net paid{' '}
                             <span className={empty ? 'text-quiet' : 'text-state-success font-semibold'}>
                               {formatGbp(b.remittance.netPaid, 2)}
@@ -254,7 +254,7 @@ export function AdminBillingView({
                           type="button"
                           disabled={empty}
                           onClick={() => onSelectStatement(b.remittance)}
-                          className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline disabled:opacity-40"
+                          className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline disabled:opacity-40"
                         >
                           View statement
                         </button>
@@ -269,7 +269,7 @@ export function AdminBillingView({
 
         <aside className="space-y-4">
           <SectionCard title="Period summary">
-            <dl className="space-y-2 text-[13px]">
+            <dl className="space-y-2 text-ds-body">
               <div className="flex justify-between">
                 <dt className="text-faint">Brands</dt>
                 <dd className="font-mono text-ink-950">{totalBrands}</dd>
@@ -294,7 +294,7 @@ export function AdminBillingView({
           </SectionCard>
 
           <SectionCard title="Payout rails">
-            <p className="text-[12px] text-ink-600 leading-relaxed">
+            <p className="text-ds-label text-ink-600 leading-relaxed">
               Payoneer is the default payout rail and Wise is secondary. Stripe bills flat
               subscriptions only. No payout leaves Mercenta without explicit human approval.
             </p>
@@ -313,28 +313,28 @@ export function AdminBillingView({
         }
       >
         {selectedStatement && (
-          <div className="space-y-5 text-[13px]">
+          <div className="space-y-5 text-ds-body">
             <dl className="grid grid-cols-2 gap-3 border border-hairline rounded p-4 bg-surface">
               <div>
-                <dt className="text-[11px] uppercase text-faint">Gross PO value</dt>
+                <dt className="text-ds-micro uppercase text-faint">Gross PO value</dt>
                 <dd className="font-mono font-medium text-ink-950">
                   {formatGbp(selectedStatement.grossTotal, 2)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] uppercase text-faint">Commission</dt>
+                <dt className="text-ds-micro uppercase text-faint">Commission</dt>
                 <dd className="font-mono text-ink-800">
                   −{formatGbp(selectedStatement.commissionTotal, 2)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] uppercase text-faint">Deductions</dt>
+                <dt className="text-ds-micro uppercase text-faint">Deductions</dt>
                 <dd className="font-mono text-state-danger">
                   −{formatGbp(selectedStatement.deductionsTotal, 2)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] uppercase text-faint">Net paid</dt>
+                <dt className="text-ds-micro uppercase text-faint">Net paid</dt>
                 <dd className="font-mono font-semibold text-state-success">
                   {formatGbp(selectedStatement.netPaid, 2)}
                 </dd>
@@ -346,18 +346,18 @@ export function AdminBillingView({
               <ul className="divide-y divide-hairline-06 border border-hairline rounded">
                 {selectedStatement.lines.map((line) => (
                   <li key={line.poNumber} className="p-3 space-y-1">
-                    <div className="flex justify-between font-mono text-[12px]">
+                    <div className="flex justify-between font-mono text-ds-label">
                       <span className="font-semibold text-ink-950">{line.poNumber}</span>
                       <span className="font-semibold text-state-success">
                         Net {formatGbp(line.net, 2)}
                       </span>
                     </div>
-                    <div className="flex justify-between text-[12px] text-faint font-mono">
+                    <div className="flex justify-between text-ds-label text-faint font-mono">
                       <span>Gross {formatGbp(line.grossValue, 2)}</span>
                       <span>Commission −{formatGbp(line.commission, 2)}</span>
                     </div>
                     {line.deductions.length > 0 && (
-                      <div className="text-[11px] text-state-danger font-mono">
+                      <div className="text-ds-micro text-state-danger font-mono">
                         Deductions:{' '}
                         {line.deductions
                           .map((d) => `${d.type.replace(/_/g, ' ')} −${formatGbp(d.amountGbp, 2)}`)

@@ -85,21 +85,21 @@ export function FounderInvestorView({
             <button
               type="button"
               onClick={onDownloadBrief}
-              className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+              className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Download founder brief
             </button>
             <button
               type="button"
               onClick={onDownloadDeck}
-              className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+              className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Download investor deck
             </button>
             <button
               type="button"
               onClick={() => setDeckOpen(true)}
-              className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+              className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               Present deck
             </button>
@@ -153,10 +153,10 @@ export function FounderInvestorView({
           <div className="space-y-4">
             {pitches.map((p) => (
               <div key={p.id} className="border border-hairline rounded-md p-4 bg-surface/40">
-                <div className="text-[13px] font-semibold text-ink-950 mb-1.5">
+                <div className="text-ds-body font-semibold text-ink-950 mb-1.5">
                   {p.label} — {p.duration}
                 </div>
-                <p className="text-[13px] text-ink-800 whitespace-pre-line leading-relaxed">
+                <p className="text-ds-body text-ink-800 whitespace-pre-line leading-relaxed">
                   {p.body}
                 </p>
               </div>
@@ -168,8 +168,8 @@ export function FounderInvestorView({
           <div className="space-y-4">
             {businessModel.map((s) => (
               <div key={s.id} className="border border-hairline rounded-md p-4 bg-surface/40">
-                <div className="text-[13px] font-semibold text-ink-950 mb-1.5">{s.title}</div>
-                <p className="text-[13px] text-ink-800 whitespace-pre-line leading-relaxed">
+                <div className="text-ds-body font-semibold text-ink-950 mb-1.5">{s.title}</div>
+                <p className="text-ds-body text-ink-800 whitespace-pre-line leading-relaxed">
                   {s.body}
                 </p>
               </div>
@@ -181,8 +181,8 @@ export function FounderInvestorView({
           <div className="divide-y divide-hairline-06">
             {talkingPoints.map((t) => (
               <div key={t.id} className="py-3 first:pt-0 last:pb-0">
-                <div className="text-[13px] font-semibold text-ink-950">{t.title}</div>
-                <p className="mt-1 text-[13px] text-secondary">{t.body}</p>
+                <div className="text-ds-body font-semibold text-ink-950">{t.title}</div>
+                <p className="mt-1 text-ds-body text-secondary">{t.body}</p>
               </div>
             ))}
           </div>
@@ -197,13 +197,13 @@ export function FounderInvestorView({
                   <button
                     type="button"
                     onClick={() => setOpenQuestion(isOpen ? null : q.id)}
-                    className="w-full text-left px-4 py-3 text-[13px] font-medium text-ink-950 hover:bg-surface flex items-center justify-between gap-2"
+                    className="w-full text-left px-4 py-3 text-ds-body font-medium text-ink-950 hover:bg-surface flex items-center justify-between gap-2"
                   >
                     <span>{q.question}</span>
-                    <span className="text-[12px] text-faint">{isOpen ? 'Hide' : 'Show'}</span>
+                    <span className="text-ds-label text-faint">{isOpen ? 'Hide' : 'Show'}</span>
                   </button>
                   {isOpen && (
-                    <div className="px-4 py-3 border-t border-hairline bg-surface/60 text-[13px] text-secondary leading-relaxed">
+                    <div className="px-4 py-3 border-t border-hairline bg-surface/60 text-ds-body text-secondary leading-relaxed">
                       {q.answer}
                     </div>
                   )}
@@ -218,11 +218,11 @@ export function FounderInvestorView({
             {practice.map((s) => (
               <div key={s.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[13px] font-semibold text-ink-950">{s.label}</span>
-                  <span className="text-[11px] font-mono text-[var(--mr-accent)]">{s.targetTime}</span>
+                  <span className="text-ds-body font-semibold text-ink-950">{s.label}</span>
+                  <span className="text-ds-micro font-mono text-[var(--mr-accent)]">{s.targetTime}</span>
                 </div>
-                <p className="text-[13px] text-secondary">{s.direction}</p>
-                <p className="text-[12px] text-faint">Cue: {s.cue}</p>
+                <p className="text-ds-body text-secondary">{s.direction}</p>
+                <p className="text-ds-label text-faint">Cue: {s.cue}</p>
               </div>
             ))}
           </div>
@@ -239,9 +239,9 @@ export function FounderInvestorView({
         <div className="space-y-4">
           {slides.map((s, idx) => (
             <div key={s.title} className="border border-hairline rounded-md p-4 bg-surface/40">
-              <div className="text-[11px] font-mono text-faint">Slide {idx + 1}</div>
-              <div className="text-[15px] font-semibold text-ink-950 mt-0.5">{s.title}</div>
-              <ul className="mt-2 space-y-1 text-[13px] text-secondary">
+              <div className="text-ds-micro font-mono text-faint">Slide {idx + 1}</div>
+              <div className="text-ds-title font-semibold text-ink-950 mt-0.5">{s.title}</div>
+              <ul className="mt-2 space-y-1 text-ds-body text-secondary">
                 {s.lines.map((line, li) => (
                   <li key={li}>{line}</li>
                 ))}

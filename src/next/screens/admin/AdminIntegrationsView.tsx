@@ -158,13 +158,13 @@ export function AdminIntegrationsView({
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Search name, capability, category…"
               aria-label="Search integrations"
-              className="w-60 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+              className="w-60 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
             />
             {(filter !== 'all' || query.trim() !== '') && (
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-800 hover:bg-surface"
+                className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
               >
                 Clear filters
               </button>
@@ -227,7 +227,7 @@ export function AdminIntegrationsView({
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-[14px] font-semibold text-ink-950">
+                          <h3 className="text-ds-body font-semibold text-ink-950">
                             {item.def.name}
                           </h3>
                           <div className="flex items-center gap-2 shrink-0">
@@ -242,12 +242,12 @@ export function AdminIntegrationsView({
                           </div>
                         </div>
 
-                        <p className="text-[12px] text-ink-600 leading-relaxed">
+                        <p className="text-ds-label text-ink-600 leading-relaxed">
                           {item.def.description}
                         </p>
 
                         {item.serverSecretPresent && item.mode !== 'live' && !connected && (
-                          <div className="border border-hairline bg-surface rounded p-2 text-[11px] text-secondary">
+                          <div className="border border-hairline bg-surface rounded p-2 text-ds-micro text-secondary">
                             <strong>Server-side key hint:</strong>{' '}
                             {item.serverSecretName ?? 'Vault secret'} is present on the server;
                             run the connect flow to verify.
@@ -255,19 +255,19 @@ export function AdminIntegrationsView({
                         )}
 
                         {item.mode === 'simulation' && item.simMockLabel && (
-                          <div className="border border-state-warning/20 bg-state-warning/10 rounded p-2 text-[11px] text-state-warning">
+                          <div className="border border-state-warning/20 bg-state-warning/10 rounded p-2 text-ds-micro text-state-warning">
                             <strong>Simulation adapter:</strong> {item.simMockLabel}
                           </div>
                         )}
 
                         {item.state.error && (
-                          <div className="border border-state-danger/20 bg-state-danger/10 rounded p-2 text-[11px] text-state-danger">
+                          <div className="border border-state-danger/20 bg-state-danger/10 rounded p-2 text-ds-micro text-state-danger">
                             {item.state.error}
                           </div>
                         )}
 
                         {health && (
-                          <div className="border border-hairline bg-surface/60 rounded p-2.5 text-[11px] font-mono space-y-1">
+                          <div className="border border-hairline bg-surface/60 rounded p-2.5 text-ds-micro font-mono space-y-1">
                             <div className="flex justify-between">
                               <span className="text-faint">Auth</span>
                               <span className={health.authValid ? 'text-state-success' : 'text-state-danger'}>
@@ -303,7 +303,7 @@ export function AdminIntegrationsView({
                                 setHealthBusyId(null);
                               }
                             }}
-                            className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[11px] font-medium text-ink-800 hover:bg-surface"
+                            className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-800 hover:bg-surface"
                           >
                             {healthBusyId === item.id
                               ? 'Checking…'
@@ -316,7 +316,7 @@ export function AdminIntegrationsView({
                             <button
                               type="button"
                               onClick={() => onEnableSimulation(item.id)}
-                              className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[11px] font-medium text-ink-800 hover:bg-surface"
+                              className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-800 hover:bg-surface"
                             >
                               Enable simulation
                             </button>
@@ -326,7 +326,7 @@ export function AdminIntegrationsView({
                             <button
                               type="button"
                               onClick={() => onDisableIntegration(item.id)}
-                              className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[11px] font-medium text-secondary hover:bg-surface"
+                              className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-secondary hover:bg-surface"
                             >
                               Disable
                             </button>
@@ -339,14 +339,14 @@ export function AdminIntegrationsView({
                               <button
                                 type="button"
                                 onClick={() => handleOpenWizard(item)}
-                                className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[11px] font-medium text-ink-900 hover:bg-surface"
+                                className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface"
                               >
                                 Reconnect
                               </button>
                               <button
                                 type="button"
                                 onClick={() => onDisconnect(item.id)}
-                                className="px-2.5 py-1 rounded border border-state-danger/20 bg-state-danger/10 text-[11px] font-medium text-state-danger hover:bg-state-danger/10"
+                                className="px-2.5 py-1 rounded border border-state-danger/20 bg-state-danger/10 text-ds-micro font-medium text-state-danger hover:bg-state-danger/10"
                               >
                                 Disconnect
                               </button>
@@ -355,7 +355,7 @@ export function AdminIntegrationsView({
                             <button
                               type="button"
                               onClick={() => handleOpenWizard(item)}
-                              className="px-3 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-[11px] font-medium hover:bg-[var(--mr-accent-600)]"
+                              className="px-3 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-micro font-medium hover:bg-[var(--mr-accent-600)]"
                             >
                               {item.state.status === 'needs_attention' ? 'Retry Connect' : 'Connect'}
                             </button>
@@ -388,7 +388,7 @@ export function AdminIntegrationsView({
                   onSimulateConnect(wizardItem.id, wizardProvider || undefined);
                   onOpenWizard(null);
                 }}
-                className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-800 hover:bg-surface"
+                className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-800 hover:bg-surface"
               >
                 Simulate Connect (mock)
               </button>
@@ -396,7 +396,7 @@ export function AdminIntegrationsView({
                 <button
                   type="button"
                   onClick={() => onOpenWizard(null)}
-                  className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-secondary"
+                  className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-secondary"
                 >
                   Cancel
                 </button>
@@ -417,7 +417,7 @@ export function AdminIntegrationsView({
                       if (!res.ok) setWizardError(res.error ?? 'Exchange failed.');
                       else onOpenWizard(null);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                   >
                     {wizardBusy ? 'Exchanging…' : 'Complete OAuth Exchange'}
                   </button>
@@ -437,7 +437,7 @@ export function AdminIntegrationsView({
                       if (!res.ok) setWizardError(res.error ?? 'Connection failed.');
                       else onOpenWizard(null);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                    className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                   >
                     {wizardBusy ? 'Testing…' : 'Test Connection & Save'}
                   </button>
@@ -451,14 +451,14 @@ export function AdminIntegrationsView({
           <div className="space-y-4">
             {wizardItem.def.providerOptions && wizardItem.def.providerOptions.length > 0 && (
               <div>
-                <div className="text-[12px] font-medium text-secondary mb-1.5">Provider</div>
+                <div className="text-ds-label font-medium text-secondary mb-1.5">Provider</div>
                 <div className="space-y-1.5">
                   {wizardItem.def.providerOptions.map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => setWizardProvider(opt.id)}
-                      className={`w-full text-left px-3 py-2 rounded border text-[13px] ${
+                      className={`w-full text-left px-3 py-2 rounded border text-ds-body ${
                         wizardProvider === opt.id
                           ? 'border-ink-950 bg-surface font-medium text-ink-950'
                           : 'border-hairline text-secondary hover:bg-surface'
@@ -473,7 +473,7 @@ export function AdminIntegrationsView({
 
             {wizardItem.def.authMethod === 'oauth' ? (
               <div className="space-y-3">
-                <label className="block text-[12px]">
+                <label className="block text-ds-label">
                   <span className="text-ink-600 font-medium block mb-1">
                     {wizardItem.def.oauth?.clientIdLabel ?? 'Client ID (public)'}
                   </span>
@@ -482,7 +482,7 @@ export function AdminIntegrationsView({
                     value={oauthClientId}
                     onChange={(e) => setOauthClientId(e.target.value)}
                     placeholder="Public application/client ID"
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px]"
+                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label"
                   />
                 </label>
                 {wizardItem.def.oauth && oauthClientId.trim() && (
@@ -494,12 +494,12 @@ export function AdminIntegrationsView({
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-block text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                    className="inline-block text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                   >
                     Open provider consent screen in new tab
                   </a>
                 )}
-                <label className="block text-[12px]">
+                <label className="block text-ds-label">
                   <span className="text-ink-600 font-medium block mb-1">
                     Authorization Code
                   </span>
@@ -508,14 +508,14 @@ export function AdminIntegrationsView({
                     value={oauthCode}
                     onChange={(e) => setOauthCode(e.target.value)}
                     placeholder="Paste authorization code from callback"
-                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-mono"
+                    className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-mono"
                   />
                 </label>
               </div>
             ) : (
               <div className="space-y-3">
                 {wizardItem.def.fields.map((f) => (
-                  <label key={f.key} className="block text-[12px]">
+                  <label key={f.key} className="block text-ds-label">
                     <span className="text-ink-600 font-medium block mb-1">{f.label}</span>
                     <input
                       type={f.secret ? 'password' : 'text'}
@@ -524,7 +524,7 @@ export function AdminIntegrationsView({
                       onChange={(e) =>
                         setWizardFields((prev) => ({ ...prev, [f.key]: e.target.value }))
                       }
-                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px]"
+                      className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label"
                     />
                   </label>
                 ))}

@@ -87,7 +87,7 @@ export function BrandOnboardingView({
               <button
                 type="button"
                 onClick={onNavigateSettings}
-                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 Request Profile / Bank Change in Settings
               </button>
@@ -107,7 +107,7 @@ export function BrandOnboardingView({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <SectionCard title="Brand Profile">
-            <dl className="divide-y divide-hairline-06 text-[12px]">
+            <dl className="divide-y divide-hairline-06 text-ds-label">
               {[
                 ['Business Name', profile.businessName],
                 ['Category', profile.category],
@@ -126,7 +126,7 @@ export function BrandOnboardingView({
           </SectionCard>
 
           <SectionCard title="Legal & Commercial Model">
-            <dl className="divide-y divide-hairline-06 text-[12px]">
+            <dl className="divide-y divide-hairline-06 text-ds-label">
               <div className="py-2 flex items-center justify-between gap-4">
                 <dt className="text-faint">Authorized Signatory</dt>
                 <dd className="font-medium text-ink-950">{profile.signatory || '—'}</dd>
@@ -163,7 +163,7 @@ export function BrandOnboardingView({
           </SectionCard>
 
           <SectionCard title="Banking & Payouts">
-            <dl className="divide-y divide-hairline-06 text-[12px]">
+            <dl className="divide-y divide-hairline-06 text-ds-label">
               {[
                 ['SWIFT / BIC', profile.bic],
                 ['IBAN / Account', profile.iban],
@@ -179,7 +179,7 @@ export function BrandOnboardingView({
           </SectionCard>
 
           <SectionCard title="Fulfillment Track">
-            <dl className="divide-y divide-hairline-06 text-[12px]">
+            <dl className="divide-y divide-hairline-06 text-ds-label">
               <div className="py-2 flex items-center justify-between gap-4">
                 <dt className="text-faint">Assigned Track</dt>
                 <dd className="font-medium text-ink-950 capitalize">
@@ -241,7 +241,7 @@ export function BrandOnboardingView({
             onClick={() => {
               if (s.id <= step) setStep(s.id);
             }}
-            className={`px-3 py-2 rounded border text-left text-[12px] ${
+            className={`px-3 py-2 rounded border text-left text-ds-label ${
               step === s.id
                 ? 'border-ink-950 bg-ink-950 text-on-dark font-medium'
                 : step > s.id
@@ -249,7 +249,7 @@ export function BrandOnboardingView({
                   : 'border-hairline bg-surface-raised text-faint'
             }`}
           >
-            <div className="font-mono text-[11px] flex items-center justify-between">
+            <div className="font-mono text-ds-micro flex items-center justify-between">
               <span>Step {s.id}</span>
               {step > s.id && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
             </div>
@@ -259,7 +259,7 @@ export function BrandOnboardingView({
       </div>
 
       <SectionCard title={`Step ${step}: ${STEPS[step - 1].label}`}>
-        <div className="space-y-4 text-[12px] max-w-2xl">
+        <div className="space-y-4 text-ds-label max-w-2xl">
           {step === 1 && (
             <>
               <label className="block space-y-1">

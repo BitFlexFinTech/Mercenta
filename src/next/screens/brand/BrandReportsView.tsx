@@ -107,7 +107,7 @@ export function BrandReportsView({
       render: (d) => (
         <div>
           <div className="font-mono font-medium text-ink-950">{d.purchaseOrderId}</div>
-          <div className="text-[12px] text-ink-600">{deductionTypeLabel(d.type)}</div>
+          <div className="text-ds-label text-ink-600">{deductionTypeLabel(d.type)}</div>
         </div>
       ),
     },
@@ -129,7 +129,7 @@ export function BrandReportsView({
         description={`Operational confirmation rates, ledger on-hand inventory, and dispatch volume for ${brandName || 'your brand'}.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded border border-hairline p-0.5 bg-surface-raised text-[12px]">
+            <div className="inline-flex rounded border border-hairline p-0.5 bg-surface-raised text-ds-label">
               {([30, 60, 90] as const).map((p) => (
                 <button
                   key={p}
@@ -147,7 +147,7 @@ export function BrandReportsView({
               type="button"
               disabled={!hasPos}
               onClick={onExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Export CSV
@@ -164,13 +164,13 @@ export function BrandReportsView({
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             {metrics.map((m) => (
               <div key={m.id} className="border border-hairline bg-surface-raised rounded-md p-4">
-                <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-faint">
+                <div className="text-ds-micro font-medium uppercase tracking-[0.06em] text-faint">
                   {m.label}
                 </div>
-                <div className="mt-1.5 text-[20px] font-semibold text-ink-950 tabular-nums font-mono">
+                <div className="mt-1.5 text-ds-page font-semibold text-ink-950 tabular-nums font-mono">
                   {m.value}
                 </div>
-                <div className="mt-1 text-[12px] text-ink-600 truncate">{m.context}</div>
+                <div className="mt-1 text-ds-label text-ink-600 truncate">{m.context}</div>
               </div>
             ))}
           </div>

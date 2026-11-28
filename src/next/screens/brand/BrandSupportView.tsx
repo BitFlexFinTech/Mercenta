@@ -119,7 +119,7 @@ export function BrandSupportView({
             title="Open a Case"
             description="Link a purchase order where applicable so Mercenta can inspect canonical records automatically."
           >
-            <div className="space-y-3 text-[12px]" data-state="brand-case-form">
+            <div className="space-y-3 text-ds-label" data-state="brand-case-form">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="space-y-1">
                   <span className="text-ink-600">What is this about?</span>
@@ -209,12 +209,12 @@ export function BrandSupportView({
 
           <SectionCard title={`Your Cases (${cases.length})`}>
             {cases.length === 0 ? (
-              <p className="text-[12px] text-faint">You have not raised any cases yet.</p>
+              <p className="text-ds-label text-faint">You have not raised any cases yet.</p>
             ) : (
               <ul className="divide-y divide-hairline-06" data-state="brand-case-list">
                 {cases.map(({ ticket: c, verdict }) => (
                   <li key={c.id} className="py-3 first:pt-0 last:pb-0 space-y-1.5" data-state="brand-case-row">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-ds-body">
                       <div>
                         <span className="font-mono text-[var(--mr-accent)] font-medium mr-2">
                           {c.caseRef ?? c.id}
@@ -234,15 +234,15 @@ export function BrandSupportView({
                         }
                       />
                     </div>
-                    <div className="text-[11px] text-faint">
+                    <div className="text-ds-micro text-faint">
                       {categoryOptions.find((o) => o.value === c.caseCategory)?.label ?? 'Support'}
                       {verdict !== 'not_applicable' ? ` · ${BRAND_VERDICT_LABELS[verdict]}` : ''}
                     </div>
                     {c.resolution && (
-                      <p className="text-[12px] text-secondary">Mercenta: {c.resolution.note}</p>
+                      <p className="text-ds-label text-secondary">Mercenta: {c.resolution.note}</p>
                     )}
                     {c.providerResponse && (
-                      <p className="text-[12px] text-secondary">
+                      <p className="text-ds-label text-secondary">
                         Retail channel{c.amazonCase?.simulated ? ' (simulated)' : ''}:{' '}
                         {c.providerResponse.response}
                       </p>
@@ -250,7 +250,7 @@ export function BrandSupportView({
                     {!c.resolution &&
                       !c.providerResponse &&
                       c.escalationState === 'awaiting_brand_info' && (
-                        <p className="text-[12px] text-state-warning">
+                        <p className="text-ds-label text-state-warning">
                           Mercenta needs additional information from you to continue.
                         </p>
                       )}
@@ -267,13 +267,13 @@ export function BrandSupportView({
             description={categoryLabel}
           >
             {guidanceArticles.length === 0 ? (
-              <p className="text-[12px] text-state-warning">
+              <p className="text-ds-label text-state-warning">
                 No published Knowledge Base article covers this category yet — a specialist will review personally.
               </p>
             ) : (
               <ul className="divide-y divide-hairline-06 space-y-2">
                 {guidanceArticles.map((a) => (
-                  <li key={a.id} className="pt-2 first:pt-0 text-[12px]">
+                  <li key={a.id} className="pt-2 first:pt-0 text-ds-label">
                     <div className="font-medium text-ink-950">{a.title}</div>
                     <p className="text-ink-600 mt-0.5 leading-relaxed">{a.summary}</p>
                   </li>

@@ -235,25 +235,25 @@ export function BwsIntelligenceView({
       render: (r) => (
         <div>
           <div className="font-medium text-ink-950">{r.brand}</div>
-          <div className="text-[12px] text-faint">{r.category}</div>
+          <div className="text-ds-label text-faint">{r.category}</div>
         </div>
       ),
     },
     {
       key: 'verification',
       header: 'Ownership Verification',
-      render: (r) => <span className="text-[12px] text-secondary">{r.ownershipVerification}</span>,
+      render: (r) => <span className="text-ds-label text-secondary">{r.ownershipVerification}</span>,
     },
     {
       key: 'ukPresence',
       header: 'UK Presence',
-      render: (r) => <span className="text-[12px] text-secondary">{r.ukPresenceIndicator}</span>,
+      render: (r) => <span className="text-ds-label text-secondary">{r.ukPresenceIndicator}</span>,
     },
     {
       key: 'opportunity',
       header: 'Commercial Opportunity',
       render: (r) => (
-        <span className="text-[12px] text-secondary">{r.commercialOpportunityIndicator}</span>
+        <span className="text-ds-label text-secondary">{r.commercialOpportunityIndicator}</span>
       ),
     },
     {
@@ -268,9 +268,9 @@ export function BwsIntelligenceView({
       hideOnMobile: true,
       render: (r) =>
         r.outreach ? (
-          <span className="text-[12px] text-secondary">{r.outreach.outreachStatus}</span>
+          <span className="text-ds-label text-secondary">{r.outreach.outreachStatus}</span>
         ) : (
-          <span className="text-[12px] text-faint" title="No outreach log in the Dash-1 source.">
+          <span className="text-ds-label text-faint" title="No outreach log in the Dash-1 source.">
             —
           </span>
         ),
@@ -286,7 +286,7 @@ export function BwsIntelligenceView({
     {
       key: 'categories',
       header: 'Drink Categories',
-      render: (r) => <span className="text-[12px] text-secondary">{r.categories.join(', ') || '—'}</span>,
+      render: (r) => <span className="text-ds-label text-secondary">{r.categories.join(', ') || '—'}</span>,
     },
     {
       key: 'brands',
@@ -297,13 +297,13 @@ export function BwsIntelligenceView({
     {
       key: 'ukPresence',
       header: 'UK Presence',
-      render: (r) => <span className="text-[12px] text-secondary">{r.ukPresenceIndicator}</span>,
+      render: (r) => <span className="text-ds-label text-secondary">{r.ukPresenceIndicator}</span>,
     },
     {
       key: 'opportunity',
       header: 'Commercial Opportunity',
       render: (r) => (
-        <span className="text-[12px] text-secondary">{r.commercialOpportunityIndicator}</span>
+        <span className="text-ds-label text-secondary">{r.commercialOpportunityIndicator}</span>
       ),
     },
     {
@@ -330,7 +330,7 @@ export function BwsIntelligenceView({
               <button
                 type="button"
                 onClick={() => onNavigateSection('campaign-studio')}
-                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 Open Campaign Studio
               </button>
@@ -375,7 +375,7 @@ export function BwsIntelligenceView({
               >
                 <div className="space-y-2">
                   {coverage.map((c) => (
-                    <div key={c.label} className="flex items-center justify-between gap-2 text-[12px] border-b border-hairline pb-2 last:border-b-0">
+                    <div key={c.label} className="flex items-center justify-between gap-2 text-ds-label border-b border-hairline pb-2 last:border-b-0">
                       <span className="text-secondary">{c.label}</span>
                       <span className="font-mono tabular-nums text-ink-950">{c.value}</span>
                     </div>
@@ -404,7 +404,7 @@ export function BwsIntelligenceView({
                 title="Market Sizing"
                 description="Market sizing data not available in this workspace (D5)."
               >
-                <div className="border border-hairline rounded-md p-4 text-[13px] text-ink-600">
+                <div className="border border-hairline rounded-md p-4 text-ds-body text-ink-600">
                   Market sizing data not available in this workspace.
                 </div>
               </SectionCard>
@@ -418,13 +418,13 @@ export function BwsIntelligenceView({
                   onChange={(e) => onSearchQueryChange(e.target.value)}
                   placeholder="Filter by brand or category…"
                   aria-label="Filter BWS prospects"
-                  className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-[14px] w-full sm:w-72"
+                  className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ds-body w-full sm:w-72"
                 />
                 <select
                   aria-label="Filter by outreach log"
                   value={outreachFilter}
                   onChange={(e) => onOutreachFilterChange(e.target.value)}
-                  className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-[14px]"
+                  className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ds-body"
                 >
                   <option value="">All brands</option>
                   <option value="with">With an outreach log</option>
@@ -471,16 +471,16 @@ export function BwsIntelligenceView({
         }
       >
         {selectedProspect && (
-          <div className="space-y-5 text-[14px]">
+          <div className="space-y-5 text-ds-body">
             <div className="space-y-1.5">
-              <div className="text-[11px] uppercase tracking-[0.06em] text-faint">
+              <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                 Brand record (Dash-1)
               </div>
               <p className="text-ink-800">{selectedProspect.description}</p>
               {selectedProspect.website && (
-                <div className="text-[12px] font-mono text-faint">{selectedProspect.website}</div>
+                <div className="text-ds-label font-mono text-faint">{selectedProspect.website}</div>
               )}
-              <dl className="pt-1 space-y-1 text-[12px]">
+              <dl className="pt-1 space-y-1 text-ds-label">
                 <div className="flex gap-2">
                   <dt className="text-faint w-44 shrink-0">Ownership verification</dt>
                   <dd className="text-ink-800">{selectedProspect.ownershipVerification}</dd>
@@ -498,13 +498,13 @@ export function BwsIntelligenceView({
 
             {/* §D9 — read-only badge; the stage is never mutated from this screen. */}
             <div className="border-t border-hairline pt-4 space-y-2">
-              <div className="text-[11px] uppercase tracking-[0.06em] text-faint">
+              <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                 Opportunity assessment (read-only)
               </div>
               {selectedProspect.opportunityStatus ? (
                 <InlineStatus label={selectedProspect.opportunityStatus} tone="info" />
               ) : (
-                <p className="text-[12px] text-faint">
+                <p className="text-ds-label text-faint">
                   No opportunity assessment recorded for this brand.
                 </p>
               )}
@@ -512,11 +512,11 @@ export function BwsIntelligenceView({
 
             {/* §D8 — the outreach log is displayed as recorded; no write controls exist. */}
             <div className="border-t border-hairline pt-4 space-y-2">
-              <div className="text-[11px] uppercase tracking-[0.06em] text-faint">
+              <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                 Outreach log (read-only)
               </div>
               {selectedProspect.outreach ? (
-                <dl className="space-y-1 text-[12px]">
+                <dl className="space-y-1 text-ds-label">
                   <div className="flex gap-2">
                     <dt className="text-faint w-44 shrink-0">Outreach status</dt>
                     <dd className="text-ink-800">{selectedProspect.outreach.outreachStatus}</dd>
@@ -543,17 +543,17 @@ export function BwsIntelligenceView({
                   </div>
                 </dl>
               ) : (
-                <p className="text-[12px] text-faint">
+                <p className="text-ds-label text-faint">
                   No outreach log recorded for this brand in the Dash-1 dataset.
                 </p>
               )}
             </div>
 
             <div className="border-t border-hairline pt-4 space-y-2">
-              <div className="text-[11px] uppercase tracking-[0.06em] text-faint">
+              <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                 Amazon UK listings
               </div>
-              <p className="text-[12px] text-secondary">
+              <p className="text-ds-label text-secondary">
                 {selectedProspect.asinCount === 0
                   ? 'No Amazon UK listing recorded for this brand.'
                   : `${selectedProspect.asinCount} Amazon UK listing${selectedProspect.asinCount === 1 ? '' : 's'} recorded for this brand in the Dash-1 dataset.`}

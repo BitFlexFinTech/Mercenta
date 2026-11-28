@@ -3651,6 +3651,12 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
     'src/components/brand/BrandSupport.tsx',
     'src/components/admin/FounderControlCentre.tsx',
     'scripts/validate-typography-scale.mjs',
+    /* §PHASE 4 (2026-11-28) — the migration tool that owns the size→token mapping. It
+       gained the WHOLE 8–20px operational range (it only handled sub-12px before) and the
+       preserved-surface exclusion the gate already had, so it is declared here — the
+       documented, reviewable act, not an exemption: a changed file outside every declared
+       set still fails F6. */
+    'scripts/migrate-micro-typography.mjs',
     'scripts/validate-e6-brand-surfaces.mjs',
     'e2e/typography-scale.spec.ts',
     'e2e/uiux-redesign.spec.ts',

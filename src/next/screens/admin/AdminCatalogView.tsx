@@ -200,7 +200,7 @@ export function AdminCatalogView({
       render: (r) => (
         <div className="min-w-0">
           <div className="font-medium text-ink-950 truncate">{r.name}</div>
-          <div className="text-[12px] font-mono text-faint">{r.sku}</div>
+          <div className="text-ds-label font-mono text-faint">{r.sku}</div>
         </div>
       ),
     },
@@ -213,7 +213,7 @@ export function AdminCatalogView({
       key: 'category',
       header: 'Category',
       hideOnMobile: true,
-      render: (r) => <span className="text-ink-600 text-[12px]">{r.category}</span>,
+      render: (r) => <span className="text-ink-600 text-ds-label">{r.category}</span>,
     },
     {
       key: 'price',
@@ -271,7 +271,7 @@ export function AdminCatalogView({
                   type="button"
                   onClick={() => onCategoryFilterChange(cat.id)}
                   data-testid={`catalog-cat-${cat.id}`}
-                  className={`px-2.5 py-1 rounded text-[12px] font-medium transition-colors border ${
+                  className={`px-2.5 py-1 rounded text-ds-label font-medium transition-colors border ${
                     categoryFilter === cat.id
                       ? 'bg-ink-950 text-on-dark border-ink-950'
                       : 'bg-surface-raised text-ink-600 border-hairline hover:border-hairline-strong hover:text-ink-950'
@@ -287,7 +287,7 @@ export function AdminCatalogView({
               onChange={(e) => onSearchQueryChange(e.target.value)}
               placeholder="Search SKU, product, brand…"
               aria-label="Search catalog products"
-              className="w-64 rounded border border-hairline-strong bg-surface-raised px-3 py-1.5 text-[13px] text-ink-900 placeholder:text-quiet focus:border-ink-900 focus:outline-none"
+              className="w-64 rounded border border-hairline-strong bg-surface-raised px-3 py-1.5 text-ds-body text-ink-900 placeholder:text-quiet focus:border-ink-900 focus:outline-none"
             />
           </div>
 
@@ -318,7 +318,7 @@ export function AdminCatalogView({
 
         <aside className="space-y-4">
           <SectionCard title="Catalogue readiness">
-            <dl className="space-y-2 text-[13px]">
+            <dl className="space-y-2 text-ds-body">
               <div className="flex justify-between">
                 <dt className="text-faint">Products</dt>
                 <dd className="font-mono text-ink-950">{totalProducts}</dd>
@@ -336,7 +336,7 @@ export function AdminCatalogView({
                 <dd className="font-mono text-ink-950">{inactiveCount}</dd>
               </div>
             </dl>
-            <p className="mt-3 pt-3 border-t border-hairline text-[12px] text-ink-600 leading-relaxed">
+            <p className="mt-3 pt-3 border-t border-hairline text-ds-label text-ink-600 leading-relaxed">
               A catalogue item becomes PO-eligible only once its compliance documents are approved.
               Submissions marked (sim) use deterministic local simulation.
             </p>
@@ -372,33 +372,33 @@ export function AdminCatalogView({
 
             {drawerTab === 'detail' && (
               <div className="space-y-5">
-                <dl className="grid grid-cols-2 gap-3 text-[13px]">
+                <dl className="grid grid-cols-2 gap-3 text-ds-body">
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.06em] text-faint">Brand</dt>
+                    <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">Brand</dt>
                     <dd className="mt-0.5 font-medium text-ink-950">{selectedProduct.brandName}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.06em] text-faint">Category</dt>
+                    <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">Category</dt>
                     <dd className="mt-0.5 text-ink-900">{selectedProduct.category}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.06em] text-faint">Commodity code</dt>
+                    <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">Commodity code</dt>
                     <dd className="mt-0.5 font-mono text-ink-900">{selectedProduct.commodityCode}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.06em] text-faint">VAT / Hazmat</dt>
+                    <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">VAT / Hazmat</dt>
                     <dd className="mt-0.5 text-ink-900">
                       {selectedProduct.vatStatus} · {selectedProduct.hazmat ? 'Hazmat' : 'Non-hazmat'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.06em] text-faint">Dimensions</dt>
+                    <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">Dimensions</dt>
                     <dd className="mt-0.5 font-mono text-ink-900">
                       {selectedProduct.length} × {selectedProduct.width} × {selectedProduct.height} cm
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.06em] text-faint">Weight</dt>
+                    <dt className="text-ds-micro uppercase tracking-[0.06em] text-faint">Weight</dt>
                     <dd className="mt-0.5 font-mono text-ink-900">
                       {selectedProduct.weight} kg
                       {selectedProduct.unitsPerCase != null &&
@@ -408,8 +408,8 @@ export function AdminCatalogView({
                 </dl>
 
                 <div className="border-t border-hairline pt-4 space-y-3">
-                  <h3 className="text-[13px] font-semibold text-ink-950">Availability</h3>
-                  <div className="flex flex-wrap items-center gap-4 text-[13px]">
+                  <h3 className="text-ds-body font-semibold text-ink-950">Availability</h3>
+                  <div className="flex flex-wrap items-center gap-4 text-ds-body">
                     <label className="flex items-center gap-2 text-ink-900">
                       <input
                         type="checkbox"
@@ -440,15 +440,15 @@ export function AdminCatalogView({
                         onSaveAvailability(selectedProduct.sku, avDraft, leadDraft);
                         setActionNotice('Availability updated.');
                       }}
-                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium hover:bg-ink-800 disabled:opacity-40"
+                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                     >
                       Save availability
                     </button>
                   </div>
                 </div>
 
-                <div className="border-t border-hairline pt-4 space-y-2 text-[13px]">
-                  <h3 className="text-[13px] font-semibold text-ink-950">Readiness & submission</h3>
+                <div className="border-t border-hairline pt-4 space-y-2 text-ds-body">
+                  <h3 className="text-ds-body font-semibold text-ink-950">Readiness & submission</h3>
                   <div>
                     <span className="text-faint">Product data: </span>
                     <InlineStatus
@@ -467,12 +467,12 @@ export function AdminCatalogView({
                       tone={selectedProduct.submissionTone}
                     />
                     {selectedProduct.submissionTrackingId && (
-                      <span className="ml-2 font-mono text-[12px] text-faint">
+                      <span className="ml-2 font-mono text-ds-label text-faint">
                         ref {selectedProduct.submissionTrackingId}
                       </span>
                     )}
                     {selectedProduct.submissionRejectionReason && (
-                      <p className="mt-1 text-[12px] text-state-danger">
+                      <p className="mt-1 text-ds-label text-state-danger">
                         {selectedProduct.submissionRejectionReason}
                       </p>
                     )}
@@ -484,7 +484,7 @@ export function AdminCatalogView({
             {drawerTab === 'images' && (
               <div className="space-y-3">
                 {selectedProduct.images.length === 0 ? (
-                  <p className="text-[13px] text-faint">No product images uploaded yet.</p>
+                  <p className="text-ds-body text-faint">No product images uploaded yet.</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
                     {selectedProduct.images.map((url, idx) => (
@@ -494,7 +494,7 @@ export function AdminCatalogView({
                           alt={`${selectedProduct.name} image ${idx + 1}`}
                           className="w-full h-36 object-contain rounded bg-surface-raised"
                         />
-                        <div className="mt-1 text-[11px] font-mono text-faint truncate">
+                        <div className="mt-1 text-ds-micro font-mono text-faint truncate">
                           Slot {idx + 1}
                         </div>
                       </div>
@@ -506,7 +506,7 @@ export function AdminCatalogView({
 
             {drawerTab === 'pricing' && (
               <div className="space-y-4 max-w-sm">
-                <label className="block space-y-1 text-[13px]">
+                <label className="block space-y-1 text-ds-body">
                   <span className="font-medium text-ink-800">Ex-Works Price (GBP)</span>
                   <input
                     type="number"
@@ -517,7 +517,7 @@ export function AdminCatalogView({
                     className="w-full rounded border border-hairline-strong px-3 py-1.5 font-mono text-ink-950"
                   />
                 </label>
-                <dl className="space-y-1 text-[13px]">
+                <dl className="space-y-1 text-ds-body">
                   <div className="flex justify-between">
                     <dt className="text-faint">UK Retail Price</dt>
                     <dd className="font-mono text-ink-950">
@@ -540,7 +540,7 @@ export function AdminCatalogView({
                     onUpdatePrice(selectedProduct.sku, priceDraft);
                     setActionNotice('Ex-Works unit price updated.');
                   }}
-                  className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium hover:bg-ink-800 disabled:opacity-40"
+                  className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                 >
                   Update price
                 </button>
@@ -548,10 +548,10 @@ export function AdminCatalogView({
             )}
 
             {drawerTab === 'inventory' && (
-              <div className="space-y-5 text-[13px]">
+              <div className="space-y-5 text-ds-body">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="border border-hairline rounded p-3 space-y-1">
-                    <div className="text-[11px] uppercase tracking-[0.06em] text-faint">
+                    <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                       Ledger position
                     </div>
                     {selectedProduct.inventory ? (
@@ -575,7 +575,7 @@ export function AdminCatalogView({
                     )}
                   </div>
                   <div className="border border-hairline rounded p-3 space-y-1">
-                    <div className="text-[11px] uppercase tracking-[0.06em] text-faint">
+                    <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                       Channel identifier
                     </div>
                     {selectedProduct.inventory?.asin ? (
@@ -583,7 +583,7 @@ export function AdminCatalogView({
                         <div className="font-mono font-semibold text-ink-950">
                           {selectedProduct.inventory.asin}
                         </div>
-                        <div className="text-[12px] text-faint">
+                        <div className="text-ds-label text-faint">
                           {selectedProduct.inventory.asinSourceLabel ?? ''}
                           {selectedProduct.inventory.asinSimulated ? ' (simulated placeholder)' : ''}
                         </div>
@@ -594,7 +594,7 @@ export function AdminCatalogView({
                   </div>
                 </div>
 
-                <p className="text-[12px] text-ink-600 leading-relaxed">{inventoryDerivationBasis}</p>
+                <p className="text-ds-label text-ink-600 leading-relaxed">{inventoryDerivationBasis}</p>
 
                 <div className="border-t border-hairline pt-4 space-y-2">
                   <h4 className="font-semibold text-ink-950">Override channel identifier</h4>
@@ -604,14 +604,14 @@ export function AdminCatalogView({
                       disabled={!canMutate}
                       onChange={(e) => setOverrideAsin(e.target.value)}
                       placeholder="10-char ASIN"
-                      className="w-36 rounded border border-hairline-strong px-2.5 py-1.5 text-[12px] font-mono"
+                      className="w-36 rounded border border-hairline-strong px-2.5 py-1.5 text-ds-label font-mono"
                     />
                     <input
                       value={overrideReason}
                       disabled={!canMutate}
                       onChange={(e) => setOverrideReason(e.target.value)}
                       placeholder="Reason (required)"
-                      className="flex-1 min-w-[10rem] rounded border border-hairline-strong px-2.5 py-1.5 text-[12px]"
+                      className="flex-1 min-w-[10rem] rounded border border-hairline-strong px-2.5 py-1.5 text-ds-label"
                     />
                     <button
                       type="button"
@@ -625,12 +625,12 @@ export function AdminCatalogView({
                         );
                         setActionNotice(msg);
                       }}
-                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium hover:bg-ink-800 disabled:opacity-40"
+                      className="px-3 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800 disabled:opacity-40"
                     >
                       Record identifier
                     </button>
                   </div>
-                  <ul className="text-[11px] text-faint space-y-0.5">
+                  <ul className="text-ds-micro text-faint space-y-0.5">
                     {asinRules.map((rule) => (
                       <li key={rule}>• {rule}</li>
                     ))}
@@ -639,7 +639,7 @@ export function AdminCatalogView({
 
                 <div className="border-t border-hairline pt-4 space-y-2">
                   <h4 className="font-semibold text-ink-950">Push stock to channel</h4>
-                  <p className="text-[12px] text-ink-600">
+                  <p className="text-ds-label text-ink-600">
                     Reports the ledger-derived position to the channel (`submitInventoryUpdate`).
                   </p>
                   <button
@@ -654,7 +654,7 @@ export function AdminCatalogView({
                         setPushBusy(false);
                       }
                     }}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
+                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface disabled:opacity-40"
                   >
                     {pushBusy ? 'Submitting…' : 'Report stock to channel'}
                   </button>
@@ -665,9 +665,9 @@ export function AdminCatalogView({
                     Movement ledger ({selectedProduct.inventory?.ledger.length ?? 0})
                   </h4>
                   {(selectedProduct.inventory?.ledger.length ?? 0) === 0 ? (
-                    <p className="text-[12px] text-faint">No ledger movements recorded.</p>
+                    <p className="text-ds-label text-faint">No ledger movements recorded.</p>
                   ) : (
-                    <ul className="max-h-40 overflow-y-auto divide-y divide-hairline-06 text-[12px]">
+                    <ul className="max-h-40 overflow-y-auto divide-y divide-hairline-06 text-ds-label">
                       {selectedProduct.inventory?.ledger.map((m) => (
                         <li key={m.id} className="py-1.5 flex flex-wrap gap-x-3 text-secondary">
                           <span className="font-mono text-faint">{m.recordedAt.slice(0, 10)}</span>

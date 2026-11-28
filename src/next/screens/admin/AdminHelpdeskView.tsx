@@ -187,38 +187,38 @@ export function AdminHelpdeskView({
       >
         <div className="space-y-4">
           {awaitingReviewCases.length === 0 ? (
-            <p className="text-[12px] text-faint">No cases awaiting review.</p>
+            <p className="text-ds-label text-faint">No cases awaiting review.</p>
           ) : (
             <div className="divide-y divide-hairline-06 border border-hairline rounded-md">
               {awaitingReviewCases.map((c) => (
                 <div key={c.id} className="p-3 space-y-2" data-state="case-review-row">
                   <div className="flex flex-wrap items-center gap-2 justify-between">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[12px] text-[var(--mr-accent)]">
+                      <span className="font-mono text-ds-label text-[var(--mr-accent)]">
                         {c.caseRef ?? c.id}
                       </span>
-                      <span className="text-[13px] font-semibold text-ink-950">{c.subject}</span>
-                      <span className="text-[12px] text-faint">· {c.brandName}</span>
+                      <span className="text-ds-body font-semibold text-ink-950">{c.subject}</span>
+                      <span className="text-ds-label text-faint">· {c.brandName}</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => onReviewCase(c.id, 'approve_escalation')}
-                        className="px-2.5 py-1 rounded bg-ink-950 text-on-dark text-[11px] font-medium hover:bg-ink-800"
+                        className="px-2.5 py-1 rounded bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
                       >
                         Approve escalation
                       </button>
                       <button
                         type="button"
                         onClick={() => onReviewCase(c.id, 'request_info')}
-                        className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[11px] font-medium text-ink-800 hover:bg-surface"
+                        className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-800 hover:bg-surface"
                       >
                         Request info
                       </button>
                       <button
                         type="button"
                         onClick={() => onReviewCase(c.id, 'reject')}
-                        className="px-2.5 py-1 rounded border border-state-danger/20 bg-state-danger/10 text-state-danger text-[11px] font-medium hover:bg-state-danger/10"
+                        className="px-2.5 py-1 rounded border border-state-danger/20 bg-state-danger/10 text-state-danger text-ds-micro font-medium hover:bg-state-danger/10"
                       >
                         Reject
                       </button>
@@ -227,13 +227,13 @@ export function AdminHelpdeskView({
                   <div className="flex flex-wrap items-center gap-2">
                     <InlineStatus label={c.sufficiencyLabel} tone={c.sufficiencyTone} />
                     {c.articleTitles.length > 0 && (
-                      <span className="text-[11px] text-ink-600">
+                      <span className="text-ds-micro text-ink-600">
                         KB: {c.articleTitles.join(' · ')}
                       </span>
                     )}
                   </div>
                   {c.reasons.length > 0 && (
-                    <ul className="text-[11px] text-ink-600 list-disc pl-4 space-y-0.5">
+                    <ul className="text-ds-micro text-ink-600 list-disc pl-4 space-y-0.5">
                       {c.reasons.map((r, i) => (
                         <li key={i}>{r}</li>
                       ))}
@@ -246,13 +246,13 @@ export function AdminHelpdeskView({
 
           {approvedToEscalateCases.length > 0 && (
             <div className="border-t border-hairline pt-3 space-y-2">
-              <div className="text-[12px] font-semibold text-ink-950">
+              <div className="text-ds-label font-semibold text-ink-950">
                 Reviewed — Ready to escalate to Amazon
               </div>
               {approvedToEscalateCases.map((c) => (
                 <div
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-2 text-[12px]"
+                  className="flex flex-wrap items-center justify-between gap-2 text-ds-label"
                 >
                   <span>
                     <span className="font-mono text-[var(--mr-accent)] mr-2">{c.caseRef ?? c.id}</span>
@@ -261,7 +261,7 @@ export function AdminHelpdeskView({
                   <button
                     type="button"
                     onClick={() => void onEscalateCase(c.id)}
-                    className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-[11px] font-medium hover:bg-[var(--mr-accent-600)]"
+                    className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-micro font-medium hover:bg-[var(--mr-accent-600)]"
                   >
                     Escalate to Amazon
                   </button>
@@ -272,9 +272,9 @@ export function AdminHelpdeskView({
 
           {providerCases.length > 0 && (
             <div className="border-t border-hairline pt-3 space-y-1.5">
-              <div className="text-[12px] font-semibold text-ink-950">Provider cases</div>
+              <div className="text-ds-label font-semibold text-ink-950">Provider cases</div>
               {providerCases.map((c) => (
-                <div key={c.id} className="flex flex-wrap items-center gap-3 text-[12px]">
+                <div key={c.id} className="flex flex-wrap items-center gap-3 text-ds-label">
                   <span className="font-mono text-[var(--mr-accent)]">{c.caseRef ?? c.id}</span>
                   <span className="font-mono text-ink-600">{c.amazonReferenceId}</span>
                   <span className="text-ink-600">
@@ -288,7 +288,7 @@ export function AdminHelpdeskView({
 
           {awaitingResponseCases.length > 0 && (
             <div className="border-t border-hairline pt-3 space-y-2">
-              <div className="text-[12px] font-semibold text-ink-950">
+              <div className="text-ds-label font-semibold text-ink-950">
                 Record retail channel response (human-entered)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -297,7 +297,7 @@ export function AdminHelpdeskView({
                   value={caseResponse}
                   onChange={(e) => setCaseResponse(e.target.value)}
                   placeholder="What the retail channel said…"
-                  className="sm:col-span-2 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                  className="sm:col-span-2 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 />
                 <select
                   value={caseOutcome}
@@ -306,7 +306,7 @@ export function AdminHelpdeskView({
                       e.target.value as 'accepted' | 'rejected' | 'info_required' | 'closed'
                     )
                   }
-                  className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                  className="px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 >
                   <option value="accepted">Accepted</option>
                   <option value="rejected">Rejected</option>
@@ -315,7 +315,7 @@ export function AdminHelpdeskView({
                 </select>
               </div>
               {awaitingResponseCases.map((c) => (
-                <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-ds-label">
                   <span>
                     <span className="font-mono text-[var(--mr-accent)] mr-2">{c.caseRef ?? c.id}</span>
                     {c.subject}
@@ -326,7 +326,7 @@ export function AdminHelpdeskView({
                       onRecordProviderResponse(c.id, caseOutcome, caseResponse);
                       if (caseResponse.trim()) setCaseResponse('');
                     }}
-                    className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[11px] font-medium text-ink-900 hover:bg-surface"
+                    className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface"
                   >
                     Record response
                   </button>
@@ -337,16 +337,16 @@ export function AdminHelpdeskView({
 
           {readyToResolveCases.length > 0 && (
             <div className="border-t border-hairline pt-3 space-y-2">
-              <div className="text-[12px] font-semibold text-ink-950">Resolve case</div>
+              <div className="text-ds-label font-semibold text-ink-950">Resolve case</div>
               <input
                 type="text"
                 value={caseResolution}
                 onChange={(e) => setCaseResolution(e.target.value)}
                 placeholder="Resolution note for the brand…"
-                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
               />
               {readyToResolveCases.map((c) => (
-                <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-ds-label">
                   <span>
                     <span className="font-mono text-[var(--mr-accent)] mr-2">{c.caseRef ?? c.id}</span>
                     {c.subject}
@@ -357,7 +357,7 @@ export function AdminHelpdeskView({
                       onResolveCase(c.id, caseResolution);
                       if (caseResolution.trim()) setCaseResolution('');
                     }}
-                    className="px-2.5 py-1 rounded bg-ink-950 text-on-dark text-[11px] font-medium hover:bg-ink-800"
+                    className="px-2.5 py-1 rounded bg-ink-950 text-on-dark text-ds-micro font-medium hover:bg-ink-800"
                   >
                     Resolve case
                   </button>
@@ -381,13 +381,13 @@ export function AdminHelpdeskView({
                   onChange={(e) => onSearchQueryChange(e.target.value)}
                   placeholder="Search tickets…"
                   aria-label="Search tickets"
-                  className="w-36 px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                  className="w-36 px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 />
                 <select
                   value={priorityFilter}
                   onChange={(e) => onPriorityFilterChange(e.target.value as TicketPriority | 'all')}
                   aria-label="Priority filter"
-                  className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                  className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                 >
                   <option value="all">Priority: all</option>
                   <option value="urgent">Urgent</option>
@@ -418,15 +418,15 @@ export function AdminHelpdeskView({
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold text-ink-950 truncate">
+                          <span className="text-ds-body font-semibold text-ink-950 truncate">
                             {brandName(t.brandId)}
                           </span>
-                          <span className="text-[11px] font-mono uppercase text-ink-600">
+                          <span className="text-ds-micro font-mono uppercase text-ink-600">
                             {t.priority}
                           </span>
                         </div>
-                        <div className="text-[12px] text-secondary truncate mt-0.5">{t.subject}</div>
-                        <div className="mt-1 flex items-center gap-2 text-[11px] font-mono text-faint">
+                        <div className="text-ds-label text-secondary truncate mt-0.5">{t.subject}</div>
+                        <div className="mt-1 flex items-center gap-2 text-ds-micro font-mono text-faint">
                           <span>{t.status}</span>
                           {sla && <span className="text-state-danger">· {sla}</span>}
                         </div>
@@ -448,7 +448,7 @@ export function AdminHelpdeskView({
               />
             ) : (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline text-[12px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline text-ds-label">
                   <div className="text-ink-600">
                     {brandName(selectedTicket.brandId)} ·{' '}
                     {new Date(selectedTicket.createdAt).toLocaleDateString()}
@@ -460,7 +460,7 @@ export function AdminHelpdeskView({
                         onUpdateTicketStatus(selectedTicket.id, e.target.value as TicketStatus)
                       }
                       aria-label="Ticket status"
-                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px]"
+                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label"
                     >
                       <option value="open">Open</option>
                       <option value="pending">Pending</option>
@@ -470,7 +470,7 @@ export function AdminHelpdeskView({
                       value={selectedTicket.assignedToStaffId ?? ''}
                       onChange={(e) => onAssignTicket(selectedTicket.id, e.target.value)}
                       aria-label="Assign ticket to"
-                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px]"
+                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label"
                     >
                       <option value="">Unassigned</option>
                       {staffOptions.map((s) => (
@@ -485,7 +485,7 @@ export function AdminHelpdeskView({
                         onSetTicketPriority(selectedTicket.id, e.target.value as TicketPriority)
                       }
                       aria-label="Ticket priority"
-                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px]"
+                      className="px-2 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label"
                     >
                       <option value="urgent">Urgent</option>
                       <option value="high">High</option>
@@ -498,20 +498,20 @@ export function AdminHelpdeskView({
                 {loading ? (
                   <LoadingRows rows={3} label="Loading ticket messages…" />
                 ) : ticketMessages.length === 0 ? (
-                  <p className="text-[12px] text-faint">No messages recorded on this ticket yet.</p>
+                  <p className="text-ds-label text-faint">No messages recorded on this ticket yet.</p>
                 ) : (
                   <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
                     {ticketMessages.map((m) => (
                       <div
                         key={m.id}
-                        className={`rounded-md border px-3 py-2 text-[12px] ${
+                        className={`rounded-md border px-3 py-2 text-ds-label ${
                           m.direction === 'outbound'
                             ? 'border-hairline-strong bg-surface ml-8'
                             : 'border-hairline bg-surface-raised mr-8'
                         }`}
                       >
                         <div className="whitespace-pre-wrap text-ink-900">{m.body}</div>
-                        <div className="mt-1 text-[11px] font-mono text-faint">
+                        <div className="mt-1 text-ds-micro font-mono text-faint">
                           {new Date(m.createdAt).toLocaleString()}
                         </div>
                       </div>
@@ -520,7 +520,7 @@ export function AdminHelpdeskView({
                 )}
 
                 {suggestedReply && (
-                  <div className="border border-hairline rounded-md p-3 bg-surface/70 text-[12px]">
+                  <div className="border border-hairline rounded-md p-3 bg-surface/70 text-ds-label">
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-semibold text-ink-950">Suggested Reply Template</span>
                       <button
@@ -541,7 +541,7 @@ export function AdminHelpdeskView({
                     onChange={(e) => setReplyDraft(e.target.value)}
                     rows={3}
                     placeholder="Type a reply…"
-                    className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                    className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                   />
                   <div className="flex justify-end">
                     <button
@@ -552,7 +552,7 @@ export function AdminHelpdeskView({
                           setReplyDraft('')
                         );
                       }}
-                      className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                      className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                     >
                       Send Reply
                     </button>

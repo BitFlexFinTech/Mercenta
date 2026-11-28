@@ -138,7 +138,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
       header: 'Accrued',
       align: 'right',
       hideOnMobile: true,
-      render: (c) => <span className="font-mono text-[12px] text-ink-600">{c.createdAt.slice(0, 10)}</span>,
+      render: (c) => <span className="font-mono text-ds-label text-ink-600">{c.createdAt.slice(0, 10)}</span>,
     },
   ];
 
@@ -162,7 +162,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('purchase_orders')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               Purchase Orders
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -170,7 +170,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('work')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               Tasks & Deadlines
             </button>
@@ -183,14 +183,14 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
       ) : (
         <>
           <div className="space-y-2">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.06em] text-faint">
+            <h2 className="text-ds-micro font-medium uppercase tracking-[0.06em] text-faint">
               Your earnings position
             </h2>
             <MetricStrip items={earningsMetrics} columns={4} />
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.06em] text-faint">
+            <h2 className="text-ds-micro font-medium uppercase tracking-[0.06em] text-faint">
               Account telemetry
             </h2>
             <MetricStrip items={accountMetrics} columns={4} />
@@ -215,14 +215,14 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('purchase_orders')}
-                    className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                    className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                   >
                     Open full PO queue
                   </button>
                 }
               >
                 {openPos.length === 0 ? (
-                  <p className="text-[12px] text-faint">No open purchase orders right now.</p>
+                  <p className="text-ds-label text-faint">No open purchase orders right now.</p>
                 ) : (
                   <ul className="divide-y divide-hairline-06">
                     {openPos.map((po) => (
@@ -231,16 +231,16 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                           <button
                             type="button"
                             onClick={() => onNavigate('purchase_orders', po.poNumber)}
-                            className="font-mono text-[14px] font-medium text-ink-950 hover:text-[var(--mr-accent)]"
+                            className="font-mono text-ds-body font-medium text-ink-950 hover:text-[var(--mr-accent)]"
                           >
                             {po.poNumber}
                           </button>
-                          <div className="text-[12px] text-faint font-mono">
+                          <div className="text-ds-label text-faint font-mono">
                             {po.orderDateLabel} · {po.unitCount} units
                           </div>
                         </div>
                         <div className="text-right shrink-0 space-y-0.5">
-                          <div className="font-mono text-[14px] tabular-nums font-medium text-ink-950">
+                          <div className="font-mono text-ds-body tabular-nums font-medium text-ink-950">
                             {formatGbp(po.poValue)}
                           </div>
                           <InlineStatus label={po.statusLabel} tone={po.statusTone} />
@@ -257,14 +257,14 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('logistics')}
-                    className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                    className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                   >
                     Open Logistics Hub
                   </button>
                 }
               >
                 {activeShipments.length === 0 ? (
-                  <p className="text-[12px] text-faint">No active consignments currently in motion.</p>
+                  <p className="text-ds-label text-faint">No active consignments currently in motion.</p>
                 ) : (
                   <ul className="divide-y divide-hairline-06">
                     {activeShipments.map((s) => (
@@ -273,11 +273,11 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                           <button
                             type="button"
                             onClick={() => onNavigate('logistics', s.poNumber)}
-                            className="font-mono text-[14px] font-medium text-ink-950 hover:text-[var(--mr-accent)]"
+                            className="font-mono text-ds-body font-medium text-ink-950 hover:text-[var(--mr-accent)]"
                           >
                             {s.reference} ({s.carrier})
                           </button>
-                          <div className="text-[12px] text-faint">
+                          <div className="text-ds-label text-faint">
                             PO {s.poNumber} · {s.route}
                           </div>
                         </div>
@@ -314,13 +314,13 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('compliance')}
-                    className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                    className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                   >
                     Manage
                   </button>
                 }
               >
-                <ul className="space-y-2 text-[12px]">
+                <ul className="space-y-2 text-ds-label">
                   {complianceDocs.map((d) => (
                     <li key={d.label} className="flex items-center justify-between gap-2">
                       <span className="text-secondary truncate">{d.label}</span>
@@ -336,20 +336,20 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('team')}
-                    className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                    className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                   >
                     Inbox
                   </button>
                 }
               >
                 {recentMessages.length === 0 ? (
-                  <p className="text-[12px] text-faint">No messages recorded for your tenant.</p>
+                  <p className="text-ds-label text-faint">No messages recorded for your tenant.</p>
                 ) : (
-                  <ul className="divide-y divide-hairline-06 text-[12px]">
+                  <ul className="divide-y divide-hairline-06 text-ds-label">
                     {recentMessages.map((m) => (
                       <li key={m.id} className="py-2">
                         <div className="font-medium text-ink-950 truncate">{m.subject}</div>
-                        <div className="text-[11px] font-mono text-faint">
+                        <div className="text-ds-micro font-mono text-faint">
                           {m.direction} · {m.at.slice(0, 10)}
                         </div>
                       </li>

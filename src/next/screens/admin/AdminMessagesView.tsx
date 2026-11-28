@@ -107,12 +107,12 @@ export function AdminMessagesView({
               onChange={(e) => onThreadQueryChange(e.target.value)}
               placeholder="Search threads…"
               aria-label="Search message threads"
-              className="w-52 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+              className="w-52 px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
             />
             <button
               type="button"
               onClick={onToggleNeedsHuman}
-              className={`px-3 py-1.5 rounded border text-[12px] font-medium ${
+              className={`px-3 py-1.5 rounded border text-ds-label font-medium ${
                 needsHumanOnly
                   ? 'border-state-danger/20 bg-state-danger/10 text-state-danger'
                   : 'border-hairline-strong bg-surface-raised text-ink-800 hover:bg-surface'
@@ -201,14 +201,14 @@ export function AdminMessagesView({
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold text-ink-950 truncate">
+                          <span className="text-ds-body font-semibold text-ink-950 truncate">
                             {t.brandName}
                           </span>
                           {t.hasHotLead && (
                             <InlineStatus label="Hot lead" tone="danger" dataStatus="needs_human" />
                           )}
                         </div>
-                        <p className="mt-1 text-[12px] text-ink-600 truncate">
+                        <p className="mt-1 text-ds-label text-ink-600 truncate">
                           {last ? last.body.slice(0, 72) : 'No messages yet'}
                         </p>
                       </button>
@@ -221,9 +221,9 @@ export function AdminMessagesView({
 
           <SectionCard title="Open outreach follow-ups" description="Shared with Work Management">
             {outreachWork.length === 0 ? (
-              <p className="text-[12px] text-faint">No open outreach follow-up items.</p>
+              <p className="text-ds-label text-faint">No open outreach follow-up items.</p>
             ) : (
-              <ul className="space-y-2 text-[12px]">
+              <ul className="space-y-2 text-ds-label">
                 {outreachWork.slice(0, 5).map((w) => (
                   <li key={w.id} className="border-b border-hairline pb-2 last:border-b-0 last:pb-0">
                     <div className="font-medium text-ink-950">{w.title}</div>
@@ -262,7 +262,7 @@ export function AdminMessagesView({
                         className={`flex ${outbound ? 'justify-end' : 'justify-start'}`}
                       >
                         <div
-                          className={`max-w-[80%] rounded-md border px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                          className={`max-w-[80%] rounded-md border px-3.5 py-2.5 text-ds-body leading-relaxed ${
                             outbound
                               ? 'border-hairline-strong bg-surface text-ink-950'
                               : 'border-hairline bg-surface-raised text-ink-900'
@@ -272,7 +272,7 @@ export function AdminMessagesView({
                             <div className="font-semibold text-ink-950 mb-1">{m.subject}</div>
                           )}
                           <div className="whitespace-pre-wrap">{m.body}</div>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-mono text-faint">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-ds-micro font-mono text-faint">
                             <span>{new Date(m.createdAt).toLocaleString()}</span>
                             <span>· {m.channel}</span>
                             <span>· {m.sentBy}</span>
@@ -288,14 +288,14 @@ export function AdminMessagesView({
 
                 {(emailLive || emailSandbox) && (
                   <div className="pt-4 border-t border-hairline space-y-2.5">
-                    <label className="block text-[12px]">
+                    <label className="block text-ds-label">
                       <span className="text-ink-600 font-medium block mb-1">Subject</span>
                       <input
                         type="text"
                         value={draftSubject}
                         onChange={(e) => setDraftSubject(e.target.value)}
                         placeholder="Re: your wholesale enquiry"
-                        className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                        className="w-full px-2.5 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                       />
                     </label>
                     <textarea
@@ -303,10 +303,10 @@ export function AdminMessagesView({
                       onChange={(e) => setDraftBody(e.target.value)}
                       rows={3}
                       placeholder="Write a reply…"
-                      className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-950"
+                      className="w-full px-3 py-2 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-950"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      {sendNote && <span className="text-[12px] text-ink-600">{sendNote}</span>}
+                      {sendNote && <span className="text-ds-label text-ink-600">{sendNote}</span>}
                       <button
                         type="button"
                         disabled={!draftBody.trim() || sending}
@@ -321,7 +321,7 @@ export function AdminMessagesView({
                             setSending(false);
                           }
                         }}
-                        className="ml-auto px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
+                        className="ml-auto px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                       >
                         {emailSandbox ? 'Send (Sandbox)' : 'Send'}
                       </button>

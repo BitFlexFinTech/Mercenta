@@ -111,7 +111,7 @@ export function BrandAnalyticsView({
       render: (s) => (
         <div>
           <div className="font-medium text-ink-950">{s.name}</div>
-          <div className="text-[11px] font-mono text-faint">{s.sku}</div>
+          <div className="text-ds-micro font-mono text-faint">{s.sku}</div>
         </div>
       ),
     },
@@ -133,7 +133,7 @@ export function BrandAnalyticsView({
     {
       key: 'date',
       header: 'Date',
-      render: (d) => <span className="font-mono text-[12px] text-ink-600">{d.date}</span>,
+      render: (d) => <span className="font-mono text-ds-label text-ink-600">{d.date}</span>,
     },
     {
       key: 'po',
@@ -142,7 +142,7 @@ export function BrandAnalyticsView({
       render: (d) => (
         <div>
           <div className="font-mono font-medium text-ink-950">{d.purchaseOrderId}</div>
-          <div className="text-[12px] text-ink-600">{deductionTypeLabel(d.type)}</div>
+          <div className="text-ds-label text-ink-600">{deductionTypeLabel(d.type)}</div>
         </div>
       ),
     },
@@ -179,12 +179,12 @@ export function BrandAnalyticsView({
               setDisputingId(d.id);
               setNotes('');
             }}
-            className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+            className="px-2.5 py-1 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
           >
             Dispute
           </button>
         ) : (
-          <span className="text-[12px] text-faint">
+          <span className="text-ds-label text-faint">
             {d.dispute?.outcome ? `Outcome: ${d.dispute.outcome}` : d.dispute ? 'Submitted' : '—'}
           </span>
         ),
@@ -215,7 +215,7 @@ export function BrandAnalyticsView({
           <SectionCard
             title={chartTab === 'revenue' ? 'Monthly Revenue Trend' : 'Monthly Unit Volume'}
             actions={
-              <div className="inline-flex rounded border border-hairline p-0.5 bg-surface text-[12px]">
+              <div className="inline-flex rounded border border-hairline p-0.5 bg-surface text-ds-label">
                 {(['revenue', 'volume'] as const).map((t) => (
                   <button
                     key={t}
@@ -275,7 +275,7 @@ export function BrandAnalyticsView({
         title="Submit Deduction Dispute"
         subtitle="Provide ASN / POD / carton evidence notes to challenge this deduction."
       >
-        <div className="space-y-3 text-[12px]">
+        <div className="space-y-3 text-ds-label">
           <textarea
             rows={5}
             value={notes}

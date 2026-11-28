@@ -217,10 +217,10 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
       render: (w) => (
         <div className="min-w-0">
           <div className="font-medium text-ink-950">{w.title}</div>
-          <div className="text-[12px] text-ink-600 line-clamp-1">{w.detail}</div>
+          <div className="text-ds-label text-ink-600 line-clamp-1">{w.detail}</div>
           {w.why && (
             <div
-              className="text-[11px] font-mono text-faint mt-0.5"
+              className="text-ds-micro font-mono text-faint mt-0.5"
               data-testid={`work-why-${w.id}`}
             >
               score {w.why.score} · {w.why.factors.map((f) => `${f.label} ${f.points}`).join(' + ')}
@@ -233,7 +233,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
       key: 'source',
       header: 'Category',
       render: (w) => (
-        <span className="text-[12px] text-secondary font-medium">{sourceLabels[w.source]}</span>
+        <span className="text-ds-label text-secondary font-medium">{sourceLabels[w.source]}</span>
       ),
     },
     {
@@ -263,8 +263,8 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
       align: 'right',
       render: (w) => (
         <div className="text-right">
-          <div className="font-mono text-[12px] text-ink-900">{w.dueDate ?? '—'}</div>
-          <div className="text-[11px] text-faint">{dueLabelFn(w.dueDate)}</div>
+          <div className="font-mono text-ds-label text-ink-900">{w.dueDate ?? '—'}</div>
+          <div className="text-ds-micro text-faint">{dueLabelFn(w.dueDate)}</div>
         </div>
       ),
     },
@@ -280,7 +280,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             e.stopPropagation();
             onOpenOwningRecord(w);
           }}
-          className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+          className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
         >
           {openLabel}
         </button>
@@ -325,7 +325,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             <button
               type="button"
               onClick={() => setShowNewTask((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               New task
@@ -337,7 +337,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 setSweepResult(r);
                 onChangeTab('reminders');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
             >
               <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
               Run reminder sweep
@@ -348,7 +348,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 onResetWork();
                 setFeedback('Manual demo work items and reminder sweep state reset.');
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-hairline bg-surface-raised text-[12px] text-ink-600 hover:text-ink-950"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-hairline bg-surface-raised text-ds-label text-ink-600 hover:text-ink-950"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               Reset demo work
@@ -365,22 +365,22 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
         <SectionCard title="New manual task" description="Adds a task directly to the shared work store.">
           <form onSubmit={submitTask} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
             <label className="block sm:col-span-2">
-              <span className="block text-[11px] uppercase tracking-[0.06em] text-faint mb-1">Title</span>
+              <span className="block text-ds-micro uppercase tracking-[0.06em] text-faint mb-1">Title</span>
               <input
                 type="text"
                 required
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Follow up warehouse slot confirmation"
-                className="w-full px-3 py-1.5 rounded border border-hairline-strong text-[14px] text-ink-950"
+                className="w-full px-3 py-1.5 rounded border border-hairline-strong text-ds-body text-ink-950"
               />
             </label>
             <label className="block">
-              <span className="block text-[11px] uppercase tracking-[0.06em] text-faint mb-1">Priority</span>
+              <span className="block text-ds-micro uppercase tracking-[0.06em] text-faint mb-1">Priority</span>
               <select
                 value={newPriority}
                 onChange={(e) => setNewPriority(e.target.value as WorkPriority)}
-                className="w-full px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[14px] text-ink-950"
+                className="w-full px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-body text-ink-950"
               >
                 <option value="normal">Normal</option>
                 <option value="high">High</option>
@@ -388,35 +388,35 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
               </select>
             </label>
             <label className="block">
-              <span className="block text-[11px] uppercase tracking-[0.06em] text-faint mb-1">Due date</span>
+              <span className="block text-ds-micro uppercase tracking-[0.06em] text-faint mb-1">Due date</span>
               <input
                 type="date"
                 value={newDue}
                 onChange={(e) => setNewDue(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-hairline-strong text-[14px] text-ink-950"
+                className="w-full px-3 py-1.5 rounded border border-hairline-strong text-ds-body text-ink-950"
               />
             </label>
             <label className="block sm:col-span-3">
-              <span className="block text-[11px] uppercase tracking-[0.06em] text-faint mb-1">Notes</span>
+              <span className="block text-ds-micro uppercase tracking-[0.06em] text-faint mb-1">Notes</span>
               <input
                 type="text"
                 value={newDetail}
                 onChange={(e) => setNewDetail(e.target.value)}
                 placeholder="Context or instruction"
-                className="w-full px-3 py-1.5 rounded border border-hairline-strong text-[14px] text-ink-950"
+                className="w-full px-3 py-1.5 rounded border border-hairline-strong text-ds-body text-ink-950"
               />
             </label>
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-[12px] font-medium hover:bg-ink-800"
+                className="px-3.5 py-1.5 rounded bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
               >
                 Add task
               </button>
               <button
                 type="button"
                 onClick={() => setShowNewTask(false)}
-                className="px-3 py-1.5 rounded border border-hairline-strong text-[12px] text-secondary"
+                className="px-3 py-1.5 rounded border border-hairline-strong text-ds-label text-secondary"
               >
                 Cancel
               </button>
@@ -440,14 +440,14 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
       />
 
       {activeTab !== 'calendar' && (
-        <div className="flex flex-wrap items-center gap-3 text-[12px]">
+        <div className="flex flex-wrap items-center gap-3 text-ds-label">
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search work items or record refs…"
             aria-label="Search work items"
-            className="w-full sm:w-64 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[14px] text-ink-950"
+            className="w-full sm:w-64 px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-body text-ink-950"
           />
           <select
             aria-label="Filter by priority"
@@ -498,13 +498,13 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 return (
                   <div key={colStatus} className="border border-hairline bg-surface/50 rounded-md p-3 space-y-2.5">
                     <div className="flex items-center justify-between border-b border-hairline pb-2">
-                      <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-secondary">
+                      <span className="text-ds-label font-semibold uppercase tracking-[0.06em] text-secondary">
                         {statusLabels[colStatus]}
                       </span>
-                      <span className="font-mono text-[12px] text-faint tabular-nums">{colRows.length}</span>
+                      <span className="font-mono text-ds-label text-faint tabular-nums">{colRows.length}</span>
                     </div>
                     {colRows.length === 0 ? (
-                      <p className="text-[12px] text-faint py-4 text-center">No items</p>
+                      <p className="text-ds-label text-faint py-4 text-center">No items</p>
                     ) : (
                       colRows.map((w) => (
                         <button
@@ -514,14 +514,14 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                           className="w-full text-left border border-hairline bg-surface-raised rounded-md p-3 hover:border-hairline-strong space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-mono text-faint truncate">
+                            <span className="text-ds-micro font-mono text-faint truncate">
                               {sourceLabels[w.source]}
                             </span>
                             <InlineStatus label={priorityLabels[w.priority]} tone={PRIORITY_TONE[w.priority]} />
                           </div>
-                          <div className="text-[14px] font-medium text-ink-950">{w.title}</div>
-                          <div className="text-[12px] text-ink-600 line-clamp-2">{w.detail}</div>
-                          <div className="text-[11px] font-mono text-faint pt-1">
+                          <div className="text-ds-body font-medium text-ink-950">{w.title}</div>
+                          <div className="text-ds-label text-ink-600 line-clamp-2">{w.detail}</div>
+                          <div className="text-ds-micro font-mono text-faint pt-1">
                             Due {w.dueDate ?? '—'} · {w.entity.label}
                           </div>
                         </button>
@@ -550,7 +550,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                   <button
                     type="button"
                     onClick={onResetMonth}
-                    className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-800 hover:bg-surface"
+                    className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-800 hover:bg-surface"
                   >
                     Today
                   </button>
@@ -569,7 +569,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 {weekdayLabels.map((d) => (
                   <div
                     key={d}
-                    className="bg-surface px-2 py-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-faint text-center"
+                    className="bg-surface px-2 py-1.5 text-ds-micro font-medium uppercase tracking-[0.06em] text-faint text-center"
                   >
                     {d}
                   </div>
@@ -587,14 +587,14 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span
-                          className={`text-[11px] font-mono tabular-nums px-1 rounded ${
+                          className={`text-ds-micro font-mono tabular-nums px-1 rounded ${
                             isToday ? 'bg-[var(--mr-accent)] text-on-dark font-semibold' : 'text-ink-600'
                           }`}
                         >
                           {date.slice(8)}
                         </span>
                         {dayEntries.length > 0 && (
-                          <span className="text-[11px] font-mono text-quiet">{dayEntries.length}</span>
+                          <span className="text-ds-micro font-mono text-quiet">{dayEntries.length}</span>
                         )}
                       </div>
                       <div className="space-y-1">
@@ -603,7 +603,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                             key={entry.id}
                             type="button"
                             onClick={() => onSelectItem(entry.workItemId)}
-                            className={`w-full text-left px-1.5 py-0.5 rounded text-[11px] truncate border ${
+                            className={`w-full text-left px-1.5 py-0.5 rounded text-ds-micro truncate border ${
                               entry.resolved
                                 ? 'border-hairline bg-surface text-quiet line-through'
                                 : entry.priority === 'critical'
@@ -616,7 +616,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                           </button>
                         ))}
                         {dayEntries.length > 3 && (
-                          <div className="text-[11px] text-faint px-1">+{dayEntries.length - 3} more</div>
+                          <div className="text-ds-micro text-faint px-1">+{dayEntries.length - 3} more</div>
                         )}
                       </div>
                     </div>
@@ -648,7 +648,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                     render: (r) => (
                       <div>
                         <div className="font-medium text-ink-950">{r.title}</div>
-                        <div className="text-[12px] text-ink-600">{r.detail}</div>
+                        <div className="text-ds-label text-ink-600">{r.detail}</div>
                       </div>
                     ),
                   },
@@ -666,7 +666,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                     key: 'dueDate',
                     header: 'Due Date',
                     align: 'right',
-                    render: (r) => <span className="font-mono text-[12px]">{r.dueDate}</span>,
+                    render: (r) => <span className="font-mono text-ds-label">{r.dueDate}</span>,
                   },
                   {
                     key: 'actions',
@@ -677,14 +677,14 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                         <button
                           type="button"
                           onClick={() => onSelectItem(r.workItemId)}
-                          className="text-[12px] font-medium text-[var(--mr-accent)] hover:underline"
+                          className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                         >
                           Inspect
                         </button>
                         <button
                           type="button"
                           onClick={() => onDismissReminder(r.id)}
-                          className="text-[12px] text-ink-600 hover:text-ink-950"
+                          className="text-ds-label text-ink-600 hover:text-ink-950"
                         >
                           Dismiss
                         </button>
@@ -703,9 +703,9 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             description={scope === 'admin' ? 'Platform-wide canonical projections' : 'Your brand projections'}
           >
             {sourceBreakdown.length === 0 ? (
-              <p className="text-[12px] text-faint">No open work items right now.</p>
+              <p className="text-ds-label text-faint">No open work items right now.</p>
             ) : (
-              <ul className="space-y-2 text-[12px]">
+              <ul className="space-y-2 text-ds-label">
                 {sourceBreakdown.map((s) => (
                   <li key={s.source} className="flex items-center justify-between gap-2">
                     <span className="text-secondary">{s.label}</span>
@@ -717,7 +717,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
           </SectionCard>
 
           <SectionCard title="Views">
-            <div className="space-y-1.5 text-[12px]">
+            <div className="space-y-1.5 text-ds-label">
               <button
                 type="button"
                 onClick={() => onChangeTab('list')}
@@ -766,7 +766,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
               <button
                 type="button"
                 onClick={() => onOpenOwningRecord(selectedItem)}
-                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+                className="px-3.5 py-1.5 rounded bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
               >
                 {openLabel}
               </button>
@@ -778,7 +778,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                       const res = onResolveManual(selectedItem.id, drawerNote);
                       setFeedback(res.ok ? 'Task resolved.' : res.error ?? 'Could not resolve');
                     }}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
                   >
                     Mark done
                   </button>
@@ -790,7 +790,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                       const res = onReopenManual(selectedItem.id, drawerNote);
                       setFeedback(res.ok ? 'Task reopened.' : res.error ?? 'Could not reopen');
                     }}
-                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-[12px] text-ink-800"
+                    className="px-3 py-1.5 rounded border border-hairline-strong bg-surface-raised text-ds-label text-ink-800"
                   >
                     Reopen
                   </button>
@@ -801,8 +801,8 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
         }
       >
         {selectedItem && (
-          <div className="space-y-4 text-[14px]">
-            <div className="grid grid-cols-2 gap-3 text-[12px] border border-hairline rounded-md p-3 bg-surface/50">
+          <div className="space-y-4 text-ds-body">
+            <div className="grid grid-cols-2 gap-3 text-ds-label border border-hairline rounded-md p-3 bg-surface/50">
               <div>
                 <span className="text-faint block">Status</span>
                 <InlineStatus label={statusLabels[selectedItem.status]} tone={STATUS_TONE[selectedItem.status]} />
@@ -834,7 +834,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             {canResolveCheck(selectedItem) && (
               <div className="space-y-2 border-t border-hairline pt-3">
                 <label className="block">
-                  <span className="block text-[11px] uppercase tracking-[0.06em] text-faint mb-1">
+                  <span className="block text-ds-micro uppercase tracking-[0.06em] text-faint mb-1">
                     Progress note & status update
                   </span>
                   <input
@@ -842,7 +842,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                     value={drawerNote}
                     onChange={(e) => setDrawerNote(e.target.value)}
                     placeholder="Optional audit note"
-                    className="w-full px-3 py-1.5 rounded border border-hairline-strong text-[14px]"
+                    className="w-full px-3 py-1.5 rounded border border-hairline-strong text-ds-body"
                   />
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -851,7 +851,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                       key={st}
                       type="button"
                       onClick={() => onSetStatus(selectedItem.id, st, drawerNote)}
-                      className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-[12px] hover:bg-surface"
+                      className="px-2.5 py-1 rounded border border-hairline-strong bg-surface-raised text-ds-label hover:bg-surface"
                     >
                       Set {statusLabels[st]}
                     </button>
@@ -861,15 +861,15 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             )}
 
             <div className="border-t border-hairline pt-3">
-              <h3 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-faint mb-2">
+              <h3 className="text-ds-label font-semibold uppercase tracking-[0.06em] text-faint mb-2">
                 Activity trail
               </h3>
-              <ul className="space-y-2 text-[12px]">
+              <ul className="space-y-2 text-ds-label">
                 {selectedItem.activity.map((a) => (
                   <li key={a.id} className="border-l-2 border-hairline pl-3">
                     <div className="font-medium text-ink-950">{a.action.replace(/_/g, ' ')}</div>
                     <div className="text-ink-600">{a.detail}</div>
-                    <div className="text-[11px] font-mono text-faint">
+                    <div className="text-ds-micro font-mono text-faint">
                       {a.actor} · {a.at}
                     </div>
                   </li>

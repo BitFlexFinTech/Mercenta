@@ -69,7 +69,7 @@ const columns: ConsoleColumn<ApprovalVerificationRow>[] = [
     render: (r) => (
       <div>
         <div className="font-medium text-ink-950">{r.subject}</div>
-        <div className="text-[12px] text-faint">{r.subjectKind}</div>
+        <div className="text-ds-label text-faint">{r.subjectKind}</div>
       </div>
     ),
   },
@@ -81,7 +81,7 @@ const columns: ConsoleColumn<ApprovalVerificationRow>[] = [
   {
     key: 'confidence',
     header: 'Confidence',
-    render: (r) => <span className="text-[12px] text-secondary">{r.confidence}</span>,
+    render: (r) => <span className="text-ds-label text-secondary">{r.confidence}</span>,
   },
   {
     key: 'unknown',
@@ -92,13 +92,13 @@ const columns: ConsoleColumn<ApprovalVerificationRow>[] = [
   {
     key: 'date',
     header: 'Date Checked',
-    render: (r) => <span className="text-[12px] text-secondary">{r.dateChecked}</span>,
+    render: (r) => <span className="text-ds-label text-secondary">{r.dateChecked}</span>,
   },
   {
     key: 'evidence',
     header: 'Evidence',
     hideOnMobile: true,
-    render: (r) => <span className="text-[12px] text-ink-600">{r.evidenceSummary}</span>,
+    render: (r) => <span className="text-ds-label text-ink-600">{r.evidenceSummary}</span>,
   },
 ];
 
@@ -139,7 +139,7 @@ export function TalentApprovalsView({
               role="tab"
               aria-selected={activeTab === 'verification'}
               onClick={() => onTabChange('verification')}
-              className={`px-3 py-2 text-[13px] font-medium border-b-2 -mb-px ${
+              className={`px-3 py-2 text-ds-body font-medium border-b-2 -mb-px ${
                 activeTab === 'verification'
                   ? 'border-[var(--mr-accent)] text-ink-950'
                   : 'border-transparent text-faint hover:text-ink-800'
@@ -163,7 +163,7 @@ export function TalentApprovalsView({
           </SectionCard>
 
           <SectionCard title="Not available in this workspace" description="Stated rather than faked.">
-            <ul className="text-[13px] text-ink-600 space-y-1 list-disc pl-5">
+            <ul className="text-ds-body text-ink-600 space-y-1 list-disc pl-5">
               <li>Product submissions — no submission records in the dataset.</li>
               <li>Listing recommendations — no recommendation records in the dataset.</li>
               <li>Compliance documents — the dataset holds verification stamps, not documents.</li>

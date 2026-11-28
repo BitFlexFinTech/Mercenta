@@ -222,7 +222,7 @@ export function BwsPortfolioOpsView({
       render: (r) => (
         <div>
           <div className="font-medium text-ink-950">{r.businessName}</div>
-          <div className="text-[12px] text-faint">
+          <div className="text-ds-label text-faint">
             {r.category} · {r.nation || 'Origin N/A'}
           </div>
         </div>
@@ -231,7 +231,7 @@ export function BwsPortfolioOpsView({
     {
       key: 'track',
       header: 'Fulfilment Track',
-      render: (r) => <span className="text-[12px] text-secondary">{r.trackLabel}</span>,
+      render: (r) => <span className="text-ds-label text-secondary">{r.trackLabel}</span>,
     },
     {
       key: 'contract',
@@ -248,7 +248,7 @@ export function BwsPortfolioOpsView({
       header: 'Compliance Docs',
       align: 'right',
       render: (r) => (
-        <span className="font-mono tabular-nums text-[12px]">
+        <span className="font-mono tabular-nums text-ds-label">
           {r.approvedDocsCount} / {r.totalDocsCount}
         </span>
       ),
@@ -268,7 +268,7 @@ export function BwsPortfolioOpsView({
       render: (r) => (
         <div>
           <div className="font-medium text-ink-950">{r.productName}</div>
-          <div className="text-[12px] text-faint font-mono">
+          <div className="text-ds-label text-faint font-mono">
             {r.sku} · {r.brandName}
           </div>
         </div>
@@ -279,7 +279,7 @@ export function BwsPortfolioOpsView({
       header: 'UK Commodity Code',
       render: (r) => (
         <span
-          className="font-mono text-[12px] text-faint"
+          className="font-mono text-ds-label text-faint"
           title="Not provided by the Dash-1 source — no product record carries a commodity code."
         >
           {r.commodityCode ?? '—'}
@@ -291,7 +291,7 @@ export function BwsPortfolioOpsView({
       header: 'VAT Status',
       render: (r) => (
         <span
-          className="text-[12px] text-faint"
+          className="text-ds-label text-faint"
           title="Not provided by the Dash-1 source — no product record carries a VAT status."
         >
           {r.vatStatus ?? '—'}
@@ -304,7 +304,7 @@ export function BwsPortfolioOpsView({
       render: (r) =>
         r.hazmat === null ? (
           <span
-            className="text-[12px] text-faint"
+            className="text-ds-label text-faint"
             title="Not provided by the Dash-1 source — no product record carries a hazmat flag."
           >
             —
@@ -335,7 +335,7 @@ export function BwsPortfolioOpsView({
       render: (r) => (
         <div>
           <div className="font-medium text-ink-950">{r.productName}</div>
-          <div className="text-[12px] text-faint font-mono">
+          <div className="text-ds-label text-faint font-mono">
             {r.sku} · {r.brandName}
           </div>
         </div>
@@ -348,7 +348,7 @@ export function BwsPortfolioOpsView({
       render: (r) =>
         r.score === null ? (
           <span
-            className="text-[12px] text-faint"
+            className="text-ds-label text-faint"
             title="Not provided by the Dash-1 source — this brand has no Amazon UK listing record, so there is no range-coverage figure."
           >
             —
@@ -394,12 +394,12 @@ export function BwsPortfolioOpsView({
       header: 'Brand',
       render: (r) => <span className="font-medium text-ink-950">{r.brandName}</span>,
     },
-    { key: 'eori', header: 'Mercenta EORI', render: (r) => <span className="font-mono text-[12px]">{r.eori}</span> },
-    { key: 'awrs', header: 'AWRS URN', render: (r) => <span className="font-mono text-[12px]">{r.awrsUrn}</span> },
-    { key: 'pathway', header: 'Default Pathway', render: (r) => <span className="text-[12px]">{r.defaultPathway}</span> },
-    { key: 'bond', header: 'Wet-Bond Partner', render: (r) => <span className="text-[12px]">{r.wetBondPartner}</span> },
-    { key: 'dhl', header: 'DHL Account', render: (r) => <span className="font-mono text-[12px]">{r.dhlAccount}</span> },
-    { key: 'am', header: 'Account Manager', render: (r) => <span className="text-[12px]">{r.accountManager}</span> },
+    { key: 'eori', header: 'Mercenta EORI', render: (r) => <span className="font-mono text-ds-label">{r.eori}</span> },
+    { key: 'awrs', header: 'AWRS URN', render: (r) => <span className="font-mono text-ds-label">{r.awrsUrn}</span> },
+    { key: 'pathway', header: 'Default Pathway', render: (r) => <span className="text-ds-label">{r.defaultPathway}</span> },
+    { key: 'bond', header: 'Wet-Bond Partner', render: (r) => <span className="text-ds-label">{r.wetBondPartner}</span> },
+    { key: 'dhl', header: 'DHL Account', render: (r) => <span className="font-mono text-ds-label">{r.dhlAccount}</span> },
+    { key: 'am', header: 'Account Manager', render: (r) => <span className="text-ds-label">{r.accountManager}</span> },
   ];
 
   const reportColumns: ConsoleColumn<BwsReportLineRow>[] = [
@@ -416,12 +416,12 @@ export function BwsPortfolioOpsView({
     {
       key: 'status',
       header: 'Status',
-      render: (r) => <span className="text-[12px] text-secondary">{r.statusLabel}</span>,
+      render: (r) => <span className="text-ds-label text-secondary">{r.statusLabel}</span>,
     },
     {
       key: 'date',
       header: 'Order Date',
-      render: (r) => <span className="font-mono text-[12px] text-ink-600">{r.orderDate}</span>,
+      render: (r) => <span className="font-mono text-ds-label text-ink-600">{r.orderDate}</span>,
     },
     {
       key: 'value',
@@ -455,14 +455,14 @@ export function BwsPortfolioOpsView({
               <button
                 type="button"
                 onClick={() => onExportCsv('pos')}
-                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900 hover:bg-surface"
+                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 Export POs CSV
               </button>
               <button
                 type="button"
                 onClick={() => onExportCsv('commissions')}
-                className="px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-[12px] font-medium hover:bg-ink-800"
+                className="px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-ds-label font-medium hover:bg-ink-800"
               >
                 Export Commissions CSV
               </button>
@@ -471,7 +471,7 @@ export function BwsPortfolioOpsView({
             <button
               type="button"
               onClick={() => onNavigateView('campaign-studio')}
-              className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-[12px] font-medium hover:bg-[var(--mr-accent-600)]"
+              className="px-3.5 py-2 rounded-md bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
             >
               Open Campaign Studio
             </button>
@@ -504,13 +504,13 @@ export function BwsPortfolioOpsView({
           {section === 'partner-portal' && (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-3">
-                <label className="text-[12px] font-medium text-secondary flex items-center gap-2">
+                <label className="text-ds-label font-medium text-secondary flex items-center gap-2">
                   Inspect Partner Brand:
                   <select
                     aria-label="Select partner brand"
                     value={selectedBrandId}
                     onChange={(e) => onSelectBrandId(e.target.value)}
-                    className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-[14px] text-ink-950"
+                    className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-raised text-ds-body text-ink-950"
                   >
                     {brands.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -531,10 +531,10 @@ export function BwsPortfolioOpsView({
                   ) : (
                     <ul className="divide-y divide-hairline-06">
                       {partnerPos.map((po) => (
-                        <li key={po.id} className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+                        <li key={po.id} className="py-2.5 flex items-center justify-between gap-3 text-ds-body">
                           <div>
                             <div className="font-mono font-medium text-ink-950">{po.poNumber}</div>
-                            <div className="text-[12px] text-faint">{po.orderDate}</div>
+                            <div className="text-ds-label text-faint">{po.orderDate}</div>
                           </div>
                           <div className="text-right space-y-0.5">
                             <div className="font-mono tabular-nums font-medium">
@@ -557,12 +557,12 @@ export function BwsPortfolioOpsView({
                   ) : (
                     <ul className="divide-y divide-hairline-06">
                       {partnerShipments.map((s) => (
-                        <li key={s.id} className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+                        <li key={s.id} className="py-2.5 flex items-center justify-between gap-3 text-ds-body">
                           <div>
                             <div className="font-mono font-medium text-ink-950">
                               {s.reference} · {s.carrier.toUpperCase()}
                             </div>
-                            <div className="text-[12px] text-faint">
+                            <div className="text-ds-label text-faint">
                               {s.origin} → {s.destination}
                             </div>
                           </div>
@@ -612,12 +612,12 @@ export function BwsPortfolioOpsView({
                 ) : (
                   <ul className="divide-y divide-hairline-06">
                     {customsShipments.map((s) => (
-                      <li key={s.id} className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+                      <li key={s.id} className="py-2.5 flex items-center justify-between gap-3 text-ds-body">
                         <div>
                           <div className="font-mono font-medium text-ink-950">
                             {s.reference} ({s.carrier.toUpperCase()})
                           </div>
-                          <div className="text-[12px] text-faint">
+                          <div className="text-ds-label text-faint">
                             {s.origin} → {s.destination}
                           </div>
                         </div>
@@ -675,7 +675,7 @@ export function BwsPortfolioOpsView({
           {section === 'settings' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <SectionCard title="Operator Session">
-                <dl className="space-y-2 text-[13px]">
+                <dl className="space-y-2 text-ds-body">
                   <div className="flex justify-between border-b border-hairline pb-2">
                     <dt className="text-faint">Acting staff</dt>
                     <dd className="font-medium text-ink-950">{actingStaffName}</dd>
@@ -693,11 +693,11 @@ export function BwsPortfolioOpsView({
               </SectionCard>
 
               <SectionCard title="Connected Provider Modes">
-                <ul className="divide-y divide-hairline-06 text-[13px]">
+                <ul className="divide-y divide-hairline-06 text-ds-body">
                   {integrationStatuses.map((it) => (
                     <li key={it.id} className="py-2 flex items-center justify-between gap-2">
                       <span className="font-medium text-ink-900">{it.label}</span>
-                      <span className="font-mono text-[12px] text-ink-600">
+                      <span className="font-mono text-ds-label text-ink-600">
                         {it.status} ({it.mode})
                       </span>
                     </li>
@@ -716,8 +716,8 @@ export function BwsPortfolioOpsView({
         subtitle={drawerBrand ? `${drawerBrand.category} · ${drawerBrand.trackLabel}` : undefined}
       >
         {drawerBrand && (
-          <div className="space-y-4 text-[14px]">
-            <dl className="space-y-2 text-[13px]">
+          <div className="space-y-4 text-ds-body">
+            <dl className="space-y-2 text-ds-body">
               <div className="flex justify-between border-b border-hairline pb-2">
                 <dt className="text-faint">Origin Nation</dt>
                 <dd className="font-medium">{drawerBrand.nation || 'Unspecified'}</dd>
@@ -751,7 +751,7 @@ export function BwsPortfolioOpsView({
                   onSelectDrawerBrand(null);
                   onNavigateView('partner-portal');
                 }}
-                className="px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-[12px] font-medium"
+                className="px-3.5 py-2 rounded-md bg-ink-950 text-on-dark text-ds-label font-medium"
               >
                 Open in Partner Portal
               </button>
@@ -761,7 +761,7 @@ export function BwsPortfolioOpsView({
                   onSelectDrawerBrand(null);
                   onNavigateView('product-catalogue');
                 }}
-                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-[12px] font-medium text-ink-900"
+                className="px-3.5 py-2 rounded-md border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900"
               >
                 View Catalogue
               </button>
