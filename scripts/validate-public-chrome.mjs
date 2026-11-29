@@ -171,6 +171,23 @@ test(
   rendersBothLegalPages ? '' : 'the linked array [privacy, terms] mapped into buttons was not found'
 );
 
+/* §PHASE 11 (2026-11-28) — THE FOOTER LOGO IS VISIBLE ON THE DARK BAND.
+ *
+ * MEASURED DEFECT THIS PINS. The footer band is `--mr-band-bg: black` in BOTH themes and it renders the
+ * DARK lockup master. That master painted every one of its 59 shapes `fill="currentColor"` — and
+ * `currentColor` CANNOT resolve inside an `<img>` (an image is an isolated document, so it falls back to
+ * BLACK). A black logo on a black band, invisible: the owner's report. The asset now declares explicit
+ * light ink, and this assertion fails if the inheritance ever returns, because the inheritance IS the bug.
+ */
+const darkLockupSrc = read(join(ROOT, 'src/assets/mercenta-logo-lockup.svg'));
+test(
+  'P7 the DARK lockup master on the black footer band paints EXPLICIT light ink (no currentColor — an <img> cannot resolve it)',
+  !/fill="currentColor"/i.test(darkLockupSrc) && /fill="#FFFFFF"/i.test(darkLockupSrc),
+  /fill="currentColor"/i.test(darkLockupSrc)
+    ? 'currentColor is back — an <img> renders it BLACK on the black band'
+    : ''
+);
+
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
 process.exit(failures === 0 ? 0 : 1);
 
