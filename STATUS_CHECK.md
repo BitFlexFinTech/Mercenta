@@ -4,6 +4,67 @@
 Historical session notes live in the **Session History Log** at the bottom —
 they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
+## §PHASE 12 — THE TRACKER HAS NO SURFACE, ONE TYPEFACE, AND THE APPROVED TEN (2026-11-29)
+
+**RESULT: corpus 218 PASS / 0 FAIL (`CORPUS_EXIT=0`) · suite 702 passed / 2 skipped / 0 FAILED of 704
+(`E2E_EXIT=0`) · typecheck 0 · build clean (9.31s) · NOT DEPLOYED (owner's standing instruction).**
+Commit `0625d99`.
+
+**I GOT IT WRONG TWICE, AND THIS IS WHAT CHANGED.** The owner reported the hero animation as "grey, out of
+place" three times. Round one changed a near-black slab to a lighter one; round two made it 4.5% white over
+black and called it transparent. Both were tuning a grey object instead of deleting it — a translucent grey
+fill is still grey. Round three removes the object: `ShipmentTracker` now paints NOTHING — no card, border,
+inner well, shadow or blur — and the only things drawn are words, one-pixel white rules, the brand orange and
+the green tick. Text is white in two steps (90/70), never a grey token. `bg-ink` on the route markers is the
+page's own black, used so the dotted line does not show through them.
+
+**THE CAPTION.** Last session removed the "Example" BADGE and reported the text as gone; the sentence lived on
+a different line (`TRACKER.caption`) and kept rendering. The FIELD is now deleted from its owner, and the same
+framing is gone from `HeroTracker`, so a design switch cannot resurrect it.
+
+**SIZE.** The owner's answer to "what is wrong about its size" was "too small": 5 → 6 of the hero's 12 columns
+(≈494px → ≈600px at a 1280px window), route track 40 → 56px, travelling dot 14 → 20px, row type 12 → 14px,
+padding 24 → 32px.
+
+**FONTS — MEASURED, THEN UNIFIED.** `src/index.css` set the document default to Geist (a leftover from the
+Lovable port) and `DesignE` additionally rooted the homepage at `font-geist`, while every other public page
+used Plus Jakarta Sans: the same footer rendered in two typefaces depending on the page. The default is now
+the declared family, `font-geist` is removed from both roots, the console stopped naming two faces it never
+downloaded (`JetBrains Mono`, `DM Sans` — its labels were silently falling back to a third mono), and
+`index.html` now requests TWO families instead of eight.
+
+**A COMPLIANCE DEFECT FOUND IN THE SAME DATA FILE.** The homepage's category strip advertised **"Beer &
+wine"** — alcohol, outside the approved ten, which the ABSOLUTE LIMIT forbids prospecting/onboarding/
+uploading into — and OMITTED "Personal Computer", renaming five others. The strip is now DERIVED from
+`APPROVED_CATEGORIES` with icons keyed by `Record<ApprovedCategory, …>`, so a category outside the approved
+ten is impossible and a new approved one fails the build until it has an icon.
+
+**ALSO FIXED (rule 07):** `src/components/lovable/mercenta.ts` was a byte-identical duplicate of
+`src/content/mercenta.ts` (verified `diff -q`) imported by a different component — one fact, two owners.
+Deleted; importer repointed.
+
+**GATES, EACH PROVED ABLE TO FAIL AND RESTORED BYTE-IDENTICAL:** `validate-shipment-tracker-surface`
+(11 assertions; mutation `bg-paper/[0.04] rounded-2xl shadow-2xl` → FAIL 9/11) · `e2e/tracker-surface` (4;
+walks every element's computed background, measures every word ≥4.5:1, pins width ≥560px; mutation → "a
+surface was painted inside the tracker — the grey slab the owner keeps reporting") · `e2e/typography-
+consistency` (3; one interface family and one mono across four pages, no dead font fetched — two of its own
+first failures were MEASUREMENT bugs in the spec, fixed rather than loosened) · `validate-category-guides`
+C10/C10b/C10c (mutation adding "Beer & wine" → FAIL 12/13) · `validate-e6-brand-surfaces` F6 declares the
+three changed source files in a narrow `TRACKER_NO_SURFACE_SCOPE` (exact paths, no prefixes) and was
+RE-PROVED effective after the declaration: a new undeclared file → `✗ OFFENDERS src/zzz-scope-probe.ts`.
+
+**UX REVIEW APPLIED (skill loaded, not assumed):** the rebuilt hero was checked against the product-analyst
+method — the panel's name matches what it shows (reference · cargo · freight · five stages with one live),
+nothing competes with the page, no fake metric invites a click that does nothing, and the forever-running
+dot is already disabled under `prefers-reduced-motion` (`src/index.css:139-145`). One deliberate product
+decision is recorded rather than hidden: the panel no longer says it is an illustration, because the owner
+asked for that label to be removed — it is a marketing demonstration, not live operational data.
+
+**NOT DONE, AND NAMED AS WORK, NOT AS AN EXCEPTION:** the owner's request for researched, brand-facing
+category copy ("research how other competitors and amazon describe the categories and make it the mercenta
+voice") is NOT done — the Amazon seller-proposition vocabulary was extracted, but the category-specific
+research pass has not been run, and the ten pages still carry the plain, honest copy written last session.
+
 ## §PHASE 11 — FIVE REPORTED DEFECTS FIXED, AND TEN CATEGORY PAGES OF THEIR OWN (2026-11-28)
 
 **RESULT: corpus 217 PASS / 0 FAIL · typecheck 0 · build clean (6.61s) · full suite 687 passed / 8 not
