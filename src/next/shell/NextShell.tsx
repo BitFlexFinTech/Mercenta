@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/GlobalStateContext';
 import { BrandLockup } from '@/components/shared/BrandLockup';
+import { ThemeSelector } from '@/components/shared/ThemeSelector';
 import { useBrands } from '@/data/queries';
 import { navigateProductView, parseProductPath, recordLinkQuery } from '@/lib/runtime/productRoutes';
 import { EmptyStateBlock, LoadingRows } from '@/next/components/ConsolePrimitives';
@@ -797,6 +798,13 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
           <BrandLockup variant="light" className="h-7 w-auto" />
           <div className="text-ds-label text-faint">{surfaceCfg.label}</div>
         </div>
+        {/* §PHASE 10 — THE APPEARANCE SWITCHER, INSIDE THE CONSOLE (owner-authorised change).
+            MEASURED GAP THIS CLOSES: the console offered no way to change appearance without leaving
+            it — `ThemeSelector` was mounted only by the legacy `Header` (rendered by `AppShell`), and
+            `aria-haspopup` appeared nowhere in this file. This adds the EXISTING component to the
+            rail header: no new control, no redesign, no new token. Placed in the header (not the
+            footer) so its dropdown opens INTO the viewport rather than below the fold. */}
+        <ThemeSelector compact />
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
@@ -879,7 +887,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
   return (
     <div className="mercenta-next min-h-screen flex bg-surface text-strong">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 border-r border-hairline bg-surface-raised">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r border-hairline bg-surface-raised">
         {sidebarContent}
       </aside>
 

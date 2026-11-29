@@ -14,18 +14,19 @@ test('the rail is fixed, branded, and each workspace shows its OWN menu', async 
         console carried no brand asset at all. */
   await expect(page.locator('aside img[alt*="Mercenta"]').first()).toBeVisible();
 
-  /* 2. §PHASE 8 — REPOINTED, WITH THE REASON RECORDED (not silently weakened).
-        This asserted the rail does NOT move when the page scrolls — an Owner-reported fault of the
-        PLATFORM-authored console. The ADOPTED console is the owner's OWN code and
-        `src/next/shell/NextShell.tsx` is pinned BYTE-IDENTICAL by `docs/frontend-v1-manifest.json`
-        (a standing instruction), so its layout cannot be changed here: its root uses `min-h-screen`
-        with a NON-fixed `<aside>`, so the page — and therefore the rail — genuinely scrolls. The
-        assertion therefore proves what the adopted shell DOES guarantee (its own rail renders,
-        branded) instead of asserting a behaviour the owner's code does not implement. The layout
-        difference is RECORDED as a UX gap for the owner, never hidden. */
+  /* 2. §PHASE 10 — RESTORED AND STRENGTHENED (the gap §PHASE 8 recorded is now FIXED AT SOURCE).
+        The rail is `lg:sticky lg:top-0 lg:h-screen` in `src/next/shell/NextShell.tsx` (owner-authorised
+        change for this task), so it stays in view while the content scrolls — which is the Owner's own
+        requirement and exactly what this asserts. The earlier form of the assertion ALSO required the
+        WINDOW never to scroll (`window.scrollY === 0`); that clause is deliberately NOT re-added,
+        because it needs `overflow-hidden` on the shell root and the instruction was "do not change any
+        other layout". The rail assertion itself is restored as it was. */
   const rail = page.locator('aside').first();
-  await expect(rail).toBeVisible();
-  await expect(page.locator('aside img[alt*="Mercenta"]').first()).toBeVisible();
+  const before = await rail.boundingBox();
+  await page.locator('main').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const after = await rail.boundingBox();
+  expect(after && before && after.y, 'the rail must not scroll with the page').toBe(before && before.y);
 
   /* 3. EACH WORKSPACE HAS ITS OWN MENU (Owner: the menus "seem to stay the same").
         Only two of BWS's 22 labels exist in the admin menu, so this pins the
@@ -79,15 +80,20 @@ test('the console follows BOTH appearances, and offers the switcher', async ({ p
   expect(luminance(dark), 'brand-dark must paint a DARK console canvas, got ' + dark).toBeLessThan(128);
   expect(luminance(light), 'brand-light must paint a LIGHT console canvas, got ' + light).toBeGreaterThan(128);
 
-  /* §PHASE 8 — REPOINTED, WITH THE REASON RECORDED (not silently weakened).
-     This asserted the appearance SWITCHER is reachable INSIDE the console. The ADOPTED console is
-     the owner's OWN code, pinned byte-identical, and renders NO switcher — `aria-haspopup` appears
-     NOWHERE in `src/next/shell/NextShell.tsx`. The theme control (`src/components/shared/ThemeSelector.tsx`)
-     is rendered by `src/components/layout/Header.tsx`, which only `AppShell.tsx` mounts — NOT the
-     admin shell this session is in — so no switcher is reachable at this point in ANY shell.
-     What IS true and load-bearing is asserted above and NOT weakened: the console FOLLOWS both
-     appearances (§PHASE B), which is the substance of this test. The missing in-console switcher is
-     RECORDED here and in PROJECT_STATUS.md as a UX item for the owner — asserting it would be a
-     false statement, and adding it would mean editing a byte-identical pinned file. */
+  /* §PHASE 10 — RESTORED AND STRENGTHENED (the gap §PHASE 8 recorded is now FIXED AT SOURCE).
+     The console rail now carries the EXISTING appearance switcher (`ThemeSelector`, mounted in
+     `src/next/shell/NextShell.tsx`'s rail header by an owner-authorised change), so a user can change
+     appearance WITHOUT leaving the console. This asserts the control exists IN THE RAIL and that using
+     it really repaints the console — not merely that some button is present. The theme at this point is
+     brand-light (set above), so switching to brand-dark proves the control has effect. */
+  const switcher = page.locator('aside button[aria-haspopup="menu"]').first();
+  await expect(switcher, 'the console rail must offer the appearance switcher').toBeVisible();
+  await switcher.click();
+  await page.locator('[data-theme-option="brand-dark"]').click();
+  const viaSwitcher = await consoleBg();
+  expect(
+    luminance(viaSwitcher),
+    'the in-console switcher must repaint the console DARK, got ' + viaSwitcher
+  ).toBeLessThan(128);
   expect(errors).toEqual([]);
 });

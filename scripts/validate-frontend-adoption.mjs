@@ -212,7 +212,7 @@ const DECLARED_EDITS = {
   'screens/talent/TalentWorkspaceView.tsx':
     "wired to its vertical dataset (Dash-1 / CAA-TalAg) instead of CORE hooks, plus the accent token; owner-approved wiring with a field-mapping table per screen",
   'shell/NextShell.tsx':
-    "accent token repoint + the Mercenta brand lockup mounted in the rail (owner branding decision); navigation and layout otherwise untouched",
+    "accent token repoint + the Mercenta brand lockup mounted in the rail (owner branding decision); §PHASE 10 (2026-11-28, OWNER-AUTHORISED for that task only) adds the two console UX fixes: the rail is lg:sticky lg:top-0 lg:h-screen so it does NOT scroll with the page, and the EXISTING ThemeSelector is mounted in the rail header so appearance can be changed inside the console — no redesign, no new control, no token change, no other layout change; navigation otherwise untouched",
 };
 
 let pass = 0;
