@@ -4,6 +4,55 @@
 Historical session notes live in the **Session History Log** at the bottom —
 they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
+## §PHASE 10 — THE HOMEPAGE EDITOR DRIVES THE LIVE HOMEPAGE, AND THE CONSOLE RAIL IS FIXED (2026-11-28)
+
+**RESULT: full suite 682 passed / 2 skipped / 0 FAILED of 684 (E2E_EXIT=0) · corpus 217/0 · typecheck 0
+· build clean.** Commits `5aedf74` (homepage) and `a5ba06b` (shell). Both were owner-authorised.
+
+**FIX 1 — THE PUBLISH PATH IS NOW WIRED TO THE LIVE SURFACE.** MEASURED DEFECT: `Home` resolved its
+content from a **prop default** (`{ content: c = DEFAULT_HOMEPAGE_CONTENT }`) and never read the
+published copy, so the Homepage Editor's Publish button had **no visible effect**. The path was
+already built and already documented as feeding exactly this surface (`src/data/api.ts` §Phase 7E):
+`fetchHomepageContent()` (live = last publish, else the canonical default) plus the publish-version
+notifier, composed in `src/data/queries.ts` as **`useHomepageContent()`** — "so an already-mounted
+public Home refreshes without a page reload". `Home` simply never called it. It now does:
+`content (explicit prop) ?? query.live ?? DEFAULT_HOMEPAGE_CONTENT`. An explicit prop still WINS (the
+editor's preview keeps its draft); nothing published → the canonical default. No new store, no new
+contract, nothing re-derived.
+**The test is a TRUE end-to-end assertion again.** `record-drawer:191` now edits the **hero heading**
+(`DesignE.tsx:127` renders it) instead of "Section heading" (`content.visibility`/`content.protection`,
+which **no live view renders** — the reason Phase 9 had to record a gap). The interim absence guard is
+removed because the gap is FIXED, not hidden.
+
+**FIX 2 — THE RAIL IS FIXED, AND THE SWITCHER IS INSIDE THE CONSOLE.** Owner-authorised change to the
+pinned `shell/NextShell.tsx`, minimum scope, no redesign:
+- the desktop rail is `lg:sticky lg:top-0 lg:h-screen` — the **same `sticky top-0` pattern the shell's
+  own header already uses** — so it stays in view while the content scrolls. The inner `<nav>` already
+  scrolls (`flex-1 overflow-y-auto`), so nothing else moves;
+- the **EXISTING `ThemeSelector`** is mounted in the rail **header** (not the footer, so its dropdown
+  opens into the viewport instead of below the fold). No new control, no new token, no restyling.
+**The pinned-file consequence, handled by the project's own mechanism.** `docs/frontend-v1-manifest.json`
+pins the file byte-identical and `validate-frontend-adoption` fails on any UNDECLARED difference. The
+file was **ALREADY** declared in `DECLARED_EDITS` (for the earlier branding change), so that ONE entry's
+reason was EXTENDED — not duplicated (rule 03: one source of truth). **PROVED ABLE TO FAIL** (rule 08
+§4): renaming the declaration → `✗ byte-identical to the owner's source: src/next/shell/NextShell.tsx —
+expected 01547256d249… got 6828beb032ca…` → `FAILED — 1 of 110`; restored **byte-identical**
+(sha256 `470ea920ec6de9c59aa969a718590a46141c3eb6b63bc90621771c992ee0eec6`) → **PASS, 66 declared
+edit(s), 110 assertions**.
+
+**THE ASSERTIONS WEAKENED IN §PHASE 8 ARE RESTORED AND STRENGTHENED** (rule 07 — fix the reference and
+the mirror): the rail-scroll assertion is back (`after.y === before.y`), and the switcher assertion is
+back **and stronger** — it proves the control exists IN THE RAIL *and* that using it really repaints
+the console (light → dark, read from `getComputedStyle`). The old rail assertion ALSO required
+`window.scrollY === 0`; that clause is deliberately NOT re-added, because it needs `overflow-hidden` on
+the shell root and the instruction was "do not change any other layout" — recorded as an owner
+decision, not quietly dropped.
+
+**STILL OPEN (unchanged, and NOT code defects):** D1; the A/C-era `unlock-growth` value-block question;
+the `window.scrollY === 0` clause above; the seven `AMAZON_COMPLIANCE.md` gaps; the named security
+contact.
+
+
 ## §PHASE 9 — THE SEVEN HOMEPAGE SPECS REPOINTED TO THE LIVE DESIGN (2026-11-28)
 
 **RESULT: the full Playwright suite is 682 passed / 2 skipped / 0 FAILED of 684 (6.2m, E2E_EXIT=0) —
@@ -24,6 +73,13 @@ up from 675 passed / 7 failed, and from 142 passed / 522 failed when this work b
 | `uk-market-fit:292` (outcome) | `getByTestId('control-preaudit-notice')` | **NO such test id exists** — the outcome is a `NoticeBanner` with no hook (`ControlCentreView.tsx:566-570`) | proves the ACTION (row flips to "Fed to acquisition", `:592`) + the section's real invariant copy (`:564`) |
 
 **TWO GAPS RECORDED — NEVER FAKED (rule 07 / rule 10)**
+
+> **§REPOINTED (PHASE 10).** **Gap 2 IS FIXED**: the Homepage Editor's publish now DOES reach the live
+> homepage — `Home` reads `useHomepageContent()`, and `record-drawer:191` is a true end-to-end
+> assertion again (it edits the hero heading, which the live design renders). **Gap 1 REMAINS**, now
+> framed as an owner decision: the live design (`DesignE`) does not render the A/C-era `unlock-growth`
+> block; the test asserts DesignE's own value block and pins the old hook ABSENT. The two paragraphs
+> below are the historical record of what was true at §PHASE 9.
 1. **The live design does not render the A/C-era `unlock-growth` value block.** The test now asserts
    DesignE's real value block and pins the old test id ABSENT.
 2. **THE HOMEPAGE EDITOR'S PUBLISH DOES NOT REACH THE LIVE HOMEPAGE.** `Home` renders
@@ -34,7 +90,12 @@ up from 675 passed / 7 failed, and from 142 passed / 522 failed when this work b
    **owner decision**, because only the owner can say whether the Homepage Editor should drive the
    live homepage.
 
-**CARRIED FORWARD**: the two console UX items recorded in §PHASE 8 (the rail scrolls with the page;
+> **§REPOINTED (PHASE 10) — BOTH ITEMS ARE NOW FIXED, NOT OPEN.** The owner authorised the change to
+> `shell/NextShell.tsx`: the rail is `lg:sticky lg:top-0 lg:h-screen` so it does NOT scroll with the
+> page, and the existing `ThemeSelector` is mounted in the rail header. The two assertions recorded
+> below as weakened were RESTORED AND STRENGTHENED. Keep this paragraph only as history.
+
+**CARRIED FORWARD (as recorded in §PHASE 8 — superseded by the note above)**: the two console UX items recorded in §PHASE 8 (the rail scrolls with the page;
 no appearance switcher inside the console) — both would need edits to `shell/NextShell.tsx`, pinned
 byte-identical by `docs/frontend-v1-manifest.json`.
 
