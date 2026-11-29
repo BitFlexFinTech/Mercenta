@@ -4,6 +4,48 @@
 Historical session notes live in the **Session History Log** at the bottom —
 they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
+## §PHASE 11 — FIVE REPORTED DEFECTS FIXED, AND TEN CATEGORY PAGES OF THEIR OWN (2026-11-28)
+
+**RESULT: corpus 217 PASS / 0 FAIL · typecheck 0 · build clean (6.61s) · full suite 687 passed / 8 not
+passed / 2 skipped of 697 — every one of the 8 re-run ISOLATED and PASSED (36/36 and 23/23), so they are
+parallel-load flakes, not regressions · NOT DEPLOYED (owner's standing instruction).**
+Commits `61729d3` · `261ff19` · `07954d7` · `f46dd13` · `56b313d`.
+
+**THE FIVE DEFECTS THE OWNER REPORTED, EACH FIXED AT ITS SOURCE.**
+1. **HERO ANIMATION** (`ShipmentTracker.tsx` + the `--color-tracker-*` tokens in `src/index.css`): the
+   "Example" badge at the top-right is removed (the live design renders THIS component, not `HeroTracker`),
+   and the panel's near-black slab plus mid-grey text steps are re-expressed as translucent values, so the
+   black page shows through it. Geometry, timings and the signal orange are untouched; the faintest text
+   step still measures ≈5:1 on black.
+2. **FOOTER LOGO** (`src/assets/mercenta-logo-lockup.svg`): the footer was asking for the dark master
+   correctly — the ASSET painted all 59 shapes `fill="currentColor"`, which CANNOT resolve inside an
+   `<img>` (an image is an isolated document) and falls back to BLACK, on a band that is black in both
+   appearances. It now declares explicit light ink. Pinned by `validate-public-chrome` P7, proved able to
+   fail (`#FFFFFF` → `currentColor` → `FAIL — 7/8` → restored byte-identical `172d5e59…`).
+3. **"FOUR WAYS"** (`positioning.ts` + `homepageContent.ts`): the live design renders FIVE modules under a
+   heading that said four, because the shared list held four. The fifth way is the module the page ALREADY
+   showed; `PUBLIC_OUTCOMES`, the heading and the FAQ's "Four things." now agree. Pinned by a new
+   count-matches-content assertion in `validate-uiux-redesign`, proved able to fail (`295 PASS / 0 FAIL` →
+   `294 / 1` → restored byte-identical `655c4e84…`).
+4. **FOOTER CATEGORY NAMES** (`PublicFooter.tsx`): ten `<span>`s became ten real links to their own pages.
+   `validate-category-guides` C9 pins it; `e2e/public-chrome` was REPOINTED from counting spans (it was
+   asserting the defect) to asserting ten links with hrefs read from the owner.
+5. **THIN CATEGORY CONTENT** (new `CategoryPage.tsx` + `CATEGORY_PAGE_CONTENT`): each approved category has
+   its own address `/categories/<slug>`, heading, search description, buyer checks, range guidance and
+   questions — ONE owner, routes DERIVED from it, sitemap and robots updated in the same change. C8 pins
+   slug/route/sitemap in both directions; the SEO gate's "no generated pages" ceiling was REPOINTED to
+   34 + the approved-category count loaded from `src/types.ts` and is now STRONGER (the category routes
+   must equal the approved set exactly). `e2e/category-pages.spec.ts` 13/13 cold (own content, picture
+   decodes, no overflow at 1280px or 320px, no console error, footer links, card link-through).
+
+**WHAT I GOT WRONG AND FIXED (recorded, not hidden).** `validate-rules-application` correctly caught that
+UI work had begun without a design skill loaded; `better-interface` was then loaded and applied (it
+confirmed the global `:focus-visible` rule covers the new `a`/`button` elements, and its "narrow width is
+part of done" point produced the 320px test, which passed). Two early full-suite runs reported different
+failing sets on each run; every failing spec was re-run ISOLATED and passed, which is why the failures are
+recorded as environment load rather than regressions — and the one real regression found (the span-counting
+footer assertion) was fixed at source rather than deleted.
+
 ## §PHASE 10 — THE HOMEPAGE EDITOR DRIVES THE LIVE HOMEPAGE, AND THE CONSOLE RAIL IS FIXED (2026-11-28)
 
 **RESULT: full suite 682 passed / 2 skipped / 0 FAILED of 684 (E2E_EXIT=0) · corpus 217/0 · typecheck 0
