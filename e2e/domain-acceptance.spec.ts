@@ -9,7 +9,7 @@
  *   6. Reload semantics — deterministic re-bootstrap with tenant pin preserved.
  */
 import { test, expect } from '@playwright/test';
-import { loginAs } from './helpers/auth';
+import { loginAs, reloadInLegacyShell } from './helpers/auth';
 
 async function openNav(page: any, label: string) {
   // Target the nav item button — never the section heading (e.g. "Overview"
@@ -184,7 +184,7 @@ test.describe('Domain Acceptance Gate', () => {
     const before = (await productsHint.textContent()) ?? '';
     // Reload: the session is restored (no silent sign-out) and the canonical
     // demo dataset re-bootstraps from the same source of truth.
-    await page.reload();
+    await reloadInLegacyShell(page);
     await page.waitForTimeout(1200);
     await expect(page.locator('text=Brand Overview').first()).toBeVisible({ timeout: 8000 });
     await expect(page.locator('text=Partner Login')).toHaveCount(0);

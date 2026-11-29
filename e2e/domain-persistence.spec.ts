@@ -15,7 +15,7 @@
  *     at all (the port's ops artefacts are never exposed to a brand tenant).
  */
 import { test, expect } from '@playwright/test';
-import { loginAs } from './helpers/auth';
+import { loginAs, reloadInLegacyShell } from './helpers/auth';
 
 async function openNav(page: any, label: string) {
   await page.locator(`nav[aria-label="Primary"] button:has-text("${label}")`).first().click();
@@ -91,7 +91,7 @@ test.describe('Domain persistence (Phase D4)', () => {
     // this environment, nothing must be fabricated back on re-entry. The
     // restored session must be the SAME Super Admin session (no silent
     // sign-out, and no fresh sign-in needed).
-    await page.reload();
+    await reloadInLegacyShell(page);
     await page.waitForTimeout(1200);
     await expect(page.locator('text=Partner Login')).toHaveCount(0);
     await openNav(page, 'Brand CRM');

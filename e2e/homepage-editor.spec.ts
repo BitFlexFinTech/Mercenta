@@ -51,7 +51,7 @@ test.describe('Homepage Editor', () => {
     page,
   }) => {
     // Load the public homepage first — it mounts with the DEFAULT live copy.
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await expect(
       page.getByText(DEFAULT_HOMEPAGE_CONTENT.hero.eyebrow).first()
     ).toBeVisible({ timeout: 6000 });

@@ -97,3 +97,19 @@ export async function loginAs(
      because the entry above deliberately pins the legacy shell. */
   if (opts.shell === 'next') await page.goto('/?console=next');
 }
+/**
+ * §PHASE 8 — RELOAD WHILE STAYING IN THE SAME SHELL.
+ *
+ * WHY (measured): the shell is read from the URL when the app mounts (`readConsoleMode()`) but then
+ * held in React state. A client-side navigation can therefore leave the legacy shell on screen while
+ * the URL no longer carries `console=legacy` — and the next `page.reload()` re-mounts the app, reads
+ * a query-less URL, and falls back to the console default. Specs that reload after login
+ * (state-coverage, domain-persistence, domain-acceptance) failed for exactly that reason: their
+ * captured page snapshot showed the CONSOLE, not the legacy shell they assert against. This reloads
+ * the CURRENT address with the shell query ensured, so the reload tests what the spec means.
+ */
+export async function reloadInLegacyShell(page: Page): Promise<void> {
+  const url = new URL(page.url());
+  url.searchParams.set('console', 'legacy');
+  await page.goto(url.toString());
+}

@@ -27,7 +27,7 @@
  * state, never a hardcoded list of strings.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { loginAs } from './helpers/auth';
+import { loginAs, reloadInLegacyShell } from './helpers/auth';
 
 /** Long enough that a pending render is certainly painted. */
 const DELAY_MS = 3500;
@@ -78,7 +78,7 @@ const ADMIN_VIEWS = [
 ];
 
 async function assertNoFalseDenial(page: Page, portal: string, view: string) {
-  await page.reload();
+  await reloadInLegacyShell(page);
   const link = page.locator('nav[aria-label="Primary"]').getByText(view, { exact: true }).first();
   await expect(link, `${portal} · ${view}: the nav entry must exist`).toBeVisible({ timeout: 8000 });
   await link.click();

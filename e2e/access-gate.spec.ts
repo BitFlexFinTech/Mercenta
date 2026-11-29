@@ -18,7 +18,7 @@ async function fillCountry(page: any, name: string) {
 test.describe('Access Gate — Brand Application & Approval Flow', () => {
 
   test('1. Login page shows Partner Login and Request Partner Access', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await expect(page.locator('text=Partner Login').first()).toBeVisible({ timeout: 5000 });
     await page.locator('text=Partner Login').first().click();
     await page.waitForTimeout(1000);
@@ -26,7 +26,7 @@ test.describe('Access Gate — Brand Application & Approval Flow', () => {
   });
 
   test('2. Application form validates at least one link required', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await page.locator('text=Partner Login').first().click();
     await page.waitForTimeout(500);
     await page.click('text=Request Partner Access');
@@ -47,7 +47,7 @@ test.describe('Access Gate — Brand Application & Approval Flow', () => {
   });
 
   test('3. Application submitted with website link', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await page.locator('text=Partner Login').first().click();
     await page.waitForTimeout(500);
     await page.click('text=Request Partner Access');
@@ -67,7 +67,7 @@ test.describe('Access Gate — Brand Application & Approval Flow', () => {
   });
 
   test('4. Admin sees application', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await page.locator('text=Partner Login').first().click();
     await page.waitForTimeout(500);
     await page.click('text=Request Partner Access');
@@ -99,7 +99,7 @@ test.describe('Access Gate — Brand Application & Approval Flow', () => {
   });
 
   test('5. Admin flags for review', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await page.locator('text=Partner Login').first().click();
     await page.waitForTimeout(500);
     await page.click('text=Request Partner Access');
@@ -151,7 +151,7 @@ test.describe('Access Gate — Brand Application & Approval Flow', () => {
     page.on('pageerror', (e) => pageErrors.push(String(e)));
 
     // ── The public application journey (the real form, as a visitor) ──
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await page.locator('text=Partner Login').first().click();
     await page.waitForTimeout(500);
     await page.click('text=Request Partner Access');
@@ -215,7 +215,7 @@ test.describe('Access Gate — Brand Application & Approval Flow', () => {
   });
 
   test('7. Admin rejects brand', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await page.locator('text=Partner Login').first().click();
     await page.waitForTimeout(500);
     await page.click('text=Request Partner Access');

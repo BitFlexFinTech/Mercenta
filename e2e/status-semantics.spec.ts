@@ -29,7 +29,7 @@ async function fillCountry(page: import('@playwright/test').Page, name: string) 
 test.describe('Phase D — status semantics & decision queue', () => {
   test('1. the applications decision queue is derived and drills into the list', async ({ page }) => {
     // Create one real application so the queue has something true to count.
-    await page.goto('/');
+    await page.goto('/?console=legacy');
     await page.locator('text=Partner Login').first().click();
     await page.waitForTimeout(500);
     await page.click('text=Request Partner Access');
