@@ -165,7 +165,7 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
     })),
   },
   services: {
-    heading: 'Four ways to work with Mercenta',
+    heading: 'Five ways to work with Mercenta',
     subheading: 'Brands entering the UK, licensed properties, talent and distributors.',
     cards: PUBLIC_OUTCOMES.map((outcome, i) => ({
       title: outcome.title,

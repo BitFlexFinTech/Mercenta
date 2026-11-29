@@ -430,6 +430,25 @@ const HOME_CONTENT_COPY = stripComments(HOME_CONTENT);
 const HOME_SRC_COPY = stripComments(HOME_SRC);
 check('homepage content model declares visibility section', HOME_CONTENT.includes('visibility: {'));
 check('homepage content model declares protection section', HOME_CONTENT.includes('protection: {'));
+
+/* §PHASE 11 (2026-11-28) — A COUNT IN COPY MUST MATCH THE THINGS IT COUNTS.
+ *
+ * MEASURED DEFECT THIS PINS: the live homepage design renders FIVE modules under a heading that said
+ * "Four ways to work with Mercenta", because the number in the heading is written by hand while the list
+ * it describes grew to five. Copy and content are now asserted TOGETHER, so either side moving alone
+ * fails here — the same class of defect cannot come back silently.
+ */
+const OUTCOMES_SRC = read('src/config/positioning.ts');
+const outcomesBlock =
+  /export const PUBLIC_OUTCOMES[^=]*=\s*\[([\s\S]*?)\]\s*as const;/.exec(OUTCOMES_SRC)?.[1] ?? '';
+const outcomesCount = (outcomesBlock.match(/id:\s*'/g) || []).length;
+const headingWord =
+  /services:\s*\{[\s\S]*?heading:\s*'(\w+) ways to work with Mercenta'/.exec(HOME_CONTENT)?.[1] ?? '';
+const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+check(
+  `the "ways to work with Mercenta" heading states the number it actually lists (${outcomesCount} item(s), heading says "${headingWord || '(none)'}")`,
+  outcomesCount > 0 && headingWord === NUMBER_WORDS[outcomesCount]
+);
 /*
  * §BRAND REDESIGN (2026-11-20) — REPOINTED, AND STRONGER.
  *

@@ -107,7 +107,10 @@ export const PUBLIC_AUDIENCES: readonly PublicAudience[] = [
 /* ── 3. The four 1P Infrastructure services ("what we operate") ───────────────────────────────── */
 
 export interface PublicOutcome {
-  id: 'vendor-of-record' | 'import-compliance' | 'brand-registry' | 'pricing-governance';
+  /* §PHASE 11 — `commercial-growth` is the fifth way, taken from the module the live design already
+     renders (see PUBLIC_OUTCOMES below). It is an OUTCOME id only: it deliberately does NOT join the
+     `PublicLinkPage` union, because it has no page of its own to link to. */
+  id: 'vendor-of-record' | 'import-compliance' | 'brand-registry' | 'pricing-governance' | 'commercial-growth';
   title: string;
   body: string;
 }
@@ -132,6 +135,18 @@ export const PUBLIC_OUTCOMES: readonly PublicOutcome[] = [
     id: 'pricing-governance',
     title: 'Pricing Governance & Channel Integrity',
     body: 'We safeguard your brand equity and retail margins through strict RRP/MAP discipline, range curation, and proactive elimination of unauthorised grey-market erosion. Every deduction explained, every settlement transparent.',
+  },
+  /* §PHASE 11 (2026-11-28, owner request) — THE FIFTH WAY.
+     MEASURED DEFECT THIS CLOSES: the live homepage design renders FIVE modules (its own
+     `INFRASTRUCTURE`: wholesale · shipping · storage · retail-channel operations · commercial growth)
+     under a heading that said "Four ways to work with Mercenta", because this shared list held four.
+     The page contradicted itself. The fifth item below is not invented — it is the fifth module the live
+     page ALREADY displays, brought into the shared list so the heading, the model and every design agree.
+     Same rules as the other four: no figures, no channel named, no programme rule stated as fact. */
+  {
+    id: 'commercial-growth',
+    title: 'Commercial Growth & Range Development',
+    body: 'The range is planned, not assembled: pricing, positioning and the next products are agreed against what the UK market actually rewards, so the account builds a durable position rather than a one-off launch.',
   },
 ] as const;
 
@@ -335,7 +350,7 @@ export const PUBLIC_FAQ: readonly PublicFaqItem[] = [
   },
   {
     q: 'What stops being my job?',
-    a: `Four things. ${PUBLIC_OUTCOMES.map((o) => o.title).join(' · ')}.`,
+    a: `Five things. ${PUBLIC_OUTCOMES.map((o) => o.title).join(' · ')}.`,
   },
   {
     q: 'What stays mine?',
