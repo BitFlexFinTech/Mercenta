@@ -10,6 +10,7 @@ import {
 import { cn } from '@/utils/cn';
 import { LoadingState } from '@/components/ui';
 import { PRE_AUDIT_TESTIDS } from '@/config/ukMarketFit';
+import { useHomepageContent } from '@/data/queries';
 
 /**
  * §Wave 3 Part 5 — ONE owner for the public routes' Suspense loading state.
@@ -196,7 +197,7 @@ function renderPublicPageBody(
   return null;
 }
 
-export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: HomepageContent } = {}) {
+export function Home({ content }: { content?: HomepageContent } = {}) {
   const { setEnvironment } = useApp();
   const { shellMode } = useTheme();
   const [publicView, setPublicView] = useState<PublicPage | null>(null);
@@ -244,6 +245,25 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   useScrollReveal(!reducedMotion);
+
+  /**
+   * §PHASE 10 — THE PUBLIC HOMEPAGE RENDERS THE PUBLISHED COPY (real defect fixed).
+   *
+   * MEASURED DEFECT. `Home` rendered `DEFAULT_HOMEPAGE_CONTENT` — a constant — and never read what
+   * Super Admin published, so the Homepage Editor's Publish button had NO visible effect on the live
+   * page. The publish path itself was already built and already documented as feeding exactly this
+   * surface: `src/data/api.ts` (§Phase 7E) exposes `fetchHomepageContent` (live = last publish, else
+   * the canonical default) plus the publish-version notifier, and `src/data/queries.ts` composes them
+   * into `useHomepageContent()` — "so an already-mounted public Home refreshes without a page
+   * reload". `Home` simply never called it. This wires the surface to that ONE owner; nothing is
+   * re-derived here.
+   *
+   * PRECEDENCE, deliberately: an EXPLICIT `content` prop still WINS, so the editor's own preview keeps
+   * rendering its draft. With nothing published, `fetchHomepageContent` returns the canonical default,
+   * so the fallback is exactly what it was.
+   */
+  const homepageContentQuery = useHomepageContent();
+  const c: HomepageContent = content ?? homepageContentQuery.data?.live ?? DEFAULT_HOMEPAGE_CONTENT;
 
   // Conditional pages rendered as early return AFTER all hooks.
   // §Phase 15 — an unknown address shows the 404 view (never the homepage).
