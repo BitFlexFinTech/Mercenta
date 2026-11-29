@@ -176,6 +176,44 @@ sign-in, and the sign-in screen currently renders the partner application form I
 "Request Partner Access" on the shop-front, so that link's destination must be settled when the
 shop-front leaves.
 
+### 3d. What §PHASE A3-2a did — sign-out returns to the sign-in entry, and EXIT TO SITE is separated from it (2026-11-29, platform store)
+
+**WHAT CHANGED.** `signOut()` used to send the operator to `/` — the shop-front's marketing homepage.
+A session-less visitor at the platform belongs at its own front door, the sign-in address (D1), which
+has been real and refresh-safe since §PHASE A3-1. `signOut()` now also WRITES `/login` even when a
+product path is in the address: the pre-session deep-link preservation exists for the one-click demo
+login, NOT for a deliberate sign-out, which must not leave `/brand/overview` in the address bar while
+the sign-in screen is displayed.
+
+**THE REAL FINDING — TWO INTENTS WERE CONFLATED INTO ONE FUNCTION.** The in-shell control titled
+`Back to homepage` (labelled `Exit to site`) ALSO called `signOut()`. The two intents were
+indistinguishable only because both happened to land on `/`. Separating the destinations EXPOSED it:
+**four** specs (access-gate, homepage-editor, onboarding-workflow, record-drawer) drive the
+exit-to-public-site path through that control, and in the full run **8 tests failed** and pointed
+straight at the conflation. Fixed at source: `Header.tsx` now calls an explicit `exitToSite()` (end the
+session AND go to the public homepage) while `signOut()` alone returns to `/login`.
+
+**DEPENDENTS UPDATED (rule 08 — every one, in the same change).** Six spec files:
+
+- the now-obsolete `Partner Login` hop removed from the shared `switchTo` helper in
+  `deterministic-journey`, `brand-case-workflow` and `po-revision-surfaces`, and inline in
+  `commerce-operational-simulation`;
+- `runtime-entry` test 8 REPOINTED from the homepage's button to the sign-in screen's heading — the same
+  contract (a refused tenant is never rendered, and the entry screen IS shown), stated against the
+  surface that now exists rather than one that no longer receives the visitor;
+- `e2e/login-address.spec.ts` gained **test 5**: signing out returns to `/login`, never the shop-front.
+
+**PROVED IN THE PLATFORM STORE:** typecheck **0** · build **ok (9.42s)** · corpus **218 PASS / 0 FAIL** ·
+browser suite **709 tests — 707 passed, 2 skipped, 0 failed (6.6m)**. Commit `5acab20`, state
+`ab54302`, pushed to that store's `origin/main`.
+
+**WHY A3-2b IS ONE ATOMIC CHANGE — MEASURED, NOT ASSUMED.** `scripts/validate-dead-code.mjs` **DC1 FAILS
+on any undeclared unreferenced source file under `src/`**, so the marketing surface cannot be un-wired
+first and deleted later: the routing/data, the components and the checks that assert them must move in
+ONE change. That is why A3-2 was split at the sign-out boundary (a coherent, gateable increment) rather
+than started and left half-done — a half-done removal would leave dangling pointers, which rule 08
+forbids. The measured inventory is in the platform store's `NEXT TASK`.
+
 ---
 
 ## 4. The plan
@@ -185,7 +223,7 @@ shop-front leaves.
 |---|---|---|
 | A1 | Inventory both stores | **DONE** — §3 above |
 | A2 | Complete the platform store (the 46 files + all scaffolding) and prove it runs | **DONE — 2026-11-29 (§3b).** 1659 engineering files copied in (the 46 source files + all scaffolding); only 27 files deliberately left out (the owner's business documents and `Review Zip/`); the store's own checks pass: `npm ci` · typecheck **0** · build **ok** · corpus **218 PASS / 0 FAIL** · browser suite **702 passed / 2 skipped / 0 failed of 704**. Its own dev port is **5184**, registered in `~/.cline/DEV_PORTS.md`. |
-| A3 | Platform opens on sign-in; shop-front removed from it; a real `/login` address | **HALF DONE — 2026-11-29.** **A3-1 DONE (§3c):** the sign-in entry is a REAL ADDRESS — `/login` renders it, **SURVIVES A REFRESH**, and is written when the entry is reached; `parseProductPath('/login')` stays `null` (fail-closed) and a product deep link is never overwritten. Gated: `validate-product-routes` **85 PASS / 0 FAIL** (5 new assertions) + NEW `e2e/login-address.spec.ts` (**4 tests**, catalogue scenario `pf-a3-signin-address`). Proved in the platform store: typecheck **0** · build **ok** · corpus **218/0** · suite **708 — 706 passed / 2 skipped / 0 failed**. **A3-2 REMAINS:** `/` still renders the marketing homepage and the shop-front is still inside the platform store — 17 components and **15 specs + 15 validators** to convert into absence guards. |
+| A3 | Platform opens on sign-in; shop-front removed from it; a real `/login` address | **HALF DONE — 2026-11-29.** **A3-1 DONE (§3c):** the sign-in entry is a REAL ADDRESS — `/login` renders it, **SURVIVES A REFRESH**, and is written when the entry is reached; `parseProductPath('/login')` stays `null` (fail-closed) and a product deep link is never overwritten. Gated: `validate-product-routes` **85 PASS / 0 FAIL** (5 new assertions) + NEW `e2e/login-address.spec.ts` (**4 tests**, catalogue scenario `pf-a3-signin-address`). Proved in the platform store: typecheck **0** · build **ok** · corpus **218/0** · suite **708 — 706 passed / 2 skipped / 0 failed**. **A3-2a DONE (§3d):** signing out returns to the sign-in entry, and the in-shell `Exit to site` control — which had been calling `signOut()` — is now a separate action. **A3-2b REMAINS — ONE ATOMIC CHANGE (measured):** `/` still renders the marketing homepage and the shop-front is still inside the platform store — **17** component files plus `home/`, `publicRoutes.ts` 405 / `publicPages.ts` 2042 / `categoryGuides.ts` 478 / `Home.tsx` 414 lines, and the **15 specs + 15 validators** that assert the surface, each to become an ABSENCE GUARD. `validate-dead-code` **DC1** forbids staging it. |
 | A4 | Strip this store to shop-front only — every dependent updated, and the checks that asserted the removed screens turned into "prove it is gone" guards | The shop-front builds and renders; a check fails if platform code returns |
 | A5 | Protect `app.mercenta.co.uk` while it is being built (username + password, and kept out of search engines) | The challenge appears |
 | A6 | Update `.clinerules/protection-rules.md` + `GO_LIVE.md` — they currently forbid these addresses | The rule files and the project state agree |
