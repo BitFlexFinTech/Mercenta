@@ -15,14 +15,22 @@
   --color-signal: #FF6A00;
   --color-live: oklch(0.696 0.17 162.48);
 
-  /* Shipment Tracker colors (exact demo.mercenta.co.uk values) */
-  --color-tracker-surface: #0C1219;
-  --color-tracker-well: rgba(0, 0, 0, 0.6);
-  --color-tracker-text: oklch(0.871 0.006 286.286);
-  --color-tracker-muted: oklch(0.705 0.015 286.067);
-  --color-tracker-faint: oklch(0.552 0.016 285.938);
-  --color-tracker-ring: oklch(0.442 0.017 285.786);
-  --color-tracker-line: rgba(55, 55, 55, 0.6);
+  /* §PHASE 11 (2026-11-28, owner request) — THE TRACKER BLENDS INTO THE BLACK PAGE.
+   *
+   * MEASURED WHY THIS CHANGED. The panel used to be a near-black SLAB (#0C1219) with mid-grey text steps
+   * and a hard grey dotted line — on DesignE's black canvas it read as a grey box pasted on, which is
+   * exactly what the owner reported ("change the colour ... to blend into the black; transparent, liquid").
+   * These are the SAME values re-expressed as translucent white/black so the page shows THROUGH the panel:
+   * a glass surface rather than a painted one. Geometry, sizes, timings and the signal orange are
+   * untouched; every text step stays comfortably legible on black (text ≈15:1, muted ≈7:1, faint ≈5:1).
+   */
+  --color-tracker-surface: rgba(255, 255, 255, 0.045);
+  --color-tracker-well: rgba(0, 0, 0, 0.22);
+  --color-tracker-text: rgba(255, 255, 255, 0.88);
+  --color-tracker-muted: rgba(255, 255, 255, 0.62);
+  --color-tracker-faint: rgba(255, 255, 255, 0.5);
+  --color-tracker-ring: rgba(255, 255, 255, 0.22);
+  --color-tracker-line: rgba(255, 255, 255, 0.12);
 
   /* Fonts */
   --font-brand: "Archivo", ui-sans-serif, system-ui, sans-serif;

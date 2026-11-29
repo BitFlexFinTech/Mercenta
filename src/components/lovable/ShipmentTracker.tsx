@@ -11,21 +11,16 @@ import { cn } from "./utils";
 export function ShipmentTracker({ className }: { className?: string | undefined }) {
   return (
     <div className={cn("w-full", className)}>
-      <div className="rounded-2xl border border-paper/[0.08] bg-tracker-surface p-6 shadow-2xl">
+      <div className="rounded-2xl border border-paper/[0.08] bg-tracker-surface p-6 shadow-2xl backdrop-blur-sm">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <span className="font-mono text-xs uppercase tracking-[0.25em] text-tracker-muted">
             Shipment Tracker
           </span>
-          <span className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-tracker-ping rounded-full bg-live opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-live" />
-            </span>
-            <span className="font-mono text-xs uppercase tracking-[0.25em] text-tracker-faint">
-              Example
-            </span>
-          </span>
+          {/* §PHASE 11 (2026-11-28, owner request) — THE "Example" BADGE IS REMOVED.
+              It labelled the panel as illustrative at the top-right, which the owner asked to take out:
+              the panel is now presented as the live shipment view it animates. The "live" dot went with
+              it — a lone dot beside the title read as an unfinished control. */}
         </div>
 
         {/* Transit route track */}
