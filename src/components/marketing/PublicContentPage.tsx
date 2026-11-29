@@ -21,6 +21,13 @@ import { PublicFooter } from './PublicFooter';
 import { PublicImage } from './PublicImage';
 import { APPROVED_CATEGORIES } from '@/types';
 import { CATEGORY_GUIDES } from '@/config/categoryGuides';
+/**
+ * §PHASE 11 (2026-11-28, owner request) — EACH CATEGORY CARD NOW LEADS TO THAT CATEGORY'S OWN PAGE.
+ * The card still answers the three questions a brand arrives with; the heading and a "read the guide"
+ * link now open the full category page, so the page and the cards cannot tell different stories.
+ */
+import { CATEGORY_PAGE_CONTENT } from '@/config/categoryGuides';
+import { CATEGORIES_PATH } from '@/lib/seo/publicRoutes';
 import { cn } from '@/utils/cn';
 import type { PublicLinkPage } from '@/config/positioning';
 import type { PublicContentPage as PublicContentPageModel } from '@/config/publicPages';
@@ -111,7 +118,13 @@ export function PublicContentPage({ page, onNavigate, onOpenPortal }: PublicCont
                     <PublicImage role={guide.image} ratio="3/2" className="w-full" />
                     <div className="flex flex-1 flex-col gap-4 p-6">
                       <h2 className="font-display text-lg font-bold tracking-tight text-[var(--mr-text-strong)]">
-                        {guide.category}
+                        <a
+                          href={`${CATEGORIES_PATH}/${CATEGORY_PAGE_CONTENT[guide.category].slug}`}
+                          data-category-page-link={guide.category}
+                          className="transition-colors hover:text-[var(--mr-accent)] hover:underline"
+                        >
+                          {guide.category}
+                        </a>
                       </h2>
                       {[
                         { label: 'What belongs here', text: guide.belongs },

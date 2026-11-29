@@ -4167,6 +4167,46 @@
       "type": "boundary",
       "spec": "e2e/canonical-tables.spec.ts",
       "expects": "The migrated market-size breakdown AND the migrated product-guidance benchmark render through the canonical DataTable: scoped headers, a real caption, cells measured in the browser at the ds-body step (14px), a row count equal to the count the screen itself declares, and the CSV preview’s own control still opening its panel."
+    },
+    {
+      "id": "pf-public-category-page-own-content",
+      "capability": "platform",
+      "journey": "platform foundations — each approved category has its own page and renders that category's own content",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/category-pages.spec.ts",
+      "test": "renders its own content",
+      "expects": "Each of the ten /categories/<slug> addresses renders that category's own heading, description, three guide answers, buyer checks, range guidance and questions (all read from src/config/categoryGuides.ts, never retyped), its picture decodes, the page does not overflow and nothing throws."
+    },
+    {
+      "id": "pf-public-category-footer-links",
+      "capability": "platform",
+      "journey": "platform foundations — the footer's ten category names are links to their own pages",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/category-pages.spec.ts",
+      "test": "the footer names each category as a link to its own page",
+      "expects": "Every category name in the public footer is exactly one real link whose href is that category's own page, read from the category owner (they were plain spans before)."
+    },
+    {
+      "id": "pf-public-category-page-linked-from-index",
+      "capability": "platform",
+      "journey": "platform foundations — a category card on the categories page links through to its own page",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/category-pages.spec.ts",
+      "test": "a card on /categories links through to its own page",
+      "expects": "The categories page card's heading link carries the category's own address and clicking it opens that category's page (the page, not a 404 or the homepage)."
+    },
+    {
+      "id": "pf-public-category-page-narrow-width",
+      "capability": "platform",
+      "journey": "platform foundations — a category page stays readable and does not overflow at the narrowest supported width",
+      "actor": "public_visitor",
+      "type": "edge",
+      "spec": "e2e/category-pages.spec.ts",
+      "test": "a category page does not overflow at 320px",
+      "expects": "The longest-content category page renders at 320px with no horizontal overflow (measured, not assumed)."
     }
   ]
 }

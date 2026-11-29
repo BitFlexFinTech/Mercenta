@@ -173,4 +173,57 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+<!-- §PHASE 11 (2026-11-28) — THE TEN CATEGORY PAGES. Derived from
+       `src/config/categoryGuides.ts`; `scripts/validate-seo-foundation.mjs` fails if any
+       of them is missing here or if this file lists an address the route table does not. -->
+  <url>
+    <loc>https://mercenta.co.uk/categories/home</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/baby</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/office-products</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/health-personal-care</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/kitchen</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/consumer-electronics</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/automotive</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/grocery</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/personal-computer</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mercenta.co.uk/categories/apparel</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>

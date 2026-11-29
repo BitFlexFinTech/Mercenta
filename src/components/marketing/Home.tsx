@@ -25,6 +25,14 @@ const SUSPENSE_FALLBACK = (
 );
 
 import { resolveRoute } from '@/lib/seo/publicRoutes';
+/**
+ * §PHASE 11 (2026-11-28) — THE TEN CATEGORY PAGES ARE RESOLVED, THEN RENDERED BY THEIR OWN COMPONENT.
+ * A category address is not a content-page id, so it is looked up through the SAME derivation the route
+ * rows were built from (`categoryRouteFor`), never pushed through the content-page map and hoped for.
+ */
+import { categoryRouteFor } from '@/lib/seo/publicRoutes';
+import type { CategoryGuide, CategoryPageContent } from '@/config/categoryGuides';
+import { CategoryPage } from '@/components/marketing/CategoryPage';
 import { applyRouteMetadata, metadataForPublicPage } from '@/lib/seo/routeMetadata';
 import { PrivacyPolicy } from '@/components/marketing/PrivacyPolicy';
 import { TermsOfService } from '@/components/marketing/TermsOfService';
@@ -201,6 +209,11 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
   const { setEnvironment } = useApp();
   const { shellMode } = useTheme();
   const [publicView, setPublicView] = useState<PublicPage | null>(null);
+  /* §PHASE 11 — the resolved category page, when the address IS one (`/categories/<slug>`). */
+  const [category, setCategory] = useState<{
+    guide: CategoryGuide;
+    page: CategoryPageContent;
+  } | null>(null);
   // §Phase 15 — an address that names nothing renders the 404 view, not the homepage.
   const [notFound, setNotFound] = useState(false);
 
@@ -208,7 +221,13 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
   // path chain that had to be kept in sync with robots.txt/sitemap by hand).
   useEffect(() => {
     const resolved = resolveRoute(window.location.pathname);
-    if (resolved.kind === 'public' && resolved.route.page !== 'home') {
+    /* §PHASE 11 — a category address renders ITS OWN page. Checked first, because a category id must never
+       be pushed through the content-page map: that map returns nothing for it and the visitor would get the
+       honest-404 fallback for a page that exists. */
+    const resolvedCategory = resolved.kind === 'public' ? categoryRouteFor(resolved.path) : null;
+    if (resolvedCategory) {
+      setCategory({ guide: resolvedCategory.guide, page: resolvedCategory.page });
+    } else if (resolved.kind === 'public' && resolved.route.page !== 'home') {
       setPublicView(resolved.route.page as PublicPage);
     } else if (resolved.kind === 'unknown') {
       // §Phase 15 — the SSOT says this address means nothing; show the 404.
@@ -269,6 +288,16 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
   // §Phase 15 — an unknown address shows the 404 view (never the homepage).
   if (notFound) {
     return <NotFound onNavigate={() => navigate('home')} onOpenPortal={openPortal} />;
+  }
+  if (category) {
+    return (
+      <CategoryPage
+        guide={category.guide}
+        page={category.page}
+        onNavigate={navigate}
+        onOpenPortal={openPortal}
+      />
+    );
   }
   if (publicView && publicView !== 'home') {
     /* §NAVIGATION REPAIR (2026-11-20) — A PAGE WITH NO CONTENT MUST NEVER BE BLANK.

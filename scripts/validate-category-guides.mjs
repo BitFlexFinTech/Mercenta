@@ -181,5 +181,47 @@ test(
 /* ── C7 — zero network ────────────────────────────────────────────────────── */
 test('C7 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
 
+/* ── C8 — §PHASE 11: EVERY CATEGORY HAS ITS OWN PAGE, ASSERTED BOTH DIRECTIONS ────────────────────
+ *
+ * MEASURED DEFECT THIS PREVENTS: a category with copy but no address (unreachable), or an address with no
+ * category behind it (a blank or 404 page — the exact defect class the 2026-11-20 navigation repair fixed).
+ *
+ * HOW THE CHAIN IS PROVED WITHOUT GUESSING: the routes are DERIVED from this owner, and
+ * `validate-seo-foundation.mjs` proves the sitemap equals the route table and that the category routes
+ * number exactly the approved categories. So requiring each slug HERE — and the derivation expression in
+ * the route file — closes the loop: copy → address → sitemap.
+ */
+const guidesSource = read('src/config/categoryGuides.ts');
+const pageContentSection = guidesSource.split('CATEGORY_PAGE_CONTENT')[1] ?? '';
+const categorySlugs = [...pageContentSection.matchAll(/slug:\s*'([a-z0-9-]+)'/g)].map((m) => m[1]);
+const routesSource = read('src/lib/seo/publicRoutes.ts');
+const sitemapSource = read('public/sitemap.xml');
+const routesDerivedFromGuides = routesSource.includes('categoryPathForSlug(page.slug)');
+const everySlugInSitemap = categorySlugs.every((slug) => sitemapSource.includes(`/categories/${slug}`));
+test(
+  'C8 every category has a unique URL-safe slug, a derived route and a sitemap entry',
+  categorySlugs.length === 10 &&
+    new Set(categorySlugs).size === 10 &&
+    categorySlugs.every((slug) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) &&
+    routesDerivedFromGuides &&
+    everySlugInSitemap,
+  `${categorySlugs.length} slug(s): ${categorySlugs.join(', ')}`
+);
+
+/* ── C9 — §PHASE 11: THE FOOTER'S TEN CATEGORIES ARE LINKS, NOT LABELS ──────────────────────────────
+ *
+ * MEASURED DEFECT THIS PINS: the footer printed the ten categories as plain `<span>`s — readable names a
+ * visitor could not click. Owner asked for links. This fails if the spans come back, or if the href stops
+ * being read from the owner (a retyped slug would drift from the page it points at).
+ */
+const footerSource = read('src/components/marketing/PublicFooter.tsx');
+test(
+  'C9 the footer renders each category as a real link to its own page',
+  footerSource.includes('CATEGORY_PAGE_CONTENT[cat].slug') &&
+    /href=\{`\$\{CATEGORIES_PATH\}\/\$\{CATEGORY_PAGE_CONTENT\[cat\]\.slug\}`\}/.test(footerSource) &&
+    !/<span\s+key=\{cat\}/.test(footerSource),
+  footerSource.includes('CATEGORY_PAGE_CONTENT[cat].slug') ? '' : 'the footer no longer reads the slug from its owner'
+);
+
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
 process.exit(failures === 0 ? 0 : 1);

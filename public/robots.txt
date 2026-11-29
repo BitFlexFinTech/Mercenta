@@ -34,6 +34,17 @@ Allow: /solutions/agencies-service-partners# solutions/agencies-service-partners
 Allow: /company/why-mercenta      # company/why-mercenta (public)
 Allow: /company/partnerships      # company/partnerships (public)
 Allow: /categories                # categories (public)
+# §PHASE 11 (2026-11-28) — the ten DEDICATED category pages, one per approved category.
+Allow: /categories/home
+Allow: /categories/baby
+Allow: /categories/office-products
+Allow: /categories/health-personal-care
+Allow: /categories/kitchen
+Allow: /categories/consumer-electronics
+Allow: /categories/automotive
+Allow: /categories/grocery
+Allow: /categories/personal-computer
+Allow: /categories/apparel
 Allow: /commercial/pricing        # commercial/pricing (public)
 Allow: /contact                   # contact (public)
 Allow: /resources/insights        # insights (public)

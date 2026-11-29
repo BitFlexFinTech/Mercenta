@@ -149,3 +149,219 @@ export const CATEGORY_GUIDES: readonly CategoryGuide[] = [
     caption: 'Clothing on a retail rail, typical of this category.',
   },
 ] as const;
+
+/**
+ * §PHASE 11 (2026-11-28, owner request) — THE DEEPER PER-CATEGORY PAGE CONTENT.
+ *
+ * WHY A SECOND MAP IN THE SAME FILE. `CATEGORY_GUIDES` above already owns the three questions a brand
+ * arrives with (what belongs here · what works · what to watch). Each category now has its OWN PAGE, and a
+ * page needs more: its address, its heading, its search description, the practical checks a UK buyer
+ * expects, how a range is normally built, and what a brand should be able to answer before we start.
+ *
+ * ONE OWNER, ONE FILE, AND THE TYPE IS THE GUARD: this is a `Record<ApprovedCategory, …>`, so a category
+ * added to the approved list cannot be forgotten here (the build fails), and a category OUTSIDE the
+ * approved ten cannot be written at all. `scripts/validate-category-guides.mjs` also asserts the two maps
+ * cover exactly the same set, in the same order.
+ *
+ * THE SAME FOUR RULES AS THE GUIDES ABOVE: no retail channel named, no figure or result claimed, no
+ * programme rule stated as fact, nothing outside the ten approved categories. This is product and
+ * operational knowledge the business genuinely holds — the "better content" the owner asked for, written
+ * as plain specifics rather than marketing.
+ */
+export interface CategoryPageContent {
+  /** The address segment: the page lives at `/categories/<slug>`. Declared once, here. */
+  slug: string;
+  /** The page's own `<h1>` — plain, specific, never a slogan. */
+  title: string;
+  /** The page's one-sentence search description. Factual, no claim. */
+  description: string;
+  /** The practical checks a UK buyer expects before this kind of product can be ranged. */
+  checks: readonly string[];
+  /** How a range in this category is normally put together. */
+  range: string;
+  /** What a brand should be able to answer before the work starts. */
+  questions: readonly string[];
+}
+
+export const CATEGORY_PAGE_CONTENT: Record<ApprovedCategory, CategoryPageContent> = {
+  Home: {
+    slug: 'home',
+    title: 'Home & household',
+    description:
+      'What belongs in the home and household category, the checks a UK buyer expects, and what usually decides whether a product works on a retail shelf.',
+    checks: [
+      'How the item survives a courier: drop testing, transit packing, and whether the packaging is the product’s only protection.',
+      'Dimensional weight against price point — bulky-but-light items are charged on the space they take, not on their weight.',
+      'Declarations: textile fibre labelling, furniture stability statements, and any material claim printed on the pack.',
+    ],
+    range:
+      'A home range is usually a small number of hero lines that carry the look, plus replenishable basics that bring people back. The basics need to be packable and stackable; the heroes need to survive being handled.',
+    questions: [
+      'What is the minimum order per line, and how deep is the first buy expected to be?',
+      'If one component breaks, is there a spare-part or replacement route?',
+      'Which lines are genuine repeat purchases, and how often is each bought again?',
+    ],
+  },
+  Baby: {
+    slug: 'baby',
+    title: 'Baby & nursery',
+    description:
+      'What belongs in the baby and nursery category, the safety paperwork that decides entry, and the repeat-purchase shape of a child’s first years.',
+    checks: [
+      'Safety documentation for the product type before anything is listed — the paperwork decides entry, not the demand.',
+      'Unambiguous age grading, stated the same way on the pack, the listing and the instructions.',
+      'Small-parts and choking-hazard assessment, plus the textile labelling and fire-safety statements nursery goods carry.',
+    ],
+    range:
+      'Baby ranges are built around a child’s first three years, so they move in stages: feeding and bathing first, then travel and nursery textiles, then early-years play. Each stage is short, which is why depth matters more than breadth.',
+    questions: [
+      'Which safety standard applies to each product type, and is the current test report available?',
+      'What is the age band, stated precisely, and does every surface agree with it?',
+      'Which items are bought again within the year, and which are one-off?',
+    ],
+  },
+  'Office Products': {
+    slug: 'office-products',
+    title: 'Office & stationery',
+    description:
+      'What belongs in the office products category, the pack configurations that decide reordering, and the checks a UK buyer expects.',
+    checks: [
+      'Pack size and unit price: the same product in three pack sizes is often three separate buying decisions.',
+      'Paper weights, sheet sizes, and any standard the buyer will check against a written specification.',
+      'Storage and shelf life — stationery is bought in cycles, so it has to sit in a warehouse without degrading.',
+    ],
+    range:
+      'Office ranges are built as consumables people reorder without thinking, plus a small number of better items bought once. The consumables need consistent pack sizes, so a reorder is the same decision every time.',
+    questions: [
+      'What pack sizes are offered, and is the unit price sensible at each one?',
+      'Is the product branded, own-label, or both, and does the packaging change between them?',
+      'How often is the line reordered, and what triggers the reorder?',
+    ],
+  },
+  'Health & Personal Care': {
+    slug: 'health-personal-care',
+    title: 'Health & personal care',
+    description:
+      'What belongs in the health and personal care category, how claims are supported, and the packaging and labelling checks that decide entry.',
+    checks: [
+      'Every claim on the pack and the listing has to be supportable — an unsupported claim is the most common reason a product stalls here.',
+      'The classification is settled before launch: a cosmetic, a supplement and a medicine are governed differently and are labelled differently.',
+      'Ingredient and allergen declarations, plus packaging that survives a postal journey without leaking.',
+    ],
+    range:
+      'Personal care ranges usually lead with one or two products that solve a specific problem, then extend into the routine around them. The extension only works if the first product genuinely performs, because this is a repeat-purchase category.',
+    questions: [
+      'Which claims are made, and what evidence stands behind each one?',
+      'How is the product classified, and does the labelling match that classification?',
+      'What is the shelf life, and does the packaging protect it through transit?',
+    ],
+  },
+  Kitchen: {
+    slug: 'kitchen',
+    title: 'Kitchen & cookware',
+    description:
+      'What belongs in the kitchen category, the dishwasher and food-contact checks a UK buyer expects, and how a cookware range is normally built.',
+    checks: [
+      'Whether the “dishwasher safe” claim is true in practice — hand-wash-only items come back, and returns are where the margin goes.',
+      'Food-contact compliance for anything that touches food, including coatings and handles.',
+      'Dimensions stated plainly enough that a buyer can tell it fits a standard cupboard or drawer.',
+    ],
+    range:
+      'Kitchen ranges are built around one clear job done well — a pan that sears, a container that seals — and then a small set of sizes or finishes around it. Sets sell, but only when every piece in the set earns its place.',
+    questions: [
+      'What is the single job this product does better than the one already in the cupboard?',
+      'Is it dishwasher safe, and is that claim tested rather than assumed?',
+      'What are the exact external dimensions, including handles and lids?',
+    ],
+  },
+  'Consumer Electronics': {
+    slug: 'consumer-electronics',
+    title: 'Consumer electronics',
+    description:
+      'What belongs in the consumer electronics category, the plug, marking and compatibility checks that decide entry, and how accessories carry the volume.',
+    checks: [
+      'A correct UK plug and voltage, checked rather than assumed — a missing or wrong plug is an immediate return.',
+      'The conformity marking and declaration for the product type, and a warranty route that genuinely exists for a UK buyer.',
+      'Battery safety and transport restrictions, which decide how the item can legally be shipped.',
+    ],
+    range:
+      'Electronics ranges are usually one core device plus the accessories around it, and the accessories often carry the volume. Compatibility has to be stated precisely, because a vague compatibility line is a return waiting to happen.',
+    questions: [
+      'Exactly which devices or standards is it compatible with, and is that stated precisely?',
+      'Where is the warranty honoured, and who honours it?',
+      'Does it contain a battery, and what does that mean for shipping and returns?',
+    ],
+  },
+  Automotive: {
+    slug: 'automotive',
+    title: 'Automotive & car care',
+    description:
+      'What belongs in the automotive category, why fitment decides returns, and the durability and labelling checks a UK buyer expects.',
+    checks: [
+      'Fitment stated by make, model and year of manufacture — “universal fit” is the single biggest cause of returns here.',
+      'Weather and wash durability for anything that lives outside the car or on the paint.',
+      'Labelling for fluids and chemicals, including safe handling and disposal statements.',
+    ],
+    range:
+      'Automotive ranges split into consumables bought on a cycle (car care, wipes, fluids) and fitment goods bought against a specific vehicle. The two behave differently: consumables turn over predictably, fitment goods need a fitment table to sell at all.',
+    questions: [
+      'What vehicles does it fit, exactly, and is there a fitment table?',
+      'Is it a consumable or a fitment part, and which buying pattern does that imply?',
+      'Does anything in the product require handling or disposal information on the label?',
+    ],
+  },
+  Grocery: {
+    slug: 'grocery',
+    title: 'Grocery & ambient food',
+    description:
+      'What belongs in the grocery category, why shelf life decides the economics, and the allergen and packaging checks a UK buyer expects.',
+    checks: [
+      'Shelf life long enough to clear a distribution cycle — a short life destroys the economics long before the product itself is at fault.',
+      'A complete allergen declaration and the nutrition information the label requires.',
+      'Ambient storage stated plainly, and packaging that survives a pallet rather than a parcel.',
+    ],
+    range:
+      'Grocery ranges are built as a small core of lines that sell steadily, plus speciality items that bring people in. Core lines need dependable shelf life and repeat supply; speciality lines need a reason to be on the shelf at all.',
+    questions: [
+      'What is the shelf life, and how much of it is left when the stock reaches a shelf?',
+      'Which allergens are present, and is the declaration complete for every variant?',
+      'Is the product genuinely ambient, and does the packaging say so accurately?',
+    ],
+  },
+  'Personal Computer': {
+    slug: 'personal-computer',
+    title: 'Computers & peripherals',
+    description:
+      'What belongs in the computer category, why the specification must match what ships, and the warranty and packaging checks a UK buyer expects.',
+    checks: [
+      'The specification written exactly as it ships — a model number that differs from the marketed name is the classic mismatch here.',
+      'A warranty honoured in the UK rather than referred abroad, stated where the buyer will look.',
+      'Packaging that protects a screen or a drive in transit, and a returns route that can actually test a fault.',
+    ],
+    range:
+      'Computer ranges are bought against a specification, so the range is really a ladder of specifications: an entry point, a sensible middle, and one or two high-specification lines. Peripherals are the opposite — they sell on compatibility and price.',
+    questions: [
+      'Does the marketed name match the model number that ships, exactly?',
+      'Who honours the warranty, and where?',
+      'What does a customer do if the item arrives faulty — and can that be tested?',
+    ],
+  },
+  Apparel: {
+    slug: 'apparel',
+    title: 'Apparel & footwear',
+    description:
+      'What belongs in the apparel category, why sizing decides returns, and the labelling and range-consistency checks a UK buyer expects.',
+    checks: [
+      'A size guide that matches the actual garment, measured rather than copied from a supplier sheet.',
+      'Fibre composition and care labelling that match the garment and survive a wash.',
+      'A returns handling route that does not swallow the margin — apparel returns are the category’s own cost.',
+    ],
+    range:
+      'Apparel ranges are built as a core shape repeated across colourways and sizes, with one or two statement pieces. Consistency matters more than size: a customer who buys the same size twice expects it to fit the same way twice.',
+    questions: [
+      'Is the size guide measured from the actual garment?',
+      'Does sizing stay consistent across the range, or does it shift between lines?',
+      'What is the expected returns rate, and how is it handled?',
+    ],
+  },
+} as const;

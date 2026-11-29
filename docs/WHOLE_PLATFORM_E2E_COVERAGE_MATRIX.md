@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 419 · **Capabilities:** 8
+**Scenarios:** 423 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -31,7 +31,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | integrations | 10 |
 | onboarding_acquisition | 58 |
 | operations | 48 |
-| platform | 91 |
+| platform | 95 |
 
 ## Scenarios
 
@@ -231,6 +231,10 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | pf-design-system-focus-visible | platform | super_admin | a11y | `e2e/design-system.spec.ts` | `focus-visible outline is visible on keyboard focus of a Button` |
 | pf-design-system-no-overflow | platform | super_admin | responsive | `e2e/design-system.spec.ts` | `(no horizontal overflow)` |
 | pf-public-categories-explained | platform | public_visitor | happy | `e2e/categories-page.spec.ts` | `one card per approved category, each carrying its own explanation` |
+| pf-public-category-footer-links | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `the footer names each category as a link to its own page` |
+| pf-public-category-page-linked-from-index | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `a card on /categories links through to its own page` |
+| pf-public-category-page-narrow-width | platform | public_visitor | edge | `e2e/category-pages.spec.ts` | `a category page does not overflow at 320px` |
+| pf-public-category-page-own-content | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `renders its own content` |
 | pf-public-chrome-footer-categories | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the footer carries the five-column shape` |
 | pf-public-cookie-notice-sticky | platform | public_visitor | persistence | `e2e/public-chrome.spec.ts` | `answering the notice STICKS across a reload` |
 | pf-public-header-labels-agree | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the footer agrees with them` |

@@ -55,6 +55,30 @@ import { PUBLIC_PROMISE } from '@/config/positioning';
  * the router without existing in the content model (and vice versa).
  */
 import { PUBLIC_CONTENT_PAGES, type PublicContentPageId } from '@/config/publicPages';
+/**
+ * §PHASE 11 (2026-11-28) — THE TEN CATEGORY PAGES, DERIVED FROM THEIR OWNER.
+ * `categoryGuides.ts` owns the categories and their deeper page content; the routes below are DERIVED
+ * from it, exactly as the content pages above are derived from `publicPages.ts`, so a category cannot
+ * have an address without content and cannot have content without an address.
+ */
+import { CATEGORY_GUIDES, CATEGORY_PAGE_CONTENT } from '@/config/categoryGuides';
+import type { CategoryGuide, CategoryPageContent } from '@/config/categoryGuides';
+
+/** §PHASE 11 — the ONE place the categories' address family is spelled. */
+export const CATEGORIES_PATH = '/categories';
+/** The address of one category page. */
+export function categoryPathForSlug(slug: string): string {
+  return `${CATEGORIES_PATH}/${slug}`;
+}
+/**
+ * §PHASE 11 — the page id of one category page. A template-literal family rather than ten hand-written
+ * literals, so the slug list is not duplicated. Its weakness is the SAME one this file already records
+ * about the `as` cast above: the type alone would claim any `category-*` id exists. That lie is prevented
+ * at runtime — `pathForPublicPage` returns `null` for an undeclared one, and
+ * `scripts/validate-category-guides.mjs` asserts BOTH directions (every guide has a route, every category
+ * route has a guide).
+ */
+export type CategoryRoutePage = `category-${string}`;
 
 /** The public page ids — the SAME union `PublicNav` renders. */
 export type PublicRoutePage =
@@ -81,7 +105,9 @@ export type PublicRoutePage =
    * from their single owner, `src/config/publicPages.ts`, and reachability is
    * proved at runtime by `scripts/validate-public-links.mjs`.
    */
-  | PublicContentPageId;
+  | PublicContentPageId
+  /* §PHASE 11 — the ten category page ids (`category-<slug>`). */
+  | CategoryRoutePage;
 
 export interface PublicRouteDefinition {
   /** The canonical path, exactly as it appears in the address bar. */
@@ -232,6 +258,24 @@ export const PUBLIC_ROUTES: readonly PublicRouteDefinition[] = [
     priority: '0.7',
   })),
 
+  /* ── §PHASE 11 (2026-11-28) — THE TEN CATEGORY PAGES ───────────────────────
+     One address per approved category (`/categories/<slug>`), each with its OWN title and
+     description read from the category owner. `/categories` stays the index that links to them.
+     Adding a category to the approved list adds its page here automatically, and the sitemap gate
+     then requires it in `sitemap.xml` — so the two can never drift. */
+  ...CATEGORY_GUIDES.map((guide) => {
+    const page = CATEGORY_PAGE_CONTENT[guide.category];
+    return {
+      path: categoryPathForSlug(page.slug),
+      page: `category-${page.slug}` as PublicRoutePage,
+      title: `${page.title} — ${BRAND_NAME}`,
+      description: page.description,
+      robots: 'index, follow' as const,
+      changefreq: 'monthly' as const,
+      priority: '0.6',
+    };
+  }),
+
 ] as const;
 
 export const PUBLIC_ROUTE_BY_PATH: Record<string, PublicRouteDefinition> = Object.fromEntries(
@@ -241,6 +285,30 @@ export const PUBLIC_ROUTE_BY_PATH: Record<string, PublicRouteDefinition> = Objec
 export const PUBLIC_ROUTE_BY_PAGE: Record<PublicRoutePage, PublicRouteDefinition> = Object.fromEntries(
   PUBLIC_ROUTES.map((r) => [r.page, r])
 ) as Record<PublicRoutePage, PublicRouteDefinition>;
+
+/**
+ * §PHASE 11 (2026-11-28) — RESOLVE ONE CATEGORY ADDRESS, or `null`.
+ *
+ * SURGICAL ON PURPOSE: a category address is NOT a content-page id, so it must not be pushed through
+ * `PUBLIC_ROUTE_BY_PAGE` and hoped for. This looks the path up in the SAME derivation the routes were
+ * built from, so the address, the page content and the route row can never describe different categories.
+ * It returns everything a category page needs, and `null` for any path that is not `/categories/<slug>`.
+ */
+export interface CategoryRouteResolution {
+  route: PublicRouteDefinition;
+  guide: CategoryGuide;
+  page: CategoryPageContent;
+}
+
+export function categoryRouteFor(pathname: string): CategoryRouteResolution | null {
+  const route = PUBLIC_ROUTE_BY_PATH[pathname];
+  if (!route || !route.path.startsWith(`${CATEGORIES_PATH}/`)) return null;
+  const guide = CATEGORY_GUIDES.find(
+    (g) => categoryPathForSlug(CATEGORY_PAGE_CONTENT[g.category].slug) === route.path
+  );
+  if (!guide) return null;
+  return { route, guide, page: CATEGORY_PAGE_CONTENT[guide.category] };
+}
 
 /**
  * §NAVIGATION REPAIR (2026-11-20) — THE DECLARED ADDRESS OF A PAGE, OR `null`.

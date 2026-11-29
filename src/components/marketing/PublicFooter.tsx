@@ -14,6 +14,13 @@ import { COMPANY_TAX_REGISTRATION } from '@/config/company';
 import { COOKIE_SETTINGS_EVENT } from '@/components/marketing/CookieNotice';
 import { BrandLockup } from '@/components/shared/BrandLockup';
 import { APPROVED_CATEGORIES } from '@/types';
+/**
+ * §PHASE 11 (2026-11-28, owner request) — THE FOOTER'S CATEGORIES ARE NOW LINKS.
+ * They were plain `<span>`s: ten names a visitor could read and not click. Each now links to its OWN page
+ * (`/categories/<slug>`), with the address read from the category owner — no slug is retyped here.
+ */
+import { CATEGORIES_PATH } from '@/lib/seo/publicRoutes';
+import { CATEGORY_PAGE_CONTENT } from '@/config/categoryGuides';
 
 /**
  * §BRAND REDESIGN (2026-11-19) — THE FOOTER, REBUILT TO THE APPROVED SPEC.
@@ -132,12 +139,14 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
                     </h4>
                     <div>
                       {APPROVED_CATEGORIES.map((cat) => (
-                        <span
+                        <a
                           key={cat}
-                          className="block py-0.5 text-ds-label text-[var(--mr-band-text-muted)]"
+                          href={`${CATEGORIES_PATH}/${CATEGORY_PAGE_CONTENT[cat].slug}`}
+                          data-category-link={cat}
+                          className="block py-0.5 text-ds-label text-[var(--mr-band-text-muted)] transition-colors hover:text-[var(--mr-band-text)] hover:underline"
                         >
                           {cat}
-                        </span>
+                        </a>
                       ))}
                     </div>
                   </div>

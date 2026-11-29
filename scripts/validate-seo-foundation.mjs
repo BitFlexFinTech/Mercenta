@@ -42,6 +42,9 @@ const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 try {
   const routes = await server.ssrLoadModule('/src/lib/seo/publicRoutes.ts');
   const meta = await server.ssrLoadModule('/src/lib/seo/routeMetadata.ts');
+  /* §PHASE 11 (2026-11-28) — the approved-category OWNER, loaded (never retyped), so the route bound below
+     can be tied to the real approved set rather than to a number typed into this file. */
+  const typesOwner = await server.ssrLoadModule('/src/types.ts');
   /**
    * §B7 (2026-09-29) — the public-copy owner, so the STATIC public surface can be
    * checked against the same declarations the rendered pages read.
@@ -300,7 +303,24 @@ try {
    * fails, and a 35th route still fails. The bound is a ceiling on APPROVED
    * scope, and the Founder approved these nine.
    */
-  test('the route table is bounded and hand-declared (no generated pages)', declared.length <= 34, String(declared.length));
+  /**
+   * §PHASE 11 (2026-11-28) — REPOINTED, NOT WEAKENED. The old contract was `<= 34` routes.
+   *
+   * Ten DEDICATED category pages were added — one per APPROVED category, at the owner's request — so the
+   * ceiling becomes 34 + the approved-category count. That number is not arbitrary and the guard is
+   * STRONGER than before, not looser: it now also proves the category family is EXACTLY the approved set
+   * (one route per approved category, no more, no fewer). A page generated outside that set still fails,
+   * and the family cannot grow by generating pages — only by a Founder-approved category being added to
+   * `APPROVED_CATEGORIES`, which raises the ceiling in the same reviewed change.
+   */
+  const approvedCategoryCount = typesOwner.APPROVED_CATEGORIES.length;
+  const declaredCategoryRoutes = declared.filter((route) => route.path.startsWith('/categories/'));
+  test(
+    'the route table is bounded and hand-declared (no generated pages)',
+    declared.length <= 34 + approvedCategoryCount &&
+      declaredCategoryRoutes.length === approvedCategoryCount,
+    `${declared.length} routes (ceiling ${34 + approvedCategoryCount}); category routes ${declaredCategoryRoutes.length} of ${approvedCategoryCount}`
+  );
 
   globalThis.fetch = originalFetch;
   console.log(`\n-- network calls during validation: ${networkCalls} --`);
