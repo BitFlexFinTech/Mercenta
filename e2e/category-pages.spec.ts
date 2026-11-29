@@ -44,11 +44,20 @@ test.describe('The ten dedicated category pages', () => {
 
       await open(page, pathFor(content.slug));
 
-      /* 1 — its OWN heading and description, so the address and the page cannot disagree. */
+      /* 1 — its OWN heading, and its SEO description where it actually belongs.
+         §PHASE 13 (2026-11-29) — REPOINTED, NOT WEAKENED. This used to require the SEO `description` to be
+         VISIBLE body copy. The page's visible opening is now the brand-facing `lede` (the copy the owner asked
+         for), and the `description` is published as the document's meta description — which is where a search
+         result reads it. So both are asserted, each in its real place: the lede on the page, the description in
+         the head. */
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(content.title);
-      await expect(page.getByText(content.description).first()).toBeVisible();
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', content.description);
 
-      /* 2 — the three questions every brand arrives with. */
+      /* 2 — the three questions every brand arrives with, AND the researched opening + reasons (phase 13). */
+      await expect(page.getByText(content.lede).first()).toBeVisible();
+      for (const reason of content.why) {
+        await expect(page.getByText(reason).first()).toBeVisible();
+      }
       await expect(page.getByText(guide.belongs).first()).toBeVisible();
       await expect(page.getByText(guide.strong).first()).toBeVisible();
       await expect(page.getByText(guide.watchOut).first()).toBeVisible();

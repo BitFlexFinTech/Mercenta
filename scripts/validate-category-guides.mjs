@@ -273,5 +273,49 @@ test(
   beerHits.join(', ')
 );
 
+/* ── C11 — §PHASE 13 (2026-11-29, owner request): THE COPY IS BRAND-FACING AND HONEST ────────────────
+ *
+ * THE OWNER'S REQUEST, verbatim: the categories "should be appealing to brands, they should be able to read and
+ * understand why they should partner with mercenta … research how other competitors and amazon actually describe
+ * the categories and make it the mercenta voice". The research is recorded in
+ * `docs/CATEGORY_VOICE_RESEARCH_2026-11-29.md`; these assertions pin the RULES that research produced, so the
+ * copy cannot quietly drift back to a list of names or into a claim we cannot support.
+ */
+const pageBlock = guidesSrc.slice(guidesSrc.indexOf('CATEGORY_PAGE_CONTENT'));
+const pageCode = pageBlock.replace(/\/\*[\s\S]*?\*\//g, '');
+const ledes = [...pageCode.matchAll(/lede:\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
+const whyBlocks = [...pageCode.matchAll(/why:\s*\[([\s\S]*?)\]/g)].map((m) =>
+  [...m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1])
+);
+test(
+  'C11 every category page opens with a brand-facing lede (2 sentences, 60–420 characters)',
+  ledes.length === approved.length && ledes.every((l) => l.length >= 60 && l.length <= 420),
+  `${ledes.length} lede(s)`
+);
+test(
+  'C11b every category page carries exactly THREE reasons, each starting with "We"',
+  whyBlocks.length === approved.length &&
+    whyBlocks.every((list) => list.length === 3 && list.every((w) => /^We\b/.test(w) && w.length >= 30)),
+  whyBlocks.map((l) => l.length).join(',')
+);
+const figuresInCopy = [...ledes, ...whyBlocks.flat()].filter((line) => /\d|%/.test(line));
+test(
+  'C11c no invented figure in the category copy (no digit, no percentage)',
+  figuresInCopy.length === 0,
+  figuresInCopy.slice(0, 3).join(' | ')
+);
+const channelInCopy = /amazon|marketplace|vendor central|seller central/i.test(pageCode);
+test('C11d the category copy never names the retail channel', !channelInCopy);
+const categoryRendererSrc = read('src/components/marketing/CategoryPage.tsx');
+test(
+  'C11e the category page RENDERS the lede and the reasons (copy that is not rendered is not copy)',
+  categoryRendererSrc.includes('page.lede') && categoryRendererSrc.includes('page.why.map(')
+);
+const indexPageSrc = read('src/config/publicPages.ts');
+test(
+  'C11f the categories index argues the partnership before listing the ten',
+  indexPageSrc.includes('Why brands partner with us in these categories')
+);
+
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
 process.exit(failures === 0 ? 0 : 1);

@@ -822,12 +822,34 @@ export const PUBLIC_CATEGORY_PAGE: PublicContentPage = {
     'The ten product categories Mercenta distributes in the UK, and how a brand fits into one.',
   eyebrow: 'Categories',
   heading: 'Where your brand fits.',
+  /* §PHASE 13 (2026-11-29, owner request) — THE OPENING NOW ARGUES FOR THE BRAND.
+     The previous lede stated a fact ("Mercenta distributes across ten approved categories…") and left the
+     visitor to work out why that is good for them. This one names what the brand gets: the retail work already
+     done for them. It still keeps the honest limit, because the categories page is where a rejection has to be
+     least surprising. No channel is named, no figure is used, no outcome is promised.
+
+     §PHASE 13 — REPOINTED for `validate-public-claims`' structural-ownership red line (found by the corpus,
+     not by review): the first draft said "we hold the retail relationship", and the gate forbids FIRST-PERSON
+     claims to hold/operate/own the retail relationship because that is a structural fact not yet confirmed
+     publicly. The copy now describes the WORK (the buyer, the file, the order cycle), which is what Mercenta
+     actually does and what a brand actually gets. */
   lede:
-    'Mercenta distributes across ten approved categories. If your product sits outside them, we will tell you honestly rather than take it on.',
+    'Ten categories, chosen because the products in them sell through UK retail and can be built into a range that lasts. For your brand that means the retail work is already in place: the buyer, the compliance file and the order cycle are handled by us, so you can concentrate on the product. If your product sits outside these ten, we will tell you honestly rather than take it on.',
   /* §PUBLIC SURFACES BATCH 5 (2026-11-27) — the page opens with a picture of stocked grocery shelving
      (the homepage set's own role, so no new file was fetched for it) rather than opening as text only. */
   hero: 'shelves-grocery',
   blocks: [
+    {
+      /* §PHASE 13 (2026-11-29) — the "why partner" block the owner asked for, placed BEFORE the list so the
+         argument comes first and the ten names are the evidence, not the pitch. Three reasons, verb-first:
+         the construction every researched source used (see docs/CATEGORY_VOICE_RESEARCH_2026-11-29.md). */
+      heading: 'Why brands partner with us in these categories',
+      body: [
+        'We already do the retail work, so a brand does not have to open an account of its own to be ranged.',
+        'We carry the compliance file: the documents a buyer asks for are collected, checked and kept current.',
+        'We run the order cycle end to end and show you what happened at each step, so nothing is decided behind a curtain.',
+      ],
+    },
     {
       heading: 'The ten approved categories',
       body: [

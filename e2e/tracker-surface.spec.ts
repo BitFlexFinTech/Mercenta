@@ -118,7 +118,11 @@ test.describe('Hero shipment tracker — drawn on the page, not pasted on it', (
 
     const failures = await page.evaluate((selector) => {
       const root = document.querySelector(selector);
+      if (!root) return [{ text: 'tracker not found', color: '-', behind: '-', ratio: 0 }];
       const pageBlack = 'rgb(0, 0, 0)';
+      const contrast = (window as unknown as {
+        __contrast: (fg: string, bg: string) => number;
+      }).__contrast;
       const bad = [];
       for (const el of root.querySelectorAll('*')) {
         const hasText = [...el.childNodes].some(
@@ -129,7 +133,7 @@ test.describe('Hero shipment tracker — drawn on the page, not pasted on it', (
         const painted = style.backgroundColor;
         const behind =
           painted === 'rgba(0, 0, 0, 0)' || painted === 'transparent' ? pageBlack : painted;
-        const ratio = window.__contrast(style.color, behind);
+        const ratio = contrast(style.color, behind);
         if (ratio < 4.5) {
           bad.push({
             text: (el.textContent || '').trim().slice(0, 30),
@@ -159,6 +163,7 @@ test.describe('Hero shipment tracker — drawn on the page, not pasted on it', (
 
     const box = await tracker.boundingBox();
     expect(box, 'the tracker has no box').not.toBeNull();
+    if (!box) throw new Error('the tracker has no box');
     expect(box.width, 'the showcase should be ~600px at 1280 (it was ~494px)').toBeGreaterThanOrEqual(560);
 
     const overflow = await page.evaluate(

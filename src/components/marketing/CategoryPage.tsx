@@ -77,8 +77,31 @@ export function CategoryPage({ guide, page, onNavigate, onOpenPortal }: Category
               {page.title}
             </h1>
             <p className="mt-5 max-w-2xl text-ds-body leading-relaxed text-[var(--mr-text-muted)]">
-              {page.description}
+              {page.lede}
             </p>
+          </div>
+        </section>
+
+        {/* ── WHY PARTNER WITH US, IN THIS CATEGORY ──────────────────────────
+            §PHASE 13 (2026-11-29, owner request) — the page argues for the BRAND. The research behind the
+            shape is recorded in `docs/CATEGORY_VOICE_RESEARCH_2026-11-29.md`: every source that actually
+            sells a partnership states what the category is like to sell in, then gives a short list of
+            reasons, each starting with a verb. Three, not five — a longer list reads as a claim. */}
+        <section className="px-6 pb-16">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="font-display text-ds-title font-bold tracking-tight text-[var(--mr-text-strong)]">
+              Why brands partner with Mercenta in {page.title.toLowerCase()}
+            </h2>
+            <ul className="mt-6 grid gap-px overflow-hidden border border-hairline bg-hairline md:grid-cols-3">
+              {page.why.map((reason, index) => (
+                <li key={reason} className="flex flex-col gap-3 bg-[var(--mr-bg)] p-6">
+                  <span className="font-mono text-ds-micro text-[var(--mr-accent)]">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <p className="text-ds-body leading-relaxed text-[var(--mr-text-strong)]">{reason}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
