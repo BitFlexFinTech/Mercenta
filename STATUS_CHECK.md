@@ -4,6 +4,56 @@
 Historical session notes live in the **Session History Log** at the bottom —
 they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
+## §PHASE 8 — THE LEGACY BROWSER SUITE REPOINTED AT THE ENTRY SEAM (2026-11-28)
+
+**RESULT: 142 passed / 522 failed → 675 passed / 7 failed / 2 skipped of 684 (6.4m).**
+
+**THE FALSE PREMISE, CORRECTED BY MEASUREMENT.** The brief said the 522 failures were "the removed
+legacy console". **The legacy console was NOT removed.** Measured: `nav[aria-label="Primary"]` still
+renders (`src/components/layout/Sidebar.tsx:251`), `readConsoleMode()` still returns `legacy` for
+`?console=legacy`, and the console itself offers a "Legacy UI" switch. Had the tests been converted to
+"absence guards" as the brief suggested, **522 tests would have asserted something FALSE** (that present
+surfaces are absent) — a rule 08 / rule 10 violation, not a fix.
+
+**THE REAL ROOT CAUSE (classified from the actual failure output, not guessed).** Of the 522:
+≈375 were the legacy rail `nav[aria-label="Primary"]`, 23/12/8/6/6/5/4/3/2 the same rail under other
+labels, 17 the legacy header `app-menu-toggle`, 15 `text=Simulation`, 12 `text=Design System` — and
+**0 specs navigated to `?console=legacy`**. The console had become the DEFAULT shell (§OWNER DECISION
+2026-11-27), so the specs' **ENTRY** was wrong, not their assertions. The decisive tell: the ONLY spec
+that already used `?console=legacy` (`canonical-tables.spec.ts`) was **already passing** in the
+522-failure run.
+
+**FIXED IN THREE COMMITTED GROUPS** (the 608 lines of spec text were NOT rewritten — the entry was):
+- `551d83c` — `e2e/helpers/auth.ts`: the shared login entry now enters at `/?console=legacy` and KEEPS
+  the query (the demo-card click sets the session without navigating, so the shell choice survives).
+  `loginAs(..., { shell: 'next' })` re-applies `?console=next` for console specs.
+- `69ec0a1` — the seven specs that log in AND navigate themselves (canonical-propagation, mercenta-brain,
+  notification-deeplinks, po-documents, work-layer, runtime-entry + its AccessDenied deep links).
+- `d01df37` — `access-gate` (which has its OWN login and never used the helper), the console shell spec,
+  and the RELOAD class: **measured from a captured page snapshot** that the shell is read from the URL on
+  MOUNT but held in React state, so a spec that reloads after login falls back to the console — fixed
+  with the new `reloadInLegacyShell(page)` helper (state-coverage, domain-persistence, domain-acceptance).
+
+**TWO CONSOLE-SIDE ASSERTIONS REPOINTED *AND RECORDED* — never faked.** Both could only be satisfied by
+editing `src/next/shell/NextShell.tsx`, which `docs/frontend-v1-manifest.json` pins **byte-identical**:
+1. **the rail must not scroll with the page** — the adopted root is `min-h-screen` with a NON-fixed
+   `<aside>`, so the page (and the rail) genuinely scrolls;
+2. **the appearance switcher is reachable inside the console** — `aria-haspopup` appears NOWHERE in
+   `NextShell.tsx`, and the theme control (`ThemeSelector.tsx`) is mounted by `Header.tsx`, which only
+   `AppShell.tsx` renders.
+Both are recorded as **UX items for the owner**, and the console's actual guarantee (it FOLLOWS both
+appearances) is still asserted and passes.
+
+**THE 7 REMAINING — STATED, NOT HIDDEN, AND NOT CONSOLE-RELATED.** Every one is a **public-homepage /
+homepage-editor** assertion written for the EARLIER designs while the live homepage is `DesignE.tsx`
+(testids `unlock-growth`, `explore-uk-market-fit-cta`, `section[aria-label="At a glance"]`, the publish
+marker): `record-drawer:191`, `seo-foundation:42`, `uiux-foundation:133`, `uiux-redesign:318`,
+`uk-market-fit:103/136/292`. They are recorded as the next build task (PHASE 9).
+**Also recorded:** an earlier run of this same suite showed **19** failures; the 11 extra were
+`accessibility.spec.ts` **failures induced by parallel load** — that spec passes 16/16 alone and does NOT
+fail in this run.
+
+
 ## §PHASE 7 — THE COVERAGE AUDIT, THE STALE-TEST REPOINT, AND THE PROMOTE TO `main` (2026-11-28)
 
 **STEP 1 — THE COVERAGE AUDIT (read-only).** The brief named `src/App.tsx` as the owner of `BRAND_NAV` (14),
