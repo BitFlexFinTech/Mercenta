@@ -41,7 +41,9 @@ test.describe('§SEO FOUNDATION — route metadata', () => {
 
   test('2. in-app navigation pushes the URL and re-applies the metadata', async ({ page }) => {
     await page.goto('/');
-    await page.getByTestId('explore-uk-market-fit-cta').first().click();
+    /* §PHASE 9 — REPOINTED to the live design's hero CTA (DesignE renders it as a button named
+       "Explore Market Fit"); the click still drives the REAL in-app navigation this test asserts. */
+    await page.getByRole('button', { name: /Explore Market Fit/ }).first().click();
     await expect(page.getByTestId('uk-market-fit-surface')).toBeVisible({ timeout: 12000 });
 
     expect(new URL(page.url()).pathname).toBe('/explore-uk-market-fit');

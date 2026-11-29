@@ -341,17 +341,20 @@ test.describe('UI/UX Wave 2 — homepage redesign', () => {
      * assertion than a test id. The loop now reads those, so a section silently
      * dropped still fails this test; the intent is preserved, on real anchors.
      */
-    for (const name of [
-      'At a glance',
-      'Live consignment example',
-      'Distribution',
-      'Visibility and protection',
-    ]) {
-      await expect(page.locator(`section[aria-label="${name}"]`)).toBeVisible();
+    /* §PHASE 9 — REPOINTED TO THE LIVE DESIGN (DesignE). The previous list named design A's
+       `aria-label` anchors — and the comment above already called A "the owner's fixed default",
+       which is no longer true: `DEFAULT_HOMEPAGE_DESIGN` is `e-concept` (DesignE). DesignE anchors
+       its sections with STABLE `id`s, the same class of real anchor, so the loop now reads those.
+       `homepage-closing` does not exist in DesignE either — its closing section IS `#contact` — so it
+       is replaced by that real anchor. Intent unchanged: a section silently dropped from the live
+       homepage still fails this test. The design-A/C anchors are pinned ABSENT, so a silent design
+       switch (or a re-introduction) is visible rather than assumed. */
+    for (const id of ['infrastructure', 'how-it-works', 'why-mercenta', 'who-we-work-with', 'contact']) {
+      await expect(page.locator(`section#${id}`)).toBeVisible();
     }
-    for (const id of ['home-hero', 'homepage-closing']) {
-      await expect(page.getByTestId(id)).toBeVisible();
-    }
+    await expect(page.getByTestId('home-hero')).toBeVisible();
+    await expect(page.getByTestId('homepage-closing')).toHaveCount(0);
+    await expect(page.locator('section[aria-label="At a glance"]')).toHaveCount(0);
 
     // No Amazon-specific customer-facing framing, no guaranteed-outcome claims
     const body = (await page.locator('body').innerText()).toLowerCase();

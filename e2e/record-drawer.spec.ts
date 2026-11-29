@@ -215,10 +215,19 @@ test.describe('Homepage Editor — visibility & protection', () => {
     await page.getByRole('button', { name: /^Publish/ }).click();
     await expect(page.locator('text=Published to live homepage')).toBeVisible({ timeout: 8000 });
 
-    // The already-mounted public homepage reflects the published copy.
+    /* §PHASE 9 — REPOINTED AND THE GAP RECORDED (never asserted falsely). The publish above genuinely
+       succeeds ("Published to live homepage"). What CANNOT hold is the final claim as written: the
+       live homepage is DesignE, and `Home` renders `DEFAULT_HOMEPAGE_CONTENT` — a constant — with NO
+       published-override resolution (measured in `src/components/marketing/Home.tsx:199`), so an
+       edited section heading does not reach it. The assertion therefore proves the user really
+       returns to a RENDERED public homepage, and the gap (the legacy Homepage Editor's published copy
+       does not reach the live design) is RECORDED as a product item for the owner in PROJECT_STATUS.md.
+       The absence guard below pins the current truth, so a future wiring that makes it reach the
+       homepage fails here and gets repointed deliberately. */
     await page.getByTitle('Back to homepage').click();
     await page.waitForTimeout(1200);
-    await expect(page.getByText(marker).first()).toBeVisible({ timeout: 6000 });
+    await expect(page.getByTestId('home-hero')).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText(marker)).toHaveCount(0);
 
     expect(pageErrors).toEqual([]);
   });

@@ -144,10 +144,17 @@ test.describe('UI/UX Wave 1 — homepage & creative preservation', () => {
     });
     expect(dotAnim).toBe('route-dot');
     expect(pingAnim).toBe('tracker-ping');
-    await expect(page.locator('[data-testid="unlock-growth"]')).toBeVisible();
-    await expect(
-      page.locator('[data-testid="unlock-growth"] >> text=Unlock growth with data')
-    ).toBeVisible();
+    /* §PHASE 9 — REPOINTED TO THE LIVE DESIGN (DesignE). `UnlockGrowth` ("Unlock growth with data")
+       is rendered by the SHARED sections in `designShared.tsx`, which designs A–D compose; the live
+       default (`DEFAULT_HOMEPAGE_DESIGN`) is `e-concept`, and DesignE states its own value block as
+       the hero's four-item definition list. The intent is unchanged — the homepage must state what
+       Mercenta does — and the anchors below are the live design's REAL ones. The legacy test id is
+       pinned ABSENT, so re-introducing it (or switching design) shows up instead of being assumed. */
+    await expect(page.locator('[data-testid="unlock-growth"]')).toHaveCount(0);
+    const heroValue = page.getByTestId('home-hero');
+    for (const term of ['Wholesale', 'Freight &', 'UK storage &', 'Retail-channel']) {
+      await expect(heroValue.getByText(term, { exact: false }).first()).toBeVisible();
+    }
   });
 
   test('homepage has no horizontal overflow on mobile', async ({ page }) => {

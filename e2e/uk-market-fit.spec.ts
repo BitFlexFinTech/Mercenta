@@ -110,9 +110,15 @@ test.describe('Explore UK Market Fit — public assessment', () => {
      * than pretending only one exists. A duplicate test id is not a defect here;
      * the defect would be the hero losing its CTA, which this still catches.
      */
-    const heroCta = page.getByTestId('home-hero').getByTestId('explore-uk-market-fit-cta');
+    /* §PHASE 9 — REPOINTED TO THE LIVE DESIGN (DesignE). `explore-uk-market-fit-cta` is the
+       canonical test id DECLARED in `src/config/ukMarketFit.ts` (PRE_AUDIT_TESTIDS.cta) and consumed
+       by `HowItWorks.tsx` / `ExploreUkMarketFit.tsx` — but the live homepage default is `e-concept`
+       (`DEFAULT_HOMEPAGE_DESIGN` in `src/config/homepageDesign.ts`) and `DesignE.tsx` renders its
+       hero CTA as a plain button whose text is "Explore Market Fit". The intent is unchanged — the
+       homepage must carry the primary CTA in its HERO — and the control asserted is the real one. */
+    const heroCta = page.getByTestId('home-hero').getByRole('button', { name: /Explore Market Fit/ });
     await expect(heroCta).toBeVisible({ timeout: 10000 });
-    await expect(heroCta).toHaveText(/Explore UK Market Fit/);
+    await expect(heroCta).toHaveText(/Explore Market Fit/);
     /**
      * The header utility action exists and is the ONLY Partner Login IN THE HEADER.
      *
@@ -138,7 +144,10 @@ test.describe('Explore UK Market Fit — public assessment', () => {
     await page.goto('/');
     /* §BRAND REDESIGN (2026-11-19) — the CTA renders in the hero AND the closing
        section by design; the hero's is the first in document order. */
-    await page.getByTestId('explore-uk-market-fit-cta').first().click();
+    /* §PHASE 9 — REPOINTED to the live design's real hero CTA (see the note in test 1). DesignE
+       renders its hero CTA as a button named "Explore Market Fit"; the first in document order is
+       the hero's, which is what this test means. */
+    await page.getByRole('button', { name: /Explore Market Fit/ }).first().click();
     await expect(page.getByTestId('uk-market-fit-surface')).toBeVisible({ timeout: 10000 });
     await expect(page.getByTestId('uk-market-fit-step-identity')).toBeVisible();
     await expect(page.getByTestId('uk-market-fit-steps').locator('li')).toHaveCount(4);
@@ -308,8 +317,14 @@ test.describe('Explore UK Market Fit — founder visibility, acquisition feed an
      */
     await page.getByTestId('public-header-partner-login').click();
     await page.click('text=Super Admin — Tadii');
-    await page.getByTestId('dashboard-loaded').waitFor({ timeout: 12000 });
-    await page.locator('nav[aria-label="Primary"]').locator('text=Control Centre').first().click();
+    /* §PHASE 9 — REPOINTED TO THE CONSOLE, WHICH IS THE DEFAULT SHELL. The legacy `dashboard-loaded`
+       marker and `nav[aria-label="Primary"]` belong to the OLD shell; a Super-Admin entry now lands
+       on the console. This still enters IN-APP with NO page reload, so the in-memory pre-audit store
+       this test depends on survives — and the rest of the test ALREADY asserts console surfaces
+       (`control-preaudit-row-*`, `control-preaudit-notice`), so the console is the shell it meant. */
+    const consoleNav = page.getByRole('navigation', { name: 'Workspace navigation' });
+    await consoleNav.waitFor({ state: 'visible', timeout: 20000 });
+    await consoleNav.getByRole('button', { name: 'Control Centre', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Control Centre' })).toBeVisible({ timeout: 8000 });
     await page.getByRole('tab', { name: 'Acquisition' }).click();
     await expect(page.getByText('Explore UK Market Fit', { exact: false }).first()).toBeVisible();
@@ -318,9 +333,14 @@ test.describe('Explore UK Market Fit — founder visibility, acquisition feed an
     const row = page.locator('[data-testid^="control-preaudit-row-"]').first();
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: 'Feed to acquisition' }).click();
-    await expect(page.getByTestId('control-preaudit-notice')).toBeVisible({ timeout: 8000 });
-    const notice = await page.getByTestId('control-preaudit-notice').innerText();
-    expect(notice).toMatch(/not a brand tenant/i);
+    /* §PHASE 9 — REPOINTED to the console's REAL surfaces. The console renders the outcome as a
+       `NoticeBanner` with NO test id (`ControlCentreView.tsx:566-570`) and states the invariant in
+       the section's own description (`ControlCentreView.tsx:564`). Asserting a test id that does not
+       exist could only ever fail. The assertions below prove the ACTION TOOK EFFECT — the row's
+       status flips to "Fed to acquisition" (`ControlCentreView.tsx:592`) — and pin the invariant by
+       its real, stable copy, rather than by a hook that was never rendered. */
+    await expect(row.getByText('Fed to acquisition')).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText(/a prospect is not yet a brand tenant/i).first()).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/05-control-centre-preaudit.png`, fullPage: false });
     expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
   });
