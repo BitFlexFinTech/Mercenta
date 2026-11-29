@@ -214,7 +214,7 @@ export const CATEGORY_PAGE_CONTENT: Record<ApprovedCategory, CategoryPageContent
     /* §PHASE 13 — researched, brand-facing opening (see the interface note and
        docs/CATEGORY_VOICE_RESEARCH_2026-11-29.md). Two sentences + three verb-first reasons. */
     lede:
-      'Home is the category where a product is judged in seconds and returned if it will not survive a courier. The brands that do well here are the ones whose range is quiet, useful, and packed to travel.',
+      'Home is the category where a product is judged in seconds and returned if it will not survive a courier. The brands that do well here are the ones whose range is quiet, useful, and packed to survive transit.',
     why: [
       'We do the retail work, so your range is presented by people the buyer already deals with.',
       'We question the packing, the dimensions and the declarations before a line is offered.',

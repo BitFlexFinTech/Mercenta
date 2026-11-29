@@ -90,7 +90,11 @@ export function CategoryPage({ guide, page, onNavigate, onOpenPortal }: Category
         <section className="px-6 pb-16">
           <div className="mx-auto max-w-6xl">
             <h2 className="font-display text-ds-title font-bold tracking-tight text-[var(--mr-text-strong)]">
-              Why brands partner with Mercenta in {page.title.toLowerCase()}
+              {/* §PHASE 13 — a FIXED heading, not one assembled from the category name. Lower-casing the title
+                  produced "…in baby & nursery" and "…in computers & peripherals": grammatically odd, and the
+                  kind of fragment-built sentence that reads as machine output. The category is already the
+                  page's h1 directly above, so the heading does not need to repeat it. */}
+              Why brands partner with us in this category
             </h2>
             <ul className="mt-6 grid gap-px overflow-hidden border border-hairline bg-hairline md:grid-cols-3">
               {page.why.map((reason, index) => (

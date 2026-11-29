@@ -847,7 +847,7 @@ export const PUBLIC_CATEGORY_PAGE: PublicContentPage = {
       body: [
         'We already do the retail work, so a brand does not have to open an account of its own to be ranged.',
         'We carry the compliance file: the documents a buyer asks for are collected, checked and kept current.',
-        'We run the order cycle end to end and show you what happened at each step, so nothing is decided behind a curtain.',
+        'We run the order cycle end to end and show you what happened at each step, so you can see what was decided and why.',
       ],
     },
     {
