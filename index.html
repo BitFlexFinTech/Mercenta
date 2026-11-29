@@ -7,10 +7,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Fonts (Lovable Concept 3 + Mercenta) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Geist+Mono:wght@400..700&family=Geist:wght@300..800&family=Schibsted+Grotesk:wght@400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap" />
+    <!-- Fonts — §PHASE 12 (2026-11-29): ONE interface family + ONE mono face, and BOTH are declared in
+         `tailwind.config.js` + `src/index.css`. This block used to download six faces from the original
+         Lovable design (Archivo, Bricolage Grotesque, Geist, Geist Mono, Schibsted Grotesk, Source Serif 4),
+         five of which nothing in `src/` referenced any more — dead weight on every page load and a standing
+         invitation for a surface to drift onto a face the rest of the site does not use. Geist Mono is the
+         one face kept from this block, and it now loads in the single request below. -->
 
     <!-- ── BOOTSTRAP METADATA — BOOTSTRAP ONLY ──────────────────────────────
          §B7 (2026-09-29). Every value below is the SAME one the route SSOT
@@ -69,10 +71,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400..700&display=swap"
       media="print" onload="this.media='all'" />
     <!-- Fallback for browsers without JavaScript/onload support -->
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" /></noscript>
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400..700&display=swap" /></noscript>
 
     <!-- Static bootstrap title: main.tsx overrides this with BRAND_NAME at runtime. -->
     <title>Mercenta Partners</title>

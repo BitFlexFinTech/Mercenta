@@ -5,12 +5,15 @@ import {
   HeartPulse,
   Headphones,
   Home,
+  Laptop,
   Paperclip,
   Shirt,
   ShoppingBasket,
-  Wine,
   type LucideIcon,
 } from "lucide-react";
+/* §PHASE 12 (2026-11-29, owner report of a COMPLIANCE defect) — the homepage's category strip is built
+   from the APPROVED list, not from a hand-written copy of it. */
+import { APPROVED_CATEGORIES, type ApprovedCategory } from "@/types";
 
 /**
  * Shared Mercenta copy. All four concepts use the same positioning and content;
@@ -112,18 +115,40 @@ export const REASONS = [
   },
 ] as const;
 
-export const CATEGORIES: { name: string; icon: LucideIcon }[] = [
-  { name: "Home", icon: Home },
-  { name: "Office supplies", icon: Paperclip },
-  { name: "Kitchenware", icon: CookingPot },
-  { name: "Health & personal care", icon: HeartPulse },
-  { name: "Baby products", icon: Baby },
-  { name: "Consumer electronics", icon: Headphones },
-  { name: "Automotive accessories", icon: Car },
-  { name: "Groceries", icon: ShoppingBasket },
-  { name: "Apparel", icon: Shirt },
-  { name: "Beer & wine", icon: Wine },
-];
+/**
+ * §PHASE 12 (2026-11-29) — THE HOMEPAGE WAS ADVERTISING A CATEGORY MERCENTA MAY NOT OPERATE IN.
+ *
+ * MEASURED DEFECT. This list was hand-written and had drifted from the approved ten in `src/types.ts`:
+ *   · it advertised **"Beer & wine"** — an ALCOHOL category that is NOT one of the ten approved Amazon
+ *     categories, so the live homepage was inviting brands in a category the ABSOLUTE LIMIT forbids
+ *     prospecting, onboarding or uploading into (a commercial and compliance exposure, not copy drift);
+ *   · it OMITTED **"Personal Computer"**, which IS approved;
+ *   · it renamed five others ("Baby products" / "Kitchenware" / "Groceries" / "Office supplies" /
+ *     "Automotive accessories"), so the homepage, the footer and the categories page each described a
+ *     different set of ten — the inconsistency the owner could hear in the category copy.
+ *
+ * THE FIX IS DERIVATION, NOT EDITING THE LIST: the strip is now generated from `APPROVED_CATEGORIES`, so it
+ * cannot contain a category that is not approved, cannot omit one that is, and cannot use a second name for
+ * one. The icons are the only locally declared thing (a category has no icon in the type system), keyed by
+ * `Record<ApprovedCategory, …>` so a new approved category fails the build here until it gets an icon.
+ * `scripts/validate-category-guides.mjs` C10 pins the strip to the approved ten, in order.
+ */
+const CATEGORY_ICONS: Record<ApprovedCategory, LucideIcon> = {
+  Home,
+  Baby,
+  "Office Products": Paperclip,
+  "Health & Personal Care": HeartPulse,
+  Kitchen: CookingPot,
+  "Consumer Electronics": Headphones,
+  Automotive: Car,
+  Grocery: ShoppingBasket,
+  "Personal Computer": Laptop,
+  Apparel: Shirt,
+};
+
+export const CATEGORIES: { name: ApprovedCategory; icon: LucideIcon }[] = APPROVED_CATEGORIES.map(
+  (name) => ({ name, icon: CATEGORY_ICONS[name] })
+);
 
 export const AUDIENCES = [
   "International brands entering the UK",
@@ -143,5 +168,8 @@ export const TRACKER = {
     { label: "UK customs cleared", done: true },
     { label: "On shelf", done: false },
   ] as { label: string; done: boolean }[],
-  caption: "An example of the live view partner brands see once onboarded",
+  /* §PHASE 12 (2026-11-29, owner request) — THE `caption` FIELD IS DELETED, not merely unrendered.
+     It held "An example of the live view partner brands see once onboarded": the sentence the owner asked
+     to remove twice. Deleting the field means no surface can render it again, and a gate
+     (`validate-shipment-tracker-surface.mjs`) fails if the phrase reappears anywhere in `src`. */
 };

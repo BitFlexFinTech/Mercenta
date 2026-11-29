@@ -151,10 +151,13 @@ export function HeroTracker({ content, size = 'lg', className, bare = false }: H
         </div>
       </div>
 
-      {/* §HONESTY — never present the illustration as live operational data. */}
-      <p className="mt-4 text-ds-label text-[var(--mr-text-muted)]">
-        An example of the live view — your own consignments appear here as they move.
-      </p>
+      {/*
+        §PHASE 12 (2026-11-29, owner request) — THE "example of the live view" CAPTION IS DELETED HERE TOO.
+        This is the design-variant tracker (Design D), not the live one, but it carried the same sentence the
+        owner asked to remove twice: "An example of the live view — your own consignments appear here as they
+        move." A caption saying the panel is an example is exactly what he did not want on a showcase, and
+        leaving a second copy of the phrasing means it comes back the moment a design is switched.
+      */}
     </div>
   );
 }

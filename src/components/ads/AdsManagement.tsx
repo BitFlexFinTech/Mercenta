@@ -34,7 +34,9 @@ export function AdsManagement() {
   ];
 
   return (
-    <div className="min-h-screen bg-ink font-geist text-paper">
+    /* §PHASE 12 (2026-11-29, owner report) — `font-geist` REMOVED, so this screen uses the one interface
+       family instead of the ported leftover. */
+    <div className="min-h-screen bg-ink text-paper">
       {/* §BATCH 8 DEFECT FIXED AT SOURCE (2026-11-25). This header was `bg-ink/90`.
           The project's alpha-shim layer USED TO rewrite `bg-ink/90` onto `--mr-surface`
           (`src/theme-alpha-shims.css`), which is LIGHT in the light appearance,

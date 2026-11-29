@@ -5017,6 +5017,39 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'scripts/validate-e6-brand-surfaces.mjs',
   ]);
 
+  /**
+   * §TRACKER NO-SURFACE (2026-11-29, FOUNDER-AUTHORISED) — THE HERO TRACKER + THE CATEGORY-COMPLIANCE FIX.
+   *
+   * (Named for what it is rather than for a phase number, because the file already contains an unrelated
+   * `PHASE12_INTEGRATED_LOOP_SCOPE` — a same-name-different-meaning trap this project has paid for before.)
+   *
+   * WHY THIS DECLARATION EXISTS. This guard refuses a working-tree change outside a declared surface (F6).
+   * The owner reported the hero animation three times, and the third report exposed a COMPLIANCE defect in the
+   * same data file: the homepage advertised "Beer & wine" — a category outside the approved ten (alcohol, and
+   * the ABSOLUTE LIMIT forbids prospecting/onboarding/uploading outside the approved list) — and omitted
+   * "Personal Computer". Per the project's own remediation rule a scope guard is never a reason to leave a
+   * defect: the fix is to DECLARE the surface, in a documented, reviewable act. This is that act.
+   *
+   * WHAT IS DECLARED, AND WHY EACH ONE HAD TO CHANGE
+   *   · `ShipmentTracker.tsx` — the panel itself: every fill, rim, shadow and grey text step removed so it is
+   *     drawn on the page instead of pasted on it; made larger (route track, type, dot, padding) per the
+   *     owner's answer that the showcase was too small.
+   *   · `content/mercenta.ts` — the `caption` field deleted (the sentence the owner asked to remove twice) and
+   *     the category strip DERIVED from `APPROVED_CATEGORIES`, so an unapproved category is impossible.
+   *   · `components/lovable/mercenta.ts` — DELETED: a byte-identical duplicate of `src/content/mercenta.ts`
+   *     (verified with `diff -q`), so one fact had two owners. Its only importer was repointed.
+   *
+   * NARROWNESS IS DELIBERATE: three exact paths, no prefixes, so it cannot be used to move a different file
+   * into the same directory. Everything else this phase touched is already inside an existing declared scope
+   * (`DesignE` / `HeroTracker`, the Ads screen) or is not a source file (`index.html`, `src/index.css`,
+   * `src/next/next.css`, `tailwind.config.js`, the validators and specs).
+   */
+  const TRACKER_NO_SURFACE_SCOPE = new Set([
+    'src/components/lovable/ShipmentTracker.tsx',
+    'src/components/lovable/mercenta.ts',
+    'src/content/mercenta.ts',
+  ]);
+
   const f6ChangedSource = changed
     .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
     .filter((p) => !isProjectStateDoc(p))
@@ -5342,7 +5375,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           [...WAVE2_NEXT_CONSOLE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           WAVE2_NEXT_CONSOLE_SCOPE.has(p) ||
           /** §PUBLIC SURFACES BATCH 5 PART 2 (2026-11-27) — the public content pages (see above). */
-          PUBLIC_PAGE_STANDARD_SCOPE.has(p)
+          PUBLIC_PAGE_STANDARD_SCOPE.has(p) ||
+          /** §TRACKER NO-SURFACE (2026-11-29) — the hero tracker + the category-compliance fix (see above). */
+          TRACKER_NO_SURFACE_SCOPE.has(p) ||
+          [...TRACKER_NO_SURFACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(

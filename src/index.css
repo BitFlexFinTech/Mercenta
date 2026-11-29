@@ -58,7 +58,15 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-geist);
+    /* §PHASE 12 (2026-11-29, owner report: "why is the font different in some places?") — THE BODY DEFAULT
+       IS THE DECLARED INTERFACE FAMILY, NOT A PORTED LEFTOVER.
+       MEASURED: this line set the document default to `--font-geist` (Geist), so any surface that did not
+       opt in explicitly rendered in Geist, while every surface that used `font-display` / `font-plex`
+       rendered in Plus Jakarta Sans. In practice the homepage (rooted at `font-geist`) was Geist and every
+       other public page was Jakarta — the same footer, two typefaces, depending on the page. Geist was a
+       leftover from the original Lovable port; `tailwind.config.js` has declared Plus Jakarta Sans as the
+       ONE interface family since 2026-10-15. The default now says what the system says. */
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

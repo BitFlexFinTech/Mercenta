@@ -223,5 +223,55 @@ test(
   footerSource.includes('CATEGORY_PAGE_CONTENT[cat].slug') ? '' : 'the footer no longer reads the slug from its owner'
 );
 
+/* ── C10 — §PHASE 12: THE HOMEPAGE STRIP IS THE APPROVED TEN (a compliance fix, not copy drift) ────
+ *
+ * MEASURED DEFECT THIS CLOSES: the homepage's category strip was a hand-written list that had drifted from
+ * `APPROVED_CATEGORIES`. It advertised **"Beer & wine"** — an ALCOHOL category that is NOT one of the ten
+ * approved categories, so the live homepage invited brands into a category the ABSOLUTE LIMIT forbids
+ * prospecting, onboarding or uploading into — and it OMITTED **"Personal Computer"**, and renamed five
+ * others. The strip is now DERIVED from the approved list; these assertions pin the derivation, the icons,
+ * and the absence of the unapproved name.
+ */
+const contentSrc = read('src/content/mercenta.ts');
+const contentCode = contentSrc.replace(/\/\*[\s\S]*?\*\//g, '');
+test(
+  'C10 the homepage category strip is DERIVED from APPROVED_CATEGORIES (no hand-written ten)',
+  /export const CATEGORIES[^=]*=\s*APPROVED_CATEGORIES\.map\(/.test(contentCode)
+);
+const iconsBlock =
+  /const CATEGORY_ICONS: Record<ApprovedCategory, LucideIcon> = \{([\s\S]*?)\};/.exec(contentCode)?.[1] ?? '';
+/**
+ * §PHASE 12 — THREE LEGAL KEY FORMS IN ONE OBJECT LITERAL. The first version of this parse only understood
+ * quoted keys followed by a colon, so it counted 4 of the 10 real keys and reported six categories "missing"
+ * that were present. The map is written with double-quoted keys (`"Office Products": Paperclip`), plain keys
+ * (`Kitchen: CookingPot`) and SHORTHAND (`Home,`), so all three are matched, and the delimiter may be `:` or
+ * the shorthand `,`.
+ */
+const iconKeys = [
+  ...iconsBlock.matchAll(/(?:^|\n)\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z][A-Za-z ]*?))\s*[:,]/g),
+]
+  .map((m) => (m[1] || m[2] || m[3] || '').trim())
+  .filter(Boolean);
+const missingIcons = approved.filter((category) => !iconKeys.includes(category));
+test(
+  'C10b every approved category has an icon, and the icon map has no extra key (a new category fails the build)',
+  approved.length === 10 && missingIcons.length === 0 && iconKeys.length === approved.length,
+  `missing: ${missingIcons.join(', ') || 'none'} · keys: ${iconKeys.length}`
+);
+const CATEGORY_SURFACES = [
+  'src/content/mercenta.ts',
+  'src/config/categoryGuides.ts',
+  'src/config/publicPages.ts',
+  'src/components/marketing/home/DesignE.tsx',
+];
+const beerHits = CATEGORY_SURFACES.filter((p) =>
+  /beer|wine/i.test(read(p).replace(/\/\*[\s\S]*?\*\//g, ''))
+);
+test(
+  'C10c no unapproved (alcohol) category is advertised on any category surface (absence guard)',
+  beerHits.length === 0,
+  beerHits.join(', ')
+);
+
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
 process.exit(failures === 0 ? 0 : 1);

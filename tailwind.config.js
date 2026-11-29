@@ -57,7 +57,11 @@ export default {
          index.html in the same change. */
         display: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         plex: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        /* §PHASE 12 (2026-11-29, owner report) — ONE MONO FACE. This said IBM Plex Mono, but the face that
+           actually renders is Geist Mono (`--font-mono` in `src/index.css` wins over this config), and the
+           console declared a THIRD mono (JetBrains Mono) that was never downloaded at all. Three
+           declarations, one rendered face. This now names the face that is downloaded and used. */
+        mono: ['"Geist Mono"', 'ui-monospace', 'monospace'],
       },
       /**
        * §UI/UX Wave 3 — CANONICAL OPERATIONAL TYPE SCALE.

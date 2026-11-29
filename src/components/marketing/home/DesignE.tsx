@@ -11,7 +11,11 @@ import {
 
 import { ShipmentTracker } from "@/components/lovable/ShipmentTracker";
 import { img } from "@/components/lovable/images";
-import { AUDIENCES, CATEGORIES, INFRASTRUCTURE, REASONS, STEPS } from "@/components/lovable/mercenta";
+/* §PHASE 12 (2026-11-29) — ONE CONTENT OWNER, NOT TWO. `src/components/lovable/mercenta.ts` was a
+   BYTE-IDENTICAL second copy of `src/content/mercenta.ts` (verified with `diff -q`: identical), imported by
+   this file while the tracker imported the other — one fact with two owners, which is how the two would
+   eventually disagree. The duplicate was deleted and this import now points at the single owner. */
+import { AUDIENCES, CATEGORIES, INFRASTRUCTURE, REASONS, STEPS } from "@/content/mercenta";
 import { cn } from "@/utils/cn";
 
 const MODULE_ICONS = [Boxes, Plane, Warehouse, Store, TrendingUp];
@@ -79,7 +83,10 @@ interface DesignEProps {
 
 export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {
   return (
-    <div className="bg-ink font-geist text-paper">
+    /* §PHASE 12 (2026-11-29, owner report) — `font-geist` REMOVED. This root was the reason the homepage was
+       set in Geist while every other public page was set in Plus Jakarta Sans. With it gone the hero inherits
+       the ONE interface family, like the rest of the site. */
+    <div className="bg-ink text-paper">
       {/* §OWNER DECISION 2026-11-27 — DESIGN E'S OWN TOP BAR IS DELETED.
           MEASURED DEFECT THIS CLOSES. `Home.tsx` renders the shared `<PublicNav>`
           for every public page, and Design E carried a second, `sticky` `<header>`
@@ -118,7 +125,7 @@ export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {
         className="relative overflow-hidden"
       >
         <div className="relative mx-auto max-w-7xl px-6 pb-20 pt-14 md:pt-20 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:pb-28">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-paper/15 bg-paper/[0.03] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-paper/80">
               <span className="h-1.5 w-1.5 rounded-full bg-signal" />
               {content.hero.eyebrow}
@@ -163,7 +170,11 @@ export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {
             </dl>
           </div>
 
-          <div className="mt-14 lg:col-span-5 lg:mt-0 lg:pl-4">
+          {/* §PHASE 12 (2026-11-29, owner request) — THE SHOWCASE IS BIGGER: 5 of 12 columns -> 6.
+              Measured at a 1280px window the panel was ~494px wide; at 6/12 it is ~600px (+21%), and the
+              text column keeps 6 columns, which the 4.4rem headline still fits without wrapping worse.
+              `lg:pl-4` is gone: padding inside a wider column only shrank the showcase again. */}
+          <div className="mt-14 lg:col-span-6 lg:mt-0">
             <ShipmentTracker />
           </div>
         </div>

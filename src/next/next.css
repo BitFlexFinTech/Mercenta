@@ -8,8 +8,12 @@
  */
 
 :root {
-  --font-sans: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* §PHASE 12 (2026-11-29, owner report) — ONE INTERFACE FAMILY, ONE MONO FACE, BOTH ACTUALLY DOWNLOADED.
+     `--font-mono` named "JetBrains Mono", which `index.html` NEVER loaded, so console labels silently fell
+     back to IBM Plex Mono — a different mono face from the public site's Geist Mono. `"DM Sans"` was the
+     same class of defect: a fallback that was never downloaded. Both now name faces that are served. */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
   --text-xs: 0.75rem;     /* 12px */
   --text-sm: 0.875rem;    /* 14px */

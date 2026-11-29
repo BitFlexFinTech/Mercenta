@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 423 · **Capabilities:** 8
+**Scenarios:** 430 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -31,7 +31,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | integrations | 10 |
 | onboarding_acquisition | 58 |
 | operations | 48 |
-| platform | 95 |
+| platform | 102 |
 
 ## Scenarios
 
@@ -241,6 +241,13 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | pf-public-page-standard | platform | public_visitor | happy | `e2e/public-infrastructure-pages.spec.ts` | `opening, labelled illustration, limits and one next step` |
 | pf-public-pages-render-shell-noredline | platform | public_visitor | happy | `e2e/public-pages.spec.ts` | `shell and publishes no internal detail` |
 | pf-public-stays-public-with-session | platform | public_visitor | happy | `e2e/runtime-entry.spec.ts` | `is still the public marketing homepage` |
+| pf-public-tracker-caption-absent | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `caption is gone from the page` |
+| pf-public-tracker-no-surface | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `no element inside the tracker paints a surface` |
+| pf-public-tracker-readable | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `every word inside the tracker reaches 4.5:1` |
+| pf-public-tracker-size | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `the showcase is the larger column` |
+| pf-public-typography-no-dead-fonts | platform | public_visitor | edge | `e2e/typography-consistency.spec.ts` | `only the faces the site actually uses are downloaded` |
+| pf-public-typography-one-family | platform | public_visitor | happy | `e2e/typography-consistency.spec.ts` | `every page sets the same interface family` |
+| pf-public-typography-one-mono | platform | public_visitor | happy | `e2e/typography-consistency.spec.ts` | `every page sets the same mono face for labels` |
 | pf-rbac-brand-nav-hidden | platform | brand_user | refusal | `e2e/app-shell.spec.ts` | `Brand — admin-only views hidden; render-side auth intact` |
 | pf-rbac-non-super-nav-hidden | platform | mercenta_admin | refusal | `e2e/app-shell.spec.ts` | `Non-super Admin does not see super-only views in the nav` |
 | pf-rbac-refused-super-view | platform | mercenta_admin | refusal | `e2e/runtime-entry.spec.ts` | `a tier that may not enter an environment is refused (AccessDenied, not the panel)` |

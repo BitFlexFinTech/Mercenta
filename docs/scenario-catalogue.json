@@ -4207,6 +4207,76 @@
       "spec": "e2e/category-pages.spec.ts",
       "test": "a category page does not overflow at 320px",
       "expects": "The longest-content category page renders at 320px with no horizontal overflow (measured, not assumed)."
+    },
+    {
+      "id": "pf-public-tracker-no-surface",
+      "capability": "platform",
+      "journey": "public foundations — the hero shipment animation is drawn on the page, not pasted on it",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/tracker-surface.spec.ts",
+      "test": "no element inside the tracker paints a surface",
+      "expects": "Every element inside the hero tracker computes a background that is transparent, the page's own black, the brand orange or the live green. Any other paint is the grey slab the owner reported three times."
+    },
+    {
+      "id": "pf-public-tracker-readable",
+      "capability": "platform",
+      "journey": "public foundations — every word in the hero animation is readable",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/tracker-surface.spec.ts",
+      "test": "every word inside the tracker reaches 4.5:1",
+      "expects": "Each text element inside the tracker measures at least 4.5:1 against the colour actually behind it, so no neutral grey step can be used for words."
+    },
+    {
+      "id": "pf-public-tracker-caption-absent",
+      "capability": "platform",
+      "journey": "public foundations — the 'example of the live view' caption is gone from the rendered page",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/tracker-surface.spec.ts",
+      "test": "caption is gone from the page",
+      "expects": "The rendered homepage contains no 'An example of the live view' sentence (owner request, reported twice)."
+    },
+    {
+      "id": "pf-public-tracker-size",
+      "capability": "platform",
+      "journey": "public foundations — the hero animation is a large showcase and does not push the page sideways",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/tracker-surface.spec.ts",
+      "test": "the showcase is the larger column",
+      "expects": "At a 1280px window the tracker box is at least 560px wide (it was ~494px at 5 of 12 columns) and the page does not scroll horizontally."
+    },
+    {
+      "id": "pf-public-typography-one-family",
+      "capability": "platform",
+      "journey": "public foundations — one interface typeface across the public site",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/typography-consistency.spec.ts",
+      "test": "every page sets the same interface family",
+      "expects": "The homepage, the category index, a category page and a content page all compute the SAME interface font for their biggest heading and for prose, and it is the declared family."
+    },
+    {
+      "id": "pf-public-typography-one-mono",
+      "capability": "platform",
+      "journey": "public foundations — one mono face for labels across the public site",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/typography-consistency.spec.ts",
+      "test": "every page sets the same mono face for labels",
+      "expects": "Label type is the same mono face on every page, so the look cannot drift between surfaces."
+    },
+    {
+      "id": "pf-public-typography-no-dead-fonts",
+      "capability": "platform",
+      "journey": "public foundations — the site downloads only the two font families it uses",
+      "actor": "public_visitor",
+      "type": "edge",
+      "spec": "e2e/typography-consistency.spec.ts",
+      "test": "only the faces the site actually uses are downloaded",
+      "expects": "The homepage requests Plus Jakarta Sans and Geist Mono only; the five ported leftovers (Archivo, Bricolage Grotesque, Geist, Schibsted Grotesk, Source Serif 4) and the never-loaded IBM Plex Mono are not fetched."
     }
   ]
 }
