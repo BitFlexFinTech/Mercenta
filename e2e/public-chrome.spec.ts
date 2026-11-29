@@ -22,6 +22,8 @@
  */
 import { test, expect } from '@playwright/test';
 import { APPROVED_CATEGORIES } from '../src/types';
+/* §PHASE 11 — the slug of each category's own page, read from the category owner (never retyped). */
+import { CATEGORY_PAGE_CONTENT } from '../src/config/categoryGuides';
 import {
   PUBLIC_NAV,
   PUBLIC_LINK,
@@ -55,15 +57,30 @@ test.describe('Public chrome — footer, cookie notice and nav labels (B4)', () 
       await expect(footer.locator('h4', { hasText: col.heading })).toBeVisible();
     }
 
-    /** Each category must be present, and the column must hold EXACTLY the owner's list. */
+    /** Each category must be present, and the column must hold EXACTLY the owner's list — AS LINKS.
+     *
+     * §PHASE 11 (2026-11-28) — REPOINTED, NOT WEAKENED. This block used to count `<span>`s in the
+     * categories column, i.e. it ASSERTED THE DEFECT the owner reported: ten names a visitor could read and
+     * not click. The column now renders one real link per approved category, so the assertion is stronger,
+     * not looser — the count must still be exactly the owner's list, and every entry must be a LINK to that
+     * category's OWN page (href read from the category owner, never retyped). */
     for (const category of APPROVED_CATEGORIES) {
       await expect(footer.getByText(category, { exact: true }).first()).toBeVisible();
     }
-    const renderedCategories = await page.evaluate((heading) => {
+    const categoryLinks = await page.evaluate((heading) => {
       const h4 = [...document.querySelectorAll('footer h4')].find((x) => x.textContent?.trim() === heading);
-      return h4?.parentElement ? h4.parentElement.querySelectorAll('span').length : -1;
+      const scope = h4?.parentElement;
+      if (!scope) return null;
+      return [...scope.querySelectorAll('a')].map((a) => ({
+        text: a.textContent?.trim() ?? '',
+        href: a.getAttribute('href') ?? '',
+      }));
     }, CATEGORY_HEADING);
-    expect(renderedCategories).toBe(APPROVED_CATEGORIES.length);
+    expect(categoryLinks).not.toBeNull();
+    expect(categoryLinks!.map((link) => link.text)).toEqual([...APPROVED_CATEGORIES]);
+    expect(categoryLinks!.map((link) => link.href)).toEqual(
+      APPROVED_CATEGORIES.map((category) => `/categories/${CATEGORY_PAGE_CONTENT[category].slug}`)
+    );
   });
 
   test('the header publishes the owner\'s labels and the footer agrees with them', async ({ page }) => {
