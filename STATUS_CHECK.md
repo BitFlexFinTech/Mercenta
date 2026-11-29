@@ -6,9 +6,26 @@ they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
 ## §PHASE 13 — THE CATEGORY COPY, RESEARCHED (2026-11-29)
 
-**RESULT: corpus 218 PASS / 0 FAIL · suite 702 passed / 2 skipped / 0 FAILED of 704 (`E2E_EXIT=0`) ·
-typecheck 0 · build clean (9.04s) · NOT DEPLOYED (owner's standing instruction).** Commits `4242609`,
-`14720fa`.
+**RESULT: COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED.** corpus 218 PASS / 0 FAIL · suite 702 passed / 2
+skipped / 0 FAILED of 704 (`E2E_EXIT=0`) · typecheck 0 · build clean (9.04s). Commits `4242609`, `14720fa`,
+`9626326`, then PUBLISHED (owner instruction, 2026-11-29).
+
+**PUBLISHED AND VERIFIED LIVE — 12/12 checks passed against `https://demo.mercenta.co.uk` in a real browser.**
+Deployment ran through the project's ONE deploy path (`scripts/deploy-demo.sh`, build `EXIT 0`; credentials stay
+in a mode-600 `lftp` script file and never appear in the process table). The live build IS the verified commit,
+proved by bytes rather than by the command succeeding: live `index.html` is **byte-identical** to the local build
+(`shasum -a 256`), the bundle matches exactly (`assets/index-B2v3JpEp.js` = 489,192 bytes both sides) and the
+stylesheet matches exactly (`index-CbgOf33X.css` = 217,530 bytes). Measured ON THE LIVE SITE: heading = one
+interface family · labels = one mono face · only two font families requested · the hero tracker paints **0
+offending surfaces** and measures **600px** wide · the "An example of the live view" sentence ABSENT · the footer
+carries **10** category links · `/categories/home` renders its own heading, its researched opening and **all
+three** reasons · `/categories` argues the partnership before the list with no alcohol category · live
+`sitemap.xml` lists 10 `/categories/` URLs and live `robots.txt` allows 10.
+
+**A NOTE ON THE MIRROR, RECORDED HONESTLY:** the first live probe (run while `lftp` was still uploading) showed
+a blank page — the live `index-B2v3JpEp.js` was **10,550 bytes of 489,192**. That was the deployment in flight,
+not a defect: the file completed to exactly 489,192 bytes and the full 12/12 verification was re-run afterwards.
+A deploy is not "done" when the command starts; it is done when the live bytes match.
 
 **THE OWNER'S LAST OPEN ITEM, DONE THE WAY HE ASKED — RESEARCH, THEN COPY.** His words: the categories "should
 be appealing to brands … research how other competitors and amazon actually describe the categories and make it
