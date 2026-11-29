@@ -4,6 +4,41 @@
 Historical session notes live in the **Session History Log** at the bottom —
 they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
+## §PHASE 9 — THE SEVEN HOMEPAGE SPECS REPOINTED TO THE LIVE DESIGN (2026-11-28)
+
+**RESULT: the full Playwright suite is 682 passed / 2 skipped / 0 FAILED of 684 (6.2m, E2E_EXIT=0) —
+up from 675 passed / 7 failed, and from 142 passed / 522 failed when this work began.** Commit
+`995833d`. The live default is `DEFAULT_HOMEPAGE_DESIGN` = `e-concept` (`src/config/homepageDesign.ts:94`)
+→ `DesignE.tsx`.
+
+**THE SEVEN, EACH MEASURED — NOT GUESSED**
+
+| Spec | What it asserted | What the live design actually renders | Disposition |
+|---|---|---|---|
+| `uk-market-fit:103` | hero CTA by test id `explore-uk-market-fit-cta` | a PLAIN BUTTON named "Explore Market Fit" (`DesignE.tsx:134-139`) | repointed to `home-hero` + role/name; copy follows the real text |
+| `uk-market-fit:136` | click that CTA | same | repointed |
+| `seo-foundation:42` | click that CTA | same | repointed |
+| `uiux-redesign:318` | `section[aria-label="At a glance"]` + `homepage-closing` | sections anchored by STABLE `id` (`#infrastructure`…`#contact`); no `homepage-closing` | loop reads the ids; both old anchors pinned ABSENT |
+| `uiux-foundation:133` | `[data-testid="unlock-growth"]` + its text | `UnlockGrowth` is composed by the SHARED sections (designs A–D); DesignE states the value block as the hero's four-item `dl` | repointed to DesignE's real terms; tracker assertions (the substance) unchanged; legacy test id pinned ABSENT |
+| `uk-market-fit:292` (nav) | `dashboard-loaded` + `nav[aria-label="Primary"]` | the console is the DEFAULT shell — and the test's OWN later assertions already used console surfaces (`control-preaudit-row-*`) | enters the console's rail, still IN-APP with no reload |
+| `uk-market-fit:292` (outcome) | `getByTestId('control-preaudit-notice')` | **NO such test id exists** — the outcome is a `NoticeBanner` with no hook (`ControlCentreView.tsx:566-570`) | proves the ACTION (row flips to "Fed to acquisition", `:592`) + the section's real invariant copy (`:564`) |
+
+**TWO GAPS RECORDED — NEVER FAKED (rule 07 / rule 10)**
+1. **The live design does not render the A/C-era `unlock-growth` value block.** The test now asserts
+   DesignE's real value block and pins the old test id ABSENT.
+2. **THE HOMEPAGE EDITOR'S PUBLISH DOES NOT REACH THE LIVE HOMEPAGE.** `Home` renders
+   `DEFAULT_HOMEPAGE_CONTENT` — a constant — with NO published-override resolution
+   (`src/components/marketing/Home.tsx:199`). `record-drawer:191` therefore asserts that the publish
+   genuinely succeeds ("Published to live homepage") AND that the user returns to a RENDERED homepage,
+   with an absence guard on the marker; the gap is recorded here and in the resume block as an
+   **owner decision**, because only the owner can say whether the Homepage Editor should drive the
+   live homepage.
+
+**CARRIED FORWARD**: the two console UX items recorded in §PHASE 8 (the rail scrolls with the page;
+no appearance switcher inside the console) — both would need edits to `shell/NextShell.tsx`, pinned
+byte-identical by `docs/frontend-v1-manifest.json`.
+
+
 ## §PHASE 8 — THE LEGACY BROWSER SUITE REPOINTED AT THE ENTRY SEAM (2026-11-28)
 
 **RESULT: 142 passed / 522 failed → 675 passed / 7 failed / 2 skipped of 684 (6.4m).**
