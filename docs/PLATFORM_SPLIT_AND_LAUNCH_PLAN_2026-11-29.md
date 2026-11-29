@@ -284,19 +284,20 @@ are now exactly three; `Environment` is exactly login/brand/admin) ·
 `validate-alpha-shim-integrity` (the generated shim was regenerated and committed).
 
 **§PHASE A3-2b — PROGRESS UPDATE (2026-11-29, the session that followed).** The removal is
-IN PROGRESS on the platform store's branch `phase-a3-2b-shopfront-removal`, and **17 of the 27
-dependent checks are now converted into ABSENCE GUARDS**. Converted: `validate-no-stale-blockers` ·
+IN PROGRESS on the platform store's branch `phase-a3-2b-shopfront-removal`, and **20 of the 27
+dependent checks are now converted into ABSENCE GUARDS** (three more were converted AFTER this note
+was written — `validate-public-links`, `validate-public-page-standard`, `validate-category-guides`;
+the counts in the resume block above are the current ones). Converted: `validate-no-stale-blockers` ·
 `validate-describers-match-reality` · `validate-alpha-shim-integrity` · `validate-public-chrome` ·
 `validate-console-homepage-editor` · `validate-retired-platforms` ·
 `validate-preserved-design-surfaces` · `validate-shared-surfaces` · `validate-product-routes` ·
 `validate-production-boot` · `validate-homepage-editor` · `validate-shipment-tracker-surface` ·
 `validate-data-inventory` · `validate-theme-foundation` · `validate-lift-off` ·
-`validate-dead-code` · `validate-data-preservation`. **15 remain** — `validate-built-rows` ·
+`validate-dead-code` · `validate-data-preservation`. **12 remain** — `validate-built-rows` ·
 `validate-category-guides` · `validate-conversion-gate` · `validate-e6-brand-surfaces` ·
 `validate-localisation-seo` · `validate-phase15-launch` · `validate-public-claims` ·
-`validate-public-links` · `validate-public-page-standard` · `validate-seo-foundation` ·
-`validate-uk-market-fit` · `validate-uiux-redesign` · `validate-visual-acceptance` ·
-`validate-visual-acceptance-parser`, plus the browser specs that walk the marketing pages.
+`validate-seo-foundation` · `validate-uk-market-fit` · `validate-uiux-redesign` ·
+`validate-visual-acceptance` · `validate-visual-acceptance-parser` — plus the browser specs that walk the marketing pages.
 `validate-resume-state` deliberately cannot pass on the branch yet: it asserts the record describes
 the newest VERIFIED run, and the branch is not verified.
 
