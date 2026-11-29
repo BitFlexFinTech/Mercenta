@@ -216,6 +216,77 @@ forbids. The measured inventory is in the platform store's `NEXT TASK`.
 
 ---
 
+## 3e. §PHASE A3-2b — STARTED, NOT FINISHED: the SOURCE layer is written, the dependent checks are NOT yet converted (2026-11-29, platform store branch)
+
+**STATE: IN PROGRESS — NOT COMPLETE, NOT VERIFIED.** The work sits on the platform
+store's branch **`phase-a3-2b-shopfront-removal`** (pushed to `origin`; commit
+`e970148`). The platform store's **`main` is UNCHANGED at `4d929f4`**, so no unfinished
+removal sits on the canonical branch (rule 08 / `operating-model.md` §6).
+
+**WHY IT COULD NOT BE FINISHED IN ONE PASS — MEASURED, NOT ESTIMATED.** The removal is
+one atomic change (DC1 fails on any unreferenced file under `src/`), and its blast
+radius turned out to be **29 validator files** plus the browser specs — each of which
+must be REWRITTEN into an ABSENCE GUARD (rule 08: never deleted, never weakened). Four
+were converted; **29 remained** when the session stopped. `npm run validate:all` on the
+branch reports **189 PASS / 29 FAIL**, and every failure is a check that still asserts
+the removed surface.
+
+**WHAT IS DONE — the source layer** (`npm run typecheck` **CLEAN**; eslint clean on
+every file touched):
+
+- **`/` lands on the sign-in entry** (D1): the `'home'` environment is RETIRED
+  (`src/types.ts`), with its `rbac` / `sessionPersistence` / `App.tsx` branches. The
+  cold-load address is normalised to `/login` with `replaceState`; a product deep link is
+  NEVER touched (the one-click demo login's contract). The sign-in entry is lazy-loaded
+  directly by `App.tsx`; `HomeShell.tsx` is deleted, as is the floating "Open new console"
+  button (its only purpose was the marketing homepage).
+- **DELETED with the shop-front:** `src/components/marketing/**` (27 files),
+  `src/lib/seo/publicRoutes.ts`, `src/config/publicPages.ts`, `src/config/categoryGuides.ts`,
+  `src/config/homepageContent.ts`, `src/config/homepageDesign.ts`,
+  `src/components/admin/HomepageEditor.tsx` (+ its Super Admin tab),
+  `src/components/auth/PartnerApplicationForm.tsx`, and the five files that then became
+  unreferenced (DC1): `lovable/ShipmentTracker.tsx`, `shared/UnlockGrowth.tsx`,
+  `config/dataProcessing.ts`, `config/homepageImagery.ts`, `lib/verification/linkVerifier.ts`.
+- **The homepage-content CMS** (draft/publish data layer + `useHomepageContent` and its
+  live-refresh bridge) is removed from `data/api.ts` and `data/queries.ts`. The
+  `homepage_content` TABLE stays in migration 001 as schema history — a migration is never
+  rewritten — but nothing reads or writes it.
+- **`routeMetadata.ts` is rebuilt with NO public-route concept:** `brand`/`admin` are
+  `private`, everything else is `unknown`, and both are `noindex, nofollow` with NO
+  canonical (a null canonical now also REMOVES the `og:url` mirror). hreflang is gone. The
+  localisation-SEO resolver now refuses every path (this store serves no public route)
+  while keeping the locale/market/format parts.
+- **The two items A3-2b had to settle.** `Exit to site` now signs out and leaves for the
+  SHOP-FRONT (`SHOPFRONT_ORIGIN = https://mercenta.co.uk`, declared once in
+  `src/config/brand.ts`). `Request Partner Access` on the sign-in screen is now a plain
+  LINK OUT to the shop-front (D3) instead of a second, inline copy of its form.
+- `src/config/positioning.ts` §12-§14 (public nav, cookie notice, legal-page facts) are
+  removed; §1-§11 stay (the compliance/knowledge surfaces still read them).
+
+**WHAT REMAINS — the dependent checks, then proof.** Convert each failing validator into
+an absence guard: `validate-built-rows` · `validate-category-guides` ·
+`validate-conversion-gate` · `validate-data-inventory` · `validate-data-preservation` ·
+`validate-dead-code` · `validate-e6-brand-surfaces` · `validate-homepage-editor` ·
+`validate-lift-off` · `validate-localisation-seo` · `validate-phase15-launch` ·
+`validate-product-routes` · `validate-production-boot` · `validate-public-claims` ·
+`validate-public-links` · `validate-public-page-standard` · `validate-resume-state` ·
+`validate-seo-foundation` · `validate-shared-surfaces` ·
+`validate-shipment-tracker-surface` · `validate-theme-foundation` · `validate-uiux-redesign` ·
+`validate-uk-market-fit` · `validate-visual-acceptance` ·
+`validate-visual-acceptance-parser`. Then the browser specs that assert the marketing
+pages. Then **typecheck + build + `npm run validate:all` (must be 218/0) + the Playwright
+suite (0 failed)** before merging the branch to `main` and deploying.
+
+**ALREADY CONVERTED THIS SESSION (4):** `validate-no-stale-blockers` (the shells on disk
+are now exactly three; `Environment` is exactly login/brand/admin) ·
+`validate-describers-match-reality` (two live shells) · `validate-preserved-design-surfaces`
+(the preserved-surface list no longer names the removed DesignE) ·
+`validate-alpha-shim-integrity` (the generated shim was regenerated and committed).
+
+**NOTHING HERE WAITS ON THE OWNER.** No credential, no decision.
+
+---
+
 ## 4. The plan
 
 ### Part A — the split
