@@ -283,6 +283,30 @@ are now exactly three; `Environment` is exactly login/brand/admin) ·
 (the preserved-surface list no longer names the removed DesignE) ·
 `validate-alpha-shim-integrity` (the generated shim was regenerated and committed).
 
+**§PHASE A3-2b — PROGRESS UPDATE (2026-11-29, the session that followed).** The removal is
+IN PROGRESS on the platform store's branch `phase-a3-2b-shopfront-removal`, and **17 of the 27
+dependent checks are now converted into ABSENCE GUARDS**. Converted: `validate-no-stale-blockers` ·
+`validate-describers-match-reality` · `validate-alpha-shim-integrity` · `validate-public-chrome` ·
+`validate-console-homepage-editor` · `validate-retired-platforms` ·
+`validate-preserved-design-surfaces` · `validate-shared-surfaces` · `validate-product-routes` ·
+`validate-production-boot` · `validate-homepage-editor` · `validate-shipment-tracker-surface` ·
+`validate-data-inventory` · `validate-theme-foundation` · `validate-lift-off` ·
+`validate-dead-code` · `validate-data-preservation`. **15 remain** — `validate-built-rows` ·
+`validate-category-guides` · `validate-conversion-gate` · `validate-e6-brand-surfaces` ·
+`validate-localisation-seo` · `validate-phase15-launch` · `validate-public-claims` ·
+`validate-public-links` · `validate-public-page-standard` · `validate-seo-foundation` ·
+`validate-uk-market-fit` · `validate-uiux-redesign` · `validate-visual-acceptance` ·
+`validate-visual-acceptance-parser`, plus the browser specs that walk the marketing pages.
+`validate-resume-state` deliberately cannot pass on the branch yet: it asserts the record describes
+the newest VERIFIED run, and the branch is not verified.
+
+**A REAL DEFECT FOUND AND FIXED IN THIS SESSION (rule 07).** Two checks in the platform store —
+`validate-public-chrome.mjs` and `validate-console-homepage-editor.mjs` — hardcoded
+`/Users/tadii/Desktop/1. Mercenta` (the SHOP-FRONT store) as their root, so they inspected ANOTHER
+project's tree and passed for that reason rather than because this store was healthy (rule 09: a
+check must inspect the project it lives in). Both roots now derive from each file's own location,
+and each carries an assertion that the hardcoded path cannot return.
+
 **NOTHING HERE WAITS ON THE OWNER.** No credential, no decision.
 
 ---
