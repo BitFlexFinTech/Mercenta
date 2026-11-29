@@ -4,6 +4,58 @@
 Historical session notes live in the **Session History Log** at the bottom —
 they are preserved verbatim and may describe problems that have since been
 fixed. Never cite the log as current status.
+## §PHASE 13 — THE CATEGORY COPY, RESEARCHED (2026-11-29)
+
+**RESULT: corpus 218 PASS / 0 FAIL · suite 702 passed / 2 skipped / 0 FAILED of 704 (`E2E_EXIT=0`) ·
+typecheck 0 · build clean (9.04s) · NOT DEPLOYED (owner's standing instruction).** Commits `4242609`,
+`14720fa`.
+
+**THE OWNER'S LAST OPEN ITEM, DONE THE WAY HE ASKED — RESEARCH, THEN COPY.** His words: the categories "should
+be appealing to brands … research how other competitors and amazon actually describe the categories and make it
+the mercenta voice. dont just rush to generate content, actually research the best verbiage to use."
+
+**THE RESEARCH IS IN THE REPOSITORY** (`docs/CATEGORY_VOICE_RESEARCH_2026-11-29.md`), with every door recorded:
+`sell.amazon.co.uk` READ · `sell.amazon.com/learn/product-categories` 404 · `sell.amazon.co.uk/learn/categories`
+404 · `sell.amazon.co.uk/learn/sell-on-amazon` 404 · `bestwaywholesale.co.uk` READ · `bidfood.co.uk` READ ·
+`hancocks.co.uk` 403 blocked. Three Amazon URLs failed before the fourth answered, which is exactly why a single
+attempt cannot be reported as "no source exists".
+
+**WHAT THE SOURCES DO, QUOTED IN THE RECORD.** Verb-first, outcome-second ("Outsource shipping, returns and
+customer service"; "Protect and build your brand"; "Connect with business customers"); consistent hedging
+("Here's what CAN help you"; "brands generally need to meet"); a "why join us" block placed BEFORE the detail; a
+short parallel list of reasons; advice treated as a product (Bestway sells "Category Advice"); plain literal
+category nouns; one clear next step.
+
+**THE COPY.** Each of the ten category pages now opens with a `lede` that says what that category is LIKE TO SELL
+IN — the courier, the shelf life, the fitment, the sizing — and then gives exactly three reasons, every one
+starting "We" and a verb. `/categories` argues the partnership before listing the ten, so the names become
+evidence rather than the pitch.
+
+**WHAT WAS NOT COPIED, AND WHY.** Their figures (Bestway's 70 depots; Bidfood's 45,000 caterers are their own
+operational facts — we hold no published equivalents and inventing them is forbidden), their absolutes ("sector
+leading", "award-winning"), their channel vocabulary, and their slogans. The copy contains **no digit and no
+percentage**, enforced by a gate.
+
+**A RED LINE THE CORPUS CAUGHT, FIXED AT SOURCE.** `validate-public-claims` refused the first draft's *"we hold
+the retail relationship"*: its structural-ownership family forbids a FIRST-PERSON claim to hold/operate/own the
+retail relationship, because that relationship is not yet publicly confirmed. The copy now describes the WORK —
+"the buyer, the compliance file and the order cycle are handled by us". The equivalent index phrase ("We already
+hold the relationship") was rewritten as well rather than left to slip past the pattern by one word: the intent
+of a red line outranks its regex.
+
+**GATES.** `validate-category-guides` C11–C11f (19/19): 10 ledes sized, exactly 3 reasons each starting with "We",
+no digit/percentage, the channel never named, the renderer actually renders them, and the index argues before it
+lists. PROVED ABLE TO FAIL: inserting "20%" into a reason → `✗ C11c … FAIL 18/19` → restored byte-identical.
+`e2e/category-pages.spec.ts` now asserts the lede and all three reasons are VISIBLE on each of the ten pages; its
+former assertion that the SEO description appears as body copy was REPOINTED to `meta[name=description]` — where a
+search result reads it — rather than deleted.
+
+**TWO OF MY OWN ERRORS, BOTH CAUGHT BY GATES.** (1) I wrote a commit hash that did not exist (`9b2fa1a`) into the
+resume block; `validate-resume-state` refused it ("the named LAST VERIFIED COMMIT … exists in this repository") and
+the real hash `14720fa` replaced it. (2) A full-suite run reported 20 failures; all 20 were re-run ISOLATED and
+PASSED (41/41 across the five specs), so they were this machine's parallel-load timeouts — but the run was
+repeated anyway and came back 702/704 clean rather than reporting a number I could not stand behind.
+
 ## §PHASE 12 — THE TRACKER HAS NO SURFACE, ONE TYPEFACE, AND THE APPROVED TEN (2026-11-29)
 
 **RESULT: corpus 218 PASS / 0 FAIL (`CORPUS_EXIT=0`) · suite 702 passed / 2 skipped / 0 FAILED of 704
