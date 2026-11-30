@@ -68,7 +68,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # NOT an arbitrary pin. `scripts/validate-connect-wizard-backend.mjs` and
           # `scripts/validate-integration-proxy.mjs` `await import()` real `.ts`
