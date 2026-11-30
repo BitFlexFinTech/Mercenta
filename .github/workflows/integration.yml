@@ -66,7 +66,7 @@ jobs:
       # repeated run reports zero changes. That state has to survive between runs, which is what
       # this cache does.
       - name: Restore integration state
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: reports/integration
           key: integration-state-${{ github.run_id }}
