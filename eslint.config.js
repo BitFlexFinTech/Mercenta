@@ -5,7 +5,35 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist'] },
+  // §09-editor-and-cli-agree (2026-12-01, §PHASE A4): the workspace root also
+  // contains the owner's business documents, reference copies of OTHER projects
+  // (incl. the platform store's live clone at .reference/mercenta-frontend-v1,
+  // which runs its OWN lint from its own config) and generated artefact folders.
+  // Those are NOT part of this project, and linting them pollutes the editor's
+  // Problems panel with thousands of invented findings that `npm run lint` on
+  // this project's own folders never sees. They are excluded here; the app's
+  // own folders (src, e2e, scripts) stay fully in scope.
+  {
+    ignores: [
+      'dist',
+      'test-results',
+      'playwright-report',
+      'e2e-report',
+      'test-screenshots',
+      'forensic-captures',
+      'Review Zip',
+      '0. Company Documents/**',
+      '.reference/**',
+      'Amazon Vendor Central/**',
+      'Distribution Prospects/**',
+      'Mercenta Brand Intelligence/**',
+      'Partnerships/**',
+      'Products/**',
+      'Random/**',
+      'deploy/**',
+      'design/**',
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

@@ -5,5 +5,33 @@
     { "path": "./tsconfig.node.json" },
     { "path": "./tsconfig.e2e.json" },
     { "path": "./tsconfig.functions.json" }
+  ],
+  // §09-editor-and-cli-agree (2026-12-01, §PHASE A4): the workspace root also
+  // contains the owner's business documents and reference copies of OTHER
+  // projects. They are NOT part of any project in this repository, so the
+  // editor's TypeScript "inferred project" invents problems for them (missing
+  // modules, wrong libraries) that the command line never sees. Excluding them
+  // makes the editor and the CLI agree: neither checks them. This project's own
+  // sources (src/, e2e/, scripts/, supabase/) remain covered by the references
+  // above and are unchanged.
+  "exclude": [
+    "node_modules",
+    "dist",
+    "test-results",
+    "playwright-report",
+    "e2e-report",
+    "test-screenshots",
+    "forensic-captures",
+    "Review Zip",
+    "0. Company Documents",
+    ".reference",
+    "Amazon Vendor Central",
+    "Distribution Prospects",
+    "Mercenta Brand Intelligence",
+    "Partnerships",
+    "Products",
+    "Random",
+    "deploy",
+    "design"
   ]
 }

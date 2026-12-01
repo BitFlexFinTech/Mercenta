@@ -4135,11 +4135,11 @@
     {
       "id": "spec-next-console-shell-frame",
       "capability": "platform",
-      "journey": "console shell frame",
+      "journey": "console absence guard (the console is gone from the shop-front store)",
       "actor": "super_admin",
       "type": "happy",
-      "spec": "e2e/next-console-shell.spec.ts",
-      "expects": "The console FRAME itself: the workspace rail does NOT scroll with the page (the content area and the window are scrolled and the rail is proved not to move, and the window never scrolls), the approved Mercenta lockup renders in the rail, and EACH of the four workspaces shows its OWN menu - BWS shows Country Discovery and not Control Centre, Talent shows Royalties and not Country Discovery, the Operations Console shows Control Centre and not Royalties."
+      "spec": "e2e/next-console-smoke.spec.ts",
+      "expects": "§PHASE A4 ABSENCE GUARD: the console was removed from this SHOP-FRONT store (it lives in BitFlexFinTech/mercenta-frontend-v1). A signed-in Super Admin lands in the legacy admin shell (rail `nav[aria-label=\"Primary\"]` visible), none of the console's unmistakable surfaces renders (`mercenta-next`, `Workspace navigation`, \"Open new console\"), the console source root src/next is absent on disk, and no uncaught page error occurs."
     },
     {
       "id": "spec-next-console-admin-views",

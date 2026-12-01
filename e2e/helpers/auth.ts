@@ -15,21 +15,19 @@
 import type { Page } from '@playwright/test';
 
 /**
- * §Phase 8 — THE LEGACY SHELL IS THE ENTRY THESE SPECS WERE WRITTEN FOR.
+ * §PHASE A4 — THE LEGACY SHELLS ARE THE ENTRY (THE CONSOLE IS GONE).
  *
- * MEASURED (2026-11-28): the adopted console became the DEFAULT shell (§OWNER DECISION
- * 2026-11-27), so a demo-card login on `/` now lands on the NEW console. 522 of 684 full-suite
- * failures followed, ≈375 of them exactly the legacy rail (`nav[aria-label="Primary"]`), plus the
- * legacy header (`app-menu-toggle`) and legacy testids (`dashboard-loaded`).
+ * Until §PHASE A4, the adopted console (`src/next/**`) was the DEFAULT shell for a
+ * signed-in session, and the "legacy" application was reached through `?console=legacy`
+ * (`src/App.tsx → readConsoleMode()`).
  *
- * The legacy shell was NOT removed: it is retained and user-reachable through the console's own
- * "Legacy UI" switch — `?console=legacy` (src/App.tsx → readConsoleMode()). So these specs assert
- * PRESENT things; converting them into absence guards would make 522 tests assert something false
- * (rule 08 / rule 10). The honest repoint is the ENTRY: keep the shell query on the URL, because
- * the demo-card click sets the session without navigating, so the shell choice survives.
- *
- * The NEW console is covered by its own specs (`next-console-smoke`, `next-console-shell`, the
- * 296-screen visual-acceptance pass), which navigate to `/?console=next`.
+ * §PHASE A4 (2026-11-30) removes the console from this SHOP-FRONT store
+ * (`BitFlexFinTech/Mercenta` → `mercenta.co.uk`); it lives in the platform store,
+ * where the console specs (`next-console-smoke`, `next-console-shell`) remain live.
+ * Here the legacy shells (admin/brand) are the ONLY shells, so a demo-card login
+ * lands directly on them and the `?console=legacy` query is a harmless no-op that
+ * keeps every legacy spec's URL stable. The console's ABSENCE is pinned by
+ * `e2e/next-console-smoke.spec.ts` (the absence guard).
  */
 export const LEGACY_SHELL_URL = '/?console=legacy';
 
@@ -93,8 +91,11 @@ export async function loginAs(
   await openLogin(page);
   await page.click('text=' + card);
   await page.waitForTimeout(waitMs);
-  /* A spec that asked for the ADOPTED console re-applies the query AFTER the session exists,
-     because the entry above deliberately pins the legacy shell. */
+  /* §PHASE A4 — the console is gone from this store, so there is no `next` shell
+     to re-apply after login; `shell === 'next'` would only work in the PLATFORM
+     store. No spec in this store passes it (grep proves it), so the branch is
+     dead here by construction — kept only so the helper signature stays usable
+     by a legacy spec that never opts into it. */
   if (opts.shell === 'next') await page.goto('/?console=next');
 }
 /**

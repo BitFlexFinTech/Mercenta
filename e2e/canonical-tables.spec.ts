@@ -23,13 +23,13 @@ import { test, expect } from '@playwright/test';
 test.describe('§PHASE D — canonical table contract', () => {
   test('the TAM/SAM category breakdown renders through the canonical DataTable', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    /* §REPOINTED — WHERE THIS SURFACE ACTUALLY LIVES. Since the owner's 2026-11-27 decision a
-       session sees the NEW console by default (`src/App.tsx`, `readConsoleMode`), and the console
-       has no TAM/SAM screen. `InvestorPitchSection` — the only caller of `TamSamBreakdown` — is
-       rendered by the LEGACY admin shell (`AdminShell` -> `SuperAdminPanel`, tab `pitch`), which
-       is still shipped behind `?console=legacy`. The shell choice must survive the login, and
-       `openLogin()` starts by navigating to `/` (which drops the query), so this test performs
-       the same real entry steps itself against the legacy address. */
+    /* §REPOINTED — WHERE THIS SURFACE ACTUALLY LIVES. `InvestorPitchSection` — the only
+       caller of `TamSamBreakdown` — is rendered by the LEGACY admin shell (`AdminShell` ->
+       `SuperAdminPanel`, tab `pitch`). §PHASE A4 (2026-11-30) removed the console from this
+       shop-front store (it lives in the platform store), so the legacy shells are the ONLY
+       shells and a demo-card login lands on them directly; `?console=legacy` is a harmless
+       no-op kept for URL stability. `openLogin()` starts by navigating to `/` (which drops
+       the query), so this test performs the same real entry steps itself. */
     await page.goto('/?console=legacy');
     const partnerLogin = page.getByRole('button', { name: 'Partner Login' }).first();
     await expect(partnerLogin).toBeVisible({ timeout: 15000 });

@@ -9,8 +9,10 @@
  * THE INVENTORY IS DISCOVERED, NEVER RETYPED (rule 03). It is read from the
  * declaration each surface actually renders from:
  *   · admin / brand shells → ADMIN_SECTIONS / BRAND_SECTIONS
- *   · the new console      → src/next/navConfig.ts (all four surfaces)
  *   · the public pages     → src/lib/seo/publicRoutes.ts (the SEO route owner)
+ *   · the console was REMOVED from this shop-front store (§PHASE A4), so the
+ *     walk no longer discovers a console inventory; the console's absence is
+ *     itself guarded here.
  * A discovery that returns nothing FAILS (rule 10 §5), and a screen that cannot be
  * reached is recorded as FAIL rather than quietly dropped.
  *
@@ -50,9 +52,12 @@ const APPEARANCES = [
 export const OWNER_FILES = {
   admin: 'src/components/layout/AdminShell.tsx',
   brand: 'src/components/layout/BrandShell.tsx',
-  console: 'src/next/navConfig.ts',
   public: 'src/lib/seo/publicRoutes.ts',
 };
+/* §PHASE A4 — the `console` OWNER_FILE was REMOVED with the console itself
+   (`src/next/navConfig.ts`). Its ABSENCE is guarded inside discoverInventory
+   (see the `consoleReturned` check below); keeping a dead path here would make
+   the A7 name check vacuous. */
 /**
  * §BATCH 4 (2026-11-28) — THE COLOUR DECODER: ONE DEFINITION, TWO CONSUMERS.
  *
@@ -465,7 +470,8 @@ export function discoverInventory() {
 
   const adminSrc = read(OWNER_FILES.admin);
   const brandSrc = read(OWNER_FILES.brand);
-  const consoleSrc = read(OWNER_FILES.console);
+  /* §PHASE A4 — the console is removed from this SHOP-FRONT store; there is no
+     console OWNER_FILE to read (a missing file must not become a problem). */
   const publicSrc = read(OWNER_FILES.public);
   const areas = [];
 
@@ -527,24 +533,13 @@ export function discoverInventory() {
     areas.push({ area, kind: 'shell', how, title, screens });
   }
 
-  if (consoleSrc) {
-    const surfaces = readConsoleSurfaces(consoleSrc);
-    if (!surfaces || !surfaces.length) problems.push('console nav: discovery returned NOTHING');
-    else {
-      for (const surface of surfaces) {
-        const meta = SURFACE_META[surface.constName];
-        if (!surface.screens.length) problems.push(`console ${surface.constName}: discovery returned NOTHING`);
-        areas.push({
-          area: `console-${meta.id}`,
-          kind: 'console',
-          surface: meta.label,
-          session: meta.session,
-          how: `new console (?console=next), surface "${meta.label}", nav item clicked`,
-          title: `New console — ${meta.label}`,
-          screens: surface.screens,
-        });
-      }
-    }
+  /* §PHASE A4 — ABSENCE GUARD: the console is GONE from this SHOP-FRONT store
+     (mercenta.co.uk); it lives in the platform store. We do not walk a console
+     here. If `src/next` (or its navConfig) comes back, discovery FAILS loudly —
+     never a comfortable green over nothing (rule 08 / rule 10 §5). */
+  const consoleReturned = existsSync(path.join(ROOT, 'src/next/navConfig.ts'));
+  if (consoleReturned) {
+    problems.push('console nav: src/next/navConfig.ts returned — the console must stay out of the shop-front store');
   }
 
   return { problems, areas };
@@ -1066,10 +1061,10 @@ function writeRecord(inventory, rows) {
     '',
     '## HOW THE PASS WAS RUN',
     '',
-    `- Inventory discovered from: \`${OWNER_FILES.admin}\` · \`${OWNER_FILES.brand}\` · \`${OWNER_FILES.console}\` · \`${OWNER_FILES.public}\``,
+    `- Inventory discovered from: \`${OWNER_FILES.admin}\` · \`${OWNER_FILES.brand}\` · \`${OWNER_FILES.public}\` (the console is GONE from this shop-front store — §PHASE A4; the walk no longer has a console inventory).`,
     '- Appearances: **brand-dark** (`#000000` page fill) and **brand-light** (`#FFFFFF` page fill) — the two the app allows.',
     '- Browser: headless Chromium at 1440×900, `prefers-reduced-motion: reduce`, so a capture cannot depend on smooth scrolling.',
-    '- Sessions: none (public **and the login portal**) · **Astonish** (brand) · **Super Admin — Tadii** (admin), and the same two for the new console.',
+    '- Sessions: none (public **and the login portal**) · **Astonish** (brand) · **Super Admin — Tadii** (admin).',
     '- The login portal is walked too, reached by its own **Partner Login** control (its declared address `/login` is private, read from the SEO route owner), so the first screen every brand sees is covered.',
     '- Per screen: the applied appearance (`data-mercenta-theme` + computed `--mr-bg`), uncaught page errors, rendered text',
     '  volume and first heading, horizontal overflow, and whether the screen is an honest placeholder.',

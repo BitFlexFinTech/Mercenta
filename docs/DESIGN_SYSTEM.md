@@ -91,6 +91,8 @@ delivered design, not product code. Four sizes above 20px (26 / 28 / 30 / 36px d
 figures) remain and are deliberately out of scope: no token exists for them. Mapping an
 off-scale size rounds UP to the next declared step (13px, 15px and 18px each move up one
 step), so a migration can only raise text toward the readable scale, never shrink it.
+(§PHASE A4, 2026-11-30: the console was REMOVED from this shop-front store; the measurements
+above are preserved history of the §PHASE 4 fix.)
 
 | Token | Size | Used for |
 |---|---|---|

@@ -66,11 +66,10 @@ const DECLARED_DEBT = {
   'src/components/ads/AdsManagement.tsx': 1,
   'src/components/brand/BrandPurchaseOrders.tsx': 4,
   'src/components/brand/BrandSettings.tsx': 1,
-  'src/next/screens/brand/BrandPurchaseOrdersView.tsx': 4,
 };
 
 /** The ratchet. It may only ever be LOWERED, in the same change as a real migration. */
-const DEBT_BASELINE = 23;
+const DEBT_BASELINE = 19;
 
 /**
  * Files that legitimately RENDER a table and are NOT debt, each with its reason. Declared so the
@@ -78,9 +77,6 @@ const DEBT_BASELINE = 23;
  */
 const CANONICAL_OWNERS = {
   'src/components/ui.tsx': 'THE canonical DataTable — the primitive every migration targets.',
-  'src/next/components/ConsolePrimitives.tsx':
-    "The console shell's OWN table primitive. `src/next/**` is a separate shell with its own token " +
-    'set (WAVE 3m), so it is not migrated to the application primitive; its screens are still judged.',
 };
 let pass = 0;
 const failures = [];
@@ -145,7 +141,7 @@ const canonicalTableIssues = ({ openTag, element }) => {
   return issues;
 };
 
-const SURFACES = ['src/components', 'src/next'];
+const SURFACES = ['src/components'];
 const files = [...new Set(SURFACES.flatMap((d) => walk(d)))].sort();
 
 const measuredDebt = {};

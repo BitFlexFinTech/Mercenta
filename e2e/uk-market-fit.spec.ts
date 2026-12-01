@@ -317,15 +317,20 @@ test.describe('Explore UK Market Fit — founder visibility, acquisition feed an
      */
     await page.getByTestId('public-header-partner-login').click();
     await page.click('text=Super Admin — Tadii');
-    /* §PHASE 9 — REPOINTED TO THE CONSOLE, WHICH IS THE DEFAULT SHELL. The legacy `dashboard-loaded`
-       marker and `nav[aria-label="Primary"]` belong to the OLD shell; a Super-Admin entry now lands
-       on the console. This still enters IN-APP with NO page reload, so the in-memory pre-audit store
-       this test depends on survives — and the rest of the test ALREADY asserts console surfaces
-       (`control-preaudit-row-*`, `control-preaudit-notice`), so the console is the shell it meant. */
-    const consoleNav = page.getByRole('navigation', { name: 'Workspace navigation' });
-    await consoleNav.waitFor({ state: 'visible', timeout: 20000 });
-    await consoleNav.getByRole('button', { name: 'Control Centre', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Control Centre' })).toBeVisible({ timeout: 8000 });
+    /* §PHASE A4 — REPOINTED TO THE LEGACY SHELL (the console was removed from this
+       shop-front store; it lives in the platform store). The legacy admin rail
+       (`nav[aria-label="Primary"]`) is the shell that remains; its OWN "Control
+       Centre" item mounts `FounderControlCentre`, which provides the SAME pre-audit
+       → acquisition feed this test exercises (the testids below come from THAT
+       component, not the console). This still enters IN-APP with NO page reload,
+       so the in-memory pre-audit store this test depends on survives. */
+    const legacyNav = page.getByRole('navigation', { name: 'Primary' });
+    await legacyNav.waitFor({ state: 'visible', timeout: 20000 });
+    await legacyNav.getByRole('button', { name: 'Control Centre', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Control Centre' }).first()).toBeVisible({ timeout: 8000 });
+    /* §PHASE A4 — the legacy FounderControlCentre is itself TABBED ("Control Centre
+       view"); the pre-audit queue lives under the "Acquisition" tab, exactly as the
+       console's Acquisition tab did. Select it before asserting the queue. */
     await page.getByRole('tab', { name: 'Acquisition' }).click();
     await expect(page.getByText('Explore UK Market Fit', { exact: false }).first()).toBeVisible();
 
@@ -333,14 +338,13 @@ test.describe('Explore UK Market Fit — founder visibility, acquisition feed an
     const row = page.locator('[data-testid^="control-preaudit-row-"]').first();
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: 'Feed to acquisition' }).click();
-    /* §PHASE 9 — REPOINTED to the console's REAL surfaces. The console renders the outcome as a
-       `NoticeBanner` with NO test id (`ControlCentreView.tsx:566-570`) and states the invariant in
-       the section's own description (`ControlCentreView.tsx:564`). Asserting a test id that does not
-       exist could only ever fail. The assertions below prove the ACTION TOOK EFFECT — the row's
-       status flips to "Fed to acquisition" (`ControlCentreView.tsx:592`) — and pin the invariant by
-       its real, stable copy, rather than by a hook that was never rendered. */
+    /* §PHASE A4 — REPOINTED to the LEGACY FounderControlCentre's REAL surfaces.
+       The LEGACY component renders the row's fed state, and its invariant copy is
+       the "Prospects" section description — "A prospect is not a brand: only a
+       completed onboarding creates a tenant" (the console's "not yet a brand
+       tenant" wording is gone with the console). */
     await expect(row.getByText('Fed to acquisition')).toBeVisible({ timeout: 8000 });
-    await expect(page.getByText(/a prospect is not yet a brand tenant/i).first()).toBeVisible();
+    await expect(page.getByText(/a prospect is not a brand/i).first()).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/05-control-centre-preaudit.png`, fullPage: false });
     expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
   });

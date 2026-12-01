@@ -194,24 +194,36 @@ check(
   probeSrc ? 'header present' : 'file missing'
 );
 
-/* ── 7. §PHASE 6 (2026-11-28) — THE ADOPTED CONSOLE IS THE DEFAULT ENTRY ─────
+/* ── 7. §PHASE A4 (2026-11-30) — ABSENCE GUARD: THE CONSOLE IS GONE ─────────
  *
- * WHY THIS EXISTS. The owner's requirement for `npm run dev` and `npm run build`:
- * the ADOPTED console (`src/next/`) starts BY DEFAULT, and the pre-adoption
- * ("legacy") application is reachable only when explicitly asked for. That rule
- * lives in the app itself — `src/App.tsx → readConsoleMode()`, §OWNER DECISION
- * 2026-11-27 — so it is DISCOVERED from that file rather than retyped here. A
- * future edit that makes anything but `next` the fallback fails this assertion,
- * which is what keeps "the old entry no longer starts by default" true.
+ * WHY THIS EXISTS (rule 08 — an assertion about the REMOVED console is
+ * rewritten into a guard that the console is GONE, never deleted). This store
+ * is the SHOP-FRONT store (`BitFlexFinTech/Mercenta`, serves `mercenta.co.uk`);
+ * the console — and the whole platform — lives in `BitFlexFinTech/mercenta-frontend-v1`.
+ * §PHASE A4 removed `src/next/` and the console's default-entry switch
+ * (`readConsoleMode`) from `src/App.tsx`. D18/D19/D20 now assert nothing of the
+ * console entry remains: the switch is not declared, no `@/next` import is seen,
+ * and the source root does not exist on disk. A check that finds the console
+ * returned FAILS — a resumed file or a resumed switch is caught.
  */
 const appSrc = read('src/App.tsx');
-const modeFn = /function readConsoleMode\(\)[^]*?\n}/.exec(appSrc)?.[0] || '';
+const modeFnGone = !appSrc.includes("function readConsoleMode(")
+const nextImportGone = !appSrc.includes("@/next/")
+const nextDirGone = !fs.existsSync(path.join(ROOT, 'src/next'));
 check(
-  'D18 the ADOPTED console is the default entry — readConsoleMode() falls back to `next`',
-  modeFn.includes("return 'next'") &&
-    /get\('preview'\)\s*===\s*'1'\)\s*return\s*'preview'/.test(modeFn) &&
-    /get\('console'\)\s*===\s*'legacy'\)\s*return\s*'legacy'/.test(modeFn),
-  modeFn ? 'requirement: the fallback must be `next`; only ?console=legacy and ?preview=1 may opt out' : 'readConsoleMode() not found'
+  'D18 ABSENCE — readConsoleMode() is NOT declared in src/App.tsx (the console default-entry switch is gone)',
+  modeFnGone,
+  modeFnGone ? 'readConsoleMode() absent' : 'readConsoleMode() present - the console entry returned'
+);
+check(
+  'D19 ABSENCE - no @/next import remains in src/App.tsx',
+  nextImportGone,
+  nextImportGone ? '@/next import absent' : '@/next import present - the console returned'
+);
+check(
+  'D20 ABSENCE - the console source root src/next does not exist on disk',
+  nextDirGone,
+  nextDirGone ? 'src/next absent' : 'src/next exists - the console returned'
 );
 
 console.log(

@@ -1,4 +1,4 @@
-# §BATCH 8 — THE FULL VISUAL ACCEPTANCE PASS (2026-11-28)
+# §BATCH 8 — THE FULL VISUAL ACCEPTANCE PASS (2026-12-01)
 
 > **THIS IS A GENERATED RECORD, AND IT IS PINNED.** The table below is written by
 > `node scripts/visual-acceptance.mjs`, which walks every screen the product declares in BOTH
@@ -18,10 +18,10 @@
 
 ## HOW THE PASS WAS RUN
 
-- Inventory discovered from: `src/components/layout/AdminShell.tsx` · `src/components/layout/BrandShell.tsx` · `src/next/navConfig.ts` · `src/lib/seo/publicRoutes.ts`
+- Inventory discovered from: `src/components/layout/AdminShell.tsx` · `src/components/layout/BrandShell.tsx` · `src/lib/seo/publicRoutes.ts` (the console is GONE from this shop-front store — §PHASE A4; the walk no longer has a console inventory).
 - Appearances: **brand-dark** (`#000000` page fill) and **brand-light** (`#FFFFFF` page fill) — the two the app allows.
 - Browser: headless Chromium at 1440×900, `prefers-reduced-motion: reduce`, so a capture cannot depend on smooth scrolling.
-- Sessions: none (public **and the login portal**) · **Astonish** (brand) · **Super Admin — Tadii** (admin), and the same two for the new console.
+- Sessions: none (public **and the login portal**) · **Astonish** (brand) · **Super Admin — Tadii** (admin).
 - The login portal is walked too, reached by its own **Partner Login** control (its declared address `/login` is private, read from the SEO route owner), so the first screen every brand sees is covered.
 - Per screen: the applied appearance (`data-mercenta-theme` + computed `--mr-bg`), uncaught page errors, rendered text
   volume and first heading, horizontal overflow, and whether the screen is an honest placeholder.
@@ -30,8 +30,8 @@
 
 ## THE MEASURED RESULT
 
-- **148 screens**, each walked in **both** appearances → **296 captures attempted**, **296 recorded**.
-- Verdicts: **PASS 296** · **PLACEHOLDER 0** · **WARN 0** · **FAIL 0**.
+- **59 screens**, each walked in **both** appearances → **118 captures attempted**, **118 recorded**.
+- Verdicts: **PASS 118** · **PLACEHOLDER 0** · **WARN 0** · **FAIL 0**.
 - No screen failed: every walked screen rendered real content in both appearances, with no uncaught page error.
 
 <!-- BEGIN GENERATED ACCEPTANCE TABLE -->
@@ -96,95 +96,6 @@
 | 57 | brand | Support & Cases | signed in as Astonish, nav item clicked | PASS | PASS |
 | 58 | brand | Support & Team | signed in as Astonish, nav item clicked | PASS | PASS |
 | 59 | brand | Settings | signed in as Astonish, nav item clicked | PASS | PASS |
-| 60 | console-core_admin | Overview | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 61 | console-core_admin | Control Centre | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 62 | console-core_admin | Work Management | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 63 | console-core_admin | Purchase Orders | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 64 | console-core_admin | Logistics Hub | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 65 | console-core_admin | Returns Tracking | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 66 | console-core_admin | Calendar | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 67 | console-core_admin | Brand CRM | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 68 | console-core_admin | Onboarding | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 69 | console-core_admin | Marketing | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 70 | console-core_admin | Ads Manager | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 71 | console-core_admin | Amazon Ad Spend | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 72 | console-core_admin | Brand Intelligence | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 73 | console-core_admin | Global Catalog | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 74 | console-core_admin | Fulfillment Track | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 75 | console-core_admin | Retail Pipeline | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 76 | console-core_admin | Billing | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 77 | console-core_admin | Contract Cycle | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 78 | console-core_admin | Compliance Approvals | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 79 | console-core_admin | Messages | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 80 | console-core_admin | Helpdesk | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 81 | console-core_admin | Monitoring | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 82 | console-core_admin | Super Admin | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 83 | console-core_admin | Audit Log | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 84 | console-core_admin | Onboarding Tours | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 85 | console-core_admin | Integration Settings | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 86 | console-core_admin | Founder Investor Centre | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 87 | console-core_admin | Partnerships & Fundraising | new console (?console=next), surface "Operations Console", nav item clicked | PASS | PASS |
-| 88 | console-core_brand | Dashboard | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 89 | console-core_brand | Purchase Orders | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 90 | console-core_brand | Logistics Hub | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 91 | console-core_brand | Returns | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 92 | console-core_brand | Tasks & Deadlines | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 93 | console-core_brand | Calendar | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 94 | console-core_brand | Product Catalog | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 95 | console-core_brand | Inventory | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 96 | console-core_brand | Commercial Readiness | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 97 | console-core_brand | Lift Off | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 98 | console-core_brand | Onboarding & Legal | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 99 | console-core_brand | UK Compliance | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 100 | console-core_brand | Contracts | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 101 | console-core_brand | Analytics | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 102 | console-core_brand | Advertising | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 103 | console-core_brand | Market Intel | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 104 | console-core_brand | Reports | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 105 | console-core_brand | Documents & Account | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 106 | console-core_brand | Support & Cases | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 107 | console-core_brand | Support & Team | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 108 | console-core_brand | Settings | new console (?console=next), surface "Partner Portal", nav item clicked | PASS | PASS |
-| 109 | console-bws | Overview | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 110 | console-bws | Country Discovery | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 111 | console-bws | Brand Discovery | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 112 | console-bws | Brand Intelligence | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 113 | console-bws | UK Distribution Research | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 114 | console-bws | Amazon UK Research | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 115 | console-bws | 1P Pitch Targets | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 116 | console-bws | Opportunity Assessment | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 117 | console-bws | Acquisition Pipeline | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 118 | console-bws | Brand Portfolio | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 119 | console-bws | Product Catalogue | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 120 | console-bws | Brand Onboarding | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 121 | console-bws | Partner Portal | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 122 | console-bws | Compliance & Regulatory | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 123 | console-bws | Import & Excise | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 124 | console-bws | Wholesale Distribution | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 125 | console-bws | Inventory & Fulfilment | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 126 | console-bws | Campaign Studio | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 127 | console-bws | Brand Growth | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 128 | console-bws | Financials | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 129 | console-bws | Reports & Analytics | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 130 | console-bws | Admin & Settings | new console (?console=next), surface "BWS Workspace", nav item clicked | PASS | PASS |
-| 131 | console-talent_commerce | Dashboard | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 132 | console-talent_commerce | Rights Holders | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 133 | console-talent_commerce | Brands & Products | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 134 | console-talent_commerce | UK Opportunities | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 135 | console-talent_commerce | Brand Acquisition | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 136 | console-talent_commerce | Amazon Campaigns | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 137 | console-talent_commerce | Brand Store Studio | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 138 | console-talent_commerce | Product Concepts | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 139 | console-talent_commerce | Product Development | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 140 | console-talent_commerce | Collections | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 141 | console-talent_commerce | Creative Assets | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 142 | console-talent_commerce | Approvals | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 143 | console-talent_commerce | Purchase Orders | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 144 | console-talent_commerce | Orders & Fulfilment | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 145 | console-talent_commerce | Inventory | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 146 | console-talent_commerce | Royalties | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 147 | console-talent_commerce | Financial Reports | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
-| 148 | console-talent_commerce | Settings | new console (?console=next), surface "Talent Commerce", nav item clicked | PASS | PASS |
 <!-- END GENERATED ACCEPTANCE TABLE -->
 
 ## WHAT THE PASS FOUND

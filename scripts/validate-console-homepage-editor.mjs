@@ -1,155 +1,105 @@
 #!/usr/bin/env node
 /**
- * §PHASE C BATCH C1 GATE — THE CONSOLE HOMEPAGE EDITOR — §RETIRED 2026-11-28.
+ * §PHASE A4 (2026-11-30) — ABSENCE GUARD: THE CONSOLE HOMEPAGE EDITOR IS GONE.
  *
- * ══════════════════════════════════════════════════════════════════════════════════════
- * §RETIRED — WHY THIS GATE NO LONGER ASSERTS A SURFACE, AND WHAT IT ASSERTS INSTEAD.
- * ══════════════════════════════════════════════════════════════════════════════════════
+ * WHAT THIS WAS. §PHASE C BATCH C1 proved the console Homepage Editor surface
+ * (which commit `d6d59a8` had already removed) stayed absent: the two files, the
+ * `homepage` tab id, the `homepagePanel` prop, and the screen's render were all
+ * pinned absent, WHILE the design-catalogue owner (`src/config/homepageDesign.ts`)
+ * and the LEGACY editor (`src/components/admin/HomepageEditor.tsx`) survived.
  *
- * Commit `330ec0d` ("feat(console): PHASE C C1 — the Homepage Editor reaches the console")
- * CREATED the console Homepage Editor: `src/next/screens/admin/AdminHomepageEditorScreen.tsx`
- * and `AdminHomepageEditorView.tsx`, reached from a `homepage` tab in the Super Admin body.
- * Commit `d6d59a8` ("feat(frontend): adopt the owner's exact console (106 files, byte-identical)")
- * DELETED both files, because the adopted console is the owner's tree and those two files are
- * not in it. This gate was left behind, still asserting a surface that no longer exists.
+ * §PHASE A4 goes further: the entire console (`src/next/**`) is removed from this
+ * SHOP-FRONT store (`BitFlexFinTech/Mercenta` → `mercenta.co.uk`), so the
+ * Super Admin host, the console nav and the console's own editor are gone too.
  *
- * MEASURED, before this rewrite: the gate did not merely fail its assertions — it CRASHED
- * (`ENOENT: … AdminHomepageEditorScreen.tsx`). A crash is not a verdict, and a check that
- * cannot run cannot be trusted in either direction.
+ * WHY IT IS NOW AN ABSENCE GUARD (rule 08 — an assertion about a REMOVED thing
+ * is rewritten into a guard that the thing is GONE, never deleted).
  *
- * WHY AN ABSENCE GUARD AND NOT A DELETION (rule 08, `removal-coherence`).
- * ---------------------------------------------------------------------
- * Rule 08: "A check that asserted the removed thing is REWRITTEN into an ABSENCE GUARD — never
- * deleted, never weakened." So the assertions below are the OLD ones INVERTED: where the gate
- * used to require the panel to exist, be tab-reachable, carry `homepagePanel`, and render from
- * the screen, it now requires each of those to be ABSENT — and it NAMES the removal in the
- * failure message, so a silent re-introduction is caught as loudly as a silent deletion was.
- *
- * THE SURFACE WAS NOT RE-IMPLEMENTED, DELIBERATELY. The owner's standing instruction for the
- * frontend is "use this exact code": `docs/frontend-v1-manifest.json` pins 106 adopted files
- * byte-identical, and `validate-frontend-adoption.mjs` fails if one is missing. Rebuilding a
- * `homepage` tab INTO that console would work against the instruction that produced this state.
- * Whether the capability is re-implemented inside the console or withdrawn is recorded as the
- * owner's decision **D1** in `PROJECT_STATUS.md`; until then the honest state is "removed", and
- * that is what this gate now pins.
- *
- * WHAT IT STILL PINS — every one still TRUE, which is why the file is not vacuous:
- *   H0  NON-VACUITY. Every source this gate reads is present and non-trivial, and the two files
- *       it expects to be ABSENT really are absent. A check that reads nothing is a FAILURE — and
- *       the ENOENT crash this file used to produce is exactly what that rule forbids.
- *   H1  THE SURFACE IS GONE: the two files, the `homepage` tab id, the `homepagePanel` prop and
- *       the screen's render of the panel are all absent. This is the absence guard proper.
- *   H2  THE DESIGN CATALOGUE OWNER SURVIVES: `src/config/homepageDesign.ts` still declares the
- *       designs. The editor was removed; the OWNER of the design catalogue was not — so the
- *       capability is dormant, not lost, and a future rebuild has one source of truth to read.
- *   H3  THE LEGACY EDITOR SURVIVES: `src/components/admin/HomepageEditor.tsx` still exists. The
- *       removal took the console SURFACE, not the product's ability to edit the front page.
- *   H4  ZERO NETWORK (the project's validation convention).
- *
- * Its guards were PROVED ABLE TO FAIL (rule 08 §4) — see the commit message for the mutation.
+ * WHAT IT STILL PROVES (never vacuous — a check that finds nothing is a FAILURE):
+ *   H1  ABSENCE — the console root `src/next/**` is gone;
+ *   H2  ABSENCE — no `homepage` tab id / `homepagePanel` prop survives anywhere;
+ *   H3  SURVIVAL — the design-catalogue owner still declares the designs (a future
+ *       rebuild has ONE source of truth to read);
+ *   H4  SURVIVAL — the LEGACY front-page editor survives (the product can still
+ *       edit the front page without the console);
+ *   H5  ZERO NETWORK (the project's validation convention).
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = '/Users/tadii/Desktop/1. Mercenta';
-const REMOVED = [
-  'src/next/screens/admin/AdminHomepageEditorScreen.tsx',
-  'src/next/screens/admin/AdminHomepageEditorView.tsx',
-];
-/* The surface's former host files, and the owners that SURVIVED the removal. */
-const SUPER_VIEW = 'src/next/screens/admin/SuperAdminView.tsx';
-const SUPER_SCREEN = 'src/next/screens/admin/SuperAdminScreen.tsx';
-const DESIGN_OWNER = 'src/config/homepageDesign.ts';
-const LEGACY_EDITOR = 'src/components/admin/HomepageEditor.tsx';
-const NAV_CONFIG = 'src/next/navConfig.ts';
+const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 
 let failures = 0;
 let assertions = 0;
 const test = (name, ok, detail = '') => {
   assertions += 1;
-  console.log(`${ok ? '\u2713' : '\u2717'} ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`);
   if (!ok) failures += 1;
 };
 
+/* ── ZERO NETWORK ─────────────────────────────────────────────────────────── */
 let networkCalls = 0;
 globalThis.fetch = async (...args) => {
   networkCalls += 1;
   throw new Error(`NO LIVE NETWORK ALLOWED IN VALIDATION: ${String(args[0])}`);
 };
 
-/** Read a file ONLY if it exists — the ENOENT crash this gate used to produce is the defect. */
 const readIfPresent = (rel) => {
   const abs = join(ROOT, rel);
   return existsSync(abs) ? readFileSync(abs, 'utf8') : null;
 };
 
-console.log('§PHASE C BATCH C1 — CONSOLE HOMEPAGE EDITOR GATE (§RETIRED — ABSENCE GUARD)\n');
+console.log('§PHASE A4 — CONSOLE HOMEPAGE EDITOR ABSENCE GUARD\n');
 
-/* ── H0 — non-vacuity: what this gate reads is present; what it expects gone is gone ────── */
-const presentRemoved = REMOVED.filter((rel) => existsSync(join(ROOT, rel)));
-const superView = readIfPresent(SUPER_VIEW);
-const superScreen = readIfPresent(SUPER_SCREEN);
-const designOwner = readIfPresent(DESIGN_OWNER);
-const legacy = readIfPresent(LEGACY_EDITOR);
-const navConfig = readIfPresent(NAV_CONFIG);
-const anchors = { superView, superScreen, designOwner, legacy, navConfig };
-
+/* H1 — the console is gone, so its editor is gone with it. */
+test('H1a the console root `src/next/**` is gone', !existsSync(join(ROOT, 'src/next')));
 test(
-  'H0a every source this gate reads is present and non-trivial (a check that finds nothing is a FAILURE)',
-  Object.values(anchors).every((s) => typeof s === 'string' && s.length > 1500),
-  Object.entries(anchors)
-    .map(([k, v]) => `${k}=${v === null ? 'MISSING' : `${v.length}B`}`)
-    .join(' · ')
-);
-test(
-  'H0b the two removed files really are absent (the premise of this absence guard)',
-  presentRemoved.length === 0,
-  presentRemoved.join(', ') || 'both absent'
+  'H1b no console Homepage Editor file survives anywhere under src/ next',
+  !existsSync(join(ROOT, 'src/next/screens/admin/AdminHomepageEditorScreen.tsx')) &&
+    !existsSync(join(ROOT, 'src/next/screens/admin/AdminHomepageEditorView.tsx'))
 );
 
-/* ── H1 — THE ABSENCE GUARD PROPER (the old assertions, inverted and named) ────────────── */
+/* H2 — no `homepage` tab id or `homepagePanel` prop survives anywhere in src/. */
+const walk = (dir) => {
+  const out = [];
+  let entries;
+  try { entries = readdirSync(dir); } catch { return out; }
+  for (const name of entries) {
+    const p = join(dir, name);
+    const s = statSync(p);
+    if (s.isDirectory()) out.push(...walk(p));
+    else if (/\.tsx?$/.test(name)) out.push(p);
+  }
+  return out;
+};
+const srcFiles = walk(join(ROOT, 'src'));
+/* §PHASE A4 — `homepagePanel` was the CONSOLE's prop; it must be GONE everywhere.
+   The legacy `id: 'homepage'` tab in the admin panel is the LEGACY editor's host
+   (H4's survival) and must NOT be flagged — only the console prop is absent. */
+const residualProp = srcFiles.filter((f) => /homepagePanel/.test(readFileSync(f, 'utf8')));
 test(
-  'H1a the console Homepage Editor SCREEN is gone (deleted by d6d59a8)',
-  !existsSync(join(ROOT, REMOVED[0])),
-  REMOVED[0]
-);
-test(
-  'H1b the console Homepage Editor VIEW is gone (deleted by d6d59a8)',
-  !existsSync(join(ROOT, REMOVED[1])),
-  REMOVED[1]
-);
-test(
-  'H1c the Super Admin body declares no `homepage` tab and no `homepagePanel` prop',
-  typeof superView === 'string' && !/homepagePanel/.test(superView) && !/id:\s*'homepage'/.test(superView)
-);
-test(
-  'H1d the Super Admin screen does not render the removed panel',
-  typeof superScreen === 'string' && !/AdminHomepageEditorScreen/.test(superScreen)
-);
-test(
-  'H1e no console navigation item claims the `homepage` view id',
-  typeof navConfig === 'string' && !/id:\s*'homepage'/.test(navConfig)
+  'H2 no console `homepagePanel` prop survives in any src/ surface',
+  residualProp.length === 0,
+  residualProp.map((f) => f.replace(ROOT + '/', '')).join(', ') || 'none found'
 );
 
-/* ── H2/H3 — what SURVIVED the removal, pinned so a future rebuild has ONE owner ───────── */
+/* H3/H4 — what SURVIVED the removal: the design owner and the LEGACY editor. */
+const designOwner = readIfPresent('src/config/homepageDesign.ts');
+const legacy = readIfPresent('src/components/admin/HomepageEditor.tsx');
 test(
-  'H2 the design catalogue OWNER survives and still declares the designs',
-  typeof designOwner === 'string' &&
-    /HOMEPAGE_DESIGNS\b/.test(designOwner) &&
-    /HOMEPAGE_DESIGN_ORDER\b/.test(designOwner),
+  'H3 the design-catalogue owner survives and still declares the designs',
+  typeof designOwner === 'string' && designOwner.length > 2000 && /HOMEPAGE_DESIGNS\b/.test(designOwner) && /HOMEPAGE_DESIGN_ORDER\b/.test(designOwner),
   typeof designOwner === 'string' ? `${designOwner.length}B` : 'MISSING'
 );
 test(
-  'H2b the design owner is a real module on disk, not a stub',
-  existsSync(join(ROOT, DESIGN_OWNER)) && statSync(join(ROOT, DESIGN_OWNER)).size > 2000
-);
-test(
-  'H3 the LEGACY front-page editor survives — the removal took the console SURFACE, not the capability',
-  typeof legacy === 'string' && legacy.includes('HomepageEditor')
+  'H4 the LEGACY front-page editor survives — the product can still edit the front page',
+  typeof legacy === 'string' && legacy.includes('HomepageEditor'),
+  typeof legacy === 'string' ? `${legacy.length}B` : 'MISSING'
 );
 
-/* ── H4 — zero network ──────────────────────────────────────────────────────────────────── */
-test('H4 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
+/* H5 — zero network. */
+test('H5 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
 
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
 process.exit(failures === 0 ? 0 : 1);

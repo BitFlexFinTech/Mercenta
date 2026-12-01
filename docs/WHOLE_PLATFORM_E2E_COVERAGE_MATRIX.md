@@ -420,7 +420,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-next-console-brand-shell | platform | brand_user | happy | `e2e/next-console-smoke.spec.ts` | — |
 | spec-next-console-brand-views | platform | brand_user | happy | `e2e/next-console-smoke.spec.ts` | — |
 | spec-next-console-default-unchanged | platform | public_visitor | boundary | `e2e/next-console-smoke.spec.ts` | — |
-| spec-next-console-shell-frame | platform | super_admin | happy | `e2e/next-console-shell.spec.ts` | — |
+| spec-next-console-shell-frame | platform | super_admin | happy | `e2e/next-console-smoke.spec.ts` | — |
 | spec-notifications | operations | mixed | happy | `e2e/notifications.spec.ts` | — |
 | spec-onboarding | onboarding_acquisition | mixed | happy | `e2e/onboarding.spec.ts` | — |
 | spec-onboarding-handoff | onboarding_acquisition | mixed | happy | `e2e/onboarding-handoff.spec.ts` | — |

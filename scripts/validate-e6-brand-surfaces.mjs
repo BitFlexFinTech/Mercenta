@@ -4931,6 +4931,99 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'scripts/validate-frontend-adoption.mjs',
   ]);
 
+  /**
+   * §PHASE A4 (2026-11-30) — THE SHOP-FRONT STRIP OF THIS STORE (the declared surface).
+   *
+   * DECLARED, NOT WIDENED — the F5/F5b/F6 contract is UNCHANGED: a changed SOURCE
+   * file in NO declared set still fails, and every PROTECTED prefix this guard
+   * names stays refused.
+   *
+   * WHAT THIS PHASE IS. `BitFlexFinTech/Mercenta` becomes the SHOP-FRONT store
+   * (`mercenta.co.uk`) only. The platform — including the whole console
+   * (`src/next/**`), the BWS/Talent vertical data areas and the vertical
+   * discriminator — moves to `BitFlexFinTech/mercenta-frontend-v1`. Every path
+   * below was REMOVED or EDITED by §PHASE A4, and every dependent validator was
+   * repointed into an ABSENCE GUARD (never deleted). Named in full so this set
+   * cannot be used to move a different file.
+   *
+   * WHAT IS DECLARED AND WHY:
+   *   · the console surface (`src/next/`, `src/App.tsx` console wiring,
+   *     `scripts/validate-frontend-adoption.mjs` and the other console gates
+   *     REPOINTED to absence guards, the two console browser specs REPOINTED);
+   *   · the BWS/Talent vertical data areas (`src/data/bws`, `src/data/talent`,
+   *     `src/lib/talent`, `src/config/verticals.ts`, `src/types/bws.ts`,
+   *     `src/types/talent.ts`) and the ONE resolver (`src/data/verticalData.ts`);
+   *   · the shared hooks that consumed them (`src/data/queries.ts`);
+   *   · the project-state records that described them
+   *     (`requirements-registry.json` rows repointed to `removed`,
+   *     `PROJECT_STATUS.md`, `HANDOFF.md`, `docs/frontend-v1-manifest.json`
+   *     DELETED as a stale describer of the removed console);
+   *   · the gates that measured them (`validate-vertical-isolation.mjs`,
+   *     `validate-canonical-tables.mjs`, `validate-dead-code.mjs`,
+   *     `validate-dev-port-guard.mjs`, the two visual-acceptance gates,
+   *     `validate-rules-application.mjs` — all repointed, never weakened).
+   *   · `eslint.config.js` + `tsconfig.json` (2026-12-01) — §09-editor-and-cli-agree:
+   *     the workspace also contains the owner's documents and reference copies of
+   *     OTHER projects (`.reference/`, `0. Company Documents/`, …), which are not
+   *     part of this project. The editor was reporting ~1,000 invented problems for
+   *     them; they are now ignored by lint and excluded from the inferred TS
+   *     project so the editor and the CLI agree (the app's own folders stay in
+   *     scope and unchanged);
+   *   · `scripts/lint-wording.mjs` (2026-12-01) — REPOINTED: the console
+   *     (`src/next/**`) and vertical-dataset exclusions were REMOVED because those
+   *     paths no longer exist in this store (they moved to the platform store,
+   *     whose own copy of the file carries them). A stale exclusion would be a
+   *     false statement about this store;
+   *   · the four stale describers DELETED (2026-12-01) — `docs/BWS_INTELLIGENCE_
+   *     FIELD_MAPPING.md`, `docs/BWS_PORTFOLIO_OPS_FIELD_MAPPING.md`,
+   *     `docs/TALENT_WORKSPACE_FIELD_MAPPING.md` (field maps of the removed
+   *     verticals) and `docs/FRONTEND_V1_ADOPTION_2026-11-28.md` (the console
+   *     adoption record) — the PLATFORM store holds its own copies of all four,
+   *     so no describer is lost, only moved with the surface it describes.
+   */
+  const PHASE_A4_SHOPFRONT_SCOPE = new Set([
+    'src/next/',
+    'src/App.tsx',
+    'src/data/bws/',
+    'src/data/talent/',
+    'src/lib/talent/',
+    'src/config/verticals.ts',
+    'src/types/bws.ts',
+    'src/types/talent.ts',
+    'src/data/verticalData.ts',
+    'src/data/queries.ts',
+    'scripts/validate-frontend-adoption.mjs',
+    'scripts/validate-console-founder-views.mjs',
+    'scripts/validate-control-centre-panels.mjs',
+    'scripts/validate-next-console-tokens.mjs',
+    'scripts/validate-console-homepage-editor.mjs',
+    'scripts/validate-vertical-isolation.mjs',
+    'scripts/validate-dev-port-guard.mjs',
+    'scripts/validate-canonical-tables.mjs',
+    'scripts/validate-dead-code.mjs',
+    'scripts/validate-visual-acceptance.mjs',
+    'scripts/validate-visual-acceptance-parser.mjs',
+    'scripts/validate-rules-application.mjs',
+    'scripts/validate-alpha-shim-integrity.mjs',
+    'scripts/visual-acceptance.mjs',
+    'scripts/validate-built-rows.mjs',
+    'scripts/validate-e6-brand-surfaces.mjs',
+    'scripts/lint-wording.mjs',
+    'eslint.config.js',
+    'tsconfig.json',
+    'requirements-registry.json',
+    'PROJECT_STATUS.md',
+    'HANDOFF.md',
+    'docs/frontend-v1-manifest.json',
+    'docs/VISUAL_ACCEPTANCE_2026-11-25.md',
+    'docs/BWS_INTELLIGENCE_FIELD_MAPPING.md',
+    'docs/BWS_PORTFOLIO_OPS_FIELD_MAPPING.md',
+    'docs/TALENT_WORKSPACE_FIELD_MAPPING.md',
+    'docs/FRONTEND_V1_ADOPTION_2026-11-28.md',
+    'src/theme-alpha-shims.css',
+    'scripts/analyze-shopfront-closure.mjs',
+  ]);
+
   const CONCEPT3_HOMEPAGE_SCOPE = new Set([
     'src/components/marketing/home/DesignE.tsx',
     /* DesignB's `data-design` marker was a second name for the same design
@@ -5374,6 +5467,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §WAVE 2 (2026-11-25) — the AI Studio console port (see the declaration above). */
           [...WAVE2_NEXT_CONSOLE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           WAVE2_NEXT_CONSOLE_SCOPE.has(p) ||
+          /** §PHASE A4 (2026-11-30) — the shop-front strip of this store (see the declaration above). */
+          [...PHASE_A4_SHOPFRONT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          PHASE_A4_SHOPFRONT_SCOPE.has(p) ||
           /** §PUBLIC SURFACES BATCH 5 PART 2 (2026-11-27) — the public content pages (see above). */
           PUBLIC_PAGE_STANDARD_SCOPE.has(p) ||
           /** §TRACKER NO-SURFACE (2026-11-29) — the hero tracker + the category-compliance fix (see above). */
