@@ -5024,6 +5024,22 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'scripts/analyze-shopfront-closure.mjs',
   ]);
 
+  /**
+   * §DOORS GATE (2026-12-01, owner instruction) — the shop-front's links into
+   * the platform (Login / Explore Market Fit / Request Partner Access) stay
+   * INERT on mercenta.co.uk until app.mercenta.co.uk is live; the gate is
+   * host-scoped so localhost dev/test keep working. Declared, not widened: F6's
+   * contract is unchanged. The ONE owner is `src/config/doors.ts`, the gate is
+   * wired at the two action points in `Home.tsx`, and `validate-doors-gate.mjs`
+   * fails if any of it is removed.
+   */
+  const DOORS_GATE_SCOPE = new Set([
+    'src/config/doors.ts',
+    'src/components/marketing/Home.tsx',
+    'scripts/validate-doors-gate.mjs',
+    'scripts/validate-e6-brand-surfaces.mjs',
+  ]);
+
   const CONCEPT3_HOMEPAGE_SCOPE = new Set([
     'src/components/marketing/home/DesignE.tsx',
     /* DesignB's `data-design` marker was a second name for the same design
@@ -5470,6 +5486,8 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §PHASE A4 (2026-11-30) — the shop-front strip of this store (see the declaration above). */
           [...PHASE_A4_SHOPFRONT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           PHASE_A4_SHOPFRONT_SCOPE.has(p) ||
+          /** §DOORS GATE (2026-12-01) — the shop-front's platform links, gated until the platform is live (see above). */
+          DOORS_GATE_SCOPE.has(p) ||
           /** §PUBLIC SURFACES BATCH 5 PART 2 (2026-11-27) — the public content pages (see above). */
           PUBLIC_PAGE_STANDARD_SCOPE.has(p) ||
           /** §TRACKER NO-SURFACE (2026-11-29) — the hero tracker + the category-compliance fix (see above). */

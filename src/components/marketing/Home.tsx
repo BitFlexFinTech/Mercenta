@@ -8,6 +8,7 @@ import {
   type HomeIconName,
 } from '@/config/homepageContent';
 import { cn } from '@/utils/cn';
+import { platformLinksGated, DOORS_NOTICE } from '@/config/doors';
 import { LoadingState } from '@/components/ui';
 import { PRE_AUDIT_TESTIDS } from '@/config/ukMarketFit';
 import { useHomepageContent } from '@/data/queries';
@@ -257,7 +258,20 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
     []
   );
 
-  const openPortal = () => setEnvironment('login');
+  // §DOORS (2026-12-01, owner instruction) — on mercenta.co.uk the Login /
+  // Explore Market Fit / Request Partner Access controls stay INERT until the
+  // platform at app.mercenta.co.uk is live (src/config/doors.ts is the ONE
+  // owner). The gate is host-scoped, so localhost dev/test keep working.
+  const [gatedNotice, setGatedNotice] = useState(false);
+  const doorsGated = platformLinksGated();
+
+  const openPortal = () => {
+    if (doorsGated) {
+      setGatedNotice(true);
+      return;
+    }
+    setEnvironment('login');
+  };
 
   // ALL hooks must run before any conditional logic (Rules of Hooks).
   const reducedMotion =
@@ -367,6 +381,22 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
       className="min-h-screen font-plex"
       style={{ backgroundColor: 'var(--mr-bg)' }}
     >
+      {gatedNotice && (
+        <div
+          role="status"
+          data-notice="doors-gated"
+          className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 bg-palette-indigo px-4 py-2 text-sm font-medium text-on-palette shadow-ds-overlay"
+        >
+          <span>{DOORS_NOTICE}</span>
+          <button
+            type="button"
+            onClick={() => setGatedNotice(false)}
+            className="shrink-0 text-xs font-semibold text-on-palette underline underline-offset-4 hover:opacity-90"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <div style={homepageChromeTokens}>
         <PublicNav
           currentPage="home"
@@ -397,7 +427,13 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
           return (
             <Design
               content={c}
-              onPrimary={() => navigate('explore-uk-market-fit')}
+              onPrimary={() => {
+                if (doorsGated) {
+                  setGatedNotice(true);
+                  return;
+                }
+                navigate('explore-uk-market-fit');
+              }}
               primaryLabel={c.hero.primaryCta}
               primaryTestId={PRE_AUDIT_TESTIDS.cta}
               onOpenPortal={openPortal}
