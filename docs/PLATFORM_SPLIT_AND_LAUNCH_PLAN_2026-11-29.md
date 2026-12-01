@@ -312,6 +312,57 @@ and each carries an assertion that the hardcoded path cannot return.
 
 ---
 
+## 3f. §PHASE A4 COMPLETE + THE DEMO PUBLISHED + THE §DOORS GATE + THE WEPREP PROGRAMME (2026-12-01)
+
+**A4 DONE — THIS store is now SHOP-FRONT ONLY (commit `be9b7f2`, pushed to `origin/main`).** The platform —
+the whole console (`src/next/**`), the BWS/Talent vertical data areas and the vertical discriminator — has left
+this store for `mercenta-frontend-v1`. Every dependent validator was REPOINTED into an ABSENCE GUARD
+(`validate-frontend-adoption` FA1–FA5; `validate-e6` F6 with the declared `PHASE_A4_SHOPFRONT_SCOPE`); the four
+stale describers (`docs/BWS_*_FIELD_MAPPING.md`, `docs/TALENT_WORKSPACE_FIELD_MAPPING.md`,
+`docs/FRONTEND_V1_ADOPTION_2026-11-28.md`) were removed because the PLATFORM store holds its own copies. VERIFIED:
+typecheck 0 · lint 0 · build ok · corpus 218/0 · browser suite 688 passed / 2 skipped / 0 failed — the 14 transient
+30s timeouts across the two full runs (7 + 7, disjoint sets) were each PROVEN PASSING on targeted rerun against a
+fresh dev server (26/26, then 8/8): load-flakes from a stale reused dev server, not regressions.
+
+**THE NEW DEMO IS PUBLISHED + LIVE-VERIFIED (owner decision 2026-12-01: the demo KEEPS `demo.mercenta.co.uk`,
+D11 re-confirmed).** `demo.mercenta.co.uk` now serves the PLATFORM store's `main` (`fef0579`): the new platform
+that opens on the one-click demo-card sign-in entry (Admin Hub, Super Admin, Brand A Astonish, Brand B Tapatío,
+plus the BWS and Talent demo tenants — all present in the repo) with NO marketing pages inside. The runtime sweep
+against the live site (`scripts/runtime-sweep.mjs BASE_URL=https://demo.mercenta.co.uk`, fixed at source for the
+§A3-2b landing): **RESULT: ALL CLEAN** — SuperAdmin 28 destinations · Admin 17 · Astonish 21 · Tapatío 21, zero
+page errors, zero console errors. The demo is kept at the latest VERIFIED committed version at every task close.
+
+**THE §DOORS GATE (commit `cdf60d4`, owner instruction 2026-12-01):** on `mercenta.co.uk` the Login / Explore
+Market Fit / Request Partner Access controls are INERT until `app.mercenta.co.uk` is live — they show a
+dismissible notice instead of navigating; they keep working on localhost (dev/test) and on the demo. The ONE
+owner is `src/config/doors.ts` (`PLATFORM_ORIGIN`, `SHOPFRONT_PRODUCTION_HOST`, `PLATFORM_READY=false`,
+`platformLinksGated()` — host-scoped), wired at the two action points in `src/components/marketing/Home.tsx`,
+gated by `scripts/validate-doors-gate.mjs` (10 assertions, mutation-proved able to fail: `PLATFORM_READY=true` →
+FAIL, restored byte-identical sha256 `c1ce2feb…`). **This REFINES D3:** "Request Partner Access keeps working
+while the platform is shut" is superseded — the owner's 2026-12-01 instruction is that the button stays inert on
+mercenta.co.uk until the platform is ready.
+
+**THE WEPREP FULFILMENT PROGRAMME (owner directive 2026-12-01) — the next workstream.** Mercenta's UK third-party
+logistics and fulfilment partner is **WePrep (We Prep E-commerce Logistics and Fulfilment Ltd)** — the declared
+3PL partner in the platform store becomes WePrep (replacing Delta Fulfillment). The programme: the two fulfilment
+arrangements (Mercenta-managed via WePrep vs brand-managed direct-to-Amazon) as an audited onboarding selection;
+the inbound receiving/verification workflow (expected shipment → WePrep receiving report → statuses → Mercenta
+review → dispatch authorisation gate); the WePrep pricing structure with history and estimated-vs-actual
+reconciliation (the ACTUAL rates are an outstanding dependency for Mercenta to provide — never invented); the
+responsibility allocation (brand vs WePrep vs Mercenta); the Amazon Vendor Central wholesale-shipment compliance
+communication with Prepaid (TheyPay) default and Collect/WePay gated; the chargeback incident categories +
+consequences + financial attribution + approved, PO-linked deductions; the brand disclosures/acknowledgements
+with versioning; and the admin controls + reporting. Audit-first (mandatory), then implement verified gaps only,
+reusing the existing fulfilment/LogisticsHub/deductions/compliance/audit infrastructure. Registry row:
+`weprep-fulfilment-programme` (BUILD).
+
+**STILL PENDING:** A5 — protect `app.mercenta.co.uk` (username + password + noindex); A6 — the rule-file/GO_LIVE
+updates (DONE 2026-12-01, see `.clinerules/protection-rules.md` + `GO_LIVE.md`); Part C — the Coming Soon page +
+doors switch + register-interest (the shop-front's Coming Soon is what `mercenta.co.uk` should show before
+anything else); Part B — the mailbox inside the platform; Part D — production readiness.
+
+---
+
 ## 4. The plan
 
 ### Part A — the split

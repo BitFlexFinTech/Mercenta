@@ -174,13 +174,21 @@ work, COMPLETE additionally requires deployment of the verified commit and live 
 
 - **PRODUCT/APPLICATION work: deploy automatically at task close** (Founder directive 2026-09-23,
   `operating-model.md` §12) — via `scripts/deploy-demo.sh`, to `demo.mercenta.co.uk` only, then OPEN the live site and
-  verify the changed functionality (`operating-model.md` §5). Do not wait to be told.
+  verify the changed functionality (`operating-model.md` §5). Do not wait to be told. **§A6 (2026-12-01):** the demo
+  is the PLATFORM store's demonstration copy (decision D11, re-confirmed 2026-12-01 — the demo KEEPS
+  `demo.mercenta.co.uk`), deployed from that store's latest VERIFIED commit at every task close, so the demo never
+  lags the code.
 - **GOVERNANCE / DOCUMENTATION-ONLY work: deployment is NOT APPLICABLE** (no application runtime change,
   `operating-model.md` §10.4). Say so explicitly in the report; do not invent a deploy requirement for a rules/docs
   change.
-- Only deploy to demo.mercenta.co.uk (Namecheap shared hosting).
+- Only deploy to demo.mercenta.co.uk (Namecheap shared hosting) — that is the standing demo target.
 - The deploy script is scripts/deploy-demo.sh — do NOT create any other deploy script.
-- Never deploy to mercenta.co.uk (live domain) until the GO_LIVE.md playbook is executed.
+- **Never deploy to mercenta.co.uk (the shop-front's live domain) until the GO_LIVE.md playbook is executed** — and
+  the shop-front starts in Coming Soon mode (decision D4): nothing public until the owner explicitly says so.
+- **Never deploy the PLATFORM to app.mercenta.co.uk until §PHASE A5 protection is in place AND the platform is
+  genuinely ready** (decision D2 — the doors fail shut). While it is not ready, the shop-front's Login / Explore
+  Market Fit / Request Partner Access controls are INERT on mercenta.co.uk (the §DOORS gate, `src/config/doors.ts`,
+  `PLATFORM_READY=false`).
 - A deployment is NOT complete until the live site has been opened and the deployed change verified
   (`operating-model.md` §5). Never invent or print a credential; if the demo-host credential is genuinely
   unavailable, that is a real hard stop — report it rather than implying a deploy happened.
@@ -188,7 +196,9 @@ work, COMPLETE additionally requires deployment of the verified commit and live 
 ### Deployment authority vs COMPLETION — the two questions are separate (`operating-model.md` §10/§11)
 
 - **Authority to deploy** — product/application work deploys automatically at close (directive 2026-09-23); a
-  governance/docs-only increment is NOT APPLICABLE; only `scripts/deploy-demo.sh`, only to `demo.mercenta.co.uk`.
+  governance/docs-only increment is NOT APPLICABLE; only `scripts/deploy-demo.sh`, only to `demo.mercenta.co.uk`
+  (the shop-front and the platform addresses are reached only through the GO_LIVE playbook, by the owner's explicit
+  go-live decision).
 - **Authority to call the work COMPLETE** is `operating-model.md` §10 and is NOT granted by the absence of a deploy
   instruction. Product work is COMPLETE only when local runtime = GitHub committed state = `https://demo.mercenta.co.uk`
   and the live implementation has been verified to match the recorded verified commit.

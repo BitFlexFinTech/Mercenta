@@ -108,16 +108,36 @@ from the connection state, and a sandbox connection is never treated as verified
 
 ## 5. Deploy
 
+> **§A6 (2026-12-01) — THE THREE ADDRESSES (the split, owner-confirmed).**
+> `mercenta.co.uk` = the SHOP-FRONT (public website only; starts in Coming Soon
+> mode, decision D4 — nothing public until the owner says so). `app.mercenta.co.uk`
+> = the PLATFORM (brand portal + admin + Super Admin; protected, §PHASE A5,
+> and NOT reachable until it is genuinely ready). `demo.mercenta.co.uk` = the
+> DEMONSTRATION copy of the PLATFORM (decision D11, re-confirmed 2026-12-01: the
+> demo KEEPS this address). The demo is kept at the latest VERIFIED committed
+> version at every task close — it never lags the code.
+> The shop-front's Login / Explore Market Fit / Request Partner Access controls
+> are INERT on `mercenta.co.uk` until `app.mercenta.co.uk` is live (the §DOORS
+> gate, `src/config/doors.ts`, `PLATFORM_READY=false`); they work on localhost
+> (dev/test) and on the demo.
+
 1. Confirm §1's repository gate is green on the exact commit being shipped.
-2. Demo (safe rehearsal, already the standing target):
-   `bash scripts/deploy-demo.sh` → `https://demo.mercenta.co.uk`.
-3. Live: point `scripts/deploy-demo.sh`'s FTP target at the production docroot
-   (or run the same `lftp mirror -R --delete dist/ .` against the live host) —
-   **do not create a second deploy script**; this is the only deploy path.
-4. Self-hosted services (Xero bridge, Social engine) use
+2. Demo (safe rehearsal, the standing target, and the ONLY address the demo
+   platform is published to): `bash scripts/deploy-demo.sh` →
+   `https://demo.mercenta.co.uk`. **The demo is deployed from the PLATFORM store
+   (`mercenta-frontend-v1`), which opens on the sign-in entry with one-click demo
+   logins; the shop-front store is NOT what the demo serves.**
+3. Shop-front (mercenta.co.uk): only via the GO_LIVE playbook's own steps —
+   point `scripts/deploy-demo.sh`'s FTP target at the shop-front docroot (or run
+   the same `lftp mirror -R --delete dist/ .` against the host) — **do not create
+   a second deploy script**; this is the only deploy path. The shop-front is
+   published only after the owner's explicit go-live instruction (D4).
+4. Platform (app.mercenta.co.uk): stays closed until §PHASE A5 protection is in
+   place AND the platform is genuinely ready (D2 — doors fail shut).
+5. Self-hosted services (Xero bridge, Social engine) use
    `scripts/deploy-docker.sh` against the Docker host; that is a separate,
    optional track from the static app deploy.
-5. After the upload, hard-verify the served bundle is the one you built
+6. After the upload, hard-verify the served bundle is the one you built
    (compare the hashed asset name in `dist/index.html` with the deployed one).
 
 > **Completion gate (added 2026-09-22):** a successful upload is **not** completion. Product work is COMPLETE only
@@ -128,8 +148,17 @@ from the connection state, and a sandbox connection is never treated as verified
 
 ## 6. Post-deploy smoke test (must pass, in this order)
 
-1. Marketing homepage, Partner Login, and the public pages render; console and
-   page errors are zero.
+1. The deployed surface renders with zero console/page errors:
+   - on the DEMO (`demo.mercenta.co.uk`, the platform): the sign-in entry with
+     the one-click demo cards renders (the platform opens on `/login` — the
+     shop-front is not inside it), and every role's nav destinations render
+     clean (`scripts/runtime-sweep.mjs BASE_URL=https://<host>` is the canonical
+     sweep; verified ALL CLEAN 2026-12-01: SuperAdmin 28 · Admin 17 ·
+     Astonish 21 · Tapatío 21, 0 errors);
+   - on the SHOP-FRONT (`mercenta.co.uk`, when published): the marketing pages
+     render, and the Login / Explore Market Fit / Request Partner Access
+     controls are INERT while the platform is not live (they show the doors
+     notice instead of navigating).
 2. Super Admin signs in and opens every Primary-nav destination **without a
    page error** (`scripts/runtime-sweep.mjs BASE_URL=https://<host>` is the
    canonical sweep for this).
@@ -167,7 +196,15 @@ If any step fails: stop, roll back (§8), fix in the repository, redeploy.
 
 ## 9. Standing rules for the live domain
 
-- Deploy ONLY when the user explicitly says "deploy".
+- **§A6 (2026-12-01) — the three addresses:** `mercenta.co.uk` = the shop-front
+  (Coming Soon first, nothing public until the owner says so — D4);
+  `app.mercenta.co.uk` = the platform (closed + protected until genuinely ready —
+  D2/D5); `demo.mercenta.co.uk` = the demonstration copy of the platform
+  (decision D11, re-confirmed 2026-12-01), deployed at every task close from the
+  PLATFORM store's latest VERIFIED commit — the demo never lags the code.
+- The demo (platform) is deployed at task close for product work
+  (`operating-model.md` §12); the SHOP-FRONT and the PLATFORM addresses are
+  deployed only through this playbook, by the owner's explicit go-live decision.
 - demo.mercenta.co.uk is the rehearsal target; mercenta.co.uk is live and only
   reached through this playbook.
 - Never commit `.env`; never print secrets in logs or reports.
