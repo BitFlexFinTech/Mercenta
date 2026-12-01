@@ -378,8 +378,8 @@
       "built_and_tested": 347,
       "deferred": 11,
       "built": 187,
-      "not_started": 7,
-      "in_progress": 2,
+      "not_started": 6,
+      "in_progress": 3,
       "removed": 43,
       "blocked": 6,
       "complete": 2
@@ -6956,9 +6956,9 @@
       "id": "weprep-fulfilment-programme",
       "description": "WEPREP FULFILMENT PROGRAMME (owner directive 2026-12-01) — Mercenta's UK third-party logistics and fulfilment partner is WePrep (We Prep E-commerce Logistics and Fulfilment Ltd). Implemented in the PLATFORM store (mercenta-frontend-v1): (1) WePrep replaces the declared 3PL partner; (2) the two fulfilment arrangements (Mercenta-managed via WePrep vs brand-managed direct-to-Amazon) as an audited onboarding selection; (3) inbound receiving workflow (expected shipment → WePrep receiving report → statuses → Mercenta review → dispatch authorisation gate); (4) WePrep pricing structure with history and estimated-vs-actual reconciliation (actual rates = outstanding dependency from Mercenta — never invented); (5) responsibility allocation (brand vs WePrep vs Mercenta); (6) Amazon Vendor Central wholesale-shipment compliance communication with Prepaid (TheyPay) default and Collect/WePay gated; (7) chargeback incident categories + consequences + financial attribution + approved, PO-linked deductions; (8) brand disclosures and acknowledgements with versioning; (9) admin controls and reporting. Reuses the existing fulfilment / LogisticsHub / deductions / compliance / audit infrastructure; no rebuild.",
       "source": "Owner directive 2026-12-01 (Fulfilment, Logistics, WePrep Pricing, Vendor Compliance & Brand Accountability)",
-      "status": "not_started",
+      "status": "in_progress",
       "_disposition": "BUILD · the owner's 2026-12-01 directive. First deliverable is the gap analysis (audit-first, non-negotiable), then implementation of verified gaps only. Implementation target: the PLATFORM store.",
-      "evidence": "TBD — audit + implementation in the platform store; tracked in PROJECT_STATUS.md and the split plan",
+      "evidence": "W-1 DONE 2026-12-01 (platform store commit f2dae2e): WePrep is the declared 3PL partner — renamed across the fulfilment layer, gates repointed (validate-data-preservation WEPREP_WAIVER, validate-frontend-adoption declared edit), gap analysis docs/WEPREP_GAP_ANALYSIS_2026-12-01.md, demo redeployed + live-verified ALL CLEAN. Remaining: W-2..W-8 (onboarding arrangements, receiving workflow, pricing structure, responsibility/incidents, approved deductions, disclosures, admin + reporting).",
       "last_verified": "2026-12-01"
     }
   ]
