@@ -8,7 +8,8 @@ import {
   type HomeIconName,
 } from '@/config/homepageContent';
 import { cn } from '@/utils/cn';
-import { platformLinksGated, DOORS_NOTICE } from '@/config/doors';
+import { platformLinksGated, DOORS_NOTICE, PLATFORM_ORIGIN } from '@/config/doors';
+import { PartnerApplicationForm, ApplicationReceived } from '@/components/auth/PartnerApplicationForm';
 import { LoadingState } from '@/components/ui';
 import { PRE_AUDIT_TESTIDS } from '@/config/ukMarketFit';
 import { useHomepageContent } from '@/data/queries';
@@ -129,8 +130,9 @@ function renderPublicPage(
   page: PublicPage,
   onNavigate: (p: PublicPage | null) => void,
   openPortal: () => void,
+  onRequestAccess: () => void,
 ) {
-  const body = renderPublicPageBody(page, onNavigate, openPortal);
+  const body = renderPublicPageBody(page, onNavigate, openPortal, onRequestAccess);
   if (!body) return null;
   return (
     <>
@@ -144,6 +146,7 @@ function renderPublicPageBody(
   page: PublicPage,
   onNavigate: (p: PublicPage | null) => void,
   openPortal: () => void,
+  onRequestAccess: () => void,
 ) {
   /*
     §B5 — the two legal documents now take the public shell (navigation, footer
@@ -184,6 +187,11 @@ function renderPublicPageBody(
       <LiftOff onNavigate={onNavigate as any} onOpenPortal={openPortal} />
     </Suspense>
   );
+  /* §D3 (2026-11-29) + §SHOP-FRONT CLOSURE (2026-12-02) — Request Partner
+     Access is a sales enquiry that STAYS on the shop-front. The form used to
+     live inside the removed internal Login page; it is now its own public
+     page, opened by the Request controls (designs and the nav). */
+  if (page === 'partner-application') return <PartnerApplicationPage onBack={() => onNavigate('home')} />;
   /**
    * §PUBLIC CONTENT PROGRAMME (2026-11-19) — THE 16 APPROVED CONTENT PAGES.
    *
@@ -204,6 +212,26 @@ function renderPublicPageBody(
     );
   }
   return null;
+}
+
+/** §D3 — the on-site Request Partner Access enquiry (form + received states). */
+function PartnerApplicationPage({ onBack }: { onBack: () => void }) {
+  const { shellMode } = useTheme();
+  const [submitted, setSubmitted] = useState(false);
+  const content = submitted ? (
+    <ApplicationReceived onBack={onBack} />
+  ) : (
+    <Suspense fallback={SUSPENSE_FALLBACK}>
+      <PartnerApplicationForm onBack={onBack} onSubmitted={() => setSubmitted(true)} />
+    </Suspense>
+  );
+  // The standard public-page themed wrapper (same as the legal/explore pages),
+  // so the visual-acceptance appearance + background contract is satisfied.
+  return (
+    <div data-shell-theme={shellMode} className="min-h-screen font-plex" style={{ backgroundColor: 'var(--mr-bg)' }}>
+      {content}
+    </div>
+  );
 }
 
 export function Home({ content }: { content?: HomepageContent } = {}) {
@@ -270,7 +298,22 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
       setGatedNotice(true);
       return;
     }
-    setEnvironment('login');
+    // §SHOP-FRONT CLOSURE (2026-12-02) — the internal Login page is gone; an
+    // ungated click goes to the platform at app.mercenta.co.uk (doors.ts is the
+    // ONE owner of that address). The previous `setEnvironment('login')`
+    // rendered the removed internal login page inside this store.
+    window.location.assign(PLATFORM_ORIGIN);
+  };
+
+  // §D3 — Request Partner Access stays an on-site sales enquiry: ungated, it
+  // opens the partner application form instead of the platform login. Gated on
+  // mercenta.co.uk exactly like the other platform-facing controls.
+  const openRequestAccess = () => {
+    if (doorsGated) {
+      setGatedNotice(true);
+      return;
+    }
+    navigate('partner-application');
   };
 
   // ALL hooks must run before any conditional logic (Rules of Hooks).
@@ -327,7 +370,7 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
      * impossible to repeat silently: any future page id without content renders
      * the honest 404 view instead of an empty page.
      */
-    const rendered = renderPublicPage(publicView, navigate, openPortal);
+    const rendered = renderPublicPage(publicView, navigate, openPortal, openRequestAccess);
     if (rendered) return rendered;
     return <NotFound onNavigate={() => navigate('home')} onOpenPortal={openPortal} />;
   }
@@ -402,6 +445,7 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
           currentPage="home"
           onNavigate={navigate}
           onOpenPortal={openPortal}
+          onRequestAccess={openRequestAccess}
           surface="dark"
         />
       </div>
@@ -437,6 +481,7 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
               primaryLabel={c.hero.primaryCta}
               primaryTestId={PRE_AUDIT_TESTIDS.cta}
               onOpenPortal={openPortal}
+              onRequestAccess={openRequestAccess}
             />
           );
         })()}

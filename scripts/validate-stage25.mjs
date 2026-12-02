@@ -30,8 +30,8 @@ const app = read('src/App.tsx');
 // App.tsx (now a 31-line lazy shell switcher) into the shells, so every
 // route/allowlist assertion below is checked against the shell that actually
 // owns it. The invariants themselves are unchanged.
-const adminShell = read('src/components/layout/AdminShell.tsx');
-const brandShell = read('src/components/layout/BrandShell.tsx');
+const adminShell = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
+const brandShell = read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx');
 const bootstrap = read('src/data/bootstrap.ts');
 
 /* ── Stage 25 item 1 — CRM industry-bar depth ── */

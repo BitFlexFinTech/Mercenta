@@ -58,17 +58,23 @@ const shellsPresent = shellFiles.map((f) => f.replace('.tsx', '')).sort();
 
 test(
   'the shells present on disk were discovered (a check that finds nothing is a FAILURE)',
-  shellsPresent.length >= 3,
+  shellsPresent.length >= 1,
   shellsPresent.join(', ')
 );
 test(
-  'the discovery is real: the three live shells exist on disk',
-  ['AdminShell', 'BrandShell', 'HomeShell'].every((s) => shellsPresent.includes(s)),
+  'the discovery is real: the ONE live shell — HomeShell — exists on disk',
+  ['HomeShell'].every((s) => shellsPresent.includes(s)),
   shellsPresent.join(', ')
 );
 test(
-  'the REMOVED carrier shell is absent from disk (the premise of this gate)',
-  !shellsPresent.includes('CarrierShell') && !exists('src/components/carrier')
+  'the REMOVED platform shells are absent from this store (the §SHOP-FRONT CLOSURE premise — homepage only)',
+  !shellsPresent.includes('AdminShell') &&
+    !shellsPresent.includes('BrandShell') &&
+    !shellsPresent.includes('AppShell') &&
+    !shellsPresent.includes('CarrierShell') &&
+    !exists('src/components/carrier') &&
+    !exists('src/components/auth/Login.tsx') &&
+    !exists('src/components/auth/RealSignIn.tsx')
 );
 
 const typesSrc = read('src/types.ts');
@@ -113,6 +119,22 @@ const REMOVED = [
     /* Only counts when it reads as an environment value, not as a carrier NAME
        (DHL/Palletline are live carriers and must not be flagged). */
     requiresContext: /environment|\bcarrier\s*['"`]|\bcarrier\b\s*\)?\s*[,|·]|\bcarrier\b\s*\|\s*(home|login|brand|admin)/i,
+  },
+  /* §SHOP-FRONT CLOSURE (2026-12-02) — the legacy platform framework was
+     REMOVED from this store (homepage only); the platform lives in
+     BitFlexFinTech/mercenta-frontend-v1. A LIVE line naming any of these as
+     present in THIS store fails unless it carries the removal marker. */
+  { id: 'AdminShell', aliases: [/AdminShell/g] },
+  { id: 'BrandShell', aliases: [/BrandShell/g] },
+  { id: 'AppShell', aliases: [/AppShell/g] },
+  { id: 'EnvironmentRouter', aliases: [/EnvironmentRouter/g] },
+  {
+    id: 'the legacy platform shells',
+    aliases: [/layout\/Header/g, /layout\/Sidebar/g, /layout\/AppShell/g],
+  },
+  {
+    id: 'the internal Login page',
+    aliases: [/components\/auth\/Login/g, /auth\/RealSignIn/g],
   },
 ];
 

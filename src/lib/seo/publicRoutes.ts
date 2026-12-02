@@ -91,6 +91,7 @@ export type PublicRoutePage =
   | 'terms'
   | 'explore-uk-market-fit'
   | 'lift-off'
+  | 'partner-application'
   /*
    * §NAVIGATION REPAIR (2026-11-20) — THE REDUNDANT, LYING LIST IS GONE.
    *
@@ -159,6 +160,19 @@ export const PUBLIC_ROUTES: readonly PublicRouteDefinition[] = [
     robots: 'index, follow',
     changefreq: 'monthly',
     priority: '0.8',
+  },
+  /* §SHOP-FRONT CLOSURE (2026-12-02) — Request Partner Access is a sales
+     enquiry that STAYS on the shop-front (decision D3). Its route replaces the
+     old entry (the form used to live inside the removed internal Login page). */
+  {
+    path: '/request-partner-access',
+    page: 'partner-application',
+    title: `Request Partner Access — ${BRAND_NAME}`,
+    description:
+      'Apply to become a Mercenta partner: complete the enquiry form and Mercenta will review your brand for the UK retail channel.',
+    robots: 'index, follow',
+    changefreq: 'monthly',
+    priority: '0.6',
   },
   {
     path: '/uk-market-access',

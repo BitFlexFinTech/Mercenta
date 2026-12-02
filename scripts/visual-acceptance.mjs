@@ -50,14 +50,12 @@ const APPEARANCES = [
 ];
 
 export const OWNER_FILES = {
-  admin: 'src/components/layout/AdminShell.tsx',
-  brand: 'src/components/layout/BrandShell.tsx',
   public: 'src/lib/seo/publicRoutes.ts',
 };
-/* §PHASE A4 — the `console` OWNER_FILE was REMOVED with the console itself
-   (`src/next/navConfig.ts`). Its ABSENCE is guarded inside discoverInventory
-   (see the `consoleReturned` check below); keeping a dead path here would make
-   the A7 name check vacuous. */
+/* §SHOP-FRONT CLOSURE (2026-12-02) — the legacy platform shells (AdminShell /
+   BrandShell) were REMOVED from this store (homepage only). Their absence is
+   guarded inside discoverInventory (see the `shellsReturned` check below);
+   keeping dead paths here would make the A7 name check vacuous. */
 /**
  * §BATCH 4 (2026-11-28) — THE COLOUR DECODER: ONE DEFINITION, TWO CONSUMERS.
  *
@@ -468,10 +466,10 @@ export function discoverInventory() {
     return text;
   };
 
-  const adminSrc = read(OWNER_FILES.admin);
-  const brandSrc = read(OWNER_FILES.brand);
-  /* §PHASE A4 — the console is removed from this SHOP-FRONT store; there is no
-     console OWNER_FILE to read (a missing file must not become a problem). */
+  /* §SHOP-FRONT CLOSURE (2026-12-02) — OWNER_FILES no longer lists the removed
+     platform shells; they are guarded for ABSENCE at the bottom of this
+     function (a missing owner must never become a problem of its own). The
+     public route table is the shop-front's only screen owner. */
   const publicSrc = read(OWNER_FILES.public);
   const areas = [];
 
@@ -491,46 +489,36 @@ export function discoverInventory() {
     });
 
     /**
-     * §BATCH 4 (2026-11-28) — THE LOGIN PORTAL IS WALKED NOW.
-     *
-     * WHERE THE ADDRESS COMES FROM: `/login` is read from `PRIVATE_ROUTE_PREFIXES`
-     * in the same file — the owner that already declares it — never retyped.
-     *
-     * HOW IT IS REACHED: by the product's OWN control, clicking “Partner Login”
-     * (`openPortal()` → `setEnvironment('login')`), exactly as a visitor does. The
-     * address bar deliberately stays put (the platform keeps a product deep link in
-     * place across the login entry), so this screen is recorded with its declared
-     * address and the control that reached it.
+     * §SHOP-FRONT CLOSURE (2026-12-02) — REPOINTED. The shop-front no longer
+     * has an internal login page (the platform lives at app.mercenta.co.uk).
+     * The on-site entry that REMAINS is the Request Partner Access enquiry
+     * (decision D3) at its declared route — walked directly, no session.
      */
-    const privatePrefixes = readPrivateRoutePrefixes(publicSrc);
-    const loginPath = privatePrefixes ? privatePrefixes.find((p) => p === '/login') : null;
-    if (!loginPath) {
+    const partnerApplicationRoute = readPublicPaths(publicSrc, readRel).find((p) => p === '/request-partner-access');
+    if (!partnerApplicationRoute) {
       problems.push(
-        "the login portal: '/login' is no longer declared in PRIVATE_ROUTE_PREFIXES — discovery cannot run (rule 10 §5)"
+        "the partner enquiry: '/request-partner-access' is no longer a declared public route — discovery cannot run (rule 10 §5)"
       );
     } else {
       areas.push({
         area: 'public-entry',
         kind: 'login',
-        how: 'clicked “Partner Login” on the public homepage, no session',
-        title: 'Public entry — the login portal',
-        screens: [{ id: 'login', label: loginPath, path: loginPath }],
+        how: 'navigated directly, no session',
+        title: 'Public entry — the Request Partner Access enquiry',
+        screens: [{ id: 'partner-application', label: partnerApplicationRoute, path: partnerApplicationRoute }],
       });
     }
   }
 
-  const shellAreas = [
-    { src: adminSrc, constName: 'ADMIN_SECTIONS', area: 'admin', how: 'signed in as Super Admin — Tadii, nav item clicked', title: 'Admin area (signed in, legacy shell)' },
-    { src: brandSrc, constName: 'BRAND_SECTIONS', area: 'brand', how: 'signed in as Astonish, nav item clicked', title: 'Brand portal (signed in, legacy shell)' },
-  ];
-  for (const { src, constName, area, how, title } of shellAreas) {
-    if (!src) continue;
-    const screens = readShellSections(src, constName);
-    if (!screens || !screens.length) {
-      problems.push(`${area} shell: discovery returned NOTHING`);
-      continue;
-    }
-    areas.push({ area, kind: 'shell', how, title, screens });
+  /* §SHOP-FRONT CLOSURE (2026-12-02) — ABSENCE GUARD: the legacy platform
+     shells are GONE from this store (homepage only); they live in the platform
+     store. If either returns, discovery FAILS loudly — never a comfortable
+     green over nothing (rule 08 / rule 10 §5). */
+  const shellsReturned =
+    existsSync(path.join(ROOT, 'src/components/layout/AdminShell.tsx')) ||
+    existsSync(path.join(ROOT, 'src/components/layout/BrandShell.tsx'));
+  if (shellsReturned) {
+    problems.push('legacy platform shells returned — the shop-front must stay homepage-only');
   }
 
   /* §PHASE A4 — ABSENCE GUARD: the console is GONE from this SHOP-FRONT store
@@ -958,30 +946,34 @@ async function runAppearance(appearance, inventory) {
     }
     await guest.context.close();
 
-    /* 2. BRAND — one session: the brand shell, then its console surface. */
-    const brand = await openSession(browser, appearance, 'brand', errors);
-    for (const area of inventory.areas.filter((a) => a.area === 'brand')) {
-      await walkArea(brand.page, area);
-    }
-    const brandConsole = inventory.areas.filter((a) => a.session === 'brand');
-    if (brandConsole.length) {
-      await brand.page.goto(BASE_URL + '/?console=next');
-      await brand.page.locator(CONSOLE_NAV).first().waitFor({ state: 'visible', timeout: 20000 });
-      for (const area of brandConsole) {
-        await brand.page.getByRole('tab', { name: area.surface, exact: true }).first().click();
-        await brand.page.waitForTimeout(500);
+    /* 2. BRAND — only when the inventory has brand screens (none in the
+       homepage-only §SHOP-FRONT CLOSURE store). */
+    if (inventory.areas.some((a) => a.area === 'brand' || a.session === 'brand')) {
+      const brand = await openSession(browser, appearance, 'brand', errors);
+      for (const area of inventory.areas.filter((a) => a.area === 'brand')) {
         await walkArea(brand.page, area);
       }
+      const brandConsole = inventory.areas.filter((a) => a.session === 'brand');
+      if (brandConsole.length) {
+        await brand.page.goto(BASE_URL + '/?console=next');
+        await brand.page.locator(CONSOLE_NAV).first().waitFor({ state: 'visible', timeout: 20000 });
+        for (const area of brandConsole) {
+          await brand.page.getByRole('tab', { name: area.surface, exact: true }).first().click();
+          await brand.page.waitForTimeout(500);
+          await walkArea(brand.page, area);
+        }
+      }
+      await brand.context.close();
     }
-    await brand.context.close();
 
-    /* 3. ADMIN — one session: the admin shell, then its three console surfaces. */
-    const admin = await openSession(browser, appearance, 'admin', errors);
-    for (const area of inventory.areas.filter((a) => a.area === 'admin')) {
-      await walkArea(admin.page, area);
-    }
-    const adminConsole = inventory.areas.filter((a) => a.session === 'admin');
-    if (adminConsole.length) {
+    /* 3. ADMIN — only when the inventory has admin screens. */
+    if (inventory.areas.some((a) => a.area === 'admin' || a.session === 'admin')) {
+      const admin = await openSession(browser, appearance, 'admin', errors);
+      for (const area of inventory.areas.filter((a) => a.area === 'admin')) {
+        await walkArea(admin.page, area);
+      }
+      const adminConsole = inventory.areas.filter((a) => a.session === 'admin');
+      if (adminConsole.length) {
       await admin.page.goto(BASE_URL + '/?console=next');
       await admin.page.locator(CONSOLE_NAV).first().waitFor({ state: 'visible', timeout: 20000 });
       for (const area of adminConsole) {
@@ -991,6 +983,7 @@ async function runAppearance(appearance, inventory) {
       }
     }
     await admin.context.close();
+    }
   } finally {
     await browser.close();
   }

@@ -217,7 +217,7 @@ check(
   'homepage primary CTA pairs the accent fill with on-accent text',
   HOMEPAGE_FILES.includes('text-[var(--mr-on-accent)]')
 );
-const SIDEBAR_SRC = read('src/components/layout/Sidebar.tsx');
+const SIDEBAR_SRC = read('.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx');
 check(
   'navigation active state is palette-driven, not brass',
   SIDEBAR_SRC.includes('DOMAIN_COLOURS') && !SIDEBAR_SRC.includes('bg-brass')
@@ -539,14 +539,14 @@ check(
 
 /* ── 8. Findability ─────────────────────────────────────────────────────── */
 
-const SHELL_SRC = read('src/components/layout/AppShell.tsx');
+const SHELL_SRC = read('.reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx');
 check('shell mounts the command palette', SHELL_SRC.includes('<CommandPalette'));
 check('shell binds ⌘K / Ctrl-K', SHELL_SRC.includes("e.key.toLowerCase() === 'k'"));
 check(
   'palette destinations are built from the shell navSections (RBAC inherited)',
   SHELL_SRC.includes('navSections.flatMap')
 );
-const HEADER_SRC = read('src/components/layout/Header.tsx');
+const HEADER_SRC = read('.reference/mercenta-frontend-v1/src/components/layout/Header.tsx');
 check('header exposes the search trigger', HEADER_SRC.includes('app-search-trigger'));
 check('header keeps the navigation drawer toggle contract', HEADER_SRC.includes('app-menu-toggle'));
 
@@ -593,11 +593,11 @@ check(
 );
 check(
   'nav badges are wired into the admin shell',
-  read('src/components/layout/AdminShell.tsx').includes('useAdminNavBadges')
+  read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx').includes('useAdminNavBadges')
 );
 check(
   'nav badges are wired into the brand shell',
-  read('src/components/layout/BrandShell.tsx').includes('useBrandNavBadges')
+  read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx').includes('useBrandNavBadges')
 );
 
 /* ── 10. Reduced motion ─────────────────────────────────────────────────── */
@@ -808,10 +808,10 @@ check(
 );
 check(
   'both scopes are wired into the shells',
-  read('src/components/layout/AdminShell.tsx').includes('<AdminWorkManagement') &&
-    read('src/components/layout/AdminShell.tsx').includes('<AdminWorkCalendar') &&
-    read('src/components/layout/BrandShell.tsx').includes('<BrandWorkManagement') &&
-    read('src/components/layout/BrandShell.tsx').includes('<BrandWorkCalendar')
+  read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx').includes('<AdminWorkManagement') &&
+    read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx').includes('<AdminWorkCalendar') &&
+    read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx').includes('<BrandWorkManagement') &&
+    read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx').includes('<BrandWorkCalendar')
 );
 check(
   'the brand work surfaces are tenant-scoped from the session',
@@ -940,11 +940,11 @@ check(
 );
 check(
   'the Control Centre is Super-Admin guarded in the shell',
-  read('src/components/layout/AdminShell.tsx').includes("adminView === 'control_centre' && (isSuper ?")
+  read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx').includes("adminView === 'control_centre' && (isSuper ?")
 );
 check(
   'the Control Centre nav entry is hidden from non-Super-Admin tiers',
-  /HIDDEN_FOR_NON_SUPER = new Set\(\[[\s\S]*?'control_centre'/.test(read('src/components/layout/AdminShell.tsx'))
+  /HIDDEN_FOR_NON_SUPER = new Set\(\[[\s\S]*?'control_centre'/.test(read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx'))
 );
 
 /* ── §Phase 1 — Explore UK Market Fit composes the existing design language ──

@@ -72,7 +72,6 @@
 .bg-orange-500\/15{background-color:color-mix(in srgb, var(--mr-accent) 15%, transparent)}
 .border-orange-500\/20{border-color:color-mix(in srgb, var(--mr-accent) 20%, transparent)}
 .border-red-500\/25{border-color:color-mix(in srgb, var(--mr-state-critical) 25%, transparent)}
-.border-state-danger\/40{border-color:color-mix(in srgb, var(--mr-state-critical) 40%, transparent)}
 .text-state-info\/80{color:color-mix(in srgb, var(--mr-state-info) 80%, transparent)}
 .bg-sky-500\/5{background-color:color-mix(in srgb, var(--mr-state-info) 5%, transparent)}
 .text-state-info\/70{color:color-mix(in srgb, var(--mr-state-info) 70%, transparent)}
@@ -92,15 +91,12 @@
 .text-state-success\/70{color:color-mix(in srgb, var(--mr-state-success) 70%, transparent)}
 .bg-emerald-500\/30{background-color:color-mix(in srgb, var(--mr-state-success) 30%, transparent)}
 .bg-surface\/80{background-color:color-mix(in srgb, var(--mr-surface) 80%, transparent)}
-.border-border\/40{border-color:color-mix(in srgb, var(--mr-hairline) 40%, transparent)}
-.bg-popover\/70{background-color:color-mix(in srgb, var(--mr-surface-overlay) 70%, transparent)}
-.bg-surface-overlay\/70{background-color:color-mix(in srgb, var(--mr-surface-overlay) 70%, transparent)}
-.border-border\/50{border-color:color-mix(in srgb, var(--mr-hairline) 50%, transparent)}
 .border-accent\/60{border-color:color-mix(in srgb, var(--mr-accent) 60%, transparent)}
 .border-stamp\/60{border-color:color-mix(in srgb, var(--mr-state-critical) 60%, transparent)}
 .bg-red-500\/50{background-color:color-mix(in srgb, var(--mr-state-critical) 50%, transparent)}
 .bg-amber-500\/50{background-color:color-mix(in srgb, var(--mr-accent) 50%, transparent)}
 .bg-amber-500\/20{background-color:color-mix(in srgb, var(--mr-accent) 20%, transparent)}
+.bg-surface-overlay\/70{background-color:color-mix(in srgb, var(--mr-surface-overlay) 70%, transparent)}
 .bg-surface-hover\/60{background-color:color-mix(in srgb, var(--mr-surface-hover) 60%, transparent)}
 .bg-accent-500\/25{background-color:color-mix(in srgb, var(--mr-accent) 25%, transparent)}
 .border-state-success\/40{border-color:color-mix(in srgb, var(--mr-state-success) 40%, transparent)}
@@ -535,6 +531,7 @@
 .border-state-danger\/12{border-color:color-mix(in srgb, var(--mr-state-critical) 12%, transparent)}
 .border-state-danger\/15{border-color:color-mix(in srgb, var(--mr-state-critical) 15%, transparent)}
 .border-state-danger\/25{border-color:color-mix(in srgb, var(--mr-state-critical) 25%, transparent)}
+.border-state-danger\/40{border-color:color-mix(in srgb, var(--mr-state-critical) 40%, transparent)}
 .border-state-danger\/50{border-color:color-mix(in srgb, var(--mr-state-critical) 50%, transparent)}
 .border-state-danger\/60{border-color:color-mix(in srgb, var(--mr-state-critical) 60%, transparent)}
 .border-state-danger\/70{border-color:color-mix(in srgb, var(--mr-state-critical) 70%, transparent)}

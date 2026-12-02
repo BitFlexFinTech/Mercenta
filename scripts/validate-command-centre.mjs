@@ -172,8 +172,8 @@ try {
     workItems.filter((w) => w.source.startsWith('founder_')).length === poModel.queue.filter((a) => founderSource(a.id) !== null).length);
 
   /* ── §P3 — every hand-off destination is a REAL view id for its shell ──── */
-  const adminShell = read('src/components/layout/AdminShell.tsx');
-  const brandShell = read('src/components/layout/BrandShell.tsx');
+  const adminShell = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
+  const brandShell = read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx');
   const adminIds = new Set([...adminShell.matchAll(/\{ id: '([a-z_]+)', label:/g)].map((m) => m[1]));
   const brandIds = new Set([...brandShell.matchAll(/\{ id: '([a-z_]+)', label:/g)].map((m) => m[1]));
   const neutralViews = Object.keys(work.WORK_ACTION_VIEWS);

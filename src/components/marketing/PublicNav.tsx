@@ -34,6 +34,11 @@ interface PublicNavProps {
   currentPage: PublicPage;
   onNavigate: (page: PublicPage) => void;
   onOpenPortal: () => void;
+  /** §SHOP-FRONT CLOSURE (2026-12-02) — optional. Request Partner Access opens
+      the on-site enquiry form (`partner-application`) instead of the platform
+      login. When absent (pages that only pass `onOpenPortal`), it falls back to
+      `onOpenPortal`, so nothing else changes. */
+  onRequestAccess?: () => void;
   /**
    * §OWNER DECISION 2026-11-27 — WHICH SURFACE THE MENU SITS ON.
    *
@@ -51,7 +56,7 @@ interface PublicNavProps {
 
 const NAV_LINKS = PUBLIC_NAV;
 
-export function PublicNav({ currentPage, onNavigate, onOpenPortal, surface = 'appearance' }: PublicNavProps) {
+export function PublicNav({ currentPage, onNavigate, onOpenPortal, onRequestAccess, surface = 'appearance' }: PublicNavProps) {
   /** True when this menu is drawn on a page that is dark in both appearances. */
   const onDarkSurface = surface === 'dark';
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -237,7 +242,7 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal, surface = 'ap
             Partner Login
           </button>
           <button
-            onClick={onOpenPortal}
+            onClick={onRequestAccess ?? onOpenPortal}
             data-testid="public-nav-request-access"
             className={`ml-1 whitespace-nowrap px-2 py-2 font-mono text-ds-micro uppercase tracking-[0.08em] transition-colors hover:text-[var(--mr-accent)] ${
               onDarkSurface
@@ -308,7 +313,7 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal, surface = 'ap
               <button
                 onClick={() => {
                   closeAll();
-                  onOpenPortal();
+                  (onRequestAccess ?? onOpenPortal)();
                 }}
                 data-testid="public-nav-mobile-request-access"
                 className="mt-2 w-full border border-[var(--mr-hairline)] px-4 py-3 font-mono text-ds-label font-semibold uppercase tracking-[0.14em] text-[var(--mr-text-strong)]"

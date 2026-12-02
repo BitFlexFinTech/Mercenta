@@ -151,20 +151,21 @@ test(
   'the verdict cannot stay PASS'
 );
 
-/* ── P4 — the login portal is in the discovered inventory, reached by the app's own
-   control, so the walk cannot quietly cover 147 of 148 screens (§06 §3). ── */
+/* ── P4 — the partner enquiry is in the discovered inventory, reached at its own
+   declared address, so the walk cannot quietly cover 11 of 12 screens (§06 §3). ── */
 const inventory = discoverInventory();
-const loginArea = inventory.areas.find((a) => a.screens.some((s) => s.id === 'login'));
-const loginScreen = loginArea && loginArea.screens.find((s) => s.id === 'login');
+const partnerArea = inventory.areas.find((a) => a.screens.some((s) => s.id === 'partner-application'));
+const partnerScreen = partnerArea && partnerArea.screens.find((s) => s.id === 'partner-application');
 test(
   'P4 discovery returns screens (a check that finds nothing is a FAILURE)',
   inventory.problems.length === 0 && inventory.areas.length > 0,
   inventory.problems.length ? inventory.problems.join(' · ') : `${inventory.areas.length} areas`
 );
 test(
-  'P4 the login portal is walked, at its declared address, by its own control',
-  !!loginScreen && loginScreen.path === '/login' && /Partner Login/.test(loginArea.how) && loginArea.kind === 'login',
-  loginScreen ? `${loginArea.area} ${loginScreen.path} — ${loginArea.how}` : 'MISSING'
+  'P4 the partner enquiry is walked, at its declared address, by its own control',
+  !!partnerScreen && partnerScreen.path === '/request-partner-access' &&
+    /Request Partner Access/.test(partnerArea.how) && partnerArea.kind === 'login',
+  partnerScreen ? `${partnerArea.area} ${partnerScreen.path} — ${partnerArea.how}` : 'MISSING'
 );
 
 /* ── P5 — the gate is PROVED ABLE TO FAIL. Remove the oklab/oklch branch from a

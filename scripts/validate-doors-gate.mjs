@@ -60,9 +60,9 @@ const homePath = resolve(ROOT, 'src/components/marketing/Home.tsx');
 const home = existsSync(homePath) ? readFileSync(homePath, 'utf8') : '';
 check('DG7 Home imports the doors gate', home.includes("from '@/config/doors'"));
 check(
-  'DG8 the gate is evaluated inside Home (openPortal refuses while gated)',
+  'DG8 the gate is evaluated inside Home (openPortal refuses while gated; an ungated click goes to the PLATFORM, never an internal login)',
   home.includes('platformLinksGated()') && home.includes('setGatedNotice(true)') &&
-    home.includes("setEnvironment('login')")
+    home.includes('PLATFORM_ORIGIN') && home.includes('window.location.assign(')
 );
 check(
   'DG9 the Explore Market Fit CTA is gated the SAME way (both actions refuse)',

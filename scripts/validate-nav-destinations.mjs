@@ -167,41 +167,27 @@ function compareInventory(label, actual, expected, expectedCount) {
 const ADMIN_FILE = 'src/components/layout/AdminShell.tsx';
 const BRAND_FILE = 'src/components/layout/BrandShell.tsx';
 
+/* §SHOP-FRONT CLOSURE (2026-12-02, owner instruction) — the legacy platform
+   shells (AdminShell / BrandShell) were REMOVED from this store: it is the
+   homepage only, and the console's navigation lives in the PLATFORM store
+   (BitFlexFinTech/mercenta-frontend-v1). The old existence checks below are
+   therefore REWRITTEN as ABSENCE GUARDS (rule 08 — never deleted, never
+   weakened): the shells must stay GONE from the shop-front, AND the platform
+   store's own navigation owner must still exist, so the check can fail in both
+   directions and can never become vacuous (rule 10 §5). */
+const PLATFORM_NAV = '.reference/mercenta-frontend-v1/src/next/navConfig.ts';
+
 try {
-  for (const f of [ADMIN_FILE, BRAND_FILE]) test(`${f} exists`, existsSync(f));
-
-  if (existsSync(ADMIN_FILE)) {
-    const src = readFileSync(ADMIN_FILE, 'utf8');
-    const adminFlat = compareInventory(
-      'ADMIN',
-      readSections(src, 'const ADMIN_SECTIONS = [', 'AdminShell.tsx'),
-      EXPECTED_ADMIN,
-      EXPECTED_ADMIN_COUNT
-    );
-
-    const hiddenBlock = /HIDDEN_FOR_NON_SUPER = new Set\(\[([\s\S]*?)\]\)/.exec(src);
-    if (hiddenBlock) {
-      const clean = stripComments(hiddenBlock[1]);
-      const ids = (clean.match(/'([a-z_0-9]+)'/g) || []).map((s) => s.replace(/'/g, ''));
-      test('ADMIN RBAC: the hidden-for-non-super set is exactly the pinned seven',
-        JSON.stringify(ids) === JSON.stringify(EXPECTED_HIDDEN_FOR_NON_SUPER),
-        ids.join(' · '));
-      test('ADMIN RBAC: every hidden id is a real destination',
-        adminFlat ? ids.every((id) => adminFlat.includes(id)) : false,
-        ids.filter((id) => !adminFlat || !adminFlat.includes(id)).join(', ') || 'all real');
-    } else {
-      test('ADMIN RBAC: HIDDEN_FOR_NON_SUPER is declared', false);
-    }
-  }
-
-  if (existsSync(BRAND_FILE)) {
-    compareInventory(
-      'BRAND',
-      readSections(readFileSync(BRAND_FILE, 'utf8'), 'const BRAND_SECTIONS = [', 'BrandShell.tsx'),
-      EXPECTED_BRAND,
-      EXPECTED_BRAND_COUNT
+  for (const f of [ADMIN_FILE, BRAND_FILE]) {
+    test(
+      `§CLOSURE ABSENCE GUARD — the legacy shell is GONE from this store: ${f}`,
+      !existsSync(f)
     );
   }
+  test(
+    'the POSITIVE half: the platform store (mercenta-frontend-v1, restored to 9f069f5) still owns the console navigation',
+    existsSync(PLATFORM_NAV)
+  );
 } catch (err) {
   failures += 1;
   console.error('✗ VALIDATOR THREW:', err && err.stack ? err.stack : err);

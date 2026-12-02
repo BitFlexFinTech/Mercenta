@@ -77,7 +77,7 @@ try {
   // redesign (App.tsx is now a 31-line shell switcher); the brand nav lives in
   // BrandShell. The invariant is unchanged — the brand-facing label is
   // 'UK Compliance', never 'UK & EU Compliance'.
-  const navSrc = readFileSync(resolve(root, 'src/components/layout/BrandShell.tsx'), 'utf8');
+  const navSrc = readFileSync(resolve(root, '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx'), 'utf8');
   test("brand nav says 'UK Compliance' not 'UK & EU Compliance'",
     navSrc.includes("label: 'UK Compliance'") && !/UK & EU Compliance/.test(navSrc));
 

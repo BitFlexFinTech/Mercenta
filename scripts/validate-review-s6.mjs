@@ -133,7 +133,7 @@ try {
   // Integrations surface (which reads the provider-mode registry).
   test('carrier monitor surface is REMOVED (no second health feed)',
     !existsSync(resolve(root, 'src/components/admin/CarrierMonitor.tsx')) &&
-      !readFileSync(resolve(root, 'src/components/layout/AdminShell.tsx'), 'utf8')
+      !readFileSync(resolve(root, '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx'), 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .includes('<CarrierIntegrationMonitor'));
   const integrationsHtml = await renderPanel('/src/components/admin/integrations/IntegrationsPanel.tsx');

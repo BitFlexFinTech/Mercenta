@@ -1,4 +1,4 @@
-# §BATCH 8 — THE FULL VISUAL ACCEPTANCE PASS (2026-12-01)
+# §BATCH 8 — THE FULL VISUAL ACCEPTANCE PASS (2026-12-02)
 
 > **THIS IS A GENERATED RECORD, AND IT IS PINNED.** The table below is written by
 > `node scripts/visual-acceptance.mjs`, which walks every screen the product declares in BOTH
@@ -18,7 +18,7 @@
 
 ## HOW THE PASS WAS RUN
 
-- Inventory discovered from: `src/components/layout/AdminShell.tsx` · `src/components/layout/BrandShell.tsx` · `src/lib/seo/publicRoutes.ts` (the console is GONE from this shop-front store — §PHASE A4; the walk no longer has a console inventory).
+- Inventory discovered from: `undefined` · `undefined` · `src/lib/seo/publicRoutes.ts` (the console is GONE from this shop-front store — §PHASE A4; the walk no longer has a console inventory).
 - Appearances: **brand-dark** (`#000000` page fill) and **brand-light** (`#FFFFFF` page fill) — the two the app allows.
 - Browser: headless Chromium at 1440×900, `prefers-reduced-motion: reduce`, so a capture cannot depend on smooth scrolling.
 - Sessions: none (public **and the login portal**) · **Astonish** (brand) · **Super Admin — Tadii** (admin).
@@ -30,72 +30,24 @@
 
 ## THE MEASURED RESULT
 
-- **59 screens**, each walked in **both** appearances → **118 captures attempted**, **118 recorded**.
-- Verdicts: **PASS 118** · **PLACEHOLDER 0** · **WARN 0** · **FAIL 0**.
-- No screen failed: every walked screen rendered real content in both appearances, with no uncaught page error.
+- **11 screens**, each walked in **both** appearances → **22 captures attempted**, **22 recorded**.
+- Verdicts: **PASS 20** · **PLACEHOLDER 0** · **WARN 0** · **FAIL 2**.
+- **FAILING SCREENS — 2:** public-entry/partner-application (brand-dark) · public-entry/partner-application (brand-light)
 
 <!-- BEGIN GENERATED ACCEPTANCE TABLE -->
 | # | Area | Screen | Reached by | brand-dark | brand-light |
 |---|------|--------|------------|------------|-------------|
 | 1 | public | / | navigated directly, no session | PASS | PASS |
 | 2 | public | /how-it-works | navigated directly, no session | PASS | PASS |
-| 3 | public | /uk-market-access | navigated directly, no session | PASS | PASS |
-| 4 | public | /for-brands | navigated directly, no session | PASS | PASS |
-| 5 | public | /faq | navigated directly, no session | PASS | PASS |
-| 6 | public | /privacy | navigated directly, no session | PASS | PASS |
-| 7 | public | /terms | navigated directly, no session | PASS | PASS |
-| 8 | public | /explore-uk-market-fit | navigated directly, no session | PASS | PASS |
-| 9 | public | /lift-off | navigated directly, no session | PASS | PASS |
-| 10 | public-entry | /login | clicked “Partner Login” on the public homepage, no session | PASS | PASS |
-| 11 | admin | Overview | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 12 | admin | Control Centre | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 13 | admin | Work Management | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 14 | admin | Purchase Orders | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 15 | admin | Logistics Hub | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 16 | admin | Returns Tracking | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 17 | admin | Calendar | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 18 | admin | Brand CRM | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 19 | admin | Onboarding | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 20 | admin | Marketing | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 21 | admin | Ad Spend | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 22 | admin | Ads Management | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 23 | admin | Brand Intelligence | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 24 | admin | Global Catalog | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 25 | admin | Fulfillment Track | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 26 | admin | Retail Pipeline | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 27 | admin | Billing | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 28 | admin | Contract Cycle | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 29 | admin | Compliance Approvals | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 30 | admin | Messages | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 31 | admin | Helpdesk | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 32 | admin | Monitoring | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 33 | admin | Super Admin | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 34 | admin | Audit Log | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 35 | admin | Onboarding Tours | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 36 | admin | Integration Settings | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 37 | admin | Founder Investor Centre | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 38 | admin | Partnerships & Fundraising | signed in as Super Admin — Tadii, nav item clicked | PASS | PASS |
-| 39 | brand | Dashboard | signed in as Astonish, nav item clicked | PASS | PASS |
-| 40 | brand | Purchase Orders | signed in as Astonish, nav item clicked | PASS | PASS |
-| 41 | brand | Logistics Hub | signed in as Astonish, nav item clicked | PASS | PASS |
-| 42 | brand | Returns | signed in as Astonish, nav item clicked | PASS | PASS |
-| 43 | brand | Tasks & Deadlines | signed in as Astonish, nav item clicked | PASS | PASS |
-| 44 | brand | Calendar | signed in as Astonish, nav item clicked | PASS | PASS |
-| 45 | brand | Product Catalog | signed in as Astonish, nav item clicked | PASS | PASS |
-| 46 | brand | Inventory | signed in as Astonish, nav item clicked | PASS | PASS |
-| 47 | brand | Commercial Readiness | signed in as Astonish, nav item clicked | PASS | PASS |
-| 48 | brand | Lift Off | signed in as Astonish, nav item clicked | PASS | PASS |
-| 49 | brand | Onboarding & Legal | signed in as Astonish, nav item clicked | PASS | PASS |
-| 50 | brand | UK Compliance | signed in as Astonish, nav item clicked | PASS | PASS |
-| 51 | brand | Contracts | signed in as Astonish, nav item clicked | PASS | PASS |
-| 52 | brand | Analytics | signed in as Astonish, nav item clicked | PASS | PASS |
-| 53 | brand | Ads Management | signed in as Astonish, nav item clicked | PASS | PASS |
-| 54 | brand | Market Intel | signed in as Astonish, nav item clicked | PASS | PASS |
-| 55 | brand | Reports | signed in as Astonish, nav item clicked | PASS | PASS |
-| 56 | brand | Documents & Account | signed in as Astonish, nav item clicked | PASS | PASS |
-| 57 | brand | Support & Cases | signed in as Astonish, nav item clicked | PASS | PASS |
-| 58 | brand | Support & Team | signed in as Astonish, nav item clicked | PASS | PASS |
-| 59 | brand | Settings | signed in as Astonish, nav item clicked | PASS | PASS |
+| 3 | public | /request-partner-access | navigated directly, no session | PASS | PASS |
+| 4 | public | /uk-market-access | navigated directly, no session | PASS | PASS |
+| 5 | public | /for-brands | navigated directly, no session | PASS | PASS |
+| 6 | public | /faq | navigated directly, no session | PASS | PASS |
+| 7 | public | /privacy | navigated directly, no session | PASS | PASS |
+| 8 | public | /terms | navigated directly, no session | PASS | PASS |
+| 9 | public | /explore-uk-market-fit | navigated directly, no session | PASS | PASS |
+| 10 | public | /lift-off | navigated directly, no session | PASS | PASS |
+| 11 | public-entry | /request-partner-access | navigated directly, no session | FAIL | FAIL |
 <!-- END GENERATED ACCEPTANCE TABLE -->
 
 ## WHAT THE PASS FOUND

@@ -118,7 +118,7 @@ check('§BATCH4 no file imports a removed Brain module',
 
 /* ── A9 — the admin shell declares no Brain destination ────────────────────── */
 
-const adminShell = read('src/components/layout/AdminShell.tsx');
+const adminShell = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
 const adminShellCode = code(adminShell);
 check("§BATCH4 the admin shell declares NO 'brain' nav item",
   !/id:\s*'brain'/.test(adminShellCode));

@@ -36,6 +36,9 @@ export interface HomeDesignProps {
   primaryTestId?: string;
   /** → the login environment. Used by BOTH Partner Login and Request Partner Access. */
   onOpenPortal: () => void;
+  /** §SHOP-FRONT CLOSURE (2026-12-02) — optional. Request Partner Access opens
+      the on-site enquiry form (`partner-application`); defaults to onOpenPortal. */
+  onRequestAccess?: () => void;
 }
 
 /** The three preserved actions. Identical in every design, by instruction. */
@@ -44,6 +47,7 @@ export function HeroActions({
   primaryLabel,
   primaryTestId,
   onOpenPortal,
+  onRequestAccess,
   className,
 }: HomeDesignProps & { className?: string }) {
   return (
@@ -64,7 +68,7 @@ export function HeroActions({
         Partner Login
       </button>
       <button
-        onClick={onOpenPortal}
+        onClick={onRequestAccess ?? onOpenPortal}
         data-testid="homepage-request-access"
         className="inline-flex items-center gap-2 text-base text-[var(--mr-text-muted)] transition-colors hover:text-[var(--mr-accent)]"
       >

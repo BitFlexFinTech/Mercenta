@@ -49,11 +49,20 @@ globalThis.fetch = async (...args) => {
   throw new Error(`NO LIVE NETWORK ALLOWED IN VALIDATION: ${String(args[0])}`);
 };
 
-const platformManifest = path.join(ROOT, '.reference/mercenta-frontend-v1/docs/frontend-v1-manifest.json');
+/* §SHOP-FRONT CLOSURE (2026-12-02) — FA1 is REPOINTED. The "adoption manifest"
+   was an artifact of the abandoned adopt-the-console-INTO-this-store plan; the
+   owner's instruction is that BitFlexFinTech/mercenta-frontend-v1 IS the new
+   platform, restored here to its exact 26 Nov state (9f069f5) — frontend-only,
+   so it carries no manifest. The source of truth is now the RESTORED REPO
+   itself: its entry opens the new console by default (NextShell), and its
+   console nav exists. */
+const platformApp = path.join(ROOT, '.reference/mercenta-frontend-v1/src/App.tsx');
+const platformNav = path.join(ROOT, '.reference/mercenta-frontend-v1/src/next/navConfig.ts');
 check(
-  'FA1 the PLATFORM store\'s own adoption manifest is present (the "exact code" source of truth lives there now)',
-  fs.existsSync(platformManifest) && fs.statSync(platformManifest).size > 1000,
-  platformManifest
+  'FA1 the PLATFORM store is the restored exact-code source of truth (26 Nov state: new console on the entry, nav present)',
+  fs.existsSync(platformApp) && fs.existsSync(platformNav) &&
+    /NextShell/.test(fs.readFileSync(platformApp, 'utf8')),
+  platformApp
 );
 
 const consoleDir = path.join(ROOT, 'src/next');

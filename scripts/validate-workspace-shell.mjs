@@ -195,7 +195,7 @@ for (const f of MIGRATED_SURFACES) {
  * container) rather than the full body contract above.
  */
 const SHELL_MIGRATED_SURFACES = [
-  'src/components/layout/AdminShell.tsx',
+  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
   'src/components/admin/ContractsAdminPanel.tsx',
   'src/components/admin/FulfillmentTrack.tsx',
   'src/components/admin/MarketingHub.tsx',

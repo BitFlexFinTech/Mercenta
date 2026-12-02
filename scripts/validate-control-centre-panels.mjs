@@ -47,8 +47,12 @@ const SCREEN = 'src/next/screens/admin/ControlCentreScreen.tsx';
 const VIEW = 'src/next/screens/admin/ControlCentreView.tsx';
 const ROOT_DIR = 'src/next';
 
-const platformGate = join(ROOT, '.reference/mercenta-frontend-v1/scripts/validate-control-centre-panels.mjs');
-test('C1 the PLATFORM store\'s own control-centre-panels gate remains live there', existsSync(platformGate));
+/* §SHOP-FRONT CLOSURE (2026-12-02) — the platform store was restored to its
+   26 Nov state (9f069f5), frontend-only (no scripts/). C1 is REPOINTED to the
+   current truth: the Control Centre VIEW lives in the platform store's console;
+   this gate keeps the panel surface ABSENT from the shop-front (C2–C4). */
+const platformControlCentreView = join(ROOT, '.reference/mercenta-frontend-v1/src/next/screens/admin/ControlCentreView.tsx');
+test('C1 the PLATFORM store (restored 9f069f5) holds the Control Centre view surface', existsSync(platformControlCentreView), platformControlCentreView);
 test('C2 ABSENCE — the console Control Centre PANEL module is gone', !existsSync(join(ROOT, PANELS)), PANELS);
 test('C3 ABSENCE — the console Control Centre SCREEN and VIEW are gone', !existsSync(join(ROOT, SCREEN)) && !existsSync(join(ROOT, VIEW)));
 test('C4 ABSENCE — the console root `src/next/**` is gone (the whole panel surface)', !existsSync(join(ROOT, ROOT_DIR)));

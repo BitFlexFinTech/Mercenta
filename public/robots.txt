@@ -23,6 +23,7 @@ Allow: /uk-market-access   # UK Market Access (public)
 Allow: /for-brands         # For Brands (public)
 Allow: /faq                # FAQ (public)
 Allow: /explore-uk-market-fit  # Explore UK Market Fit — public assessment
+Allow: /request-partner-access # Request Partner Access — public enquiry form
 Allow: /lift-off           # Lift Off — the launch programme (public)
 Allow: /platform/order-automation # platform/order-automation (public)
 Allow: /platform/client-portal    # platform/client-portal (public)

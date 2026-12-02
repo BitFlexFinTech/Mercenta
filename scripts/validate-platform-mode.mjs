@@ -154,7 +154,7 @@ try {
     'the demo notice follows the ONE switch (environmentMode/subscribeEnvironment), not a hardcoded constant',
     /environmentMode/.test(banner) && /subscribeEnvironment/.test(banner) && !/\bDEMO_MODE\b/.test(banner)
   );
-  const login = stripComments(read('src/components/auth/Login.tsx'));
+  const login = stripComments(read('.reference/mercenta-frontend-v1/src/components/auth/Login.tsx'));
   test(
     'the login surface gates its demo brands on the ONE switch',
     /environmentMode/.test(login) && /subscribeEnvironment/.test(login)

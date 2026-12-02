@@ -46,8 +46,13 @@ const CSS = 'src/next/next.css';
 const ROOT_DIR = 'src/next';
 const MAIN = 'src/main.tsx';
 
-const platformGate = join(ROOT, '.reference/mercenta-frontend-v1/scripts/validate-next-console-tokens.mjs');
-test('T1 the PLATFORM store\'s own console-token gate remains live there', existsSync(platformGate));
+/* §SHOP-FRONT CLOSURE (2026-12-02) — the platform store was restored to its
+   26 Nov state (9f069f5), frontend-only (no scripts/). T1 is REPOINTED to the
+   current truth: the console's token owner (`next.css`) lives in the platform
+   store; this gate keeps the console stylesheet ABSENT from the shop-front
+   (T2–T4). */
+const platformNextCss = join(ROOT, '.reference/mercenta-frontend-v1/src/next/next.css');
+test('T1 the PLATFORM store (restored 9f069f5) holds the console token owner next.css', existsSync(platformNextCss), platformNextCss);
 test('T2 ABSENCE — the console stylesheet `src/next/next.css` is gone', !existsSync(join(ROOT, CSS)), CSS);
 test('T3 ABSENCE — the console root `src/next/**` is gone', !existsSync(join(ROOT, ROOT_DIR)));
 

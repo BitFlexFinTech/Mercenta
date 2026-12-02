@@ -78,7 +78,7 @@ try {
   test('the evaluator reads the rules from the ONE owner', all.outcomes.length === cfg.LIFT_OFF_ELIGIBILITY_RULES.length);
 
   /* ── wiring: brand section ────────────────────────────────────────────── */
-  const brandShell = read('src/components/layout/BrandShell.tsx');
+  const brandShell = read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx');
   test('the brand portal declares the programme as its own SECTION',
     /label: 'Programme'/.test(brandShell) && /id: 'lift_off', label: 'Lift Off'/.test(brandShell));
   test('the brand portal renders the programme section', /brandView === 'lift_off' && <LiftOffProgramme \/>/.test(brandShell));

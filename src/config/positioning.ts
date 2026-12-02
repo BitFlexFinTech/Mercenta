@@ -567,6 +567,7 @@ export type PublicLinkPage =
   | 'terms'
   | 'explore-uk-market-fit'
   | 'lift-off'
+  | 'partner-application'
   | 'contact'
   | 'blog'
   | 'case-studies'

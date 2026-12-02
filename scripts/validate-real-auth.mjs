@@ -182,7 +182,7 @@ try {
   );
 
   /* ── 9. the role picker can never be offered in live (source-pinned) ─── */
-  const loginSrc = read('src/components/auth/Login.tsx');
+  const loginSrc = read('.reference/mercenta-frontend-v1/src/components/auth/Login.tsx');
   test(
     "Login renders the REAL sign-in only when authMode === 'real'",
     /authMode === 'real'/.test(loginSrc) && /<RealSignIn\s*\/>/.test(loginSrc)

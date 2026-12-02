@@ -87,7 +87,7 @@ test('Brand Purchase Orders has search + status filter + CSV export',
   bpo.includes('poSearch') && bpo.includes('downloadCsv'));
 
 const nc = read('src/components/shared/NotificationCenter.tsx');
-const header = read('src/components/layout/Header.tsx');
+const header = read('.reference/mercenta-frontend-v1/src/components/layout/Header.tsx');
 test('Notification center reads digest event stream (scores borderline, renewals)',
   nc.includes('isBorderline') && nc.includes('renewalUrgency') && nc.includes('renewal window'.slice(0, 7)));
 test(

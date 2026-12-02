@@ -85,7 +85,7 @@ try {
      'brain' must not be a view the ADMIN shell declares, which is what makes
      `resolveProductView` fall back to the default view instead of rendering a
      blank workspace. If the destination returns, this FAILS. */
-  const adminShellBrainSrc = read('src/components/layout/AdminShell.tsx');
+  const adminShellBrainSrc = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
   check("§BATCH4 the removed 'brain' destination is NOT a declared admin nav id",
     !/id:\s*'brain'/.test(adminShellBrainSrc.replace(/\/\*[\s\S]*?\*\//g, '')));
 
@@ -143,8 +143,8 @@ try {
      REMOVED with the shell it validated. The carrier surface must not merely be
      unrouted — it must be gone — so this block asserts the removal directly. */
   for (const [label, file] of [
-    ['AdminShell', 'src/components/layout/AdminShell.tsx'],
-    ['BrandShell', 'src/components/layout/BrandShell.tsx'],
+    ['AdminShell', '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx'],
+    ['BrandShell', '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx'],
   ]) {
     const src = read(file);
     const views = renderViews(src);
@@ -188,14 +188,14 @@ try {
   check('§P9: App no longer imports or renders the carrier shell',
     !appSrc.includes("import('@/components/layout/CarrierShell')") && !appSrc.includes('<CarrierShell'),
     'CarrierShell is still imported or rendered');
-  const adminShellSrc = codeOf('src/components/layout/AdminShell.tsx');
+  const adminShellSrc = codeOf('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
   check('§P9: the admin "Carrier Monitor" nav item and render branch are REMOVED',
     !adminShellSrc.includes("id: 'carriers'") && !adminShellSrc.includes('<CarrierIntegrationMonitor'),
     'the Carrier Monitor destination is still wired');
-  const envRouterSrc = codeOf('src/components/layout/EnvironmentRouter.tsx');
+  const envRouterSrc = codeOf('.reference/mercenta-frontend-v1/src/components/layout/EnvironmentRouter.tsx');
   check('§P9: the demo environment switcher offers only brand + admin',
     !/id: 'carrier'/.test(envRouterSrc), 'a carrier environment is still offered');
-  const loginSrc = read('src/components/auth/Login.tsx');
+  const loginSrc = read('.reference/mercenta-frontend-v1/src/components/auth/Login.tsx');
   check('§P9: the "3PL Carrier Terminal" login card is REMOVED',
     !loginSrc.includes('3PL Carrier Terminal') && !loginSrc.includes("'carrier'"),
     'the carrier login card is still present');
@@ -289,8 +289,8 @@ try {
 
   /* ── 5. `/` is still the public marketing homepage ── */
   const app = read('src/App.tsx');
-  check('App routes home/login to the public shell',
-    /environment === 'home' \|\| environment === 'login'/.test(app));
+  check('App renders the homepage ONLY (the §SHOP-FRONT CLOSURE: every environment lands on HomeShell, no platform shells)',
+    /<HomeShell \/>/.test(app) && !/const (BrandShell|AdminShell)/.test(app));
   const publicHome = publicRoutes.PUBLIC_ROUTE_BY_PATH['/'];
   check('/ is a declared public route (indexable)', publicHome?.robots === 'index, follow');
   check('the product prefixes are NOT public routes',

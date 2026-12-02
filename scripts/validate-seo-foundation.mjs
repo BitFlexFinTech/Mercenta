@@ -312,14 +312,19 @@ try {
    * (one route per approved category, no more, no fewer). A page generated outside that set still fails,
    * and the family cannot grow by generating pages — only by a Founder-approved category being added to
    * `APPROVED_CATEGORIES`, which raises the ceiling in the same reviewed change.
+   *
+   * §SHOP-FRONT CLOSURE (2026-12-02) — REPOINTED to 35 + the category count. The shop-front now renders
+   * the Request Partner Access enquiry on-site (decision D3; the form used to live inside the removed
+   * internal Login page), so ONE route was added: `/request-partner-access`. The bound is unchanged in
+   * kind — the table stays hand-declared and still fails on a generated page or a 36th route.
    */
   const approvedCategoryCount = typesOwner.APPROVED_CATEGORIES.length;
   const declaredCategoryRoutes = declared.filter((route) => route.path.startsWith('/categories/'));
   test(
     'the route table is bounded and hand-declared (no generated pages)',
-    declared.length <= 34 + approvedCategoryCount &&
+    declared.length <= 35 + approvedCategoryCount &&
       declaredCategoryRoutes.length === approvedCategoryCount,
-    `${declared.length} routes (ceiling ${34 + approvedCategoryCount}); category routes ${declaredCategoryRoutes.length} of ${approvedCategoryCount}`
+    `${declared.length} routes (ceiling ${35 + approvedCategoryCount}); category routes ${declaredCategoryRoutes.length} of ${approvedCategoryCount}`
   );
 
   globalThis.fetch = originalFetch;

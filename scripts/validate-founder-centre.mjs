@@ -187,7 +187,7 @@ try {
 
   /* ── §21 Super Admin only (hidden AND render-guarded) ───────────────── */
 
-  const shell = read('src/components/layout/AdminShell.tsx');
+  const shell = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
   test('both private views are declared and hidden from non-super tiers',
     shell.includes("'founder_centre'") && shell.includes("'partnerships'") &&
       /HIDDEN_FOR_NON_SUPER = new Set\(\[/.test(shell));
@@ -195,8 +195,8 @@ try {
     /adminView === 'founder_centre' && \(isSuper \? <FounderInvestorCentre \/> : <AccessDenied \/>\)/.test(shell) &&
       /adminView === 'partnerships' && \(isSuper \? <PartnershipsCentre \/> : <AccessDenied \/>\)/.test(shell));
   test('the founder surfaces do not appear in the brand portal',
-    !read('src/components/layout/BrandShell.tsx').includes('FounderInvestorCentre') &&
-      !read('src/components/layout/BrandShell.tsx').includes('PartnershipsCentre'));
+    !read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx').includes('FounderInvestorCentre') &&
+      !read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx').includes('PartnershipsCentre'));
 
   console.log(
     failures === 0

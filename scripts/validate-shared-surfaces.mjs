@@ -254,7 +254,7 @@ check(
 );
 
 const DROPDOWNS = [
-  ['src/components/layout/Header.tsx', 'the shell profile menu'],
+  ['.reference/mercenta-frontend-v1/src/components/layout/Header.tsx', 'the shell profile menu'],
   ['src/components/shared/ThemeSelector.tsx', 'the theme menu'],
   ['src/components/marketing/PublicNav.tsx', 'the public nav dropdown'],
 ];
@@ -314,10 +314,10 @@ for (const [file, label] of DROPDOWNS) {
    looking like the old shell while every other check still passed.
    ══════════════════════════════════════════════════════════════════════════ */
 
-const RAIL = read('src/components/layout/Sidebar.tsx');
+const RAIL = read('.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx');
 const RAIL_CODE = code(RAIL);
-const SHELL = read('src/components/layout/AppShell.tsx');
-const ENV = read('src/components/layout/EnvironmentRouter.tsx');
+const SHELL = read('.reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx');
+const ENV = read('.reference/mercenta-frontend-v1/src/components/layout/EnvironmentRouter.tsx');
 const ENV_CODE = code(ENV);
 /** The legacy hardcoded hover this batch repointed (its remap is invisible on light). */
 const LEGACY_HOVER = 'hover:bg-white/[0.04]';
@@ -543,7 +543,7 @@ check(
    back — or dropping the derived edge — would be invisible to every other check.
    ══════════════════════════════════════════════════════════════════════════ */
 
-const HEADER = read('src/components/layout/Header.tsx');
+const HEADER = read('.reference/mercenta-frontend-v1/src/components/layout/Header.tsx');
 const HEADER_CODE = code(HEADER);
 const THEME_SEL = read('src/components/shared/ThemeSelector.tsx');
 const NOTIF = read('src/components/shared/NotificationCenter.tsx');
@@ -630,7 +630,7 @@ check(
 
 /** ONE hover mechanism in chrome: the theme's floating-surface tint (BATCH 4's token). */
 for (const [file, label, src] of [
-  ['src/components/layout/Header.tsx', 'the top bar', HEADER],
+  ['.reference/mercenta-frontend-v1/src/components/layout/Header.tsx', 'the top bar', HEADER],
   ['src/components/shared/ThemeSelector.tsx', 'the theme trigger', THEME_SEL],
 ]) {
   const c = code(src);

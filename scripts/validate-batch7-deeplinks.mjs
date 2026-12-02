@@ -52,8 +52,8 @@ function walk(dir) {
 const CENTRE = readStripped('src/components/shared/NotificationCenter.tsx');
 const ROUTES = readStripped('src/lib/runtime/productRoutes.ts');
 const READER = readStripped('src/lib/runtime/recordDeepLink.ts');
-const ADMIN_SHELL = readStripped('src/components/layout/AdminShell.tsx');
-const BRAND_SHELL = readStripped('src/components/layout/BrandShell.tsx');
+const ADMIN_SHELL = readStripped('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
+const BRAND_SHELL = readStripped('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx');
 
 /* ── 1. A DESTINATION IS REQUIRED (a dead click is a TYPE error) ─────────── */
 test(

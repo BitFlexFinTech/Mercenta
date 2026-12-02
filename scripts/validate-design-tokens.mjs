@@ -53,8 +53,8 @@ test('zero neon-* class refs in src', neonRefs === 0);
    so the check now asserts each shell renders `BrandMark`, and that BrandMark itself
    is the component that references the official mark masters. */
 for (const f of [
-  'src/components/layout/Header.tsx',
-  'src/components/layout/Sidebar.tsx',
+  '.reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
+  '.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
   'src/components/brand/OnboardingWizard.tsx',
 ]) {
   test(`${f} renders the approved brand mark from its owner`, read(f).includes('BrandMark'));

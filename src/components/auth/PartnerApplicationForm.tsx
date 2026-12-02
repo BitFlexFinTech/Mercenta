@@ -243,7 +243,7 @@ export function PartnerApplicationForm({ onBack, onSubmitted }: PartnerApplicati
     <div className="min-h-screen bg-surface flex flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-xl">
         <button onClick={onBack} className="flex items-center gap-2 text-xs text-muted hover:text-strong transition-colors mb-8">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
         </button>
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-3">
@@ -446,7 +446,7 @@ export function ApplicationReceived({ onBack }: { onBack: () => void }) {
         <h1 className="text-2xl font-bold text-strong mb-3">Application Received</h1>
         <p className="text-sm text-muted leading-relaxed mb-8">Our team will review your brand and respond within 2 business days.</p>
         <button onClick={onBack} className="inline-flex items-center gap-2 text-sm text-accent-400 hover:text-accent-300 transition-colors">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
         </button>
       </div>
     </div>

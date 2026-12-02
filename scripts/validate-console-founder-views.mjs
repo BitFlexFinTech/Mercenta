@@ -53,8 +53,13 @@ const FOUNDER_SURFACES = [
 const SHELL = 'src/next/shell/NextShell.tsx';
 const NAV_CONFIG = 'src/next/navConfig.ts';
 
-const platformGate = join(ROOT, '.reference/mercenta-frontend-v1/scripts/validate-console-founder-views.mjs');
-test('F1 the PLATFORM store\'s own founder-view gate remains live there', existsSync(platformGate));
+/* §SHOP-FRONT CLOSURE (2026-12-02) — the platform store was restored to its
+   26 Nov state (9f069f5), which is frontend-only (it carries no scripts/).
+   F1 is REPOINTED to the current truth: the founder VIEW lives in the platform
+   store's console, and this gate keeps the founder surface ABSENT from the
+   shop-front (F2/F3 below). */
+const platformFounderView = join(ROOT, '.reference/mercenta-frontend-v1/src/next/screens/admin/FounderInvestorView.tsx');
+test('F1 the PLATFORM store (restored 9f069f5) holds the founder view surface', existsSync(platformFounderView), platformFounderView);
 
 for (const s of FOUNDER_SURFACES) {
   test(`F2 ABSENCE — the ${s.name} founder VIEW is gone from the shop-front store`, !existsSync(join(ROOT, s.view)), s.view);

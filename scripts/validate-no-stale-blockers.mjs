@@ -332,8 +332,8 @@ const layoutFiles = readdirSync(new URL('src/components/layout/', ROOT))
   .filter((f) => f.endsWith('Shell.tsx'))
   .sort();
 test(
-  `the shells on disk are exactly the four that exist — no carrier shell (found: ${layoutFiles.join(', ')})`,
-  layoutFiles.join(',') === 'AdminShell.tsx,AppShell.tsx,BrandShell.tsx,HomeShell.tsx'
+  `the shells on disk are exactly the one that exists — the homepage only (found: ${layoutFiles.join(', ')})`,
+  layoutFiles.join(',') === 'HomeShell.tsx'
 );
 const archText = read('docs/ARCHITECTURE.md');
 /* The `AppShell` wrapper is deliberately NOT a route branch, so the routing tree omits it — that is a

@@ -367,7 +367,7 @@ try {
   test(
     'the Control Centre is guarded Super-Admin-only in the shell',
     fsMod
-      .readFileSync('src/components/layout/AdminShell.tsx', 'utf8')
+      .readFileSync('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx', 'utf8')
       .includes("adminView === 'control_centre' && (isSuper ?")
   );
 

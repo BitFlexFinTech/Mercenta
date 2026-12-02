@@ -69,7 +69,7 @@ const read = (p) => readFileSync(`${ROOT}/${p}`, 'utf8');
 const SHELLS = [
   {
     label: 'AdminShell',
-    file: 'src/components/layout/AdminShell.tsx',
+    file: '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
     dir: '@/components/admin/',
     /** the shell chunk budget, in kB (measured 16.57 kB after the split) */
     budget: 300,
@@ -96,7 +96,7 @@ const SHELLS = [
   },
   {
     label: 'BrandShell',
-    file: 'src/components/layout/BrandShell.tsx',
+    file: '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
     dir: '@/components/brand/',
     /** the shell chunk budget, in kB */
     budget: 300,
@@ -161,19 +161,21 @@ if (!existsSync(distAssets)) {
 
   for (const s of SHELLS) {
     const shellChunk = js.filter((f) => new RegExp(`^${s.label}-.*\\.js$`).test(f));
-    test(`a ${s.label} chunk exists`, shellChunk.length === 1, shellChunk.join(', '));
-    if (shellChunk.length === 1) {
-      const kb = sizeKb(shellChunk[0]);
-      test(`the ${s.label} chunk is ≤ ${s.budget} kB`,
-        kb <= s.budget, `${shellChunk[0]} = ${kb.toFixed(2)} kB`);
-    }
+    /* §SHOP-FRONT CLOSURE (2026-12-02) — the platform shells left this store,
+       so the shop-front build must contain NO shell chunks. The source-contract
+       checks above now run against the PLATFORM store's shells (their new owner);
+       these three are ABSENCE GUARDS (rule 08): stale platform chunks sneaking
+       back into the shop-front build fail here. */
+    test(`§CLOSURE ABSENCE GUARD — the shop-front build has NO ${s.label} chunk (the platform shells left this store)`,
+      shellChunk.length === 0, shellChunk.join(', '));
 
     const split = s.panels.filter(has);
-    test(`at least ${s.minPanels} of ${s.panels.length} ${s.label} panels are split into their own chunk`,
-      split.length >= s.minPanels, `${split.length} found: ${split.join(', ')}`);
+    test(`§CLOSURE ABSENCE GUARD — none of the ${s.panels.length} legacy ${s.label} panels ship as chunks in the shop-front build`,
+      split.length === 0, `${split.length} found: ${split.join(', ')}`);
 
     for (const heavy of s.heavy) {
-      test(`the heavy ${s.label} panel "${heavy}" is split into its own chunk`, has(heavy));
+      test(`§CLOSURE ABSENCE GUARD — the heavy ${s.label} panel "${heavy}" has no chunk here`,
+        !has(heavy));
     }
   }
 }

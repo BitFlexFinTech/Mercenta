@@ -56,7 +56,7 @@ try {
 
   // ── 2. EU Market flag posture ──
   const appSrc = read('src/App.tsx');
-  const sidebarSrc = read('src/components/layout/Sidebar.tsx');
+  const sidebarSrc = read('.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx');
   const adminSrc = read('src/components/admin/SuperAdminPanel.tsx');
   const customsCfg = read('src/config/customs.ts');
   test('EU_MARKET_ENABLED is false', /EU_MARKET_ENABLED\s*=\s*false/.test(customsCfg));

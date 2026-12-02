@@ -136,7 +136,7 @@ try {
 
   /* ── Super-Admin-only surface ──────────────────────────────────────────── */
   const panel = read('src/components/admin/SuperAdminPanel.tsx');
-  const shell = read('src/components/layout/AdminShell.tsx');
+  const shell = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
   test('the Launch Centre is a Super Admin tab',
     /\{activeTab === 'launch' && <LaunchCentre \/>\}/.test(panel));
   test('Super Admin itself is role-gated in the shell',

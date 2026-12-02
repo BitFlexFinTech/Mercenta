@@ -79,6 +79,10 @@ interface DesignEProps {
   };
   onPrimary: () => void;
   onOpenPortal: () => void;
+  /** §SHOP-FRONT CLOSURE (2026-12-02) — optional, for type compatibility with the
+      shared design props. DesignE's own CTA remains Explore Market Fit, so the
+      handler is unused here (declared so the registry's shared props type fits). */
+  onRequestAccess?: () => void;
 }
 
 export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {

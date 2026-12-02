@@ -177,8 +177,8 @@ for (const d of [
  * while the code stays clean.
  */
 const SOCIAL_MARKERS = [
-  ['src/components/layout/BrandShell.tsx', /id: 'social'|MERCENTA_SOCIAL|BrandSocialConnect/],
-  ['src/components/layout/AdminShell.tsx', /postiz|PostizAdminPanel/i],
+  ['.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx', /id: 'social'|MERCENTA_SOCIAL|BrandSocialConnect/],
+  ['.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx', /postiz|PostizAdminPanel/i],
   ['src/integrations/registry.ts', /postiz/i],
   ['src/integrations/types.ts', /postiz/i],
   ['src/config/dataProcessing.ts', /provider: 'postiz'|name: 'Postiz'/],
@@ -324,7 +324,7 @@ for (const p of BRAIN_REMOVED_FILES) {
 for (const d of ['src/components/shared/brain', 'src/lib/intelligence/brain']) {
   test(`§BATCH4 removed Brain directory absent: ${d}`, !existsSync(resolve(ROOT, d)));
 }
-const ADMIN_SHELL_SRC = stripComments(readFileSync(resolve(ROOT, 'src/components/layout/AdminShell.tsx'), 'utf-8'));
+const ADMIN_SHELL_SRC = stripComments(readFileSync(resolve(ROOT, '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx'), 'utf-8'));
 test('§BATCH4 the admin shell declares no brain destination (comments excluded)',
   !/\bbrain\b/i.test(ADMIN_SHELL_SRC));
 test('§BATCH4 Brand Intelligence no longer imports or mounts the relationship graph (comments excluded)',
@@ -336,7 +336,7 @@ try {
   const reg = await server.ssrLoadModule('/src/integrations/registry.ts');
   const types = await server.ssrLoadModule('/src/integrations/types.ts');
   const scenarios = await server.ssrLoadModule('/src/lib/simulation/scenarioEngine.ts');
-  const adminShell = readFileSync(resolve(ROOT, 'src/components/layout/AdminShell.tsx'), 'utf-8');
+  const adminShell = readFileSync(resolve(ROOT, '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx'), 'utf-8');
 
   const ids = Object.keys(reg.INTEGRATION_REGISTRY);
   // §Phase M10 — REPOINTED. "18 providers" was a point-in-time count that went

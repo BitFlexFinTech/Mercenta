@@ -30,6 +30,10 @@ dist-ssr
 Company Documents/
 Parterships/
 Partnerships/
+# §SHOP-FRONT CLOSURE (2026-12-02) — the vendor-specific folder follows the same
+# rule: owner-provided business documents stay on disk, never tracked (a
+# supply-chain standards PDF in it was showing as an untracked E6 change).
+Amazon Vendor Central/
 
 # §35 — CREDENTIALS. `Admin Accounts/` held a live Twilio 2FA recovery code that was
 # tracked in Git (removed from the index 2026-09-14; it still exists in PAST commits,
