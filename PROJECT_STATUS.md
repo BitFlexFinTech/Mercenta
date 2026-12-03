@@ -14,7 +14,7 @@ DEMO DEPLOYMENT: deployed @ 96718d4 (FTP upload complete; LSWS cache expiry pend
 LIVE VERIFICATION: NOT VERIFIED — LSWS cache expiry pending
 OUTSTANDING BLOCKER: LSWS cache on demo.mercenta.co.uk not invalidating (405 on PURGE, cache TTL unknown); cache expiry pending
 NEXT TASK: Wait for LSWS cache expiry on demo.mercenta.co.uk, then live-verify Login screen + View website link; Phase C4 owner review; platform go-live
-EXACT NEXT STARTING POINT: curl -sI https://demo.mercenta.co.uk | head -5 && curl -s https://demo.mercenta.co.uk | grep -o '/assets/index-[a-zA-Z0-9._-]*.js' | head -1
+EXACT NEXT STARTING POINT: curl -sI https://demo.mercenta.co.uk | head -5 && curl -s https://demo.mercenta.co.uk | grep -o '/assets/index-[a-zA-Z0-9._-]*.js' | head -1; `PROJECT_STATUS.md` `src/components/marketing/home/DesignE.tsx`
 PLAIN SUMMARY (OWNER-FACING): Restored the previous homepage layout on the live website (mercenta.co.uk) and added all the new corporate content (comparison matrix, fulfillment models, compliance pages, Amazon Ads page, statutory contacts) as additions without changing the layout. Added 12 Branding images across the website pages. Fixed the demo site deployment so it now serves the Login screen with a "View the website" link — but the demo is still showing old cached content until the server cache expires (could take hours/days on shared hosting). All code changes are committed and pushed.
 RULES APPLIED THIS SESSION: MODE: IMPLEMENT · EXPERTS: senior-software-engineer, ux-product-analyst · WHY: restored previous homepage layout (Design E) on mercenta.co.uk, added C3 corporate upgrade content additively without layout changes, placed 12 Branding images across pages, fixed demo FTP deployment (LSWS cache expiry pending).
 ## §PHASE C3 — CORPORATE WEBSITE UPGRADE (2026-12-03, Phases 1-8)
@@ -90,5 +90,5 @@ RULES APPLIED THIS SESSION: MODE: IMPLEMENT · EXPERTS: senior-software-engineer
 - Phase C4 owner review of upgraded corporate site + demo
 - Platform go-live: owner review of demo + reachable Node server (DigitalOcean) + merge `feat/ai-studio-suite` → PLATFORM `main` → deploy to app.mercenta.co.uk
 
-**EXACT NEXT STARTING POINT:** `curl -sI https://demo.mercenta.co.uk | head -5 && curl -s https://demo.mercenta.co.uk | grep -o '/assets/index-[a-zA-Z0-9._-]*.js' | head -1`
+**EXACT NEXT STARTING POINT:** `curl -sI https://demo.mercenta.co.uk | head -5 && curl -s https://demo.mercenta.co.uk | grep -o '/assets/index-[a-zA-Z0-9._-]*.js' | head -1; `PROJECT_STATUS.md` `src/components/marketing/home/DesignE.tsx``
 
