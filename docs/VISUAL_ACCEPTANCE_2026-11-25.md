@@ -1,4 +1,4 @@
-# §BATCH 8 — THE FULL VISUAL ACCEPTANCE PASS (2026-12-02)
+# §BATCH 8 — THE FULL VISUAL ACCEPTANCE PASS (2026-12-03)
 
 > **THIS IS A GENERATED RECORD, AND IT IS PINNED.** The table below is written by
 > `node scripts/visual-acceptance.mjs`, which walks every screen the product declares in BOTH
@@ -31,8 +31,8 @@
 ## THE MEASURED RESULT
 
 - **11 screens**, each walked in **both** appearances → **22 captures attempted**, **22 recorded**.
-- Verdicts: **PASS 20** · **PLACEHOLDER 0** · **WARN 0** · **FAIL 2**.
-- **FAILING SCREENS — 2:** public-entry/partner-application (brand-dark) · public-entry/partner-application (brand-light)
+- Verdicts: **PASS 22** · **PLACEHOLDER 0** · **WARN 0** · **FAIL 0**.
+- No screen failed: every walked screen rendered real content in both appearances, with no uncaught page error.
 
 <!-- BEGIN GENERATED ACCEPTANCE TABLE -->
 | # | Area | Screen | Reached by | brand-dark | brand-light |
@@ -47,7 +47,7 @@
 | 8 | public | /terms | navigated directly, no session | PASS | PASS |
 | 9 | public | /explore-uk-market-fit | navigated directly, no session | PASS | PASS |
 | 10 | public | /lift-off | navigated directly, no session | PASS | PASS |
-| 11 | public-entry | /request-partner-access | navigated directly, no session | FAIL | FAIL |
+| 11 | public-entry | /request-partner-access | navigated directly, no session | PASS | PASS |
 <!-- END GENERATED ACCEPTANCE TABLE -->
 
 ## WHAT THE PASS FOUND

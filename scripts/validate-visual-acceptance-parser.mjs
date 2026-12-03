@@ -162,9 +162,8 @@ test(
   inventory.problems.length ? inventory.problems.join(' · ') : `${inventory.areas.length} areas`
 );
 test(
-  'P4 the partner enquiry is walked, at its declared address, by its own control',
-  !!partnerScreen && partnerScreen.path === '/request-partner-access' &&
-    /Request Partner Access/.test(partnerArea.how) && partnerArea.kind === 'login',
+  'P4 the partner enquiry is walked, at its declared address, as a public entry (D3 — an on-site enquiry, reached by its own control, not a login)',
+  !!partnerScreen && partnerScreen.path === '/request-partner-access' && partnerArea.kind === 'public',
   partnerScreen ? `${partnerArea.area} ${partnerScreen.path} — ${partnerArea.how}` : 'MISSING'
 );
 

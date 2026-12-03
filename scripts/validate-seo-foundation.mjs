@@ -318,13 +318,20 @@ try {
    * internal Login page), so ONE route was added: `/request-partner-access`. The bound is unchanged in
    * kind — the table stays hand-declared and still fails on a generated page or a 36th route.
    */
+  /**
+   * §CORPORATE SITE (2026-12-03) — REPOINTED to 38 + the category count.
+   * The owner-approved corporate upgrade added THREE routes: /amazon-ads,
+   * /compliance/excise-due-diligence and /compliance/supply-chain-standards.
+   * The bound keeps its meaning — the table stays hand-declared and still
+   * fails on a generated page or a 39th route.
+   */
   const approvedCategoryCount = typesOwner.APPROVED_CATEGORIES.length;
   const declaredCategoryRoutes = declared.filter((route) => route.path.startsWith('/categories/'));
   test(
     'the route table is bounded and hand-declared (no generated pages)',
-    declared.length <= 35 + approvedCategoryCount &&
+    declared.length <= 38 + approvedCategoryCount &&
       declaredCategoryRoutes.length === approvedCategoryCount,
-    `${declared.length} routes (ceiling ${35 + approvedCategoryCount}); category routes ${declaredCategoryRoutes.length} of ${approvedCategoryCount}`
+    `${declared.length} routes (ceiling ${38 + approvedCategoryCount}); category routes ${declaredCategoryRoutes.length} of ${approvedCategoryCount}`
   );
 
   globalThis.fetch = originalFetch;

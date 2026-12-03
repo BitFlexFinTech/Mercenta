@@ -27,6 +27,8 @@
  */
 
 import type { PublicImageRole } from '@/config/homepageImagery';
+import { COMPANY_TAX_REGISTRATION } from './company';
+import { PUBLIC_COMPANY_NUMBER } from './positioning';
 
 export type PublicContentPageId =
   | 'order-automation'
@@ -58,6 +60,9 @@ export type PublicContentPageId =
   | 'case-studies'
   | 'guides'
   | 'pricing'
+  | 'amazon-ads'
+  | 'excise-due-diligence'
+  | 'supply-chain-standards'
   | 'contact';
 
 /** A block of page content: a heading, then paragraphs and/or a bullet list. */
@@ -186,6 +191,17 @@ export const PUBLIC_PLATFORM_PAGES: readonly PublicContentPage[] = [
         heading: 'What happens after your decision',
         body: [
           'Mercenta takes it from there — the movement, the paperwork and the communication back to the channel. You see the outcome in the same place you made the decision.',
+        ],
+      },
+      /* §CORPORATE SITE (2026-12-03) — the weekly operating cycle behind that decision. */
+      {
+        heading: 'The five-stage weekly operating cycle',
+        body: [
+          'Stage 1 — Weekly channel purchase-order ingestion: the week’s orders arrive in your workspace with quantities, lines and value.',
+          'Stage 2 — Wholesale order confirmation and dual-model prep: you approve, amend or decline, and Mercenta prepares the order against the agreed fulfilment model.',
+          'Stage 3 — SSCC carton and pallet labelling: stock is labelled to channel standards and the advance shipment notification is transmitted.',
+          'Stage 4 — Scheduled delivery into channel fulfilment centres, with proof of delivery captured.',
+          'Stage 5 — Brand analytics and wholesale settlement: the order is reconciled, reported and settled on the agreed terms.',
         ],
       },
     ],
@@ -864,6 +880,16 @@ export const PUBLIC_CATEGORY_PAGE: PublicContentPage = {
       body: [
         'A product sometimes sits between two. Tell us what you make and we will tell you where it belongs, or that it does not fit.',
       ],
+      /* §CORPORATE SITE (2026-12-03) — what qualifies a product for the catalogue. */
+    },
+    {
+      heading: 'Category readiness and onboarding criteria',
+      bullets: [
+        'A product must satisfy its category compliance requirements before it can enter the catalogue — the requirement list is checked against the product, never assumed.',
+        'Each category has its own evidence set: conformity and safety documents, labelling, and any regulated approvals the product needs.',
+        'Once compliant, the product is assessed for UK market fit and then onboarded into the catalogue and the purchase-order workflow.',
+        'A product outside the ten approved categories is filtered out or marked ineligible — never pushed through because it is close.',
+      ],
     },
   ],
   /* §PUBLIC SURFACES BATCH 5 PART 4 (2026-11-28) — the worked example: how a product is placed. The
@@ -1094,6 +1120,17 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
           'The most useful thing we publish is the honest read on whether the UK wants a product. That is what the UK Market Fit assessment exists to produce.',
         ],
       },
+      /* §CORPORATE SITE (2026-12-03) — the compliance checks before shipment. */
+      {
+        heading: 'What we check before a product ships to the UK',
+        bullets: [
+          'UKCA and CE conformity where the product requires it.',
+          'CLP classification and Safety Data Sheets (SDS) for chemicals and hazardous goods.',
+          'UK food and allergen labelling where the product is food or drink.',
+          'Extended Producer Responsibility (EPR) packaging data obligations.',
+          'Customs clearance and, for alcohol, the Excise Notice 2002 due-diligence framework.',
+        ],
+      },
     ],
     /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the worked example: how something observed in
        the work becomes a published note. The SEQUENCE only — no amount, no price and no percentage. */
@@ -1212,9 +1249,9 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
     hero: 'warehouse-racks',
     blocks: [
       {
-        heading: 'Why this page is short for now',
+        heading: 'How a case study is published',
         body: [
-          'A case study that names a brand, a category or a figure requires that brand’s consent and a record behind every number. Until those exist, this page says so rather than filling the space with a story that did not happen.',
+          'A case study that names a brand, a category or a figure requires that brand’s consent and a record behind every number. The publication sequence: the brand agrees in writing, the figures are pulled from the operating record, the brand approves the draft, and only then is the study published with the date and the record cited. Until a study passes every step, this page says so rather than filling the space with a story that did not happen.',
         ],
         /* The goods an arrangement actually moves — the subject a case study would describe once the
            brand concerned has agreed to it. */
@@ -1300,6 +1337,16 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
           'Each guide is written to be read in one sitting and to leave you able to decide something. None require a call with us first.',
         ],
       },
+      /* §CORPORATE SITE (2026-12-03) — the criteria a partner must meet. */
+      {
+        heading: 'The partner onboarding criteria',
+        bullets: [
+          'Genuine brand and product ownership.',
+          'A compliant, documented product for its category.',
+          'Honest demand and lead times.',
+          'Agreement to the chosen fulfilment model — Mercenta managed or brand managed.',
+        ],
+      },
     ],
     /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the worked example: how a guide is put together
        and kept true. The SEQUENCE only — no figure. */
@@ -1383,6 +1430,14 @@ const PAGE_VENDOR_OF_RECORD: PublicContentPage = {
       heading: 'What you stop building',
       body: [
         'A sales office, a warehouse, a finance function working in a second currency, and the regulatory work that comes with all three. Those are what stand between a good product and a UK shelf.',
+      ],
+    },
+    /* §CORPORATE SITE (2026-12-03) — the two fulfilment models under one agreement. */
+    {
+      heading: 'Two fulfilment models, one agreement',
+      body: [
+        'Option 1 — Mercenta managed fulfilment: your brand ships bulk stock to our contracted UK 3PL facility in Stowmarket (IP14 5AT). Mercenta handles goods-in inspection, channel-compliant SSCC carton and pallet labelling, advance shipment notifications and scheduled carrier delivery into channel fulfilment centres.',
+        'Option 2 — Brand managed fulfilment: brands with existing UK or EU warehouse operations dispatch directly to channel fulfilment centres against Mercenta purchase orders, with routing guidelines, SSCC label files and advance shipment notification coordination provided.',
       ],
     },
   ],
@@ -1522,6 +1577,13 @@ const PAGE_BRAND_REGISTRY: PublicContentPage = {
       heading: 'What you can see',
       body: [
         'Every listing, its current state and what changed since you last looked. Nothing about your brand goes live without an approved version behind it.',
+      ],
+    },
+    /* §CORPORATE SITE (2026-12-03) — the seasonal merchandising calendar. */
+    {
+      heading: 'The merchandising and promotional calendar',
+      body: [
+        'Mercenta operates the seasonal merchandising calendar on your behalf — the operational submission and management of Prime Day, Black Friday, Best Deals, Coupons, Subscribe and Save, Amazon Business B2B pricing, Manage Your Experiments (A/B testing) and Amazon Vine. Every submission is prepared, tracked to its outcome and published only with your approval.',
       ],
     },
   ],
@@ -1803,6 +1865,13 @@ const PAGE_PRODUCT_LAUNCH: PublicContentPage = {
         'Replenishment, listing health and price position are watched continuously, because a launch is a start rather than an event.',
       ],
     },
+    /* §CORPORATE SITE (2026-12-03) — launching with merchandising attached. */
+    {
+      heading: 'Launching with merchandising attached',
+      body: [
+        'A launch is not just a live listing. Mercenta runs the promotional calendar around it — Prime Day, Black Friday, Best Deals, Coupons, Subscribe and Save, Amazon Business B2B pricing, Manage Your Experiments (A/B testing) and Amazon Vine — so the product enters the channel with the merchandising levers already in place.',
+      ],
+    },
   ],
   /* §PUBLIC SURFACES BATCH 5 PART 2 (2026-11-27) — the order a launch has to run in. */
   illustration: {
@@ -1989,6 +2058,292 @@ const PAGE_UK_RETAIL_GUIDE: PublicContentPage = {
   cta: { label: 'Explore UK market fit', to: 'explore-uk-market-fit' },
 };
 
+/* §CORPORATE SITE (2026-12-03) — the three pages added by the corporate upgrade,
+   ported verbatim from the platform suite. */
+
+const PAGE_AMAZON_ADS: PublicContentPage = {
+  id: 'amazon-ads',
+  path: '/amazon-ads',
+  navGroup: 'Retail Infrastructure',
+  navLabel: 'Amazon Ads Manager',
+  title: 'Amazon Ads Manager',
+  description:
+    'The Mercenta Amazon Ads Manager: every ad format, every placement channel, and how campaigns sync with 1P retail stock and merchandising.',
+  eyebrow: 'Retail Infrastructure',
+  heading: 'One advertising operation, run for you.',
+  hero: 'desk-laptop',
+  lede:
+    'Mercenta runs your channel advertising end to end — every format, every placement — and reports on what it actually produces. Campaigns are planned against 1P stock and merchandising so visibility and availability arrive together.',
+  blocks: [
+    {
+      heading: 'Ad formats explained',
+      bullets: [
+        'Sponsored Products — ads for a single product shown on search results and product pages.',
+        'Sponsored Brands — brand-led ads in search results featuring your logo and headline.',
+        'Sponsored Display — display ads that follow shoppers across the channel and beyond.',
+        'Amazon DSP — programmatic display and video ads across streaming TV, video and audio, reaching shoppers at scale.',
+      ],
+    },
+    {
+      heading: 'Where customers see your ads',
+      body: [
+        'Eleven placement channels carry your campaign across the purchase journey — from the storefront to streaming, audio, gaming and grocery. The grid below shows where each one reaches shoppers.',
+      ],
+    },
+    {
+      heading: '1P retail readiness and attribution',
+      body: [
+        'Campaigns sync with 1P retail stock levels, Buy Box health, A+ Content, Amazon Vine and Brand Analytics — so advertising never drives demand into a listing that cannot fulfil it, and every campaign reports against the retail record behind it.',
+      ],
+    },
+    {
+      heading: 'What we will not promise',
+      body: [
+        'A position, a volume or a return. Nobody can promise those, and advertising is planned to the retail reality of your stock rather than to a guess.',
+      ],
+    },
+  ],
+  /* §PUBLIC SURFACES BATCH 5 PART 2 — an ad campaign's path, stage by stage. */
+  illustration: {
+    label: 'How an advertising campaign is planned',
+    intro:
+      'The order is deliberate: visibility is bought only when the stock and the listing can deliver on it. This is the sequence that makes that true.',
+    stages: [
+      {
+        label: 'Planned',
+        detail:
+          'The campaign is planned against the retail calendar, the category and the stock position for the products it will advertise.',
+      },
+      {
+        label: 'Approved',
+        detail:
+          'You approve the plan and its budget before anything runs. No spend starts without an approved plan behind it.',
+      },
+      {
+        label: 'Launched',
+        detail:
+          'The campaign launches aligned with merchandising and stock, so a click lands on a listing that can actually fulfil the order.',
+      },
+      {
+        label: 'Reported',
+        detail:
+          'Every campaign reports what it produced against the retail record behind it, and the next plan starts from that.',
+      },
+    ],
+  },
+  limits: [
+    'We do not promise a position, a volume or a return on advertising; nobody can.',
+    'We do not spend on advertising before an approved plan and an available listing exist.',
+    'We do not run ads that drive demand into stock that cannot fulfil it.',
+  ],
+  cta: { label: 'Explore UK market fit', to: 'explore-uk-market-fit' },
+};
+
+const PAGE_EXCISE_DUE_DILIGENCE: PublicContentPage = {
+  id: 'excise-due-diligence',
+  path: '/compliance/excise-due-diligence',
+  navGroup: 'Legal',
+  navLabel: 'Excise Due Diligence Policy',
+  title: 'Excise Due Diligence & Record-Keeping Policy',
+  description:
+    'The due diligence and record-keeping framework Mercenta Partners Ltd applies to the supply and movement of alcohol, aligned with HMRC Excise Notice 2002.',
+  eyebrow: 'Legal · Compliance',
+  heading: 'Excise due diligence and record-keeping policy',
+  hero: 'boxes-stacked',
+  lede:
+    `Mercenta Partners Ltd (Company No. ${PUBLIC_COMPANY_NUMBER}, UK VAT: ${COMPANY_TAX_REGISTRATION.vatNumber}) carries a compliance responsibility for every alcoholic product it trades. This policy sets out the six controls we operate — from board oversight to six-year digital records — in line with HMRC Excise Notice 2002.`,
+  blocks: [
+    {
+      heading: '1. Executive governance and remote director oversight',
+      body: [
+        'Excise compliance is owned at board level. A designated director is accountable for this policy, reviews the due-diligence register quarterly, and approves any exceptional trading decision in writing. Remote oversight runs through the same documented review cycle as office-based decisions, so distance never weakens the control.',
+      ],
+    },
+    {
+      heading: '2. The HMRC FITTED counterparty risk framework',
+      body: [
+        'Every counterparty we trade alcohol with is assessed against the HMRC FITTED framework before the first transaction and re-assessed on a rolling basis: Fit and proper standing, Intent to comply, Trade history, Type of goods, Evidence held, and Due diligence applied. A counterparty that fails any limb is refused.',
+      ],
+    },
+    {
+      heading: '3. Supplier and brand onboarding verification',
+      bullets: [
+        'Live HMRC AWRS register checks on every supplier of alcohol before onboarding.',
+        'Verification of the supplier legal identity, VAT status and trading history.',
+        'Evidence of product provenance and the documentation each product requires.',
+        'Re-verification on a scheduled cycle and on any material change.',
+      ],
+    },
+    {
+      heading: '4. Trade buyer due diligence and verified delivery controls',
+      bullets: [
+        'Buyer identity and trading-status checks before any supply.',
+        'Delivery only to verified destinations, with proof of receipt captured.',
+        'Quantity and product checks at despatch against the approved order.',
+        'Exceptions recorded and escalated, never waived silently.',
+      ],
+    },
+    {
+      heading: '5. Red flag escalation and refusal protocol',
+      body: [
+        'A defined red-flag list — unverified identity, unusual quantities, cash settlement, diversion risk, inconsistent documentation — triggers a documented escalation. Where a risk cannot be resolved, the transaction is refused and the refusal is recorded with its reason.',
+      ],
+    },
+    {
+      heading: '6. Six-year digital record-keeping and audit readiness',
+      body: [
+        'Every due-diligence assessment, approval, transaction record and exception is held in digital form for six years, in line with excise record-keeping expectations, and is available for audit and to HMRC on request. Records are tamper-evident and access is role-restricted.',
+      ],
+    },
+    {
+      heading: 'Contracted storage and contact',
+      body: [
+        'Alcoholic products held for supply are stored at our contracted UK 3PL facility in Stowmarket (IP14 5AT) under this policy. Questions about this policy: admin@mercenta.co.uk, telephone +44 20 8058 1441, Mercenta Partners Ltd, 128 City Road, London, EC1V 2NX.',
+      ],
+    },
+  ],
+  /* §PUBLIC SURFACES BATCH 5 PART 2 — an alcohol transaction's vetting path. */
+  illustration: {
+    label: 'How an alcohol transaction is vetted',
+    intro:
+      'Every supply of alcohol passes the same controls, in order, and nothing moves until each control has evidence behind it.',
+    stages: [
+      {
+        label: 'Counterparty checked',
+        detail:
+          'The counterparty is assessed against the HMRC FITTED framework and the AWRS register before any transaction.',
+      },
+      {
+        label: 'Identity verified',
+        detail:
+          'Supplier and buyer identities, VAT status and trading history are verified and recorded before any supply.',
+      },
+      {
+        label: 'Delivered verified',
+        detail:
+          'The goods are released only to a verified destination, with quantity and product checks and proof of receipt captured.',
+      },
+      {
+        label: 'Recorded for six years',
+        detail:
+          'Every assessment, approval, transaction and exception is held in the six-year digital record, available for audit.',
+      },
+    ],
+  },
+  limits: [
+    'We do not trade alcohol with a counterparty that fails any limb of the FITTED framework.',
+    'We do not waive an exception silently; every exception is escalated and recorded with its outcome.',
+    'We do not release alcoholic goods to an unverified destination.',
+  ],
+  cta: { label: 'Explore UK market fit', to: 'explore-uk-market-fit' },
+};
+
+const PAGE_SUPPLY_CHAIN_STANDARDS: PublicContentPage = {
+  id: 'supply-chain-standards',
+  path: '/compliance/supply-chain-standards',
+  navGroup: 'Legal',
+  navLabel: 'Supplier & Supply Chain Standards',
+  title: 'Supplier & Supply Chain Standards',
+  description:
+    'The seven-pillar ethical supply chain framework Mercenta Partners Ltd requires of its suppliers, aligned with the UN Guiding Principles and ILO Core Conventions.',
+  eyebrow: 'Legal · Compliance',
+  heading: 'Supplier and supply chain standards',
+  hero: 'port-containers',
+  lede:
+    'Every supplier to Mercenta Partners Ltd must meet this seven-pillar framework. It is aligned with the UN Guiding Principles on Business and Human Rights, the ILO Core Conventions, and the expectations of leading UK retail supply chains, and it is written into our supplier agreements.',
+  blocks: [
+    {
+      heading: '1. Labour rights',
+      bullets: [
+        'Minimum age and young-worker protections, and lawful apprenticeships.',
+        'Zero forced labour and zero modern slavery across the supply chain.',
+        'Migrant-worker protections, fair wages and benefits, and lawful working hours.',
+        'Anti-discrimination and anti-harassment commitments, confidential grievance channels and freedom of association.',
+      ],
+    },
+    {
+      heading: '2. Workplace health and safety',
+      bullets: [
+        'Occupational hygiene and controls for physically demanding work.',
+        'Emergency preparedness, machine safeguarding and sanitation.',
+        'Worker accommodation that meets the applicable standards.',
+      ],
+    },
+    {
+      heading: '3. Environmental responsibility',
+      bullets: [
+        'Energy and emissions reduction, and environmental permits held where required.',
+        'Hazardous-substance controls and responsible water, waste and resource conservation.',
+        'Environmental justice — no community bears an unfair environmental burden for our supply.',
+      ],
+    },
+    {
+      heading: '4. Responsible material and commodity sourcing',
+      bullets: [
+        'Conflict-free minerals and upstream traceability for materials we source.',
+        'Due-diligence records showing the origin of the goods supplied.',
+      ],
+    },
+    {
+      heading: '5. Land and natural resource rights',
+      bullets: [
+        'Free, prior and informed consent where production touches indigenous lands.',
+        'No land-grabbing, and documented, lawful land use.',
+      ],
+    },
+    {
+      heading: '6. Business ethics and integrity',
+      bullets: [
+        'Zero bribery and full compliance with the UK Bribery Act and the US Foreign Corrupt Practices Act.',
+        'Whistleblower protections and supply chain transparency.',
+        'Privacy and data protection, responsible AI, and sanctions and trade compliance.',
+      ],
+    },
+    {
+      heading: '7. Management systems and governance',
+      bullets: [
+        'Designated accountability for this framework in each supplier organisation.',
+        'Due-diligence risk assessments, workforce training and worker feedback loops.',
+        'Timely remediation of any breach, and six-year record retention for audit.',
+      ],
+    },
+  ],
+  /* §PUBLIC SURFACES BATCH 5 PART 2 — how a supplier is brought in. */
+  illustration: {
+    label: 'How a supplier is brought in',
+    intro:
+      'A supplier becomes part of the chain only when the framework is agreed and the evidence is on record. These are the stages, in order.',
+    stages: [
+      {
+        label: 'Framework shared',
+        detail:
+          'The seven-pillar standard is shared with the supplier before any agreement, so the requirement is known up front.',
+      },
+      {
+        label: 'Evidence gathered',
+        detail:
+          'The supplier confirms each pillar with its own evidence — policies, records, certifications and governance.',
+      },
+      {
+        label: 'Agreement signed',
+        detail:
+          'The framework is written into the supplier agreement, making it a contractual requirement rather than an intention.',
+      },
+      {
+        label: 'Monitored',
+        detail:
+          'Conformance is reviewed on a rolling cycle, and a breach is remediated against the agreement within a defined period.',
+      },
+    ],
+  },
+  limits: [
+    'We do not engage a supplier that refuses the framework or cannot evidence its conformance.',
+    'We do not treat a remediation plan as a pass; the framework is met only when the evidence shows it.',
+    'We do not allow a serious breach to continue unaddressed beyond the term our agreement sets.',
+  ],
+  cta: { label: 'Explore UK market fit', to: 'explore-uk-market-fit' },
+};
+
 export const PUBLIC_CONTENT_PAGES: readonly PublicContentPage[] = [
   ...PUBLIC_PLATFORM_PAGES,
   /* §NAVIGATION REPAIR (2026-11-20) — the seven "1P Infrastructure" pages that
@@ -2010,6 +2365,10 @@ export const PUBLIC_CONTENT_PAGES: readonly PublicContentPage[] = [
   ...PUBLIC_RESOURCE_PAGES,
   /* §NAVIGATION REPAIR — "UK Retail Guide" sat in Resources with no page. */
   PAGE_UK_RETAIL_GUIDE,
+  /* §CORPORATE SITE (2026-12-03) — the three routes added by the corporate upgrade. */
+  PAGE_AMAZON_ADS,
+  PAGE_EXCISE_DUE_DILIGENCE,
+  PAGE_SUPPLY_CHAIN_STANDARDS,
 ];
 
 /** Path → page, for the route resolver. */

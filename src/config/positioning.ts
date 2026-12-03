@@ -34,7 +34,7 @@
  * from ONE edit.
  */
 import { BRAND_LEGAL_NAME, BRAND_DOMAIN } from './brand';
-import { COMPANY_REGISTRATION } from './company';
+import { COMPANY_PUBLIC_CONTACT, COMPANY_REGISTRATION } from './company';
 /**
  * §PUBLIC MESSAGING B4 (2026-09-29) — the Explore CTA's wording is declared once
  * in `src/config/ukMarketFit.ts` and READ here, never retyped, so the header,
@@ -218,6 +218,12 @@ export const PUBLIC_JURISDICTION_LINE = `Registered in ${COMPANY_REGISTRATION.ju
 export const PUBLIC_CONTACT_EMAIL = `hello@${BRAND_DOMAIN}`;
 export const PUBLIC_PRIVACY_EMAIL = `privacy@${BRAND_DOMAIN}`;
 export const PUBLIC_LEGAL_EMAIL = `legal@${BRAND_DOMAIN}`;
+
+/** §CORPORATE SITE (2026-12-03, owner-supplied) — the public telephone and the
+ *  data-controller / security-incident contact. Both exist to be PUBLISHED (the
+ *  footer and the privacy policy); they are never used for the platform internals. */
+export const PUBLIC_TELEPHONE = COMPANY_PUBLIC_CONTACT.telephone;
+export const PUBLIC_ADMIN_EMAIL = COMPANY_PUBLIC_CONTACT.adminEmail;
 
 /**
  * THE FOOTER'S LEGAL BLOCK — one string, built from the derived facts above, so
@@ -597,7 +603,11 @@ export type PublicLinkPage =
      "Platform Tools" navigation group. They were ids with no page behind them,
      duplicated from the real orders/portal/listing/reporting pages. */
   | 'institutional-partners'
-  | 'uk-retail-guide';
+  | 'uk-retail-guide'
+  /* §CORPORATE SITE (2026-12-03) — the three routes added by the corporate upgrade. */
+  | 'amazon-ads'
+  | 'excise-due-diligence'
+  | 'supply-chain-standards';
 
 export interface PublicNavLink {
   label: string;
@@ -627,6 +637,10 @@ export const PUBLIC_LINK = {
   advertisingSearch: { label: 'Advertising & Search Optimisation', page: 'advertising-search' },
   creativeAssets: { label: 'Creative Assets & Merchandising', page: 'creative-assets' },
   productLaunch: { label: 'Product Launch & Catalogue Management', page: 'product-launch' },
+  /* §CORPORATE SITE (2026-12-03) — added by the corporate upgrade. */
+  amazonAds: { label: 'Amazon Ads Manager', page: 'amazon-ads' },
+  exciseDueDiligence: { label: 'Excise Due Diligence Policy', page: 'excise-due-diligence' },
+  supplyChainStandards: { label: 'Supplier & Supply Chain Standards', page: 'supply-chain-standards' },
   /* §NAVIGATION REPAIR (2026-11-20) — REMOVED, with every dependent:
      `orderAutomationPage` / `clientPortalPage` / `listingHealthPage` /
      `reportingAnalyticsPage`.
@@ -686,6 +700,8 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
       PUBLIC_LINK.brandRegistry,
       PUBLIC_LINK.pricingGovernance,
       PUBLIC_LINK.advertisingSearch,
+      /* §CORPORATE SITE (2026-12-03) — the Amazon Ads page joins this group. */
+      PUBLIC_LINK.amazonAds,
       PUBLIC_LINK.creativeAssets,
       PUBLIC_LINK.productLaunch,
     ],

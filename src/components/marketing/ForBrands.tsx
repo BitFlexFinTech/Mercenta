@@ -11,6 +11,7 @@ import {
 } from '@/config/positioning';
 import { EXPLORE_UK_MARKET_FIT_CTA } from '@/config/ukMarketFit';
 import { ArrowRight } from 'lucide-react';
+import { OnePvsThreeP } from '@/components/marketing/OnePvsThreeP';
 
 /**
  * §PUBLIC MESSAGING B3 (2026-09-28) — REWRITTEN FROM THE OUTCOME UP.
@@ -106,6 +107,10 @@ export function ForBrands({ onNavigate, onOpenPortal }: { onNavigate: (p: Public
           </div>
         </section>
       </main>
+
+      {/* §CORPORATE SITE (2026-12-03) — the comparison matrix, added below the
+          existing For Brands layout. */}
+      <OnePvsThreeP />
       <PublicFooter onNavigate={onNavigate} onOpenPortal={onOpenPortal} />
     </div>
   );

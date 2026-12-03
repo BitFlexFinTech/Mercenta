@@ -45,7 +45,20 @@ export type HomeImageRole =
   | 'desk-notebook'
   | 'desk-laptop'
   | 'desk-tablet'
-  | 'desk-phone';
+  | 'desk-phone'
+  /* §CORPORATE SITE (2026-12-03) — the 12 Branding images added for the website. */
+  | 'hero-banner'
+  | 'fulfillment-warehouse'
+  | 'merc-1'
+  | 'merc-2'
+  | 'merc-3'
+  | 'merc-4'
+  | 'merc-5'
+  | 'merc-6'
+  | 'merc-7'
+  | 'merc-8'
+  | 'merc-9'
+  | 'merc-10';
 
 export interface HomeImageDefinition {
   /** What the picture shows, written for a screen reader. Never decorative. */
@@ -67,6 +80,19 @@ export const HOME_IMAGES: Record<HomeImageRole, HomeImageDefinition> = {
   'desk-laptop': { alt: 'A laptop showing performance charts on a desk', group: 'work' },
   'desk-tablet': { alt: 'A tablet displaying a reporting dashboard', group: 'work' },
   'desk-phone': { alt: 'A desk with a phone and an open notebook', group: 'work' },
+  /* §CORPORATE SITE (2026-12-03) — the 12 Branding images added for the website. */
+  'hero-banner': { alt: 'A modern fulfillment centre hero banner', group: 'goods' },
+  'fulfillment-warehouse': { alt: 'Fulfilment warehouse interior with high-bay racking', group: 'goods' },
+  'merc-1': { alt: 'Mercenta branded fulfillment centre overview', group: 'goods' },
+  'merc-2': { alt: 'Mercenta logistics operations in action', group: 'goods' },
+  'merc-3': { alt: 'Mercenta warehouse operations detail', group: 'goods' },
+  'merc-4': { alt: 'Mercenta palletised goods ready for dispatch', group: 'goods' },
+  'merc-5': { alt: 'Mercenta loading bay with container trucks', group: 'port' },
+  'merc-6': { alt: 'Mercenta fulfilment centre aisle view', group: 'goods' },
+  'merc-7': { alt: 'Mercenta high-bay racking system', group: 'goods' },
+  'merc-8': { alt: 'Mercenta conveyor and sortation system', group: 'goods' },
+  'merc-9': { alt: 'Mercenta quality control station', group: 'work' },
+  'merc-10': { alt: 'Mercenta dispatch area with pallets', group: 'goods' },
 };
 
 /**
@@ -206,4 +232,4 @@ export const IMAGERY_D: readonly HomeImageRole[] = [
  * image, not a work image, because the journey is about the product moving from
  * origin to a UK shelf — so the visual has to show the product, not a laptop.
  */
-export const IMAGERY_E: readonly HomeImageRole[] = ['warehouse-aisle'];
+export const IMAGERY_E: readonly HomeImageRole[] = ['hero-banner'];

@@ -5,6 +5,8 @@ import {
   PUBLIC_COOKIE_NOTICE,
   PUBLIC_COOKIE_SETTINGS_LABEL,
   PUBLIC_PRIVACY_EMAIL,
+  PUBLIC_ADMIN_EMAIL,
+  PUBLIC_REGISTERED_OFFICE,
   publicCompanyLine,
 } from '@/config/positioning';
 /**
@@ -155,14 +157,42 @@ export function PrivacyPolicy({ onNavigate, onOpenPortal }: { onNavigate: (p: Pu
     },
     {
       title: '8. Security',
-      body: <p>Encryption in transit, access controls, hosting in the UK and regular review.</p>,
+      body: (
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Encryption in transit using TLS 1.2 or higher on every connection that carries your data.</li>
+          <li>Encryption at rest using AES-256, with keys managed and rotated.</li>
+          <li>A web application firewall in front of the public surfaces.</li>
+          <li>Role-based access with least-privilege entitlements, and multi-factor authentication on every privileged account.</li>
+          <li>Scheduled credential rotation, including access keys and refresh tokens.</li>
+          <li>Hosting and processing in the United Kingdom, with access reviewed regularly.</li>
+        </ul>
+      ),
     },
     {
-      title: '9. Contact',
+      title: '9. Amazon data',
+      body: (
+        <>
+          <p>
+            Where Mercenta operates a retail-channel integration, Amazon information is used solely and internally for your wholesale operation: catalogue, inventory, purchase orders, shipments and advertising. It is encrypted in transit (TLS 1.2 or higher) and at rest (AES-256), protected by a web application firewall, role-based least-privilege access, multi-factor authentication and scheduled credential rotation.
+          </p>
+          <p className="mt-2">
+            Amazon information is deleted permanently within 30 days, and within 72 hours of an Amazon Ads data-deletion request. It is never sold and never shared with any unauthorised third party.
+          </p>
+          <p className="mt-2">
+            The data controller and incident-management point of contact is {PUBLIC_ADMIN_EMAIL} ({publicCompanyLine()}, {PUBLIC_REGISTERED_OFFICE}). A security incident affecting Amazon information is notified within 24 hours to security@amazon.com and 3p-security@amazon.com, and to any affected brand.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '10. Contact',
       body: (
         <>
           <p>
             Privacy questions: <LegalLink href={`mailto:${PUBLIC_PRIVACY_EMAIL}`}>{PUBLIC_PRIVACY_EMAIL}</LegalLink>
+          </p>
+          <p className="mt-1">
+            Data protection and security enquiries: <LegalLink href={`mailto:${PUBLIC_ADMIN_EMAIL}`}>{PUBLIC_ADMIN_EMAIL}</LegalLink>
           </p>
           <p className="mt-1">
             The UK regulator for data protection is the Information Commissioner’s Office, Wycliffe House, Water

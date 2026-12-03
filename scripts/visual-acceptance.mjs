@@ -502,7 +502,11 @@ export function discoverInventory() {
     } else {
       areas.push({
         area: 'public-entry',
-        kind: 'login',
+        /* §SHOP-FRONT CLOSURE (2026-12-02) — REPOINTED AT SOURCE. This was
+           `kind: 'login'` from the pre-D3 era when the enquiry lived inside the
+           internal Login page. It is an on-site PUBLIC page now, walked with no
+           session exactly like every other public route. */
+        kind: 'public',
         how: 'navigated directly, no session',
         title: 'Public entry — the Request Partner Access enquiry',
         screens: [{ id: 'partner-application', label: partnerApplicationRoute, path: partnerApplicationRoute }],

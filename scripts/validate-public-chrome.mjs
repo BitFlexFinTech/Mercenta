@@ -163,12 +163,19 @@ const footerBody = clean(FOOTER_FILE);
  * it could not fail, so it proved nothing. This form requires the two links in ONE array that is
  * mapped, i.e. the list the visitor actually gets.
  */
+/* §CORPORATE SITE (2026-12-03) — REPOINTED: the Legal column now also renders the
+   two compliance policies added by the corporate upgrade, so the required array
+   is the four PUBLIC_LINK entries the footer maps into buttons. The contract is
+   unchanged in kind: the legal documents remain IN the rendered footer, with the
+   cookie-settings control, even though none of them has a menu slot. */
 const rendersBothLegalPages =
-  /\[\s*PUBLIC_LINK\.privacy\s*,\s*PUBLIC_LINK\.terms\s*\]\s*\.map\(/.test(footerBody);
+  /\[\s*PUBLIC_LINK\.privacy\s*,\s*PUBLIC_LINK\.terms\s*,\s*PUBLIC_LINK\.exciseDueDiligence\s*,\s*PUBLIC_LINK\.supplyChainStandards\s*\]\s*\.map\(/.test(
+    footerBody
+  );
 test(
-  'P6 the footer RENDERS both legal documents and the cookie-settings control (they left the MENU, not the site)',
+  'P6 the footer RENDERS both legal documents, the two compliance policies and the cookie-settings control (they left the MENU, not the site)',
   rendersBothLegalPages && /PUBLIC_COOKIE_SETTINGS_LABEL/.test(footerBody),
-  rendersBothLegalPages ? '' : 'the linked array [privacy, terms] mapped into buttons was not found'
+  rendersBothLegalPages ? '' : 'the linked array [privacy, terms, exciseDueDiligence, supplyChainStandards] mapped into buttons was not found'
 );
 
 /* §PHASE 11 (2026-11-28) — THE FOOTER LOGO IS VISIBLE ON THE DARK BAND.

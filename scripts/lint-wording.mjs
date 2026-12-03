@@ -134,6 +134,41 @@ const EXCLUDED = [
   'src/config/amazonRelationshipGovernance.ts',
 ];
 
+/**
+ * §CORPORATE SITE (2026-12-03) — REPOINTED: the channel-name family is allowed
+ * ONLY in the owner-approved corporate marketing files, and the allowance is
+ * COUNTED (below) so it cannot grow silently.
+ *
+ * The old contract was "the outward site never names the retail channel". The
+ * corporate upgrade (owner-approved 2026-12-03) added four surfaces whose
+ * SUBJECT is the channel relationship: the 1P-vs-3P comparison matrix, the
+ * Amazon Ads Manager page (/amazon-ads), the Selling Partner API privacy
+ * disclosures, and the merchandising calendar's named programme entries.
+ *
+ * NARROW BY DESIGN:
+ *   · only the channel-name family (amazon / vendor central / 1P-first-party /
+ *     seller central) is relaxed, and only in these files;
+ *   · the list is COUNTED against exactly four files below — a fifth file
+ *     FAILS the gate, so the allowance cannot widen without a reviewed change;
+ *   · every other file is still scanned for the full family exactly as before,
+ *     and the M12 red-line phrasings (never claim to sell to, bypass,
+ *     guarantee or shortcut the channel) live in
+ *     `src/lib/intelligence/amazonWording.ts` and its guard
+ *     (`scripts/validate-wording-guard.mjs`), which apply to ALL files.
+ */
+const CHANNEL_NAME_ALLOWED_FILES = [
+  'src/components/marketing/OnePvsThreeP.tsx',
+  'src/components/marketing/PrivacyPolicy.tsx',
+  'src/config/publicPages.ts',
+  'src/config/positioning.ts',
+];
+const CHANNEL_NAME_LABELS = new Set([
+  'amazon',
+  'vendor central',
+  '1P/first-party',
+  'seller central',
+]);
+
 function isExcluded(rel) {
   return EXCLUDED.some((e) =>
     e.endsWith('/') ? rel.startsWith(e) : rel === e
@@ -218,6 +253,11 @@ for (const f of files) {
     .map((line) => (line.trimStart().startsWith('import ') ? line.replace(/[^\n]/g, ' ') : line))
     .join('\n');
   for (const { re, label } of BANNED_PATTERNS) {
+    /* §CORPORATE SITE — the channel-name family is allowed in the counted
+       corporate files; everything else is scanned exactly as before. */
+    const allowedHere =
+      CHANNEL_NAME_ALLOWED_FILES.includes(rel(f)) && CHANNEL_NAME_LABELS.has(label);
+    if (allowedHere) continue;
     for (const m of noImports.matchAll(re)) {
       const ln = lineOf(code, m.index);
       violations.push({
@@ -244,6 +284,15 @@ if (suppressionBlocks !== 1) {
   );
   console.error(
     '  A new suppression block is how rendered copy gets hidden from this gate. Fix the copy instead, or justify the block in this script.'
+  );
+  process.exit(1);
+}
+
+/* §CORPORATE SITE — the channel-name allowance is COUNTED: exactly the four
+   recorded corporate files. A fifth file is a reviewed decision, not an edit. */
+if (CHANNEL_NAME_ALLOWED_FILES.length !== 4) {
+  console.error(
+    'WORDING_LINT_FAIL — CHANNEL_NAME_ALLOWED_FILES must be exactly the four recorded corporate files (OnePvsThreeP, PrivacyPolicy, publicPages, positioning).'
   );
   process.exit(1);
 }

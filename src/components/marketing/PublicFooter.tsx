@@ -6,6 +6,8 @@ import {
   PUBLIC_REGISTERED_OFFICE,
   PUBLIC_JURISDICTION_LINE,
   PUBLIC_CONTACT_EMAIL,
+  PUBLIC_TELEPHONE,
+  PUBLIC_ADMIN_EMAIL,
   PUBLIC_LINK,
   publicCompanyLine,
   type PublicLinkPage,
@@ -194,7 +196,7 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
                 Legal
               </h4>
               <div>
-                {[PUBLIC_LINK.privacy, PUBLIC_LINK.terms].map((link) => (
+                {[PUBLIC_LINK.privacy, PUBLIC_LINK.terms, PUBLIC_LINK.exciseDueDiligence, PUBLIC_LINK.supplyChainStandards].map((link) => (
                   <button key={link.page} onClick={() => onNavigate(link.page)} className={linkClass}>
                     {link.label}
                   </button>
@@ -257,6 +259,16 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
                 className="text-[var(--mr-accent)] hover:underline"
               >
                 {PUBLIC_CONTACT_EMAIL}
+              </a>
+            </span>
+            <span>Telephone: {PUBLIC_TELEPHONE}</span>
+            <span>
+              Data protection and security contact:{' '}
+              <a
+                href={`mailto:${PUBLIC_ADMIN_EMAIL}`}
+                className="text-[var(--mr-accent)] hover:underline"
+              >
+                {PUBLIC_ADMIN_EMAIL}
               </a>
             </span>
           </div>

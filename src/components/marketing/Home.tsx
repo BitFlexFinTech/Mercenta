@@ -39,6 +39,7 @@ import { applyRouteMetadata, metadataForPublicPage } from '@/lib/seo/routeMetada
 import { PrivacyPolicy } from '@/components/marketing/PrivacyPolicy';
 import { TermsOfService } from '@/components/marketing/TermsOfService';
 import { PublicNav, type PublicPage } from '@/components/marketing/PublicNav';
+import { OnePvsThreeP } from '@/components/marketing/OnePvsThreeP';
 import { PublicFooter } from '@/components/marketing/PublicFooter';
 import { CookieNotice } from '@/components/marketing/CookieNotice';
 // §Phase 15 — the custom 404 view (website-integrity launch gate).
@@ -486,6 +487,10 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
           );
         })()}
       </main>
+
+      {/* §CORPORATE SITE (2026-12-03) — the comparison matrix is an ADDED section
+          below the existing homepage design; no existing layout is changed. */}
+      <OnePvsThreeP />
 
       <PublicFooter onNavigate={navigate} onOpenPortal={openPortal} />
       {/* §B4 — the cookie notice, on the homepage as on every other public page. */}

@@ -177,3 +177,16 @@ export const HMRC_READINESS = {
 
 export const COMPANY_CENTRE_DISCLAIMER =
   'Registrar data below is labelled by source. Simulated registrar values are clearly marked and never presented as the real register, and Mercenta never reports a filing it did not make.';
+
+/**
+ * §CORPORATE SITE (2026-12-03, owner-supplied) — PUBLIC CONTACT DETAILS.
+ * The ONLY place the public telephone and the public email addresses live.
+ * admin@mercenta.co.uk is the data-controller and security-incident contact;
+ * hello@mercenta.co.uk is the general enquiry address. Neither the EORI, the
+ * CT UTR nor any bank identifier is defined here — they are never published.
+ */
+export const COMPANY_PUBLIC_CONTACT = {
+  telephone: '+44 20 8058 1441',
+  helloEmail: 'hello@mercenta.co.uk',
+  adminEmail: 'admin@mercenta.co.uk',
+} as const;

@@ -61,6 +61,10 @@ Allow: /infrastructure/creative-assets  # /infrastructure/creative-assets (publi
 Allow: /infrastructure/product-launch  # /infrastructure/product-launch (public)
 Allow: /solutions/institutional-partners  # /solutions/institutional-partners (public)
 Allow: /resources/uk-retail-guide  # /resources/uk-retail-guide (public)          # guides (public)
+# §CORPORATE SITE (2026-12-03) — the three routes added by the corporate upgrade.
+Allow: /amazon-ads                # Amazon Ads Manager (public)
+Allow: /compliance/excise-due-diligence     # compliance/excise-due-diligence (public)
+Allow: /compliance/supply-chain-standards   # compliance/supply-chain-standards (public)
 Allow: /favicon.svg
 Allow: /favicon-32.png
 Allow: /apple-touch-icon.png
