@@ -8,9 +8,9 @@ RULES APPLIED THIS SESSION: MODE: IMPLEMENT · EXPERTS: senior-software-engineer
 LAST COMPLETED TASK: **BATCH C3 — Homepage layout restoration + C3 corporate content + 12 Branding images** (shop-front store). Restored Design E homepage layout on mercenta.co.uk, added C3 corporate upgrade content (comparison matrix, dual fulfillment models, weekly cycle, compliance, merchandising, Amazon Ads, excise/supply-chain policies, statutory contacts) as additive sections without layout changes, placed 12 Branding images (hero-banner, fulfillment-warehouse, merc-1 through merc-10) across pages via imagery system, replaced hardcoded images in DesignE with HomeImage component. Fixed demo.mercenta.co.uk FTP deployment (suite's dist uploaded via lftp; LSWS cache expiry pending).
 CURRENT VERIFIED STATE: **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** (per §11.1). Corporate website changes verified locally (typecheck 0, lint 0, build ok, 218/219 validators pass), committed + pushed on main. Demo.mercenta.co.uk FTP deployment completed (suite's dist with Login screen + View website link uploaded); LSWS cache expiry pending.
 CURRENT BRANCH: main
-LAST VERIFIED COMMIT: 96718d4 (Restore homepage layout + C3 corporate content + 12 Branding images)
-GITHUB PUSH: pushed to origin/main @ 96718d4
-DEMO DEPLOYMENT: deployed @ 96718d4 (FTP upload complete; LSWS cache expiry pending — last-modified still shows 2026-12-03 02:58:39)
+LAST VERIFIED COMMIT: 1f2a079 (Restore homepage layout + C3 corporate content + 12 Branding images)
+GITHUB PUSH: pushed to origin/main @ 1f2a079
+DEMO DEPLOYMENT: deployed @ 1f2a079 (FTP upload complete; LSWS cache expiry pending — last-modified still shows 2026-12-03 02:58:39)
 LIVE VERIFICATION: NOT VERIFIED — LSWS cache expiry pending
 OUTSTANDING BLOCKER: LSWS cache on demo.mercenta.co.uk not invalidating (405 on PURGE, cache TTL unknown); cache expiry pending
 NEXT TASK: NOT BUILD WORK — wait for the demo LSWS cache to expire and live-verify the Login screen + View website link; owner prerequisite: Phase C4 review of the upgraded site and demo, then the platform go-live decision.
