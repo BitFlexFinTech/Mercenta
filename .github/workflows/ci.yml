@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # §FIXED AT SOURCE (2026-11-19). The default is `fetch-depth: 1` — a SHALLOW clone
           # holding ONLY the tip commit. Two validators legitimately walk history:
