@@ -189,7 +189,7 @@ export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {
       <section className="border-y border-paper/10">
         <div className="relative">
           <HomeImage
-            role="fulfillment-warehouse"
+            role="merc-1"
             ratio="16/9"
             className="h-[420px] w-full object-cover md:h-[560px]"
             priority
