@@ -3,11 +3,9 @@ import {
   PUBLIC_PROMISE,
   PUBLIC_FOOTER_COLUMNS,
   PUBLIC_COMPANY_NUMBER,
-  PUBLIC_REGISTERED_OFFICE,
-  PUBLIC_JURISDICTION_LINE,
   PUBLIC_CONTACT_EMAIL,
   PUBLIC_TELEPHONE,
-  PUBLIC_ADMIN_EMAIL,
+  PUBLIC_PRIVACY_EMAIL,
   PUBLIC_LINK,
   publicCompanyLine,
   type PublicLinkPage,
@@ -240,15 +238,11 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
         </div>
 
         {/* ── Company disclosure ───────────────────────────────────────────── */}
-        <div className="mt-10 border-t border-[var(--mr-band-hairline)] pt-8">
-          <p className="font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-band-text)]">
+        <div className="mt-10 border-t border-[var(--mr-band-hairline)] pt-8 text-center">
+          <p className="font-mono text-ds-label leading-relaxed text-[var(--mr-band-text)]">
             {publicCompanyLine()}
           </p>
-          <div className="mt-3 flex flex-col gap-1.5 text-ds-label text-[var(--mr-band-text-muted)]">
-            <span>
-              {PUBLIC_JURISDICTION_LINE} · Company number {PUBLIC_COMPANY_NUMBER}
-            </span>
-            <span>Registered office: {PUBLIC_REGISTERED_OFFICE}</span>
+          <div className="mt-3 flex flex-col items-center gap-1.5 text-ds-label text-[var(--mr-band-text-muted)]">
             {COMPANY_TAX_REGISTRATION.vatRegistered && (
               <span>VAT registration number: {COMPANY_TAX_REGISTRATION.vatNumber}</span>
             )}
@@ -265,10 +259,10 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
             <span>
               Data protection and security contact:{' '}
               <a
-                href={`mailto:${PUBLIC_ADMIN_EMAIL}`}
+                href={`mailto:${PUBLIC_PRIVACY_EMAIL}`}
                 className="text-[var(--mr-accent)] hover:underline"
               >
-                {PUBLIC_ADMIN_EMAIL}
+                {PUBLIC_PRIVACY_EMAIL}
               </a>
             </span>
           </div>

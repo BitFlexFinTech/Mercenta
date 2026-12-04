@@ -58,7 +58,20 @@ export type HomeImageRole =
   | 'merc-7'
   | 'merc-8'
   | 'merc-9'
-  | 'merc-10';
+  | 'merc-10'
+  | 'merc-11'
+  | 'merc-12'
+  | 'merc-13'
+  | 'merc-14'
+  | 'merc-15'
+  | 'merc-16'
+  | 'merc-17'
+  | 'merc-18'
+  | 'merc-19'
+  | 'merc-20'
+  | 'merc-21'
+  | 'merc-22'
+  | 'merc-23';
 
 export interface HomeImageDefinition {
   /** What the picture shows, written for a screen reader. Never decorative. */
@@ -93,6 +106,19 @@ export const HOME_IMAGES: Record<HomeImageRole, HomeImageDefinition> = {
   'merc-8': { alt: 'Mercenta conveyor and sortation system', group: 'goods' },
   'merc-9': { alt: 'Mercenta quality control station', group: 'work' },
   'merc-10': { alt: 'Mercenta dispatch area with pallets', group: 'goods' },
+  'merc-11': { alt: 'A Mercenta campaign scene with a smile brand mark', group: 'retail' },
+  'merc-12': { alt: 'A Mercenta-branded retail product photograph', group: 'goods' },
+  'merc-13': { alt: 'Mercenta Partners brand banner over a UK distribution scene', group: 'work' },
+  'merc-14': { alt: 'A Mercenta fulfilment operation scene', group: 'goods' },
+  'merc-15': { alt: 'A Mercenta-branded business operation scene', group: 'goods' },
+  'merc-16': { alt: 'A Mercenta-branded distribution scene', group: 'goods' },
+  'merc-17': { alt: 'A Mercenta distribution warehouse scene', group: 'goods' },
+  'merc-18': { alt: 'Mercenta-branded UK distribution campaign scene', group: 'work' },
+  'merc-19': { alt: 'Mercenta Partners brand banner over a fulfilment view', group: 'work' },
+  'merc-20': { alt: 'A Mercenta campaign banner showing branded retail products', group: 'goods' },
+  'merc-21': { alt: 'A retail product listing page', group: 'retail' },
+  'merc-22': { alt: 'A Mercenta logistics operations scene', group: 'goods' },
+  'merc-23': { alt: 'A Mercenta retail order scene', group: 'retail' },
 };
 
 /**

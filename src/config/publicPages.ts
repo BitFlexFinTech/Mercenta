@@ -252,7 +252,7 @@ export const PUBLIC_PLATFORM_PAGES: readonly PublicContentPage[] = [
     heading: 'One place to watch it happen.',
     lede:
       'Your portal is where the retail side of your business lives: what is moving, what is waiting on you, what has landed and what has been paid.',
-    hero: 'merc-2',
+    hero: 'merc-1',
     blocks: [
       {
         heading: 'What is in the portal',
@@ -262,7 +262,7 @@ export const PUBLIC_PLATFORM_PAGES: readonly PublicContentPage[] = [
           'Documents and compliance, and what is due for renewal.',
           'Invoices, settlements and every deduction explained against the order behind it.',
         ],
-        media: 'merc-2',
+        media: 'merc-15',
       },
       {
         heading: 'Who sees what',
@@ -322,7 +322,7 @@ export const PUBLIC_PLATFORM_PAGES: readonly PublicContentPage[] = [
     heading: 'A listing that is accurate keeps selling.',
     lede:
       'A product that is described wrongly, missing a document, or out of step with the requirement stops selling — often without anyone noticing. Mercenta watches that, and tells you before it becomes a problem.',
-    hero: 'merc-8',
+    hero: 'merc-2',
     blocks: [
       {
         heading: 'What is checked',
@@ -331,7 +331,7 @@ export const PUBLIC_PLATFORM_PAGES: readonly PublicContentPage[] = [
           'Whether the listing still matches the product you actually supply.',
           'Anything that has lapsed and would put an order on hold.',
         ],
-        media: 'merc-8',
+        media: 'merc-11',
       },
       {
         heading: 'How you hear about it',
@@ -389,7 +389,7 @@ export const PUBLIC_PLATFORM_PAGES: readonly PublicContentPage[] = [
     heading: 'The picture, without the spreadsheet.',
     lede:
       'Reports are built from the same records you see in your workspace, so a figure in a report and a figure on an order can never disagree.',
-    hero: 'merc-9',
+    hero: 'merc-3',
     blocks: [
       {
         heading: 'What you can see',
@@ -398,7 +398,7 @@ export const PUBLIC_PLATFORM_PAGES: readonly PublicContentPage[] = [
           'Movement and delivery performance.',
           'Settlements and deductions, reconciled against the orders behind them.',
         ],
-        media: 'merc-9',
+        media: 'merc-14',
       },
       {
         heading: 'Why it is trustworthy',
@@ -474,7 +474,7 @@ export const PUBLIC_SOLUTION_PAGES: readonly PublicContentPage[] = [
           'A compliance function to keep documents current.',
         ],
         /* The warehousing a brand would otherwise have had to build, shown rather than described. */
-        media: 'merc-1',
+        media: 'merc-17',
       },
       {
         heading: 'What you keep',
@@ -551,7 +551,7 @@ export const PUBLIC_SOLUTION_PAGES: readonly PublicContentPage[] = [
           'More movement means more deductions to explain.',
         ],
         /* The tracking and reconciliation work, shown as the desk it lands on today. */
-        media: 'merc-10',
+        media: 'merc-21',
       },
       {
         heading: 'What changes',
@@ -610,7 +610,7 @@ export const PUBLIC_SOLUTION_PAGES: readonly PublicContentPage[] = [
       'Agencies are good at the things agencies are for: strategy, brand, growth. Mercenta is the operating layer underneath, so a client does not have to be told to find one.',
     /* §PUBLIC SURFACES BATCH 5 PART 4 (2026-11-28) — this page is a conversation between a partner
        and Mercenta, so it opens on a working desk with a phone and a notebook rather than on goods. */
-    hero: 'merc-3',
+    hero: 'merc-13',
     blocks: [
       {
         heading: 'How it fits',
@@ -620,7 +620,7 @@ export const PUBLIC_SOLUTION_PAGES: readonly PublicContentPage[] = [
           'The client sees one workspace, and so do you.',
         ],
         /* The part the agency hands over: goods leaving on the client’s behalf. */
-        media: 'merc-3',
+        media: 'merc-16',
       },
       {
         heading: 'Talking to us',
@@ -685,7 +685,7 @@ export const PUBLIC_COMPANY_PAGES: readonly PublicContentPage[] = [
     /* §PUBLIC SURFACES BATCH 5 PART 5 (2026-11-28) — the page opens with a picture rather than as
        text only. The subject is the operation a brand would otherwise have had to build, and high-bay
        racking in a distribution centre is the honest image of it. */
-    hero: 'merc-3',
+    hero: 'merc-19',
     blocks: [
       {
         heading: 'What we are',
@@ -702,7 +702,7 @@ export const PUBLIC_COMPANY_PAGES: readonly PublicContentPage[] = [
         ],
         /* The reporting surface the page promises — “one workspace, updated as it moves” — shown
            rather than described. */
-        media: 'merc-7',
+        media: 'merc-20',
       },
       {
         heading: 'What we will not do',
@@ -764,7 +764,7 @@ export const PUBLIC_COMPANY_PAGES: readonly PublicContentPage[] = [
     /* §PUBLIC SURFACES BATCH 5 PART 5 (2026-11-28) — the page opens with a picture. A partnership is
        an arrangement worked out between people, so it opens on a working session over plans rather
        than on goods. */
-    hero: 'merc-2',
+    hero: 'merc-12',
     blocks: [
       {
         heading: 'Ways to work together',
@@ -774,7 +774,7 @@ export const PUBLIC_COMPANY_PAGES: readonly PublicContentPage[] = [
           'Discussing a distribution arrangement for a specific category.',
         ],
         /* Goods ready for dispatch: what a distribution arrangement actually moves. */
-        media: 'merc-4',
+        media: 'merc-22',
       },
       {
         heading: 'What we ask of a partner',
@@ -853,7 +853,7 @@ export const PUBLIC_CATEGORY_PAGE: PublicContentPage = {
     'Ten categories, chosen because the products in them sell through UK retail and can be built into a range that lasts. For your brand that means the retail work is already in place: the buyer, the compliance file and the order cycle are handled by us, so you can concentrate on the product. If your product sits outside these ten, we will tell you honestly rather than take it on.',
   /* §PUBLIC SURFACES BATCH 5 (2026-11-27) — the page opens with a picture of stocked grocery shelving
      (the homepage set's own role, so no new file was fetched for it) rather than opening as text only. */
-  hero: 'shelves-grocery',
+  hero: 'merc-23',
   blocks: [
     {
       /* §PHASE 13 (2026-11-29) — the "why partner" block the owner asked for, placed BEFORE the list so the
@@ -873,7 +873,7 @@ export const PUBLIC_CATEGORY_PAGE: PublicContentPage = {
       ],
       /* §PUBLIC SURFACES BATCH 5 PART 4 (2026-11-28) — a picture inside a block, so the page is not
          a column of cards and text with a single photograph at the top. */
-      media: 'shelves-aisle',
+      media: 'merc-18',
     },
     {
       heading: 'Not sure which one you are?',
@@ -948,7 +948,7 @@ export const PUBLIC_COMMERCIAL_PAGES: readonly PublicContentPage[] = [
        only. The subject is an arrangement worked out and written down, and a notebook and pen on a desk
        is the honest image of it: a published price list is precisely what this page says does not
        exist. */
-    hero: 'merc-8',
+    hero: 'merc-9',
     blocks: [
       {
         heading: 'Why there is no price list',
@@ -965,7 +965,7 @@ export const PUBLIC_COMMERCIAL_PAGES: readonly PublicContentPage[] = [
         ],
         /* The working session the section describes — terms worked through together, over the plans
            for the range. */
-        media: 'merc-9',
+        media: 'merc-10',
       },
       {
         heading: 'How to get a real answer',
@@ -1024,7 +1024,7 @@ export const PUBLIC_COMMERCIAL_PAGES: readonly PublicContentPage[] = [
       'Whether you are a brand, an agency or a partner, an enquiry reaches a person at Mercenta rather than a queue.',
     /* §PUBLIC SURFACES BATCH 5 PART 6 (2026-11-28) — the page opens with a picture. The subject is
        reaching a person, and a telephone beside an open notebook on a desk is the honest image of it. */
-    hero: 'merc-1',
+    hero: 'merc-7',
     blocks: [
       {
         heading: 'What to tell us',
@@ -1034,7 +1034,7 @@ export const PUBLIC_COMMERCIAL_PAGES: readonly PublicContentPage[] = [
           'What you want the UK to look like in a year.',
         ],
         /* What you write down before getting in touch: the same desk, one step earlier. */
-        media: 'merc-9',
+        media: 'merc-4',
       },
       {
         heading: 'What happens next',
@@ -1104,7 +1104,7 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
     /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. The subject is
        the reading of the work — what the operation shows — so it opens on a reporting screen rather
        than on goods. */
-    hero: 'merc-2',
+    hero: 'merc-15',
     blocks: [
       {
         heading: 'Where these come from',
@@ -1112,7 +1112,7 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
           'Everything published here comes from the work itself — the enquiries we receive, the products we are asked to assess, and the problems brands bring us. Nothing is invented to fill a page.',
         ],
         /* The work the notes come from: the operation itself. */
-        media: 'merc-2',
+        media: 'merc-8',
       },
       {
         heading: 'Starting with the market question',
@@ -1180,7 +1180,7 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
     lede: 'Brief pieces on the practical questions we are asked most often about selling into the UK.',
     /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. The page calls
        itself “shorter notes”, so it opens on the notebook the notes are written in. */
-    hero: 'merc-9',
+    hero: 'merc-22',
     blocks: [
       {
         heading: 'What gets written',
@@ -1190,7 +1190,7 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
           'What a brand keeps, and what it can hand over.',
         ],
         /* Answering a question properly, once, rather than leaving it to a call. */
-        media: 'merc-8',
+        media: 'merc-1',
       },
       {
         heading: 'Nothing here is a sales page',
@@ -1246,7 +1246,7 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
       'We publish how an arrangement actually runs only where the brand has agreed to it — and we never publish a result we cannot stand behind.',
     /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. A case study is
        about work that ran, so it opens on the operation rather than on a document. */
-    hero: 'merc-7',
+    hero: 'merc-10',
     blocks: [
       {
         heading: 'How a case study is published',
@@ -1319,7 +1319,7 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
     lede: 'Step-by-step guides for the questions a brand has before it commits to the UK.',
     /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. The guides are
        written from the operation, so the page opens on the operation. */
-    hero: 'merc-6',
+    hero: 'merc-18',
     blocks: [
       {
         heading: 'Guides to start with',
@@ -1329,7 +1329,7 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
           'What changes when someone else carries the retail side.',
         ],
         /* Reading it through and deciding, in one sitting — what the guides exist for. */
-        media: 'merc-9',
+        media: 'merc-5',
       },
       {
         heading: 'How to use them',
@@ -1408,7 +1408,7 @@ const PAGE_VENDOR_OF_RECORD: PublicContentPage = {
   heading: 'A UK vendor of record, without a UK company.',
   lede:
     'UK retail buyers deal with a UK supplier. Being your vendor of record means Mercenta is that supplier — holding the trading relationship, the stock obligation and the paperwork — while the brand stays entirely yours.',
-  hero: 'merc-1',
+  hero: 'merc-17',
   blocks: [
     {
       heading: 'What you get',
@@ -1418,7 +1418,7 @@ const PAGE_VENDOR_OF_RECORD: PublicContentPage = {
         'One commercial relationship instead of several.',
         'No UK subsidiary, no UK payroll and no UK filing run by you.',
       ],
-      media: 'merc-4',
+      media: 'merc-3',
     },
     {
       heading: 'What stays yours',
@@ -1487,7 +1487,7 @@ const PAGE_IMPORT_COMPLIANCE: PublicContentPage = {
   heading: 'It arrives in the UK legally, and it is ready to sell.',
   lede:
     'Importing is a sequence, not a step. Mercenta runs the whole sequence — the customs entry, the product compliance your category requires, and the movement into stock — and holds the record of each.',
-  hero: 'merc-5',
+  hero: 'merc-16',
   blocks: [
     {
       heading: 'What we handle',
@@ -1497,7 +1497,7 @@ const PAGE_IMPORT_COMPLIANCE: PublicContentPage = {
         'Movement into UK stock, not to a holding address.',
         'The evidence that all three were done.',
       ],
-      media: 'merc-5',
+      media: 'merc-12',
     },
     {
       heading: 'What we need from you',
@@ -1556,7 +1556,7 @@ const PAGE_BRAND_REGISTRY: PublicContentPage = {
   heading: 'Your brand, presented the way you would present it.',
   lede:
     'The listing is the shop. Mercenta builds and maintains it — titles, images, copy and structure — against your brand rules rather than against a template.',
-  hero: 'merc-3',
+  hero: 'merc-21',
   blocks: [
     {
       heading: 'What we build and hold',
@@ -1634,7 +1634,7 @@ const PAGE_PRICING_GOVERNANCE: PublicContentPage = {
   heading: 'One price position, held in place.',
   lede:
     'Price drift is what erodes a brand in a new market: three sellers, three prices, and a customer who learns to wait. Mercenta holds one price position and defends it.',
-  hero: 'merc-8',
+  hero: 'merc-14',
   blocks: [
     {
       heading: 'What we watch',
@@ -1655,7 +1655,7 @@ const PAGE_PRICING_GOVERNANCE: PublicContentPage = {
       body: [
         'The agreed position, the current position, and every movement between the two — in the same place, with the date it happened.',
       ],
-      media: 'merc-9',
+      media: 'merc-13',
     },
   ],
   /* §PUBLIC SURFACES BATCH 5 PART 2 (2026-11-27) — the loop that keeps a position where it was set. */
@@ -1700,7 +1700,7 @@ const PAGE_ADVERTISING_SEARCH: PublicContentPage = {
   heading: 'Found by the people already looking.',
   lede:
     'Demand already exists for most products. The work is being visible at the moment somebody searches — without paying to reach people who were never going to buy.',
-  hero: 'merc-2',
+  hero: 'merc-11',
   blocks: [
     {
       heading: 'What we run',
@@ -1709,7 +1709,7 @@ const PAGE_ADVERTISING_SEARCH: PublicContentPage = {
         'Organic visibility work on the listing itself.',
         'Spend limits you set, rather than limits discovered afterwards.',
       ],
-      media: 'merc-9',
+      media: 'merc-20',
     },
     {
       heading: 'What we report',
@@ -1770,7 +1770,7 @@ const PAGE_CREATIVE_ASSETS: PublicContentPage = {
   heading: 'The images and the words that actually sell it.',
   lede:
     'A product photographed badly reads as a cheap product. Mercenta produces the assets a category needs — on-brand, correctly sized for each placement, and reusable.',
-  hero: 'merc-4',
+  hero: 'merc-8',
   blocks: [
     {
       heading: 'What we produce',
@@ -1779,7 +1779,7 @@ const PAGE_CREATIVE_ASSETS: PublicContentPage = {
         'Copy that describes the product accurately.',
         'Assets sized for every placement, from a search result to a detail page.',
       ],
-      media: 'merc-4',
+      media: 'merc-18',
     },
     {
       heading: 'What you approve',
@@ -1841,7 +1841,7 @@ const PAGE_PRODUCT_LAUNCH: PublicContentPage = {
   heading: 'A launch, not a listing going live.',
   lede:
     'Most launches fail quietly: the listing appears, nobody finds it, and the stock sits. Mercenta launches in an order that puts a found, correct, in-stock product in front of buyers.',
-  hero: 'merc-10',
+  hero: 'merc-20',
   blocks: [
     {
       heading: 'Before it goes live',
@@ -1851,7 +1851,7 @@ const PAGE_PRODUCT_LAUNCH: PublicContentPage = {
         'Stock in place and replenishable.',
         'Price position agreed and set.',
       ],
-      media: 'merc-6',
+      media: 'merc-23',
     },
     {
       heading: 'On launch',
@@ -1930,7 +1930,7 @@ const PAGE_INSTITUTIONAL_PARTNERS: PublicContentPage = {
         'A compliant route to UK retail for the brands in your portfolio, one accountable counterparty instead of several, and reporting you can put in front of your own board or funders.',
       ],
       /* The reporting the sentence above promises, shown as the screen it is read on. */
-      media: 'merc-9',
+      media: 'merc-5',
     },
     {
       heading: 'What we do not claim',
@@ -1990,7 +1990,7 @@ const PAGE_UK_RETAIL_GUIDE: PublicContentPage = {
     'A market guide is only useful if you can check it. Every figure on this page names the body that published it and the period it covers, and a figure with no publisher is not shown at all.',
   /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. The guide is about
      the market goods arrive into, so it opens on goods arriving rather than on a chart. */
-  hero: 'merc-5',
+  hero: 'merc-23',
   blocks: [
     {
       heading: 'Where the numbers come from',
@@ -2000,7 +2000,7 @@ const PAGE_UK_RETAIL_GUIDE: PublicContentPage = {
         'Published periods only. A projection is labelled as one, and an estimate is never dressed as a measurement.',
       ],
       /* The destination the figures describe: the UK retail shelf. */
-      media: 'merc-8',
+      media: 'merc-2',
     },
     {
       heading: 'How to read a figure here',
@@ -2071,7 +2071,7 @@ const PAGE_AMAZON_ADS: PublicContentPage = {
     'The Mercenta Amazon Ads Manager: every ad format, every placement channel, and how campaigns sync with 1P retail stock and merchandising.',
   eyebrow: 'Retail Infrastructure',
   heading: 'One advertising operation, run for you.',
-  hero: 'merc-2',
+  hero: 'merc-12',
   lede:
     'Mercenta runs your channel advertising end to end — every format, every placement — and reports on what it actually produces. Campaigns are planned against 1P stock and merchandising so visibility and availability arrive together.',
   blocks: [
@@ -2095,6 +2095,7 @@ const PAGE_AMAZON_ADS: PublicContentPage = {
       body: [
         'Campaigns sync with 1P retail stock levels, Buy Box health, A+ Content, Amazon Vine and Brand Analytics — so advertising never drives demand into a listing that cannot fulfil it, and every campaign reports against the retail record behind it.',
       ],
+      media: 'merc-11',
     },
     {
       heading: 'What we will not promise',
@@ -2149,7 +2150,7 @@ const PAGE_EXCISE_DUE_DILIGENCE: PublicContentPage = {
     'The due diligence and record-keeping framework Mercenta Partners Ltd applies to the supply and movement of alcohol, aligned with HMRC Excise Notice 2002.',
   eyebrow: 'Legal · Compliance',
   heading: 'Excise due diligence and record-keeping policy',
-  hero: 'merc-8',
+  hero: 'merc-17',
   lede:
     `Mercenta Partners Ltd (Company No. ${PUBLIC_COMPANY_NUMBER}, UK VAT: ${COMPANY_TAX_REGISTRATION.vatNumber}) carries a compliance responsibility for every alcoholic product it trades. This policy sets out the six controls we operate — from board oversight to six-year digital records — in line with HMRC Excise Notice 2002.`,
   blocks: [
@@ -2248,7 +2249,7 @@ const PAGE_SUPPLY_CHAIN_STANDARDS: PublicContentPage = {
     'The seven-pillar ethical supply chain framework Mercenta Partners Ltd requires of its suppliers, aligned with the UN Guiding Principles and ILO Core Conventions.',
   eyebrow: 'Legal · Compliance',
   heading: 'Supplier and supply chain standards',
-  hero: 'merc-5',
+  hero: 'merc-19',
   lede:
     'Every supplier to Mercenta Partners Ltd must meet this seven-pillar framework. It is aligned with the UN Guiding Principles on Business and Human Rights, the ILO Core Conventions, and the expectations of leading UK retail supply chains, and it is written into our supplier agreements.',
   blocks: [
