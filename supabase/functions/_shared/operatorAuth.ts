@@ -43,7 +43,7 @@ export function operatorFromAuthorization(
   if (!header.toLowerCase().startsWith('bearer ')) return null;
   const payload = decodeJwtPayload(header.slice(7).trim());
   if (!payload) return null;
-  const role = String(payload.role ?? payload.app_role ?? '');
+  const role = String((payload.app_metadata as Record<string, unknown> | undefined)?.role ?? payload.app_role ?? payload.role ?? '');
   const actorId = String(payload.sub ?? '');
   if (!OPERATOR_ROLES.includes(role)) return null;
   return { actorId, role };
