@@ -109,7 +109,7 @@ jobs:
 
       - name: Publish the reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: integration-report-${{ github.run_id }}
           path: reports/integration/
