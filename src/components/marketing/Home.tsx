@@ -8,7 +8,13 @@ import {
   type HomeIconName,
 } from '@/config/homepageContent';
 import { cn } from '@/utils/cn';
-import { platformLinksGated, DOORS_NOTICE, PLATFORM_ORIGIN } from '@/config/doors';
+import {
+  platformLinksGated,
+  DOORS_NOTICE,
+  PLATFORM_ORIGIN,
+  DEMO_PLATFORM_ORIGIN,
+  DEMO_HOST,
+} from '@/config/doors';
 import { PartnerApplicationForm, ApplicationReceived } from '@/components/auth/PartnerApplicationForm';
 import { LoadingState } from '@/components/ui';
 import { PRE_AUDIT_TESTIDS } from '@/config/ukMarketFit';
@@ -300,10 +306,13 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
       return;
     }
     // §SHOP-FRONT CLOSURE (2026-12-02) — the internal Login page is gone; an
-    // ungated click goes to the platform at app.mercenta.co.uk (doors.ts is the
-    // ONE owner of that address). The previous `setEnvironment('login')`
-    // rendered the removed internal login page inside this store.
-    window.location.assign(PLATFORM_ORIGIN);
+    // ungated click goes to the platform (doors.ts is the ONE owner of the
+    // addresses). The two mirrors redirect to their own environment: on the
+    // live host the buttons go to app.mercenta.co.uk; on the demo mirror they
+    // go into the demo's own one-click-login environment.
+    const isDemoMirror =
+      typeof window !== 'undefined' && window.location.hostname === DEMO_HOST;
+    window.location.assign(isDemoMirror ? DEMO_PLATFORM_ORIGIN : PLATFORM_ORIGIN);
   };
 
   // §D3 — Request Partner Access stays an on-site sales enquiry: ungated, it

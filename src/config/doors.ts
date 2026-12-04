@@ -24,6 +24,12 @@
  */
 export const PLATFORM_ORIGIN = 'https://app.mercenta.co.uk';
 
+/** The demo's platform login — where the homepage buttons go on the demo host. */
+export const DEMO_PLATFORM_ORIGIN = 'https://demo.mercenta.co.uk/login';
+
+/** The demo (mirror) host of the homepage. */
+export const DEMO_HOST = 'demo.mercenta.co.uk';
+
 /** The production host of THIS shop-front store. */
 export const SHOPFRONT_PRODUCTION_HOST = 'mercenta.co.uk';
 
