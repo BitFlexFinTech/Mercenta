@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { ShipmentTracker } from "@/components/lovable/ShipmentTracker";
+import { img } from "@/components/lovable/images";
 /* §PHASE 12 (2026-11-29) — ONE CONTENT OWNER, NOT TWO. `src/components/lovable/mercenta.ts` was a
    BYTE-IDENTICAL second copy of `src/content/mercenta.ts` (verified with `diff -q`: identical), imported by
    this file while the tracker imported the other — one fact with two owners, which is how the two would
@@ -189,7 +190,7 @@ export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {
       <section className="border-y border-paper/10">
         <div className="relative">
           <HomeImage
-            role="merc-1"
+            role="fulfillment-warehouse"
             ratio="16/9"
             className="h-[420px] w-full object-cover md:h-[560px]"
             priority
@@ -385,10 +386,11 @@ export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {
                 Five stages from first conversation to growing UK sales.
               </h2>
               <div className="relative mt-10 overflow-hidden rounded-md border border-paper/10">
-                <HomeImage
-                  role="merc-5"
-                  ratio="4/3"
+                <img
+                  src={img.airFreight}
+                  alt="Air freight pallets being loaded into a cargo aircraft at dusk"
                   className="aspect-[4/3] w-full object-cover"
+                  loading="lazy"
                 />
                 <div className="absolute left-4 top-4 flex items-center gap-2 rounded-md border border-paper/15 bg-ink/80 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] backdrop-blur">
                   <Plane className="h-3.5 w-3.5 text-signal" /> Stage 03 · Ship
@@ -458,7 +460,7 @@ export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {
           <div className="mt-14 grid gap-4 md:grid-cols-6 lg:grid-rows-[auto_auto_auto]">
             <figure className="relative overflow-hidden rounded-md md:col-span-6 lg:col-span-3 lg:row-span-3">
               <HomeImage
-                role="merc-9"
+                role="merc-7"
                 ratio="4/3"
                 className="h-full min-h-[320px] w-full object-cover"
               />

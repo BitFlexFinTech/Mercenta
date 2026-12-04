@@ -5211,6 +5211,15 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'src/content/mercenta.ts',
   ]);
 
+  /**
+   * §MERCENTA IMAGE CLEANUP (2026-12-04) — DECLARED SURFACE.
+   * Removed the shop-front unreferenced platform-suite demo catalogue images
+   * (public/images/**, 149 files, about 62 MB) that were copied to the live server
+   * on every deploy though nothing in the shop-front renders them. WHOLESALE
+   * DELETION of a directory — the whole prefix is declared so F6 accepts the
+   * removal without weakening itself; the dir should stay ABSENT from the shop-front.
+   */
+  const MERCENTA_IMAGE_CLEANUP_SCOPE = new Set(["public/images/"]);
   const f6ChangedSource = changed
     .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
     .filter((p) => !isProjectStateDoc(p))
@@ -5260,6 +5269,8 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §P9 — the carrier-removal phase's declared surface (see above). */
           P9_CARRIER_REMOVAL_SCOPE.has(p) ||
           [...P9_CARRIER_REMOVAL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          MERCENTA_IMAGE_CLEANUP_SCOPE.has(p) ||
+          [...MERCENTA_IMAGE_CLEANUP_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §P10 — the logistics-completion phase's declared surface (see above). */
           P10_LOGISTICS_COMPLETION_SCOPE.has(p) ||
           [...P10_LOGISTICS_COMPLETION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
