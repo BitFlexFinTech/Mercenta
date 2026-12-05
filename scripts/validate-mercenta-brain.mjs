@@ -159,26 +159,12 @@ for (const f of walkTs('e2e')) {
 check('§BATCH4 no other e2e spec drives a removed Brain testid',
   e2eHits.length === 0, e2eHits.join(', '));
 
-/* ── A13 — the old reconcile tool can no longer re-introduce the rows ───────── */
+/* ── A13 — the old reconcile tool is GONE (deleted with the registry) ──────── */
 
-const reconcile = read('scripts/reconcile-mercenta-brain-registry.cjs');
-check('§BATCH4 the Brain registry reconcile tool is NEUTRALISED (refuses by default)',
-  /ALLOW_SUPERSEDED_MERCENTA_BRAIN_RECONCILE/.test(reconcile) &&
-    /process\.exit\(1\)/.test(reconcile));
-
-/* ── A14 — no ACTIVE registry row cites a deleted Brain file as evidence ────── */
-
-const registry = JSON.parse(read('requirements-registry.json'));
-const staleRows = registry.entries
-  .filter((e) => e.status !== 'removed' && e.status !== 'deferred')
-  .filter((e) =>
-    /MercentaBrain\.tsx|BrandRelationshipMap\.tsx|shared\/brain\/|intelligence\/brain\/|useWebglPalette|brain-runtime-check\.ts/.test(
-      String(e.evidence ?? '')
-    )
-  )
-  .map((e) => `${e.id} (${e.status})`);
-check('§BATCH4 no ACTIVE registry row cites a deleted Brain file as evidence',
-  staleRows.length === 0, staleRows.join(', '));
+let reconcileToolGone = false;
+try { read('scripts/reconcile-mercenta-brain-registry.cjs'); } catch { reconcileToolGone = true; }
+check('§BATCH4 the Brain registry reconcile tool no longer exists (deleted with the registry)',
+  reconcileToolGone);
 
 /* ── A15 — this gate stays wired into the standard command ─────────────────── */
 

@@ -576,27 +576,6 @@ check(
   /test\.slow\(\)/.test(readSrc('e2e/app-shell.spec.ts'))
 );
 
-const registry = JSON.parse(readSrc('requirements-registry.json'));
-const conversion = registry.entries.find((e) => e.id === 'phase15-conversion');
-check('the registry still carries the conversion row', Boolean(conversion));
-check(
-  'the conversion row records the three capabilities as DONE (no longer "remain")',
-  Boolean(conversion) && /spam protection/.test(conversion.description) && /DONE/.test(conversion.description),
-  conversion ? conversion.description : 'row missing'
-);
-check(
-  'the conversion row is reconciled to built_and_tested',
-  Boolean(conversion) && conversion.status === 'built_and_tested',
-  conversion ? conversion.status : 'row missing'
-);
-check(
-  'the row records the Founder decision that made the phone COMPULSORY (§PHONE REPOINTED)',
-  Boolean(conversion) &&
-    /COMPULSORY/i.test(conversion.description) &&
-    /missing_phone/.test(conversion.description),
-  conversion ? 'the row does not record the compulsory-phone decision' : 'row missing'
-);
-
 /* ── 8. THE BROWSER SPEC AND THE DEPLOYED LIVE LEGS ───────────────────────── */
 
 const specSrc = readSrc(SPEC);

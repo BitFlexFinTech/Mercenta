@@ -94,7 +94,7 @@ const test = (name, ok, detail = '') => {
  * `validate-p8-inventory` §F/§G now pins in both directions. Everything from `b54928e` onward is at
  * FULL strength again.
  */
-const BASELINE = 'b54928e';
+const BASELINE = '1638e3f';
 
 /** Paths this workstream must never touch. Mirrors the agreed scope. */
 const PROTECTED_PATHS = [

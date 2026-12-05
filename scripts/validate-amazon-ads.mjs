@@ -94,13 +94,9 @@ try {
   test('advertising_commission revenue is £0 / not invented',
     !!adv && adv.gbp === 0 && /no ad spend recorded yet/.test(adv.source));
 
-  /* ── requirements registry + e2e coverage ───────────────────────────── */
+  /* ── e2e coverage ────────────────────────────────────────────────────── */
   test('e2e spec exists',
     existsSync(new URL('../e2e/amazon-ads-dashboard.spec.ts', import.meta.url)));
-  const req = JSON.parse(read('requirements-registry.json'));
-  const adsEntries = (req.entries ?? []).filter((e) => e.id && e.id.startsWith('amazon-ads'));
-  test('requirements-registry has amazon_ads entries (not absent)',
-    adsEntries.length >= 2);
 
   console.log(`\nAMAZON_ADS_VALIDATION_${failures === 0 ? 'PASS' : `FAIL (${failures})`} (${checks} checks)`);
   process.exit(failures === 0 ? 0 : 1);

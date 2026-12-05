@@ -281,16 +281,6 @@ for (const { file, text } of DESCRIBERS) {
   check(`${file} states only the DECLARED token sizes`, bad.length === 0, bad.join('; '));
 }
 
-const REGISTRY = read('requirements-registry.json');
-const scaleRow = (REGISTRY.match(/"id":\s*"uiux-wave3-operational-type-scale"[\s\S]{0,4000}?\n    \}/) || [''])[0];
-check(
-  'the registry row `uiux-wave3-operational-type-scale` was found (a check that finds nothing is a FAILURE)',
-  scaleRow.length > 0,
-  `length=${scaleRow.length}`
-);
-const registryBad = stalePairings(scaleRow, TOKENS);
-check('the registry states only the DECLARED token sizes', registryBad.length === 0, registryBad.join('; '));
-
 /* The tailwind comment block is a describer too — it must agree with its own code. */
 const twComment = TW.slice(0, TW.indexOf('fontSize:'));
 const twBad = stalePairings(twComment, TOKENS);

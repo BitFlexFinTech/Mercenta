@@ -1039,7 +1039,6 @@ const P4_CLEANUP_SCOPE = new Set([
   'src/lib/discovery/firecrawlResearch.ts',   /* DELETED — the unreached firecrawl glue */
   'scripts/validate-dead-code.mjs',           /* NEW — this phase's gate */
   'scripts/validate-duplicate-owners.mjs',    /* NEW — this phase's gate */
-  'scripts/verify-registry.mjs',              /* knownFiles repointed (firecrawlResearch.ts → firecrawlClient.ts) */
   'docs/CLEANUP_AND_VERIFICATION_PLAN_2026-09-30.md',
   'scripts/validate-e6-brand-surfaces.mjs',
   'package.json',

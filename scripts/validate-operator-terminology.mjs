@@ -101,15 +101,6 @@ test('matrix D13-14 is marked DONE — RELABELLED, not OPEN — RELABEL',
 test('the D13-14 row no longer claims the wording is still open',
   d1314Row !== undefined && !d1314Row.includes('OPEN — RELABEL'));
 
-const registry = JSON.parse(read('requirements-registry.json'));
-const row = registry.entries.find((e) => e.id === 's0-discovered-operator-terminology-reconciliation');
-test('the registry row s0-discovered-operator-terminology-reconciliation exists',
-  row !== undefined);
-test('the registry row is no longer `not_started`',
-  row !== undefined && row.status !== 'not_started', row && row.status);
-test('the registry row records the OLD status inline (never silently overwritten)',
-  row !== undefined && /not_started/.test(row._audit_note ?? ''));
-
 console.log(`\n${checks - failures}/${checks} checks passed`);
 if (failures) {
   console.error(`\n${failures} FAILED`);

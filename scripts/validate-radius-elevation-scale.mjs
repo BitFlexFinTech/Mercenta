@@ -505,19 +505,8 @@ function undeclaredShadowNames(text) {
 
 const DESC_DOC = read('docs/DESIGN_SYSTEM.md');
 const DESC_PLAN = read('docs/PHASE_C_TO_G_PLAN_2026-10-13.md');
-const REGISTRY = read('requirements-registry.json');
-const rowMatch = REGISTRY.match(
-  /"id":\s*"uiux-phase-c4-radius-elevation-scale"[\s\S]{0,6000}?\n    \}/
-);
-const DESC_ROW = rowMatch ? rowMatch[0] : '';
 const DESC_TW_RADIUS = TW.slice(TW.indexOf('THE ONE RADIUS SCALE'), TW.indexOf('borderRadius: {'));
 const DESC_TW_ELEV = TW.slice(TW.indexOf('THE ELEVATION SCALE, and ONE REMOVAL'), TW.indexOf('boxShadow: {'));
-
-check(
-  'the registry row `uiux-phase-c4-radius-elevation-scale` was found (a check that finds nothing is a FAILURE)',
-  DESC_ROW.length > 0,
-  'row not found'
-);
 check(
   'the tailwind radius comment was found (a check that finds nothing is a FAILURE)',
   DESC_TW_RADIUS.length > 500,
@@ -532,7 +521,6 @@ check(
 for (const [file, text] of [
   ['docs/DESIGN_SYSTEM.md', DESC_DOC],
   ['docs/PHASE_C_TO_G_PLAN_2026-10-13.md', DESC_PLAN],
-  ['requirements-registry.json (the §PHASE C4 row)', DESC_ROW],
   ['tailwind.config.js (the radius comment)', DESC_TW_RADIUS],
   ['tailwind.config.js (the elevation comment)', DESC_TW_ELEV],
 ]) {
