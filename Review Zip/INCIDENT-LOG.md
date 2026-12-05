@@ -126,3 +126,49 @@ delete that message and that button, put the homepage back, commit and deploy.
 - The platform build must never be served at mercenta.co.uk, and NO Mercenta
   surface may offer the public a link into the backend.
 
+
+---
+
+# Entry - December 5, 2026 (deploy + LIVE verification of both fixes)
+
+## What was deployed
+The corrected HOMEPAGE build (shop-front, no doors notice) was published to
+mercenta.co.uk and www.mercenta.co.uk, replacing the PLATFORM build that had been
+serving there.
+
+## Verified live this session (real browser + fetches — not assumed)
+- mercenta.co.uk/ now serves the HOMEPAGE build: index.html references
+  `/assets/index-IcP7etzP.js` (+ `index-D-K90DM0.css`), and the served code
+  contains NONE of "opens soon", "explore the live demo", or the platform's copy.
+- Real-browser render (Chromium): HTTP 200, title "Mercenta Partners", `#root`
+  populated, the homepage text renders, **ZERO page errors**, and the notice is
+  absent. www.mercenta.co.uk serves the same index.
+- The leaked platform bundle `/assets/index-YKDPFF-G.js` was DELETED from the host,
+  together with 138 other stale platform chunks (139 stale files removed). That URL
+  now returns the homepage HTML through the site's own fallback — i.e. the file is
+  gone.
+- The cleanup was PRECISE, never a blanket delete: the remote root also holds
+  `email-assets/`, `images/`, `src/`, `.ftpquota` and `.well-known`, which are NOT
+  in the build and were left untouched. (OPEN ITEM: a stray `/src/` folder remains
+  on the host — a leftover upload, not part of the build; recorded here so it is
+  removed deliberately rather than silently.)
+
+## The second issue — the "this site runs on react"-style message
+The only message of that kind in the project is the website's JavaScript fallback.
+Its old words were: *"This site needs JavaScript to run. Please enable JavaScript
+in your browser, then reload the page."* The BROWSER shows it when JavaScript is
+switched off, blocked, or too old — the site is drawn by JavaScript, so with
+JavaScript off there is nothing to display. **It is not a server error** (every file
+returns a normal 200). FIXED at source: the wording now says what to do, in plain
+words, and keeps the public contact address. It was kept inside the SEO gate's own
+budget (the fallback must stay under 900 characters — it is 860; a longer first
+draft FAILED `validate-seo-foundation`, and the check was FITTED, never weakened).
+Verified in a real browser with JavaScript DISABLED.
+
+## Honest limit — not changed here
+demo.mercenta.co.uk currently serves the HOMEPAGE build, not the platform's
+demonstration copy. That is separate from these two fixes (it matches the
+2026-12-04 "demo mirror" work) and was NOT touched in this session. The split plan's
+decision D11 says the demo is the platform's demonstration copy, so the two records
+disagree — the owner should settle which the demo should serve.
+
