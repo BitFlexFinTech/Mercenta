@@ -66,8 +66,8 @@ const countFiles = (dir) => {
    26 Nov state (9f069f5), frontend-only (no scripts/). V1 is REPOINTED to the
    current truth: the BWS/Talent vertical surfaces live in the platform store's
    console; this gate keeps them ABSENT from the shop-front (V2/V3 below). */
-const platformBwsDir = path.join(ROOT, '.reference/mercenta-frontend-v1/src/next/screens/bws');
-const platformTalentDir = path.join(ROOT, '.reference/mercenta-frontend-v1/src/next/screens/talent');
+const platformBwsDir = path.join(ROOT, '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/next/screens/bws');
+const platformTalentDir = path.join(ROOT, '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/next/screens/talent');
 check('V1 the PLATFORM store (restored 9f069f5) holds the BWS and Talent vertical surfaces',
   existsSync(platformBwsDir) && existsSync(platformTalentDir));
 check('V2 ABSENCE — no src/data/bws/** module survives', countFiles('src/data/bws') === 0, `${countFiles('src/data/bws')} file(s)`);

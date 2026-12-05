@@ -255,7 +255,7 @@ try {
   console.log('\n── C. ONE owner per STATE, and every owner is WIRED (§OPENSHIP BATCH 8) ──');
   const uiOwner = readFileSync(OWNER, 'utf8');
   const boundarySrc = codeOf(readFileSync('src/components/shared/ErrorBoundary.tsx', 'utf8'));
-  const shellSrc = readFileSync('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx', 'utf8');
+  const shellSrc = readFileSync('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx', 'utf8');
   const notifySrc = readFileSync('src/components/shared/NotificationCenter.tsx', 'utf8');
   const chatSrc = readFileSync('src/components/shared/LiveChatWidget.tsx', 'utf8');
   const wsSrc2 = readFileSync('src/components/shared/workspace.tsx', 'utf8');

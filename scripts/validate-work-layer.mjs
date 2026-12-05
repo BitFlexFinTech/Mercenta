@@ -974,9 +974,9 @@ test(
 console.log('\n§ SSOT S5 — one number: badge and list from ONE owner, each number labelled\n');
 
 const navBadgesSrc = codeOf('src/lib/nav/navBadges.ts');
-const sidebarSrc = codeOf('.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx');
-const adminShellSrc = codeOf('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
-const brandShellSrc = codeOf('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx');
+const sidebarSrc = codeOf('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx');
+const adminShellSrc = codeOf('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
+const brandShellSrc = codeOf('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx');
 const superAdminSrc = codeOf('src/components/admin/SuperAdminPanel.tsx');
 
 /* (a) ONE OWNER — and the attention count holds no filter of its own. */

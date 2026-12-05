@@ -189,9 +189,9 @@ check(
 /* ── 4. Declared AND consumed (a declaration nobody uses is not a system) ─ */
 
 const CONSUMERS = [
-  '.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/EnvironmentRouter.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/EnvironmentRouter.tsx',
   'src/components/shared/workspace.tsx',
   'src/components/shared/dashboard.tsx',
 ];

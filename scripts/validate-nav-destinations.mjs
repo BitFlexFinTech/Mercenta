@@ -175,7 +175,7 @@ const BRAND_FILE = 'src/components/layout/BrandShell.tsx';
    weakened): the shells must stay GONE from the shop-front, AND the platform
    store's own navigation owner must still exist, so the check can fail in both
    directions and can never become vacuous (rule 10 §5). */
-const PLATFORM_NAV = '.reference/mercenta-frontend-v1/src/next/navConfig.ts';
+const PLATFORM_NAV = '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/next/navConfig.ts';
 
 try {
   for (const f of [ADMIN_FILE, BRAND_FILE]) {

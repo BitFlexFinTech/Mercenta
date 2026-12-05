@@ -72,7 +72,7 @@ try {
     seedActive === expectedActive && seedActive > 0 && brands.length >= 2);
 
   /* ── reachability: one platform, real nav surface ───────────────────── */
-  const shell = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
+  const shell = read('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
   test('dashboard is a Super Admin nav surface',
     /id: 'amazon_ads'/.test(shell) &&
     /adminView === 'amazon_ads' && <AmazonAdsDashboard/.test(shell) &&

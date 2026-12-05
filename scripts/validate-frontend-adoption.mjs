@@ -56,8 +56,8 @@ globalThis.fetch = async (...args) => {
    so it carries no manifest. The source of truth is now the RESTORED REPO
    itself: its entry opens the new console by default (NextShell), and its
    console nav exists. */
-const platformApp = path.join(ROOT, '.reference/mercenta-frontend-v1/src/App.tsx');
-const platformNav = path.join(ROOT, '.reference/mercenta-frontend-v1/src/next/navConfig.ts');
+const platformApp = path.join(ROOT, '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/App.tsx');
+const platformNav = path.join(ROOT, '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/next/navConfig.ts');
 check(
   'FA1 the PLATFORM store is the restored exact-code source of truth (26 Nov state: new console on the entry, nav present)',
   fs.existsSync(platformApp) && fs.existsSync(platformNav) &&

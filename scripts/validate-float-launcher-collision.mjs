@@ -41,9 +41,9 @@ const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 const WIDGET = 'src/components/shared/LiveChatWidget.tsx';
-const SHELL = '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx';
-const APP_SHELL = '.reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx';
-const HEADER = '.reference/mercenta-frontend-v1/src/components/layout/Header.tsx';
+const SHELL = '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx';
+const APP_SHELL = '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx';
+const HEADER = '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Header.tsx';
 
 const widget = read(WIDGET);
 const widgetCode = stripComments(widget);

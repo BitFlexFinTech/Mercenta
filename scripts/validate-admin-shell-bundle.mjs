@@ -69,7 +69,7 @@ const read = (p) => readFileSync(`${ROOT}/${p}`, 'utf8');
 const SHELLS = [
   {
     label: 'AdminShell',
-    file: '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+    file: '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
     dir: '@/components/admin/',
     /** the shell chunk budget, in kB (measured 16.57 kB after the split) */
     budget: 300,
@@ -96,7 +96,7 @@ const SHELLS = [
   },
   {
     label: 'BrandShell',
-    file: '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
+    file: '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
     dir: '@/components/brand/',
     /** the shell chunk budget, in kB */
     budget: 300,

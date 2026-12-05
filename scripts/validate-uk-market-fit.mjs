@@ -704,7 +704,7 @@ try {
     !/sqlite|indexedDB|localStorage|new Dexie/i.test(storeSrc2 + seamSrc + engineSrc));
 
   /* ── §19 — RBAC: the founder surface is Super-Admin guarded ────────────── */
-  const SHELL = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
+  const SHELL = read('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
   test('the founder Control Centre remains Super-Admin guarded',
     SHELL.includes("adminView === 'control_centre' && (isSuper ?"));
   test('the pre-audit queue lives inside the Super-Admin Control Centre',
@@ -712,7 +712,7 @@ try {
   test('the pre-audit queue feeds acquisition through the canonical bridge only',
     read('src/components/admin/FounderControlCentre.tsx').includes('feedAssessmentToAcquisition'));
   test('no brand-facing component imports the pre-audit store',
-    !read('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx').includes('preAuditStore'));
+    !read('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx').includes('preAuditStore'));
 
   /* ── The public surface presents no internal scoring ───────────────────── */
   const surfaceSrc = stripComments(SURFACE);

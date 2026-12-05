@@ -220,7 +220,7 @@ const M12_SCOPE = new Set([
   'src/lib/founder/partnerOutreach.ts',
   'src/components/admin/FounderInvestorCentre.tsx',
   'src/components/admin/PartnershipsCentre.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
   // §20 — the investor demo's commercial-relationship stage (24 stages now;
   // §BATCH 5 (2026-10-10) removed the Mercenta Social stage from the lifecycle).
   'src/lib/simulation/investorDemo.ts',
@@ -391,14 +391,14 @@ const PHASE4_SCOPE = new Set([
   'src/data/api.ts',
   'src/types.ts',
   // ── consumers of the canonical identities ──
-  '.reference/mercenta-frontend-v1/src/components/auth/Login.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/auth/Login.tsx',
   'src/components/admin/HelpdeskDashboard.tsx',
   'src/components/brand/OnboardingWizard.tsx',
   'src/components/brand/BrandPurchaseOrders.tsx',   // Phase-4 ASN fix: Grocery lot/expiry inputs wired
   'src/components/admin/AdminPurchaseOrderDetail.tsx', // Phase-4.2 ASN fix: admin on-behalf Grocery lot/expiry inputs
   // §Phase 4.3 (Workstream B, 2026-09-17) — approved implementation files.
   'src/components/brand/BrandIntelligence.tsx',      // brand Market Intel de-exposed (no raw score/tier)
-  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',            // BI surface gated SUPER-ADMIN-only
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',            // BI surface gated SUPER-ADMIN-only
   'src/components/admin/ProductDiscoveryPanel.tsx',  // internal product discovery (Super-only)
   'src/components/admin/RegionalPriorityPanel.tsx',  // internal regional priority (Super-only)
   'src/components/admin/ProspectDetailTabs.tsx',     // internal notes editor tab
@@ -447,7 +447,7 @@ const FUNCTIONAL_COMPLETION_SCOPE = new Set([
   'src/components/brand/ListingAnalyzer.tsx',     // NEW Listing Analyzer surface (Market Intel)
   'src/lib/intelligence/listingAnalyzer.ts',      // NEW deterministic engine (PROTECTED prefix — declared)
   // ── shared wiring touched by both clusters ──
-  '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',         // market-view composition (nav items untouched)
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',         // market-view composition (nav items untouched)
   'src/components/ui.tsx',                        // Input numeric/aria/testid passthrough
   'src/data/queries.ts',                          // ad-campaigns + ad-recommendations hooks
   // ── Cluster C — Knowledge Base ↔ UserTour article linkage (§14) ──
@@ -479,7 +479,7 @@ const FUNCTIONAL_COMPLETION_SCOPE = new Set([
  * asserted by `scripts/validate-retired-platforms.mjs`.
  */
 const E7_SCOPE = new Set([
-  '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
   'docker-compose.services.yml',
   'scripts/Caddyfile',
   'docs/PRODUCT_CONSOLIDATION_PHASEE8_2026-09-12.md',
@@ -1299,7 +1299,7 @@ const SPRINT_FOUNDER_OS_SCOPE = new Set([
   'src/lib/events/types.ts',
   'src/lib/costs/modelPolicy.ts',
   'src/components/admin/FounderControlCentre.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
   'scripts/validate-founder-operating-system.mjs',
   'scripts/validate-uiux-redesign.mjs',
   'scripts/validate-e6-brand-surfaces.mjs',
@@ -1566,7 +1566,7 @@ const P8_INVENTORY_SCOPE = new Set([
   'src/lib/simulation/investorDemo.ts',       // the new canonical stores join the deterministic reset
   'src/components/brand/ProductCatalog.tsx',  // the per-catalogue-product ASIN column
   'src/components/brand/BrandReports.tsx',    // the fabricated on-hand estimate is repointed to the owner
-  '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',     // the Inventory destination, in the Catalogue section
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',     // the Inventory destination, in the Catalogue section
   'src/components/admin/CatalogManagerAdmin.tsx', // the admin position + the attributed override
   'e2e/inventory.spec.ts',
   'scripts/validate-p8-inventory.mjs',
@@ -1609,10 +1609,10 @@ const P9_CARRIER_REMOVAL_SCOPE = new Set([
   'src/components/carrier/BakLogistics.tsx',
   'src/components/admin/CarrierMonitor.tsx',
   /* Surfaces repointed (incl. the REHOMED carrier-event console) */
-  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/EnvironmentRouter.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
-  '.reference/mercenta-frontend-v1/src/components/auth/Login.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/EnvironmentRouter.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/auth/Login.tsx',
   'src/components/admin/LogisticsControl.tsx', // the carrier-event console, rehomed to its owner
   'src/components/admin/FounderControlCentre.tsx',
   'src/components/admin/SuperAdminPanel.tsx',
@@ -1681,7 +1681,7 @@ const P10_LOGISTICS_COMPLETION_SCOPE = new Set([
   /* The two workspaces + the shell hand-off to the credential owner */
   'src/components/brand/LogisticsHub.tsx',
   'src/components/admin/LogisticsControl.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
   /* The gates + the browser specs */
   'scripts/validate-logistics-providers.mjs',
   'scripts/validate-po-documents.mjs',
@@ -2237,7 +2237,7 @@ const BATCH2B_AMENDMENT_WINDOW_SCOPE = new Set([
  * still refused. Nothing protected is touched (no migration, no provider client,
  * no Xero, no billing).
  */
-const BATCH0_PLATFORM_MODE_SCOPE = new Set(['src/lib/platform/', 'src/config/environment.ts', 'src/main.tsx', 'src/components/shared/DemoBanner.tsx', '.reference/mercenta-frontend-v1/src/components/auth/Login.tsx', 'src/components/admin/integrations/SimulationControl.tsx', 'scripts/validate-e6-brand-surfaces.mjs']);
+const BATCH0_PLATFORM_MODE_SCOPE = new Set(['src/lib/platform/', 'src/config/environment.ts', 'src/main.tsx', 'src/components/shared/DemoBanner.tsx', '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/auth/Login.tsx', 'src/components/admin/integrations/SimulationControl.tsx', 'scripts/validate-e6-brand-surfaces.mjs']);
 
 /**
  * §OPTION-A — THE TYPE-CHECK COVERAGE (2026-10-04).
@@ -2491,9 +2491,9 @@ const HEALTH_DIGEST_SCOPE = new Set([
  */
 const FLOAT_LAUNCHER_SCOPE = new Set([
   'src/components/shared/LiveChatWidget.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
   'scripts/validate-float-launcher-collision.mjs',
   'scripts/validate-e6-brand-surfaces.mjs',
   'package.json',
@@ -2558,8 +2558,8 @@ const OPERATOR_RELABEL_SCOPE = new Set([
  * file in NO declared set still fails.
  */
 const ADMIN_SHELL_CHUNK_SCOPE = new Set([
-  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
   'scripts/validate-admin-shell-bundle.mjs',
   'scripts/validate-amazon-ads.mjs',
   'scripts/reconcile-admin-shell-chunk-registry.cjs',
@@ -3321,7 +3321,7 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
     'src/lib/intelligence/brain/',
     'src/lib/hooks/useWebglPalette.ts',
     'src/lib/hooks/usePrefersReducedMotion.ts',
-    '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
     'src/components/brand/BrandIntelligence.tsx',
     'src/lib/domain/canonicalSignal.ts',
     'src/lib/logistics/operationsMap.ts',
@@ -3392,8 +3392,8 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
     'scripts/validate-social-simulation.mjs',
     'e2e/embedded-social.spec.ts',
     // ── surfaces that registered or mounted it ──
-    '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
-    '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
     'src/integrations/registry.ts',
     'src/integrations/types.ts',
     'src/config/dataProcessing.ts',
@@ -3570,10 +3570,10 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
   const PHASE_B_AUTH_SCOPE = new Set([
     /* 1 — no provider secret may reach the browser */
     'src/lib/auth/supabaseAuth.ts',
-    '.reference/mercenta-frontend-v1/src/components/auth/RealSignIn.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/auth/RealSignIn.tsx',
     'src/integrations/serverSecrets.ts',
     'src/context/GlobalStateContext.tsx',
-    '.reference/mercenta-frontend-v1/src/components/auth/Login.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/auth/Login.tsx',
     'src/integrations/IntegrationsContext.tsx',
     'src/integrations/registry.ts',
     'src/components/admin/integrations/IntegrationsPanel.tsx',
@@ -3761,9 +3761,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
     'src/components/admin/integrations/IntegrationsPanel.tsx',
     'src/components/admin/integrations/InvestorDemoPanel.tsx',
     'src/components/admin/integrations/SimulationControl.tsx',
-    '.reference/mercenta-frontend-v1/src/components/auth/Login.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/auth/Login.tsx',
     'src/components/auth/PartnerApplicationForm.tsx',
-    '.reference/mercenta-frontend-v1/src/components/auth/RealSignIn.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/auth/RealSignIn.tsx',
     'src/components/brand/BrandAdvertising.tsx',
     'src/components/brand/BrandIntelligence.tsx',
     'src/components/brand/BrandInventory.tsx',
@@ -3783,9 +3783,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
     'src/components/brand/SalesAnalytics.tsx',
     'src/components/brand/SalesEstimatorCard.tsx',
     'src/components/design/DesignSystemShowcase.tsx',
-    '.reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx',
-    '.reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
-    '.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
     'src/components/marketing/CookieNotice.tsx',
     'src/components/marketing/ExploreUkMarketFit.tsx',
     'src/components/marketing/FAQ.tsx',
@@ -4207,11 +4207,11 @@ const UIUX_REDESIGN_SCOPE = new Set([
   'src/components/shared/charts/',
   'src/components/shared/dashboard.tsx',
   'src/lib/nav/',
-  '.reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AppShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Sidebar.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
   'src/components/admin/AdminDashboard.tsx',
   'src/components/admin/HomepageEditor.tsx',
   'src/components/admin/FulfillmentTrack.tsx',
@@ -4297,7 +4297,7 @@ const UIUX_WAVE3_PART4_SCOPE = new Set([
   'src/components/shared/DataTable.tsx',
   'src/components/ui.tsx',
   'src/components/shared/workspace.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
   'src/components/admin/CatalogManagerAdmin.tsx',
   'src/components/admin/ContractsAdminPanel.tsx',
   'src/components/admin/AdminAuditLog.tsx',
@@ -4355,8 +4355,8 @@ const UIUX_WAVE3_PART5_SCOPE = new Set([
   'src/components/shared/logistics/LogisticsMapCanvas.tsx',
   'src/components/shared/logistics/SupplyRouteEscalationPanel.tsx',
   'src/App.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
-  '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+  '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',
   'src/components/admin/BrandIntelligencePanel.tsx',
   'src/components/marketing/Home.tsx',
   'src/components/brand/BrandPurchaseOrders.tsx',
@@ -4573,7 +4573,7 @@ const BATCH1_INTEGRATION_PROXY_SCOPE = new Set([
     'src/lib/liftOff/',                                   /* NEW — the eligibility evaluator */
     'src/components/brand/LiftOffProgramme.tsx',          /* NEW — the brand section */
     'src/components/marketing/LiftOff.tsx',               /* NEW — the public offer page */
-    '.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',               /* the section + its nav entry */
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx',               /* the section + its nav entry */
     'src/lib/seo/publicRoutes.ts',                        /* the public route */
     'src/config/positioning.ts',                          /* the public nav/footer model */
     'src/components/marketing/Home.tsx',                  /* the page renderer */
@@ -4627,7 +4627,7 @@ const BATCH1_INTEGRATION_PROXY_SCOPE = new Set([
     'src/lib/whatsapp/whatsAppClient.ts',
     'src/lib/whatsapp/whatsAppEscalation.ts',
     'src/components/admin/WhatsAppAdminPanel.tsx',
-    '.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx',
     'src/components/brand/BrandSettings.tsx',
     'src/config/dataProcessing.ts',
     'src/config/operatingCosts.ts',
@@ -4742,7 +4742,7 @@ const BATCH1_INTEGRATION_PROXY_SCOPE = new Set([
     'src/index.css',
     'tailwind.config.js',
     'src/components/ui.tsx',
-    '.reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
+    '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/Header.tsx',
     'src/components/shared/ThemeSelector.tsx',
     'src/components/marketing/PublicNav.tsx',
     'scripts/validate-shared-surfaces.mjs',
@@ -5582,7 +5582,7 @@ const BRAND_REDESIGN_SCOPE = new Set([
       // the Compliance section, before Insights). The assertion is NOT weakened: it
       // still compares the full ordered id list exactly, so any further
       // restructuring still fails.
-      const brandShell = readSrc('.reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx');
+      const brandShell = readSrc('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/BrandShell.tsx');
       /**
        * §LIFT OFF (2026-10-12) — REPOINTED, and a REAL DEFECT FIXED (rule 07).
        *

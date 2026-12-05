@@ -392,7 +392,7 @@ console.log('§P10 — the surfaces are wired to the ONE owners');
 const queueSource = read('src/components/shared/logistics/PoDocumentQueuePanel.tsx');
 const brandSource = read('src/components/brand/LogisticsHub.tsx');
 const adminSource = read('src/components/admin/LogisticsControl.tsx');
-const shellSource = read('.reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
+const shellSource = read('../Mercenta Reference Data/reference/mercenta-frontend-v1/src/components/layout/AdminShell.tsx');
 const providerPanel = read('src/components/shared/logistics/CarrierProviderConfigurationPanel.tsx');
 const consolidationPanel = read('src/components/shared/logistics/ConsolidationPosturePanel.tsx');
 

@@ -58,7 +58,7 @@ const NAV_CONFIG = 'src/next/navConfig.ts';
    F1 is REPOINTED to the current truth: the founder VIEW lives in the platform
    store's console, and this gate keeps the founder surface ABSENT from the
    shop-front (F2/F3 below). */
-const platformFounderView = join(ROOT, '.reference/mercenta-frontend-v1/src/next/screens/admin/FounderInvestorView.tsx');
+const platformFounderView = join(ROOT, '../Mercenta Reference Data/reference/mercenta-frontend-v1/src/next/screens/admin/FounderInvestorView.tsx');
 test('F1 the PLATFORM store (restored 9f069f5) holds the founder view surface', existsSync(platformFounderView), platformFounderView);
 
 for (const s of FOUNDER_SURFACES) {
