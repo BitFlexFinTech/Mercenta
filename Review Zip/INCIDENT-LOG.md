@@ -37,3 +37,35 @@ https://demo.mercenta.co.uk.
 - One small task at a time, not "replicate everything."
 - The live demo is the source of truth, not Cline's interpretation.
 ---
+
+---
+# Incident Log - December 5, 2026 (deploy targeted the wrong domain)
+
+## What happened
+While fixing the deployment blocker, a deploy script was added and run.
+The FTP login it used points at the LIVE MAIN site's root (ftp.mercenta
+.co.uk = mercenta.co.uk and www), NOT at demo.mercenta.co.uk. Running it
+overwrote the main site's index.html.
+
+## Verified
+- demo.mercenta.co.uk is a SEPARATE docroot serving its own build, intact.
+- mercenta.co.uk / www were changed by the run.
+
+## Fixed
+- Restored the main site to the home-repo build (index.html + DR6x6z2l.js,
+  vendor-BkOrJfan.js, D-K90DM0.css).
+- Verified mercenta.co.uk and www serve HTTP 200 with the restored index.
+- Removed the app repo deploy script (npm run deploy) that hits the main
+  domain.
+
+## Root cause (the real deploy blocker)
+- The deploy tooling (NAMECHEAP_FTP_*) points at the ftp root = the MAIN
+  domain, not the demo. The demo's docroot is separate (historically via
+  Namecheap File Manager). Deploying to demo.mercenta.co.uk is therefore
+  BLOCKED on access to that separate docroot.
+
+## Lesson
+- Verify the deploy target domain matches before any deploy; never deploy
+  the platform to mercenta.co.uk until GO_LIVE.
+
+---
