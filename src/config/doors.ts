@@ -46,13 +46,21 @@ function isProductionShopFrontHost(host: string): boolean {
 /**
  * True when the shop-front is being served from mercenta.co.uk AND the platform
  * is not ready. While true, the Login / Explore Market Fit / Request Partner
- * Access controls are INERT: they show the doors notice instead of navigating.
+ * Access controls are INERT — they navigate nowhere.
+ *
+ * §REPOINTED 2026-12-05 (owner instruction) — AN INERT CONTROL IS SILENT; THE
+ * PUBLIC SITE NEVER ADVERTISES THE BACKEND. This module used to export
+ * `DOORS_NOTICE` ("The Mercenta platform opens soon. You can explore the live
+ * demo at demo.mercenta.co.uk."), which `Home.tsx` rendered as a dismissible
+ * banner — a public invitation, with a button, straight at the demonstration
+ * (backend) build. The owner's instruction: that message and that button must
+ * not exist. A gated click now navigates nowhere and shows nothing.
+ *
+ * The removal is pinned by `scripts/validate-doors-gate.mjs` DG6/DG10, which
+ * were REPOINTED into ABSENCE GUARDS (rule 08): they now FAIL if the notice text
+ * or the notice banner ever returns. Never delete or weaken them.
  */
 export function platformLinksGated(): boolean {
   if (typeof window === 'undefined') return false;
   return isProductionShopFrontHost(window.location.hostname) && !PLATFORM_READY;
 }
-
-/** The notice shown when a gated link is clicked (rendered by Home.tsx). */
-export const DOORS_NOTICE =
-  'The Mercenta platform opens soon. You can explore the live demo at demo.mercenta.co.uk.';

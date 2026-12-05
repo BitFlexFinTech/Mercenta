@@ -10,7 +10,6 @@ import {
 import { cn } from '@/utils/cn';
 import {
   platformLinksGated,
-  DOORS_NOTICE,
   PLATFORM_ORIGIN,
   DEMO_PLATFORM_ORIGIN,
   DEMO_HOST,
@@ -297,14 +296,18 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
   // Explore Market Fit / Request Partner Access controls stay INERT until the
   // platform at app.mercenta.co.uk is live (src/config/doors.ts is the ONE
   // owner). The gate is host-scoped, so localhost dev/test keep working.
-  const [gatedNotice, setGatedNotice] = useState(false);
+  //
+  // §REPOINTED 2026-12-05 (owner instruction) — AN INERT CONTROL IS SILENT.
+  // The gate used to raise `DOORS_NOTICE` ("The Mercenta platform opens soon.
+  // You can explore the live demo at demo.mercenta.co.uk.") in a banner. The
+  // owner's instruction: that message and the demo button must not exist — the
+  // public site must never advertise or link the backend. A gated click now
+  // navigates nowhere and shows nothing. DG6/DG10 in
+  // `scripts/validate-doors-gate.mjs` FAIL if the notice text or banner returns.
   const doorsGated = platformLinksGated();
 
   const openPortal = () => {
-    if (doorsGated) {
-      setGatedNotice(true);
-      return;
-    }
+    if (doorsGated) return;
     // §SHOP-FRONT CLOSURE (2026-12-02) — the internal Login page is gone; an
     // ungated click goes to the platform (doors.ts is the ONE owner of the
     // addresses). The two mirrors redirect to their own environment: on the
@@ -317,12 +320,10 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
 
   // §D3 — Request Partner Access stays an on-site sales enquiry: ungated, it
   // opens the partner application form instead of the platform login. Gated on
-  // mercenta.co.uk exactly like the other platform-facing controls.
+  // mercenta.co.uk exactly like the other platform-facing controls (silently —
+  // see §REPOINTED above).
   const openRequestAccess = () => {
-    if (doorsGated) {
-      setGatedNotice(true);
-      return;
-    }
+    if (doorsGated) return;
     navigate('partner-application');
   };
 
@@ -434,22 +435,6 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
       className="min-h-screen font-plex"
       style={{ backgroundColor: 'var(--mr-bg)' }}
     >
-      {gatedNotice && (
-        <div
-          role="status"
-          data-notice="doors-gated"
-          className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 bg-palette-indigo px-4 py-2 text-sm font-medium text-on-palette shadow-ds-overlay"
-        >
-          <span>{DOORS_NOTICE}</span>
-          <button
-            type="button"
-            onClick={() => setGatedNotice(false)}
-            className="shrink-0 text-xs font-semibold text-on-palette underline underline-offset-4 hover:opacity-90"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
       <div style={homepageChromeTokens}>
         <PublicNav
           currentPage="home"
@@ -482,10 +467,7 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
             <Design
               content={c}
               onPrimary={() => {
-                if (doorsGated) {
-                  setGatedNotice(true);
-                  return;
-                }
+                if (doorsGated) return;
                 navigate('explore-uk-market-fit');
               }}
               primaryLabel={c.hero.primaryCta}

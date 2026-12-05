@@ -2,15 +2,26 @@
 /**
  * §DOORS GATE (2026-12-01, owner instruction) — the shop-front's Login / Explore
  * Market Fit / Request Partner Access controls stay INERT on mercenta.co.uk until
- * app.mercenta.co.uk is live; they keep working on localhost (dev/test) and the
- * demo (which serves the PLATFORM store, not this shop-front).
+ * app.mercenta.co.uk is live; they keep working on localhost (dev/test).
+ *
+ * §REPOINTED 2026-12-05 (owner instruction) — DG6 AND DG10 ARE NOW ABSENCE
+ * GUARDS (rule 08: a check that asserted a removed thing is REWRITTEN to prove it
+ * is gone — never deleted, never weakened). The gate used to render a notice —
+ * "The Mercenta platform opens soon. You can explore the live demo at
+ * demo.mercenta.co.uk." — as a dismissible banner, i.e. a public invitation, with
+ * a button, to the backend demonstration build. The owner's instruction removed
+ * it: an inert control is now SILENT and the public site never advertises or
+ * links the backend. DG6/DG10 used to REQUIRE that notice to exist; they now FAIL
+ * if it — or the banner, or the demo invitation — ever comes back.
  *
  * This check FAILS if the gate is removed, un-host-scoped, or the platform is
- * marked ready while app.mercenta.co.uk has not gone live. Mutation-proved able
- * to fail (gate removed → DG7/DG8 fail; restored byte-identical).
+ * marked ready while app.mercenta.co.uk has not gone live — AND if the removed
+ * notice returns anywhere that could render. Mutation-proved able to fail
+ * (gate removed → DG7/DG8/DG9 fail; notice text re-introduced as CODE → DG6/DG10
+ * and the whole-class guard fail; every file restored byte-identical).
  */
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +40,26 @@ const check = (name, ok, detail = '') => {
 /* ZERO NETWORK */
 globalThis.fetch = async () => {
   throw new Error('NO LIVE NETWORK ALLOWED IN VALIDATION');
+};
+
+/* The phrases the owner's instruction removed. They must never return as code,
+   JSX text or a string. A COMMENT may quote them (that is the dated history this
+   rule requires), so comments are stripped before the scan — a comment cannot
+   render, which is why excluding it is correct rather than a loophole. */
+const BANNED = [
+  /opens soon/i,
+  /explore the live demo/i,
+  /full platform demo/i,
+  /DOORS_NOTICE/,
+];
+const stripComments = (src) =>
+  src
+    .replace(/\/\*[\s\S]*?\*\//g, '') // block comments
+    .replace(/^[ \t]*\/\/.*$/gm, ''); // full-line // comments
+
+const violationsIn = (src) => {
+  const code = stripComments(src);
+  return BANNED.filter((re) => re.test(code));
 };
 
 const doorsPath = resolve(ROOT, 'src/config/doors.ts');
@@ -51,27 +82,54 @@ check(
   'DG5 the gate is HOST-scoped — it only engages on the production shop-front host',
   /hostname/.test(doors) && /SHOPFRONT_PRODUCTION_HOST/.test(doors) && /platformLinksGated/.test(doors)
 );
-check(
-  'DG6 the notice names the demo so a visitor is never left with a dead button',
-  /DOORS_NOTICE/.test(doors) && /demo\.mercenta\.co\.uk/.test(doors)
-);
 
 const homePath = resolve(ROOT, 'src/components/marketing/Home.tsx');
 const home = existsSync(homePath) ? readFileSync(homePath, 'utf8') : '';
+
+/* §ABSENCE GUARD 1 (was DG6) — the removed notice must NOT exist as code. */
+check(
+  'DG6 (absence guard) the removed "platform opens soon / explore the live demo" notice does not exist as code in doors.ts or Home.tsx',
+  violationsIn(doors).length === 0 && violationsIn(home).length === 0,
+  violationsIn(doors).length || violationsIn(home).length
+    ? `reappeared: ${[...violationsIn(doors), ...violationsIn(home)].join(', ')}`
+    : 'none'
+);
+
 check('DG7 Home imports the doors gate', home.includes("from '@/config/doors'"));
 check(
-  'DG8 the gate is evaluated inside Home (openPortal refuses while gated; an ungated click goes to the PLATFORM, never an internal login)',
-  home.includes('platformLinksGated()') && home.includes('setGatedNotice(true)') &&
-    home.includes('PLATFORM_ORIGIN') && home.includes('window.location.assign(')
+  'DG8 the gate is evaluated inside Home (a gated click refuses; an ungated click goes to the PLATFORM, never an internal login)',
+  home.includes('platformLinksGated()') &&
+    home.includes('PLATFORM_ORIGIN') &&
+    home.includes('window.location.assign(')
 );
 check(
-  'DG9 the Explore Market Fit CTA is gated the SAME way (both actions refuse)',
-  (home.match(/setGatedNotice\(true\)/g) || []).length >= 2
+  'DG9 every platform-facing control is gated the SAME way (openPortal, openRequestAccess, the hero CTA)',
+  (home.match(/if \(doorsGated\)/g) || []).length >= 3,
+  `${(home.match(/if \(doorsGated\)/g) || []).length} gated controls`
 );
+
+/* §ABSENCE GUARD 2 (was DG10) — no banner/notice UI may be rendered again. */
 check(
-  'DG10 the notice is rendered with a dismissible, accessible banner',
-  home.includes('data-notice="doors-gated"') && home.includes('DOORS_NOTICE')
+  'DG10 (absence guard) no doors NOTICE BANNER is rendered (no data-notice="doors-gated", no DOORS_NOTICE usage)',
+  !home.includes('data-notice') && !home.includes('doors-gated') && violationsIn(home).length === 0
+);
+
+/* §CLASS GUARD (rule 10 §8) — the invitation may not come back ANYWHERE under
+   src/ that could render. This is the gate for the whole class, not the one
+   instance: a new page, component or config file carrying the phrase fails here. */
+const walk = (dir) =>
+  readdirSync(dir).flatMap((entry) => {
+    const p = join(dir, entry);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+const srcFiles = walk(resolve(ROOT, 'src')).filter((p) => /\.(ts|tsx)$/.test(p));
+const offenders = srcFiles.filter((p) => violationsIn(readFileSync(p, 'utf8')).length > 0);
+check(
+  'DG11 (whole-class absence guard) the demo invitation exists in NO renderable src/ file',
+  offenders.length === 0,
+  offenders.length ? offenders.map((p) => p.replace(ROOT + '/', '')).join(', ') : `${srcFiles.length} files clean`
 );
 
 console.log(`\n${fail === 0 ? 'PASS' : 'FAIL'} — ${pass} pass · ${fail} fail`);
 process.exit(fail === 0 ? 0 : 1);
+

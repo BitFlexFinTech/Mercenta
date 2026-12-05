@@ -69,3 +69,60 @@ overwrote the main site's index.html.
   the platform to mercenta.co.uk until GO_LIVE.
 
 ---
+
+---
+
+# Incident Log - December 5, 2026 (the PUBLIC homepage served the PLATFORM build — "opens soon / explore the live demo")
+
+## What happened
+The owner found, on the public homepage (mercenta.co.uk), a panel headed "The
+platform opens soon" carrying "The Mercenta platform opens soon. Explore the full
+platform demo at demo.mercenta.co.uk." and a BUTTON "Explore the live demo" that
+pointed at the demonstration build. The owner had not asked for it and instructed:
+delete that message and that button, put the homepage back, commit and deploy.
+
+## Verified — fetched from the live addresses this session (not assumed)
+- **mercenta.co.uk served the PLATFORM store's build**: its index.html referenced
+  `/assets/index-YKDPFF-G.js`, whose code contains the notice panel AND the whole
+  platform's sample-data content. It was NOT the homepage build.
+- **demo.mercenta.co.uk served the HOMEPAGE build** (`/assets/index-CBglhXQL.js`).
+- **app.mercenta.co.uk served the platform build** (`/assets/index-B2ObZ3PH.js`).
+- The notice came from the platform store's OWN file
+  `mercenta-frontend-v1/src/components/marketing/DoorsNotice.tsx` (heading line
+  19, message line 31, demo button line 37), issued from `src/App.tsx:32` and
+  `src/components/marketing/Home.tsx:333`. The homepage store carried its own,
+  smaller copy of the same notice (`DOORS_NOTICE` in `src/config/doors.ts`,
+  rendered as a banner in `src/components/marketing/Home.tsx`).
+- **CORRECTION OF AN EARLIER ENTRY (this same date, "deploy targeted the wrong
+  domain"):** that entry claimed the main site was "restored to the home-repo
+  build (index.html + DR6x6z2l.js …)". That was NOT true of the live site —
+  mercenta.co.uk was still serving the platform build (`index-YKDPFF-G.js`). A
+  "restored" claim may not be recorded without fetching the live file.
+
+## Fixed at source — BOTH stores (rule 07 / rule 08 / rule 10)
+- **HOME repo:** `DOORS_NOTICE` and its banner REMOVED (`src/config/doors.ts`,
+  `src/components/marketing/Home.tsx`). A gated click now navigates nowhere and
+  shows nothing. The gate ITSELF is kept (Login / Explore Market Fit / Request
+  Partner Access stay inert on mercenta.co.uk until app.mercenta.co.uk is live —
+  the owner's 2026-12-01 instruction).
+- **HOME repo:** the two assertions that REQUIRED the notice
+  (`validate-doors-gate` DG6, DG10) were REPOINTED into ABSENCE GUARDS, and a
+  whole-class guard (DG11) added. Proved able to fail: the notice re-introduced
+  as code → DG6 + DG11 FAIL → restored byte-identical (`doors.ts` sha256
+  `a05a8a01b41e9ace06c33363af8ed88cf2d0ff1fa9219677a7b7a6ccfb76194f`).
+- **PLATFORM store (branch `feat/ai-studio-suite`):**
+  `src/components/marketing/DoorsNotice.tsx` DELETED; `DOORS_NOTICE` removed from
+  `src/config/doors.ts`; both usages removed (`src/App.tsx` — the corporate-host
+  sign-in route now renders NOTHING; `src/components/marketing/Home.tsx` — the
+  overlay is gone). New guard `scripts/validate-doors-notice-absent.mjs`, wired
+  into `validate:all`. Proved able to fail: the component re-created → DN1 + DN2
+  FAIL → deleted again.
+- **VERIFIED:** home repo typecheck 0 · build ok · corpus **214 PASS / 0 FAIL**;
+  platform repo typecheck 0 · every validator PASS · build ok.
+
+## Lesson
+- Fetch the LIVE file before claiming any address is "restored": the build that
+  actually serves an address is the truth, not the deploy log.
+- The platform build must never be served at mercenta.co.uk, and NO Mercenta
+  surface may offer the public a link into the backend.
+

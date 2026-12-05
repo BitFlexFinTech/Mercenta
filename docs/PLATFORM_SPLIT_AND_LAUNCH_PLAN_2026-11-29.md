@@ -333,14 +333,29 @@ against the live site (`scripts/runtime-sweep.mjs BASE_URL=https://demo.mercenta
 page errors, zero console errors. The demo is kept at the latest VERIFIED committed version at every task close.
 
 **THE §DOORS GATE (commit `cdf60d4`, owner instruction 2026-12-01):** on `mercenta.co.uk` the Login / Explore
-Market Fit / Request Partner Access controls are INERT until `app.mercenta.co.uk` is live — they show a
-dismissible notice instead of navigating; they keep working on localhost (dev/test) and on the demo. The ONE
-owner is `src/config/doors.ts` (`PLATFORM_ORIGIN`, `SHOPFRONT_PRODUCTION_HOST`, `PLATFORM_READY=false`,
-`platformLinksGated()` — host-scoped), wired at the two action points in `src/components/marketing/Home.tsx`,
-gated by `scripts/validate-doors-gate.mjs` (10 assertions, mutation-proved able to fail: `PLATFORM_READY=true` →
-FAIL, restored byte-identical sha256 `c1ce2feb…`). **This REFINES D3:** "Request Partner Access keeps working
-while the platform is shut" is superseded — the owner's 2026-12-01 instruction is that the button stays inert on
-mercenta.co.uk until the platform is ready.
+Market Fit / Request Partner Access controls are INERT until `app.mercenta.co.uk` is live — a gated click
+navigates nowhere (SILENTLY — see §REPOINTED 2026-12-05 below); they keep working on localhost (dev/test) and on
+the demo. The ONE owner is `src/config/doors.ts` (`PLATFORM_ORIGIN`, `SHOPFRONT_PRODUCTION_HOST`,
+`PLATFORM_READY=false`, `platformLinksGated()` — host-scoped), wired at the three platform-facing actions in
+`src/components/marketing/Home.tsx`, gated by `scripts/validate-doors-gate.mjs` (**11 assertions**,
+mutation-proved able to fail: `PLATFORM_READY=true` → FAIL, restored byte-identical sha256 `c1ce2feb…`).
+**This REFINES D3:** "Request Partner Access keeps working while the platform is shut" is superseded — the
+owner's 2026-12-01 instruction is that the button stays inert on mercenta.co.uk until the platform is ready.
+
+**§REPOINTED 2026-12-05 (owner instruction) — THE GATE IS SILENT; THE PUBLIC SITE NEVER ADVERTISES THE BACKEND.**
+This paragraph used to read "they show a dismissible notice instead of navigating", and the gate rendered a
+banner carrying `DOORS_NOTICE` — *"The Mercenta platform opens soon. You can explore the live demo at
+demo.mercenta.co.uk."* The owner's instruction, on finding that banner and its button on the public homepage:
+*"why the hell would you put that on the homepage and add a button that says explore live demo to the public
+showing them the backend… delete that message and that button now."* The notice export and the banner are
+REMOVED (`src/config/doors.ts`, `src/components/marketing/Home.tsx`); a gated click now returns without
+navigating and shows nothing; the **platform store**'s equivalent component
+(`mercenta-frontend-v1/src/components/marketing/DoorsNotice.tsx`, which was what the swapped public deploy was
+actually serving) is removed in the same change (rule 07 — fixed at source, not mirrored). The two assertions
+that REQUIRED the notice are REPOINTED into ABSENCE GUARDS (rule 08), never deleted and never weakened:
+`validate-doors-gate.mjs` **DG6** and **DG10** now FAIL if the notice text or banner returns, plus **DG11**, a
+whole-class guard over every renderable `src/` file. Proved able to fail: the notice re-introduced as code →
+DG6 + DG11 FAIL → restored byte-identical (sha256 `a05a8a01…` for `doors.ts`).
 
 **THE WEPREP FULFILMENT PROGRAMME (owner directive 2026-12-01) — the next workstream.** Mercenta's UK third-party
 logistics and fulfilment partner is **WePrep (We Prep E-commerce Logistics and Fulfilment Ltd)** — the declared
