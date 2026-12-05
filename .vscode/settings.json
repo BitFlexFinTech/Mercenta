@@ -2,5 +2,9 @@
   "// §09-editor-and-cli-agree": "The editor must use THIS project's own TypeScript, not a global copy — see ~/.cline/rules/09-editor-and-cli-agree.md. Workspace-relative, so every project uses its own toolchain.",
   "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
-  "python.terminal.useEnvFile": true
+  "python.terminal.useEnvFile": true,
+  // Tailwind v4 (tailwindcss ^4) uses @theme/@utility/@config at-rules that the
+  // editor's default CSS checker does not recognise; they are valid and processed
+  // at build time, so stop flagging them as "unknown at rule" (src/index.css).
+  "css.lint.unknownAtRules": "ignore"
 }

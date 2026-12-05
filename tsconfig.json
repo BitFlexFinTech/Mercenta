@@ -12,8 +12,11 @@
   // editor's TypeScript "inferred project" invents problems for them (missing
   // modules, wrong libraries) that the command line never sees. Excluding them
   // makes the editor and the CLI agree: neither checks them. This project's own
-  // sources (src/, e2e/, scripts/, supabase/) remain covered by the references
-  // above and are unchanged.
+  // TypeScript sources (src/, e2e/, supabase/) remain covered by the references
+  // above. `scripts` holds 250+ node-run validator scripts (.mjs/.js) that
+  // `node` executes and `tsc` never checks; it is excluded too, so the editor
+  // stops parsing them as TypeScript and inventing "syntax error" squiggles on
+  // valid JavaScript.
   "exclude": [
     "node_modules",
     "dist",
@@ -32,6 +35,7 @@
     "Products",
     "Random",
     "deploy",
-    "design"
+    "design",
+    "scripts"
   ]
 }
