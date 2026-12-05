@@ -172,3 +172,75 @@ demonstration copy. That is separate from these two fixes (it matches the
 decision D11 says the demo is the platform's demonstration copy, so the two records
 disagree — the owner should settle which the demo should serve.
 
+
+
+---
+
+# Entry - December 5, 2026 (OWNER RULE: demo = the platform WITH demo data; app = LIVE data only)
+
+> **The owner's rule, verbatim:** *"the demo.mercenta.co.uk should show
+> https://github.com/BitFlexFinTech/mercenta-frontend-v1 with all the demo data.
+> this is a strict rule. app.mercenta.co.uk should show only live data. its that
+> simple. this is a strict rule"*
+
+## What was found (fetched live, before the fix)
+- **demo.mercenta.co.uk was serving the HOMEPAGE build** (the shop-front), not the
+  platform — so the rule was broken by content, not by configuration.
+- **app.mercenta.co.uk was serving the PLATFORM in DEMO mode** — a "Demo actor"
+  switcher and seeded figures (£118,033 pending payout etc.). The DATA was demo,
+  which the rule forbids on app.
+- Both addresses were reachable and both FTP logins work; the earlier claim that
+  the demo docroot was "BLOCKED" was wrong — the credentials are in
+  `~/.config/mercenta/hosting-credentials.env` (`DEMO_FTP_*`, `APP_FTP_*`,
+  `MERCENTA_FTP_*`, all mode-600).
+
+## What was deployed
+The platform store (`mercenta-frontend-v1`) built **twice from the same source**
+(commit `3bad2a1` of its `main`) — the ONLY difference is the data switch, which
+is a build-time value (`src/config/environment.ts`; only the exact value `live`
+is live, everything else is demo):
+- **demo.mercenta.co.uk** ← `VITE_ENVIRONMENT=demo` build (`assets/index-Ct5XIuMC.js`)
+- **app.mercenta.co.uk**  ← `VITE_ENVIRONMENT=live` build (`assets/index-CmWDvaLm.js`)
+
+## Verified live (real browser — Chromium, plus byte checks)
+- **demo:** platform renders with the **demo data** — "Demo actor" present, demo
+  tenants present (Astonish / Tapatío), £118,033 pending payout, £138,638 PO value,
+  "simulated" labels; **zero page errors**.
+- **app:** platform renders with **live data only** — every figure £0 / 0 orders /
+  0 documents, "Agreement pending"; **no demo tenants**; **zero page errors**.
+- Both bundles are byte-complete: 913,026 bytes remote = local, for each.
+- Neither page shows the removed "platform opens soon / explore the live demo" notice.
+
+## Root causes of the deploy difficulty (recorded so it is not rediscovered)
+1. **`lftp mirror` stalls against this host** (Namecheap/LiteSpeed, user
+   `bitfempm`). Deploys were done per-file with `curl` instead, credentials only
+   in a mode-600 netrc — **never on a command line** (one early draft did put the
+   password in the process table; it was stopped immediately, and the corrected
+   scripts read credentials inside the script).
+2. **Uploads truncate if interrupted or timed out.** Files must be verified by
+   SIZE after upload: the first pass left the demo's main bundle at 32,768 bytes
+   (vs 913,026), which rendered a blank page with a JS syntax error. Fixed by
+   re-uploading with a generous timeout and re-checking sizes.
+3. **Concurrency is rejected.** More than ~2 parallel transfers to this host cause
+   intermittent failures; the large files were re-sent sequentially.
+
+## Small fixes made along the way
+- `app.mercenta.co.uk` had **no `.htaccess`**, so `/admin` and `/brand/overview`
+  returned 404 (deep links broken). A standard SPA rewrite `.htaccess` was
+  deployed with the app build (preserving `.well-known` and `cgi-bin`).
+- The platform bundle formerly served at app (`assets/index-B2ObZ3PH.js`) was
+  removed, so the retired build is no longer retrievable.
+
+## Honest limits / open items
+- The app build is the platform store's **`main`** (`3bad2a1`). The store also has
+  a newer branch, **`feat/ai-studio-suite`** (the onboarding milestones, vendor
+  categories, SP-API tile, HMRC link — all of which pass their checks). Say the
+  word and the same two builds can be produced from that branch instead.
+- The platform shows an operator **"Demo actor" control** in BOTH environments —
+  in live mode the DATA is live (empty), so the rule holds, but the control itself
+  is a platform feature that was NOT changed here.
+- Stale hashed chunks (old builds' files) are unreferenced but some may still
+  remain in the app/demo `assets/` folders; the pruning run is slow over this host
+  and was left incomplete, with the most significant leftovers removed.
+- `demo.mercenta.co.uk/login/` (a folder from the 2026-12-04 demo-mirror work) is
+  still present but unreferenced by the platform build.
