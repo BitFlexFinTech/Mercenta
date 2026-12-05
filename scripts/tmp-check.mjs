@@ -1,0 +1,23 @@
+import { chromium } from '@playwright/test';
+
+const URL = process.env.URL || 'https://demo.mercenta.co.uk/';
+const browser = await chromium.launch();
+const p = await (await browser.newContext()).newPage();
+const errors = [];
+const failed = [];
+p.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+p.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 160)); });
+p.on('response', (r) => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url().split('/').pop()}`); });
+const resp = await p.goto(URL, { waitUntil: 'networkidle', timeout: 90000 });
+const text = (await p.evaluate(() => document.body.innerText || '')).replace(/\s+/g, ' ');
+console.log('URL:', URL);
+console.log('HTTP:', resp && resp.status());
+console.log('sample:', text.slice(0, 200));
+console.log('DEMO mode markers  (Demo actor / simulated):', /Demo actor/i.test(text), '/', /simulated/i.test(text));
+console.log('demo tenants (Astonish/Tapat):', /Astonish|Tapat/i.test(text));
+console.log('demo banner:', /demo mode|viewing demo data/i.test(text));
+console.log('new features (SP-API / vendor categor):', /SP-API|Vendor categor|Nice Class/i.test(text));
+console.log('failed requests:', JSON.stringify(failed.slice(0, 4)));
+console.log('page errors:', JSON.stringify(errors.slice(0, 3)));
+await p.screenshot({ path: process.env.SHOT || '/tmp/mrc-check.png' });
+await browser.close();

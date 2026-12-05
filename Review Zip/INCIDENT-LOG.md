@@ -237,6 +237,69 @@ is live, everything else is demo):
   categories, SP-API tile, HMRC link — all of which pass their checks). Say the
   word and the same two builds can be produced from that branch instead.
 - The platform shows an operator **"Demo actor" control** in BOTH environments —
+
+---
+
+# Entry - December 5, 2026 (the ADDRESS decides the data mode — one build, both addresses)
+
+> **The owner's rule, clarified verbatim:** *"the app.mercenta.co.uk is the live
+> version which has no seeded data and demo.mercenta.co.uk is the one with all the
+> demo data that we can play around with… so you need to figure out how to handle
+> this."*
+
+## The wrong version (root cause) and the fix in principle
+The previous session published the platform from the repository's **`main`**, which
+was the OLD (2 Dec) platform — the owner's current platform is the 5 Dec branch. The
+deeper cause is that the DATA MODE was chosen by a **build setting**, so a deploy
+had to be made twice and could be put in the wrong place by hand.
+
+**Fixed at source: the ADDRESS now decides the data mode.** One build serves every
+address; nothing has to be built or placed per address:
+- `src/config/activeHost.ts` — NEW pure `environmentModeForHost()`: demo host →
+  `demo`; production host → `live`; local/unknown → `null` (the build default stands).
+  It lives in the ONE owner of "which address am I on?".
+- `src/config/environment.ts` — the ONE data-mode switch CONSUMES it: the address
+  wins over the build setting, the remembered override AND the database value;
+  `setEnvironmentMode` is REFUSED on the two real addresses and
+  `hydrateEnvironmentModeFromDb` is a no-op there.
+- `src/components/admin/integrations/SimulationControl.tsx` — the Super Admin switch
+  shows the mode as FIXED BY THIS ADDRESS on demo/app (no switch offered).
+- `scripts/validate-active-host.mjs` — 6 new assertions that EXECUTE the rule and
+  assert the switch refuses to contradict it. Mutation-proved able to fail (the demo
+  branch changed → 1 FAILURE → restored byte-identical, sha256 `008416f9…`).
+
+## A REAL DEFECT FOUND AND FIXED (rule 07 — the class, not the instance)
+The platform's entry screen (`src/components/auth/Login.tsx`) rendered a
+**hardcoded BWS "demo tenants" list unconditionally**, so the LIVE platform
+(`app.mercenta.co.uk`) listed three sample tenants — sample data on the live
+address. The Core brand list was already gated; the BWS list was not. It is now
+gated by the data mode (`{isDemo && (…)}`), and `validate-active-host.mjs` FAILS if
+that gating is removed.
+
+## Published (one build, both addresses)
+Build `assets/index-CEZWYoy8.js` was uploaded to BOTH `demo.mercenta.co.uk` and
+`app.mercenta.co.uk` (same files). The repository's default version was then
+fast-forwarded to the current platform (`main` → the 5 Dec commit), so what GitHub
+shows and what is published now agree.
+
+## Verified live (real browser)
+- **demo.mercenta.co.uk** — the platform WITH the demo data: sections "BWS PARTNER
+  PORTALS (3 DEMO TENANTS)" and "CORE BRAND PARTNER PORTALS (4 TENANTS)"; sample
+  tenants present (Astonish, The GlenAllachie, Tapatío).
+- **app.mercenta.co.uk** — the platform with NO sample data: the BWS demo section is
+  GONE and "CORE BRAND PARTNER PORTALS (0 TENANTS)"; no sample tenant appears.
+
+## Honest limits / notes
+- In LIVE mode the platform is legitimately EMPTY until a real database is
+  connected — that is the designed behaviour, and it is the production-readiness
+  work still to come.
+- The hosting FTP is slow and flaky attached to this host: uploads are done per file
+  with `curl` (credentials only in a mode-600 netrc, never on a command line), and a
+  size check follows, because an interrupted upload truncates a file (an earlier
+  truncated bundle made the page blank).
+- Stale hashed files from earlier builds may remain in the two `assets/` folders
+  (unreferenced); pruning is slow over this host and was left incomplete.
+
   in live mode the DATA is live (empty), so the rule holds, but the control itself
   is a platform feature that was NOT changed here.
 - Stale hashed chunks (old builds' files) are unreferenced but some may still
