@@ -281,3 +281,31 @@ message is not believed.
   `test-connection`), **admin appearance**, **super-admin AI keys ×3** (BRIEFED at 0.4n — it stores a
   key, so it is the last to rush), **agencies/talent** (13), **catalog-feed ×2 / cdn-img / talent
   mockup**, and **auth/logout**.
+
+- **§Stage 0.4r DONE (this commit): the SP-API governance ACTIONS.** `POST /api/admin/spapi/test-connection`,
+  `POST .../rotate-key`, `POST .../purge-pii`, `POST .../staff/:staffId/revoke` and
+  `POST .../incidents/drill` are served by ONE new function, **`platform-spapi-ops`**
+  (`?action=test-connection|rotate-key|purge-pii|staff-revoke|incident-drill`). Copied verbatim from
+  `server.ts` + `server/platformState.ts` + `server/spapiVault.ts`: the admin guard, the demo/live
+  connection-test branches and their exact messages, the vault key bump + the 90-day next-rotation
+  date, the 30-day PII purge with its `[PURGED_30D_DPP_POLICY]` markers, the 24h revocation flags, the
+  drill incident shape, and every audit action + reason. **PROVEN live — 22/22:** 401 with no token;
+  403 for a brand; 200 for each real action (demo connection test; key version 1 → 2 with 5 providers
+  re-sealed; PII purge 0 then 1 with the markers; staff revocation; drill with a given and a default
+  title); the five audit actions written. **The demo data was then RESTORED exactly** (vault
+  keyVersion 1, `staff-002` active, piiBuffer 3, incidents 1, auditLog 0). **The measured unported
+  figure moved 40 → 35.**
+- **DELIBERATELY DEFERRED: `/api/admin/spapi/aplus-status`.** Its live branch performs a REAL Amazon
+  LWA token exchange + A+ `contentDocuments` GET — the same class as the super-admin AI-keys
+  `/:featureId/test` path (§0.4n) — so it belongs with the **credential activation**, not a data port.
+  It is NOT faked. **It is the last of the SP-API vault group.**
+- **DEPLOYED (§0.4r):** the new build `index-Cdv9RD1f.js` is live on BOTH hosts (HTTP 200,
+  `content-length: 2751363` = the exact local size; asset audit **0 mismatches on both**; the served
+  bundle CONTAINS all five new wirings — grep-verified). Safe order again: every asset first,
+  `index.html` LAST.
+- **THE NEXT STEP:** the remaining **35** unported paths. The next coherent batch is the
+  **agencies/talent group** (13 paths: `/api/agencies`, `:id/activate`, `:id/talents`,
+  `:id/talents/:id/access`, `:id/team`, `:id/team/:id`, `onboard`; `/api/talent/concepts`,
+  `:id/resubmit`, `:id/review`, `/api/talent/stores`, `:id`, `/api/talent/mockup.svg`). The rest:
+  **admin appearance**, **super-admin AI keys ×3** (briefed at 0.4n — it stores a key), **catalog-feed
+  ×2 / cdn-img**, **auth/logout**, and the **AI/provider-backed** set (the credential activation).
