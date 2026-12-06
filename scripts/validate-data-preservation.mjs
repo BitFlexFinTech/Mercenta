@@ -191,6 +191,12 @@ const PROTECTED_EXCLUDES = [
   ':(exclude)supabase/functions/platform-dhl-shipments',
   /** §Stage 0.3d (2026-12-06) — the `platform-collection-addresses` read function (declared above). */
   ':(exclude)supabase/functions/platform-collection-addresses',
+  /**
+   * §Stage 0.3e (2026-12-06) — same documented act, EXACT paths: the Marketing Studio fixtures
+   * migration `034_seed_marketing_studio.sql` and the `platform-marketing-studio` read function.
+   */
+  ':(exclude)supabase/migrations/034_seed_marketing_studio.sql',
+  ':(exclude)supabase/functions/platform-marketing-studio',
 ];
 
 const git = (args) =>
@@ -304,11 +310,11 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  // §Stage 0.3b–0.3d (2026-12-06) — REPOINTED, not weakened: three NEW, DECLARED edge functions
-  // (platform-admin-overview, platform-dhl-shipments, platform-collection-addresses) move the count
-  // 18 → 21. The gate keeps its force: a function that DISAPPEARS still fails, and any change outside
-  // the declared surface is still refused by the protected-path check above.
-  test('the edge-function directory count is unchanged (21)', functions === 21,
+  // §Stage 0.3b–0.3e (2026-12-06) — REPOINTED, not weakened: four NEW, DECLARED edge functions
+  // (platform-admin-overview, platform-dhl-shipments, platform-collection-addresses,
+  // platform-marketing-studio) move the count 18 → 22. The gate keeps its force: a function that
+  // DISAPPEARS still fails, and any change outside the declared surface is still refused above.
+  test('the edge-function directory count is unchanged (22)', functions === 22,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,
