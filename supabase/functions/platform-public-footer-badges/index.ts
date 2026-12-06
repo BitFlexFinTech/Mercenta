@@ -29,6 +29,106 @@ function json(body: unknown, status: number): Response {
   });
 }
 
+/* §Stage 0.3w — the server's two safety filters, copied VERBATIM (server/footerBadgesSeed.ts),
+   with Deno-safe base64 (Node's `Buffer` does not exist in an Edge Function). */
+function toB64(s: string): string {
+  const bytes = new TextEncoder().encode(s);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+function fromB64(s: string): string {
+  return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
+}
+
+const DISALLOWED_SVG_PATTERN =
+  /<\s*(script|foreignobject|iframe|object|embed|meta|link|base)\b|\son[a-z]+\s*=|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i;
+
+type SanitizeResult = { ok: true; value?: string; error?: never } | { ok: false; error: string; value?: never };
+
+function sanitizeBadgeLinkUrl(raw: unknown): SanitizeResult {
+  if (raw === undefined || raw === null) return { ok: true, value: undefined };
+  if (typeof raw !== 'string') return { ok: false, error: 'LINK_URL_MUST_BE_STRING' };
+  const trimmed = raw.trim();
+  if (!trimmed) return { ok: true, value: undefined };
+  if (trimmed.length > 500) return { ok: false, error: 'LINK_URL_TOO_LONG' };
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return { ok: true, value: trimmed };
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return {
+        ok: false,
+        error: 'INVALID_LINK_PROTOCOL — Only https://, http://, or relative / URLs are permitted.',
+      };
+    }
+    return { ok: true, value: parsed.toString() };
+  } catch {
+    return { ok: false, error: 'INVALID_LINK_URL — Must be a valid https://, http://, or / path.' };
+  }
+}
+
+function sanitizeBadgeArtwork(raw: unknown): SanitizeResult {
+  if (raw === undefined || raw === null) return { ok: true, value: undefined };
+  if (typeof raw !== 'string') return { ok: false, error: 'ARTWORK_MUST_BE_STRING' };
+  const trimmed = raw.trim();
+  if (!trimmed) return { ok: true, value: undefined };
+  if (trimmed.length > 90_000) {
+    return { ok: false, error: 'ARTWORK_TOO_LARGE — Maximum 90KB for inline SVG or data URI.' };
+  }
+  if (trimmed.startsWith('<svg') || trimmed.startsWith('<?xml')) {
+    const svgStart = trimmed.indexOf('<svg');
+    if (svgStart === -1 || !/<\/svg\s*>\s*$/i.test(trimmed)) {
+      return { ok: false, error: 'INVALID_SVG_MARKUP — Must be a complete <svg>...</svg> element.' };
+    }
+    const svgSlice = trimmed.slice(svgStart);
+    if (DISALLOWED_SVG_PATTERN.test(svgSlice)) {
+      return {
+        ok: false,
+        error: 'UNSAFE_SVG_CONTENT — Scripts, foreignObject, and inline event handlers are prohibited.',
+      };
+    }
+    return { ok: true, value: `data:image/svg+xml;base64,${toB64(svgSlice)}` };
+  }
+  if (trimmed.startsWith('data:')) {
+    const allowedPrefix = /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i;
+    if (!allowedPrefix.test(trimmed)) {
+      return {
+        ok: false,
+        error: 'UNSUPPORTED_IMAGE_DATA_URI — Only base64 png, jpeg, webp, or svg+xml image data URIs are allowed.',
+      };
+    }
+    if (/^data:image\/svg\+xml;base64,/i.test(trimmed)) {
+      const decoded = fromB64(trimmed.split(',')[1] ?? '');
+      if (DISALLOWED_SVG_PATTERN.test(decoded)) {
+        return {
+          ok: false,
+          error: 'UNSAFE_SVG_CONTENT — Scripts, foreignObject, and inline event handlers are prohibited.',
+        };
+      }
+    }
+    return { ok: true, value: trimmed };
+  }
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return { ok: true, value: trimmed };
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return {
+        ok: false,
+        error: 'INVALID_ARTWORK_PROTOCOL — Use https://, http://, /, or an SVG/image upload.',
+      };
+    }
+    return { ok: true, value: parsed.toString() };
+  } catch {
+    return { ok: false, error: 'INVALID_ARTWORK_URL' };
+  }
+}
+
+const VALID_BADGE_CATEGORIES = new Set(['partner_logo', 'uk_compliance']);
+const VALID_BADGE_VARIANTS = new Set([
+  'enterprise_nation', 'btn', 'sme_climate', 'race_to_zero', 'dhl_express',
+  'companies_house', 'hmrc_vat', 'hmrc_awrs', 'custom',
+]);
+
 const denoEnv = (key: string): string | undefined =>
   typeof Deno !== 'undefined' ? Deno.env.get(key) : undefined;
 
@@ -147,6 +247,103 @@ Deno.serve(async (req: Request) => {
           .filter((b): b is Record<string, unknown> => Boolean(b) && (b as { id?: string }).id !== id)
           .sort((a, b) => Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0));
         return json({ ok: true, removedId: id, badges: remaining }, 200);
+      }
+
+      // §Stage 0.3w — CREATE (one badge). The server's `createFooterBadge` semantics, verbatim:
+      // the slug is derived from the title, the sortOrder is max+1, and the two safety filters run.
+      if (req.method === 'POST') {
+        const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+        const category =
+          typeof body.category === 'string' && VALID_BADGE_CATEGORIES.has(body.category)
+            ? body.category
+            : null;
+        const artworkVariant =
+          typeof body.artworkVariant === 'string' && VALID_BADGE_VARIANTS.has(body.artworkVariant)
+            ? body.artworkVariant
+            : 'custom';
+        const title = typeof body.title === 'string' ? body.title.trim() : '';
+        const detail = typeof body.detail === 'string' ? body.detail.trim() : '';
+        if (!category || !title || !detail) {
+          return json({ ok: false, error: 'BADGE_CATEGORY_TITLE_AND_DETAIL_REQUIRED' }, 400);
+        }
+        const linkCheck = sanitizeBadgeLinkUrl(body.linkUrl);
+        if (!linkCheck.ok) return json({ ok: false, error: linkCheck.error }, 400);
+        const artCheck = sanitizeBadgeArtwork(body.customArtworkUrl);
+        if (!artCheck.ok) return json({ ok: false, error: artCheck.error }, 400);
+
+        const maxSort = rows.reduce(
+          (m, r) => Math.max(m, Number((r.payload as { sortOrder?: number } | undefined)?.sortOrder ?? 0)),
+          0
+        );
+        const baseSlug =
+          title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'badge';
+        const created: Record<string, unknown> = {
+          id: `badge-${baseSlug}-${Date.now().toString(36)}`,
+          slug: baseSlug,
+          category,
+          artworkVariant,
+          title: title.slice(0, 120),
+          detail: detail.slice(0, 180),
+          ...(typeof body.subLabel === 'string' && body.subLabel.trim()
+            ? { subLabel: body.subLabel.trim().slice(0, 120) }
+            : {}),
+          ...(typeof body.statusPill === 'string' && body.statusPill.trim()
+            ? { statusPill: body.statusPill.trim().slice(0, 80) }
+            : {}),
+          ...(linkCheck.value ? { linkUrl: linkCheck.value } : {}),
+          ...(artCheck.value ? { customArtworkUrl: artCheck.value } : {}),
+          enabled: body.enabled !== false,
+          sortOrder: maxSort + 1,
+          updatedAt: new Date().toISOString(),
+        };
+
+        const ins = await fetch(`${url}/rest/v1/platform_admin_state`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify({
+            collection: 'footerBadges',
+            id: created.id,
+            brand_id: null,
+            vertical: 'core',
+            payload: created,
+          }),
+        });
+        if (!ins.ok) return json({ ok: false, error: 'BADGE_WRITE_FAILED', status: ins.status }, 500);
+
+        await fetch(`${url}/rest/v1/platform_admin_state`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify({
+            collection: 'auditLog',
+            id: `FOOTER_BADGE_CREATED-${created.id}-${Date.now()}`,
+            brand_id: null,
+            vertical: 'core',
+            payload: {
+              actorId: String(session.sub ?? ''),
+              actorTier: session.tier,
+              vertical: 'core',
+              action: 'FOOTER_BADGE_CREATED',
+              entityId: created.id,
+              reason: `Created footer badge "${created.title}" (${created.category}, enabled=${created.enabled})`,
+              at: new Date().toISOString(),
+            },
+          }),
+        });
+
+        const all = [...rows.map((r) => r.payload), created]
+          .filter((b): b is Record<string, unknown> => Boolean(b))
+          .sort((a, b) => Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0));
+        return json({ ok: true, badge: created, badges: all }, 201);
       }
     }
 

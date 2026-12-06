@@ -89,6 +89,13 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   the server's `sanitizeBadgeLinkUrl` (https/http or a `/` path; ≤500) and `sanitizeBadgeArtwork`
   (inline `<svg>` → base64 data-URI with scripts/foreignObject/`on*` rejected; data-URI limited to
   png/jpeg/webp/svg+xml ≤90KB; else https/http/`/`); REORDER takes an `orderedIds` array.
+- **§Stage 0.3w DONE (this commit): the badge CREATE.** Adding a footer badge now runs on Supabase
+  (Super-Admin only) with the server's **two safety filters ported verbatim** — `sanitizeBadgeLinkUrl`
+  and `sanitizeBadgeArtwork` (inline `<svg>` is encoded to a data-URI and **an SVG carrying a script
+  or an `on*` handler is REJECTED**). **PROVEN live:** no login **401**; missing fields **400**; a bad
+  category **400**; **an unsafe SVG 400 `UNSAFE_SVG_CONTENT`**; a real create **201** with the slug
+  derived from the title and `sortOrder` = max+1 (9). **The test badge was then DELETED** and the
+  audit rows cleared (8 badges, audit 0). **Only the badge EDIT and REORDER remain unported.**
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
