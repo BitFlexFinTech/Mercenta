@@ -27,6 +27,15 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   calls WRITE (book / pickup / address / commission POST) and need a PERSISTENCE design; the
   ACCOUNTING endpoints need HMRC/Xero provider integrations. Both are DECLARED as their own later
   sets — no undefined endpoint work remains.
+- **§Stage 0.3p DONE (this commit): the DHL booking WRITE.** `/api/dhl/book-po` +
+  `/api/dhl/book-storage` are served by `platform-dhl-book`. It **persists** the booking (into
+  `dhlShipments`), the pickup (`dhlPickups`), an audit row, the PO status, and the commission
+  ledger — in a documented, **self-compensating** write order (a failed step deletes what was
+  already written, so a partial booking is never left behind). **PROVEN live:** shipments 2 → 3,
+  pickups 1 → 2, the audit row written, commission 412.80 → **471.15** (exactly +58.35); a
+  cross-tenant PO is refused (403) and a token-less call is 401. **The test booking was then
+  REMOVED again**, so the demo dataset is left exactly as it was found. The DHL arithmetic now has
+  ONE owner (`_shared/dhlCalc.ts`) and the quote function still returns identical numbers.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.

@@ -222,6 +222,12 @@ const PROTECTED_EXCLUDES = [
   ':(exclude)supabase/functions/platform-appearance',
   /** §Stage 0.3o (2026-12-06) — the `platform-dhl-calculate-po` quote function (declared above). */
   ':(exclude)supabase/functions/platform-dhl-calculate-po',
+  /**
+   * §Stage 0.3p (2026-12-06) — the DHL booking WRITE function, AND the calculator module it shares
+   * with the quote function — `_shared/dhlCalc.ts`, their ONE owner (`03-single-source-of-truth`).
+   */
+  ':(exclude)supabase/functions/platform-dhl-book',
+  ':(exclude)supabase/functions/_shared/dhlCalc.ts',
 ];
 
 const git = (args) =>
@@ -335,10 +341,10 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  // §Stage 0.3b–0.3o (2026-12-06) — REPOINTED, not weakened: thirteen NEW, DECLARED edge functions move
-  // the count 18 → 31. The gate keeps its force: a function that DISAPPEARS still fails, and any
+  // §Stage 0.3b–0.3p (2026-12-06) — REPOINTED, not weakened: fourteen NEW, DECLARED edge functions move
+  // the count 18 → 32. The gate keeps its force: a function that DISAPPEARS still fails, and any
   // change outside the declared surface is still refused above.
-  test('the edge-function directory count is unchanged (31)', functions === 31,
+  test('the edge-function directory count is unchanged (32)', functions === 32,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,
