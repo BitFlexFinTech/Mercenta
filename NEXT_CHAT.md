@@ -172,3 +172,16 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   split by §12 being inserted mid-paragraph.
 - Credential locations, the host throttle workaround and the deploy/repair commands are all in the
   platform's `PROJECT_STATUS.md` — read them there, never from chat.
+
+- **⚠⚠ §Stage 0.4g — SECURITY SWEEP: FOUR live endpoints were serving ADMIN data to ANYONE.** After
+  the platform-config hole (0.4f) I swept every deployed function for a session check. Verified live
+  (no token → **HTTP 200**): **`platform-admin-overview`** (EVERY collection — brands, cases,
+  purchase orders, payouts, CRM notes, agencies), **`platform-marketing-studio`**,
+  **`platform-spapi-governance`** (vault status, staff access, incidents, vulnerabilities). **All
+  three are now FIXED** (401 without a session / 403 for a non-admin / 200 for an admin) and each now
+  imports the shared `_shared/sessionAuth.ts`. `platform-appearance`, `platform-auth-session` and
+  `platform-public-footer-badges` stay public **BY DESIGN**.
+- **⚠ STILL OPEN — URGENT, RECORDED NOT HIDDEN: `platform-dhl-shipments` also answers
+  unauthenticated.** Its server route is `requireAuth` **WITH TENANT FILTERING** (a brand sees ONLY
+  its own shipments), so the fix is not merely a check — it needs the brand-scope filter. **A brand's
+  shipment list is exposed today. FIX THIS FIRST.**

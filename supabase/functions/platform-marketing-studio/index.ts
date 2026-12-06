@@ -13,6 +13,7 @@
  * nothing invented; no provider call.
  */
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
+import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -41,6 +42,17 @@ Deno.serve(async (req: Request) => {
   const serviceKey = denoEnv('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !serviceKey) {
     return json({ ok: false, error: 'MARKETING_SERVICE_UNAVAILABLE' }, 503);
+  }
+
+  // §Stage 0.4g SECURITY FIX — the server's route is requireAuth + requireAdmin, but THIS function
+  // answered an UNAUTHENTICATED caller. The session is now REQUIRED and the caller must be an admin.
+  const secret = denoEnv('MERCENTA_SESSION_SECRET');
+  if (!secret) return json({ ok: false, error: 'MARKETING_SESSION_SECRET_UNCONFIGURED' }, 503);
+  const session = await verifyToken(secret, bearerOf(req.headers.get('authorization')));
+  if (!session) return json({ ok: false, error: 'MARKETING_UNAUTHORIZED' }, 401);
+  const tier = String(session.tier ?? '');
+  if (tier !== 'super_admin' && tier !== 'admin_staff') {
+    return json({ ok: false, error: 'ADMIN_REQUIRED — Marketing Studio is restricted to Mercenta admin staff.' }, 403);
   }
 
   try {

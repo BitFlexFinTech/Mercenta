@@ -23,6 +23,7 @@
  * hardening step; today the endpoint serves the platform's DEMO fixtures read-only.
  */
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
+import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 
 const COLLECTIONS = [
   'tenants',
@@ -70,8 +71,25 @@ Deno.serve(async (req: Request) => {
 
   const url = denoEnv('SUPABASE_URL');
   const serviceKey = denoEnv('SUPABASE_SERVICE_ROLE_KEY');
+  const secret = denoEnv('MERCENTA_SESSION_SECRET');
   if (!url || !serviceKey) {
     return json({ ok: false, error: 'OVERVIEW_SERVICE_UNAVAILABLE' }, 503);
+  }
+
+  // §Stage 0.4g SECURITY FIX — the server's route is requireAuth + requireAdmin, but THIS function
+  // answered an UNAUTHENTICATED caller and returned EVERY collection (brands, cases, purchase
+  // orders, payouts, CRM notes, agencies). It is the admin's whole workspace, so it now REQUIRES a
+  // session and an admin role — exactly as the server does. (Same class of hole as
+  // `platform-platform-config`, fixed at 0.4f.)
+  if (!secret) return json({ ok: false, error: 'OVERVIEW_SESSION_SECRET_UNCONFIGURED' }, 503);
+  const session = await verifyToken(secret, bearerOf(req.headers.get('authorization')));
+  if (!session) return json({ ok: false, error: 'OVERVIEW_UNAUTHORIZED' }, 401);
+  const tier = String(session.tier ?? '');
+  if (tier !== 'super_admin' && tier !== 'admin_staff') {
+    return json(
+      { ok: false, error: 'ADMIN_REQUIRED — The admin overview is restricted to Mercenta admin staff.' },
+      403
+    );
   }
 
   try {
