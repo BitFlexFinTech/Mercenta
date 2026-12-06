@@ -110,6 +110,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-dhl-pickup',
   /* §Stage 0.3s (2026-12-06) — the PUBLIC footer-badge read. */
   'platform-public-footer-badges',
+  /* §Stage 0.3z (2026-12-06) — the admin campaign WRITE (CAP §18 gates). */
+  'platform-admin-campaigns',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -167,6 +169,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-dhl-pickup': { limit: 30, windowMs: 60_000 },
   /* §Stage 0.3s (2026-12-06) — the PUBLIC footer-badge read: a generous read budget. */
   'platform-public-footer-badges': { limit: 120, windowMs: 60_000 },
+  /* §Stage 0.3z (2026-12-06) — the admin campaign WRITE: a tight budget (it writes + audits). */
+  'platform-admin-campaigns': { limit: 30, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

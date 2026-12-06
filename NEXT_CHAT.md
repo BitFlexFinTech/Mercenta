@@ -113,6 +113,19 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
     `platform-admin-overview` read already returns it — only the two WRITES are unported).
   - **The template to follow** is the footer-badge work (0.3u–0.3x): session + role check → validate →
     persist → audit → return the list → **then delete the test data**.
+- **§Stage 0.3z DONE (this commit): THE CAMPAIGNS WRITE — the compliance-critical one.** `/api/admin/campaigns`
+  (create) + `/api/admin/campaigns/:id` (edit) are served by `platform-admin-campaigns` (admin-only).
+  **PROVEN live:** no login **401**; a brand **403**; missing fields **400**; an unowned ASIN **403**;
+  **"Alexa Voice" → 400 `BWS_COMPLIANCE_BLOCKED`**; **no 18+ age gate → 400 `BWS_COMPLIANCE_BLOCKED`**
+  (**the 18+ gate correctly fires BEFORE the copy check**); a valid BWS create → **200** with
+  `CAP/ASA 18+ Passed · Alexa Blocked` and status `active`; an edit → **200** with the status changed
+  and the budget **rounded 999.6 → 1000**. The test campaign was then **DELETED** and the audit rows
+  cleared (5 campaigns, audit 0). **The measured unported figure moved 58 → 56.**
+  **ALL THREE GATES PROVEN INDEPENDENTLY:** the prohibited-copy filter was then exercised ON ITS OWN
+  (18+ gate ON + the copy "Get drunk with our youth range") → **400 `BWS_CAP18_COPY_VIOLATION`**.
+- The next admin writes (cases, CRM notes, messages, onboarding stage, PO status, tenant tracking) and
+  then the **partner actions** (PO acknowledge/decision, cases, messages, campaign approve) follow the
+  SAME template. The template is proven; each is a separate step.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.

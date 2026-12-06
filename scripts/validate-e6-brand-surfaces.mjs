@@ -1021,6 +1021,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/039_seed_footer_badges.sql',
   'supabase/functions/platform-public-footer-badges/',
   'supabase/functions/platform-public-footer-badges/index.ts',
+  /* §Stage 0.3z (2026-12-06) — the admin campaign WRITE (CAP §18 gates). */
+  'supabase/functions/platform-admin-campaigns/',
+  'supabase/functions/platform-admin-campaigns/index.ts',
 ]);
 
 /**
