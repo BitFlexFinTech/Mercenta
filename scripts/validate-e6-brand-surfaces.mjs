@@ -995,6 +995,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/037_seed_spapi_governance.sql',
   'supabase/functions/platform-spapi-governance/',
   'supabase/functions/platform-spapi-governance/index.ts',
+  /* §Stage 0.3m (2026-12-06) — the DHL document render (no migration: renders from the dhlShipments seed). */
+  'supabase/functions/platform-dhl-document/',
+  'supabase/functions/platform-dhl-document/index.ts',
 ]);
 
 /**

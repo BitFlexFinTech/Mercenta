@@ -98,6 +98,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-dhl-track',
   /* §Stage 0.3l (2026-12-06) — the SP-API governance read. */
   'platform-spapi-governance',
+  /* §Stage 0.3m (2026-12-06) — the DHL label/invoice/ASN document render. */
+  'platform-dhl-document',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -143,6 +145,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-dhl-track': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.3l (2026-12-06) — the SP-API governance read (an operator read). */
   'platform-spapi-governance': { limit: 60, windowMs: 60_000 },
+  /* §Stage 0.3m (2026-12-06) — the DHL document render (a session-scoped read). */
+  'platform-dhl-document': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },
