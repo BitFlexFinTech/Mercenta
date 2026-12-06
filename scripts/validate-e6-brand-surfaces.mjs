@@ -529,6 +529,20 @@ const PROJECT_STATE_DOCS = [
   'STATUS_CHECK.md',
   'requirements-registry.json',
   'PRODUCTION_READINESS.md',
+  /**
+   * §13 RULE MAINTENANCE (2026-12-06) — DECLARED, NOT WEAKENED.
+   *
+   * `NEXT_CHAT.md` is the HOMEPAGE repo's handover/entry file: it records where a new
+   * chat resumes (which platform task is next) — project-state DOCUMENTATION, exactly
+   * the category this list already excludes by name (its own note above: "project-state
+   * DOCUMENTATION is not application source"). It was absent from this list, so an edit
+   * to it was reported as an F6 offender although it changes NO application source. This
+   * adds it to the ALREADY-EXISTING exclusion, so the F6 contract is unchanged: an
+   * unapproved SOURCE file (`src/**`, `scripts/**`, config, migrations, …) is still
+   * REFUSED. Declaring the surface here is the documented, reviewable act the
+   * remediation rule requires (a scope guard is never a reason to skip the fix).
+   */
+  'NEXT_CHAT.md',
 ];
 /**
  * §SSOT — REPOINTED (2026-09-27). F6's contract is UNCHANGED: a changed SOURCE file that sits in NO

@@ -337,7 +337,7 @@ language in §11.1 must say so.
   record the three-way status.
 - `PROJECT_STATUS.md` / `HANDOFF.md` — every session's report must state the three-way status explicitly.
 
-Any of those files, or any sprint document, handoff, transcript or archive that states something weaker or
+Any of those files, or any sprint document, handoff, transcript or archive that states something weaker or different is **superseded by this section**.
 
 ---
 
@@ -435,4 +435,75 @@ already been verified; (4) record the exact next action; (5) leave the repositor
 
 **No previous chat is ever required to continue from that blocker.**
 
-different is **superseded by this section**.
+---
+
+## 13. RULE MAINTENANCE — A CHANGE IS NOT FINISHED UNTIL THE RULES THAT DESCRIBE IT ARE UPDATED (added 2026-12-06 by Founder directive)
+
+> **Status: ACTIVE, permanent, binding on EVERY session, in EVERY repo of this programme** — the
+> homepage repo (`/Users/tadii/Desktop/1. Mercenta`) and the platform repo
+> (`/Users/tadii/Desktop/mercenta-frontend-v1`). This section exists because the code can be changed
+> while the rule that describes it still says the old thing: the next session then reads a stale rule
+> and re-does or reverses the work. **A change and the rule text that describes it are ONE deliverable.**
+
+### 13.1 The rule
+
+**A change is not finished until the Cline rules that describe it are updated in the SAME commit.**
+
+- "The Cline rules" means EVERY rule file the assistant reads for the project: this repo's
+  `.clinerules/**`, the global rules folders, and any rule, skill, handover or doc that states how the
+  changed thing behaves. Before calling a change done, **search (grep) for the OLD behaviour** — a
+  rule that still describes it is part of the change, not a separate later job.
+- The rule update ships in the **same commit** as the change. There is no "we will update the rule
+  later": a later rule update is a second job the next session has to discover.
+- If the rules and the code disagree, **the code wins and the rules are corrected first**, then the
+  change is reported (the same principle as §12.5 step 5).
+- A change that adds, moves, renames or removes anything updates **every describer of it** in the same
+  change — navigation, routes, links, counts, requirement records and comments included (see the
+  global rules "REMOVAL COHERENCE" and "DESCRIBERS MUST MATCH REALITY").
+- This rule is itself an example: it was owed by the owner (2026-12-06) and is written here so the
+  next session does not have to be told again.
+
+### 13.2 WHICH REPO A RULE BELONGS TO
+
+Two repos are in play; a rule belongs to the repo whose behaviour it describes:
+
+| Repo | Path | Holds |
+|---|---|---|
+| **homepage** | `/Users/tadii/Desktop/1. Mercenta` | the public site at `mercenta.co.uk` + `www`; the Supabase database definitions (`supabase/migrations/`) and server-side functions (`supabase/functions/`); the permanent Cline rules (`.clinerules/**`) |
+| **platform** | `/Users/tadii/Desktop/mercenta-frontend-v1` | the business application: `demo.mercenta.co.uk` (shows the platform's own sample data) and `app.mercenta.co.uk` (live data only) |
+
+### 13.3 DECISIONS RECORDED (do not re-open) — owner directives 2026-12-06
+
+1. **The address decides the data mode.** `demo.mercenta.co.uk` → the platform's own sample data ·
+   `app.mercenta.co.uk` → live data only (starts empty) · `mercenta.co.uk` + `www` → the public
+   homepage. Implemented in the platform's `src/config/activeHost.ts` (`environmentModeForHost()`),
+   consumed by `src/config/environment.ts`.
+2. **Supabase is the platform's single back-end. No VPS, no second server.** Server-side secrets live
+   in Supabase Functions and never in the browser bundle. Supabase project reference (its public name
+   on Supabase): `jcjevaepsweoeiawfurr`.
+3. **Palletline STAYS.** It must NOT be removed from the rules, the code or the carrier lists — the
+   owner may set the account up this week (week of 2026-12-06).
+4. **Credentials never appear on a command line, in a report, in a document or in the review ZIP.**
+   Only locations and key NAMES are ever written down; `/ .env*` is never read, printed, logged or
+   bundled.
+5. **The platform's sample data is the single source of truth for the demo.** The 18 agencies /
+   336 talents / 54 active portals seed lives ONLY in demo mode; live returns empty. Gated by the
+   platform's `scripts/validate-demo-dataset.mjs`.
+
+### 13.4 CREDENTIAL LOCATIONS (locations and key NAMES only — values are NEVER written down)
+
+> **The live, authoritative version of this table is the platform's `PROJECT_STATUS.md` →
+> "CREDENTIALS — WHERE THEY LIVE" (in `/Users/tadii/Desktop/mercenta-frontend-v1`).** If this table and
+> that file ever disagree, **that file wins** and this table is corrected in the same change.
+
+| Integration | Status | Where (file) | Key NAMES |
+|---|---|---|---|
+| Email — Resend | present | `mercenta-frontend-v1/.env.local` | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_REPLY_TO_EMAIL` |
+| HMRC MTD VAT | present | `mercenta-frontend-v1/.env.local` | `HMRC_CLIENT_ID`, `HMRC_CLIENT_SECRET`, `HMRC_ENVIRONMENT` |
+| Xero | present | `mercenta-frontend-v1/.env.local` | `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET` |
+| Amazon SP-API | present | `~/.config/mercenta/amazon-sp-api.env` | `AMAZON_SP_API_CLIENT_ID`, `AMAZON_SP_API_CLIENT_SECRET`, `AMAZON_SP_API_REFRESH_TOKEN` |
+| Company identity | present | `mercenta-frontend-v1/.env.local` | company name/number, EORI, VAT number |
+| Supabase | present | homepage `.env` (database keys) + the platform's Vite env | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL`, `SUPABASE_DB_PASSWORD`; browser-safe `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` |
+| Static host (FTP) | present | `~/.config/mercenta/hosting-credentials.env` + homepage `.env` | `DEMO_FTP_*`, `APP_FTP_*`, `MERCENTA_FTP_*`, `NAMECHEAP_FTP_*` |
+| **DHL** | **MISSING** | nothing anywhere on this machine | the owner will supply it |
+| Palletline | not used yet | — | account may be set up this week; stays exactly as-is |

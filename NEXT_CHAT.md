@@ -15,9 +15,12 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
-- **Owed rule text** (owner instruction 2026-12-06): a change is not finished until the Cline rules
-  that describe it are updated in the same commit. A new §13 "RULE MAINTENANCE" belongs in
-  `.clinerules/operating-model.md` in THIS folder, plus recording the decisions above and the
-  credential locations listed in the platform's `PROJECT_STATUS.md`.
+- **Owed rule text — DONE (this commit).** §13 "RULE MAINTENANCE" is now written in
+  `.clinerules/operating-model.md` in THIS folder, together with decisions 1–5 (2026-12-06) and the
+  credential locations (names only). The rule says: a change is not finished until the Cline rules
+  that describe it are updated in the SAME commit. A new gate,
+  `scripts/validate-rules-structure.mjs`, runs automatically inside `scripts/validate-all.sh` and was
+  proved able to fail. A pre-existing defect was also fixed at source: the §11.4 sentence had been
+  split by §12 being inserted mid-paragraph.
 - Credential locations, the host throttle workaround and the deploy/repair commands are all in the
   platform's `PROJECT_STATUS.md` — read them there, never from chat.
