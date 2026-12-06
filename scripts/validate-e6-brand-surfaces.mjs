@@ -978,6 +978,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/035_seed_platform_config.sql',
   'supabase/functions/platform-platform-config/',
   'supabase/functions/platform-platform-config/index.ts',
+  /* §Stage 0.3g (2026-12-06) — session issuance (no migration: it reads the seeded tenants/agencies). */
+  'supabase/functions/platform-auth-session/',
+  'supabase/functions/platform-auth-session/index.ts',
 ]);
 
 /**
