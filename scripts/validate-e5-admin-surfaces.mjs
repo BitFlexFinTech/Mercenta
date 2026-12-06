@@ -304,7 +304,8 @@ try {
         migFiles.sort().at(-1).startsWith('034_') ||
         migFiles.sort().at(-1).startsWith('035_') ||
         migFiles.sort().at(-1).startsWith('036_') ||
-        migFiles.sort().at(-1).startsWith('037_')));
+        migFiles.sort().at(-1).startsWith('037_') ||
+        migFiles.sort().at(-1).startsWith('038_')));
   /**
    * §P11 — REPOINTED (not weakened). OLD CONTRACT (recorded verbatim):
    *

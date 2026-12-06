@@ -998,6 +998,10 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.3m (2026-12-06) — the DHL document render (no migration: renders from the dhlShipments seed). */
   'supabase/functions/platform-dhl-document/',
   'supabase/functions/platform-dhl-document/index.ts',
+  /* §Stage 0.3n (2026-12-06) — the public appearance read + its fixture seed. */
+  'supabase/migrations/038_seed_appearance_config.sql',
+  'supabase/functions/platform-appearance/',
+  'supabase/functions/platform-appearance/index.ts',
 ]);
 
 /**
@@ -3378,7 +3382,8 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('034_') ||
         migFiles.sort().at(-1).startsWith('035_') ||
         migFiles.sort().at(-1).startsWith('036_') ||
-        migFiles.sort().at(-1).startsWith('037_')) &&
+        migFiles.sort().at(-1).startsWith('037_') ||
+        migFiles.sort().at(-1).startsWith('038_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
