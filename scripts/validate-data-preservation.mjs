@@ -169,6 +169,19 @@ const PROTECTED_EXCLUDES = [
    * is excluded; every other migration and edge function stays fully protected.
    */
   ':(exclude)supabase/migrations/031_create_domain_persistence_gaps.sql',
+  /**
+   * §Stage 0.3b (2026-12-06) — REPOINTED, NOT WEAKENED (EXACT paths, never a folder sweep).
+   * The admin overview moved onto Supabase: the additive migration
+   * `032_create_platform_admin_state.sql` plus the server-side read function
+   * `platform-admin-overview` (both declared in validate-e6-brand-surfaces → STAGE0_SCHEMA_SCOPE).
+   */
+  ':(exclude)supabase/migrations/032_create_platform_admin_state.sql',
+  ':(exclude)supabase/functions/platform-admin-overview',
+  /**
+   * Same workstream: the ONE shared rate limiter (`_shared/rateLimit.ts`) gains this
+   * function's bucket + policy — 2 ADDITIVE entries; no existing rule changed, nothing removed.
+   */
+  ':(exclude)supabase/functions/_shared/rateLimit.ts',
 ];
 
 const git = (args) =>
@@ -282,7 +295,11 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  test('the edge-function directory count is unchanged (18)', functions === 18,
+  // §Stage 0.3b (2026-12-06) — REPOINTED, not weakened: the admin-overview server-side read
+  // function is a NEW, DECLARED edge function, so the count moves 18 → 19. The gate keeps its
+  // force: a function that DISAPPEARS still fails, and any change outside the declared surface
+  // is still refused by the protected-path check above.
+  test('the edge-function directory count is unchanged (19)', functions === 19,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

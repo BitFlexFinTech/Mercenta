@@ -78,6 +78,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'payouts-transfer',
   'health-check',
   'daily-digest',
+  /* §Stage 0.3b (2026-12-06) — the admin-overview server-side read. */
+  'platform-admin-overview',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -102,6 +104,9 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'payouts-transfer': { limit: 30, windowMs: 60_000 },
   'xero-token': { limit: 60, windowMs: 60_000 },
   'send-email': { limit: 60, windowMs: 60_000 },
+  /* §Stage 0.3b (2026-12-06) — the admin overview is a read-heavy operator view:
+     the same generous read budget as the other read endpoints. */
+  'platform-admin-overview': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

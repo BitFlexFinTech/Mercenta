@@ -959,6 +959,10 @@ const P1_ENVIRONMENT_SCOPE = new Set([
  */
 const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/031_create_domain_persistence_gaps.sql',
+  /* §Stage 0.3b (2026-12-06) — the admin-overview persistence + its server-side read. */
+  'supabase/migrations/032_create_platform_admin_state.sql',
+  'supabase/functions/platform-admin-overview/',
+  'supabase/functions/platform-admin-overview/index.ts',
 ]);
 
 /**
@@ -3333,7 +3337,8 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
     migFiles.length >= 29 &&
       (migFiles.sort().at(-1).startsWith('029_') ||
         migFiles.sort().at(-1).startsWith('030_') ||
-        migFiles.sort().at(-1).startsWith('031_')) &&
+        migFiles.sort().at(-1).startsWith('031_') ||
+        migFiles.sort().at(-1).startsWith('032_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
