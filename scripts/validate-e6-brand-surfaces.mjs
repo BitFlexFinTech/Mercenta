@@ -981,6 +981,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.3g (2026-12-06) — session issuance (no migration: it reads the seeded tenants/agencies). */
   'supabase/functions/platform-auth-session/',
   'supabase/functions/platform-auth-session/index.ts',
+  /* §Stage 0.3h (2026-12-06) — the brand partner summary (no migration: session-scoped read). */
+  'supabase/functions/platform-partner-summary/',
+  'supabase/functions/platform-partner-summary/index.ts',
 ]);
 
 /**

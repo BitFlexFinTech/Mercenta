@@ -90,6 +90,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-platform-config',
   /* §Stage 0.3g (2026-12-06) — session issuance. */
   'platform-auth-session',
+  /* §Stage 0.3h (2026-12-06) — the brand partner summary (session-scoped). */
+  'platform-partner-summary',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -127,6 +129,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-platform-config': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.3g (2026-12-06) — session issuance: a tight budget (it mints a credential). */
   'platform-auth-session': { limit: 30, windowMs: 60_000 },
+  /* §Stage 0.3h (2026-12-06) — the brand partner summary (a session-scoped operator read). */
+  'platform-partner-summary': { limit: 60, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },
