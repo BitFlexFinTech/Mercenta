@@ -133,6 +133,13 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   403 (brand) / 404 (unknown brand) / 400 (empty body); a task → 200 (author "Super Admin",
   completed false); a tick → 200 (completed true); an unknown note → 404. The test note was then
   DELETED and the audit row cleared. **The measured unported figure moved 56 → 54.**
+- **§Stage 0.4b DONE (this commit): the CASE reply + status WRITE.** `/api/admin/cases/:caseId/reply`
+  (a reply, which moves `open` → `in_progress`) and `/api/admin/cases/:caseId/status` (the four
+  allowed statuses) are served by `platform-admin-cases` (admin-only), each writing its audit row
+  (`CASE_REPLY_ADMIN` / `CASE_STATUS_UPDATED`). **PROVEN live:** 401 / 403 (brand) / 404 (unknown
+  case) / 400 (empty reply) / 400 (bad status); a reply → 200 with the case's messages 2 → 3; a
+  status change → 200 (`resolved`). The case was then **restored to its original payload** (status
+  `in_progress`, 2 messages) and the audit rows cleared. **The measured unported figure moved 54 → 52.**
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.

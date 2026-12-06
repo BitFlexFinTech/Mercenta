@@ -1027,6 +1027,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.4a (2026-12-06) — the admin CRM-note WRITE. */
   'supabase/functions/platform-admin-crm-notes/',
   'supabase/functions/platform-admin-crm-notes/index.ts',
+  /* §Stage 0.4b (2026-12-06) — the admin CASE reply + status WRITE. */
+  'supabase/functions/platform-admin-cases/',
+  'supabase/functions/platform-admin-cases/index.ts',
 ]);
 
 /**
