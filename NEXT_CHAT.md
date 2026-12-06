@@ -36,6 +36,14 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   cross-tenant PO is refused (403) and a token-less call is 401. **The test booking was then
   REMOVED again**, so the demo dataset is left exactly as it was found. The DHL arithmetic now has
   ONE owner (`_shared/dhlCalc.ts`) and the quote function still returns identical numbers.
+- **§Stage 0.3q DONE (this commit): the DHL pickup WRITE.** `/api/dhl/pickup` is served by
+  `platform-dhl-pickup`. It **persists** the collection into `dhlPickups` **and writes an audit
+  row** (the old server did not audit a pickup — a deliberate, business-model-required addition,
+  stated plainly). **A defect was fixed at source in BOTH places:** the server silently defaulted a
+  caller who named no brand to the **FIRST brand in the list**; a non-brand caller must now name the
+  brand (400). **PROVEN live:** 401 without a token; 400 with no brand; 200 with a persisted pickup;
+  a brand naming another brand is still booked against **ITS OWN** tenant; pickups 1 → 3 — then the
+  test pickups were **DELETED again** (pickups back to 1, no audit rows).
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.

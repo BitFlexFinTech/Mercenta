@@ -106,6 +106,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-dhl-calculate-po',
   /* §Stage 0.3p (2026-12-06) — the DHL booking WRITE (po + storage inbound). */
   'platform-dhl-book',
+  /* §Stage 0.3q (2026-12-06) — the DHL pickup-scheduling WRITE. */
+  'platform-dhl-pickup',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -159,6 +161,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-dhl-calculate-po': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.3p (2026-12-06) — the DHL booking WRITE: a tight budget (it writes 5 rows). */
   'platform-dhl-book': { limit: 30, windowMs: 60_000 },
+  /* §Stage 0.3q (2026-12-06) — the DHL pickup WRITE: a tight budget (it writes 2 rows). */
+  'platform-dhl-pickup': { limit: 30, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },
