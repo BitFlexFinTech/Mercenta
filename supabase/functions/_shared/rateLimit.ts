@@ -82,6 +82,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-admin-overview',
   /* §Stage 0.3c (2026-12-06) — the DHL shipments/pickups read. */
   'platform-dhl-shipments',
+  /* §Stage 0.3d (2026-12-06) — the DHL collection-addresses read. */
+  'platform-collection-addresses',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -111,6 +113,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-admin-overview': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.3c (2026-12-06) — the DHL shipments/pickups read (same read budget). */
   'platform-dhl-shipments': { limit: 120, windowMs: 60_000 },
+  /* §Stage 0.3d (2026-12-06) — the DHL collection-addresses read (same read budget). */
+  'platform-collection-addresses': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

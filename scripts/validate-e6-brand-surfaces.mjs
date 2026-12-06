@@ -967,6 +967,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/033_seed_dhl_admin_state.sql',
   'supabase/functions/platform-dhl-shipments/',
   'supabase/functions/platform-dhl-shipments/index.ts',
+  /* §Stage 0.3d (2026-12-06) — the DHL collection-addresses read. */
+  'supabase/functions/platform-collection-addresses/',
+  'supabase/functions/platform-collection-addresses/index.ts',
 ]);
 
 /**
