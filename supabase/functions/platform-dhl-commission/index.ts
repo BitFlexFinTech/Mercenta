@@ -86,14 +86,75 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const res = await fetch(
-      `${url}/rest/v1/platform_admin_state?collection=eq.dhlCommission&select=payload&limit=1`,
+    const readRes = await fetch(
+      `${url}/rest/v1/platform_admin_state?collection=eq.dhlCommission&select=id,payload&limit=1`,
       { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } }
     );
-    if (!res.ok) return json({ ok: false, error: 'COMMISSION_READ_FAILED', status: res.status }, 502);
-    const rows = (await res.json()) as { payload: unknown }[];
+    if (!readRes.ok) return json({ ok: false, error: 'COMMISSION_READ_FAILED', status: readRes.status }, 502);
+    const rows = (await readRes.json()) as Array<{ id?: string; payload: Record<string, any> }>;
     if (!rows.length) return json({ ok: false, error: 'COMMISSION_MISSING' }, 404);
-    return json({ ok: true, commission: rows[0].payload }, 200);
+    const current = rows[0].payload;
+    const rowId = rows[0].id ?? 'dhl-commission';
+
+    // ── §Stage 0.3r — WRITE (Super Admin only; already enforced above) ─────────────────
+    if (req.method === 'POST') {
+      const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, any>;
+      const updated: Record<string, any> = { ...current };
+      if (typeof body.enabled === 'boolean') updated.enabled = body.enabled;
+      if (body.mode === 'percentage' || body.mode === 'flat_gbp' || body.mode === 'percentage_plus_flat') {
+        updated.mode = body.mode;
+      }
+      if (typeof body.ratePct === 'number' && Number.isFinite(body.ratePct)) {
+        updated.ratePct = Math.max(0, Math.min(45, Number(body.ratePct.toFixed(2))));
+      }
+      if (typeof body.flatFeeGbp === 'number' && Number.isFinite(body.flatFeeGbp)) {
+        updated.flatFeeGbp = Math.max(0, Math.min(500, Number(body.flatFeeGbp.toFixed(2))));
+      }
+      updated.updatedAt = new Date().toISOString();
+      updated.updatedBy = String(session.sub ?? '');
+
+      const writeRes = await fetch(
+        `${url}/rest/v1/platform_admin_state?collection=eq.dhlCommission&id=eq.${encodeURIComponent(rowId)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ payload: updated }),
+        }
+      );
+      if (!writeRes.ok) return json({ ok: false, error: 'COMMISSION_WRITE_FAILED', status: writeRes.status }, 500);
+
+      await fetch(`${url}/rest/v1/platform_admin_state`, {
+        method: 'POST',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify({
+          collection: 'auditLog',
+          id: `DHL_COMMISSION_UPDATED-${Date.now()}`,
+          brand_id: null,
+          vertical: 'core',
+          payload: {
+            actorId: String(session.sub ?? ''),
+            actorTier: session.tier,
+            vertical: 'core',
+            action: 'DHL_COMMISSION_UPDATED',
+            entityId: updated.mode,
+            reason: `Updated Mercenta DHL shipment commission (${updated.mode}: ${updated.ratePct}% / £${updated.flatFeeGbp})`,
+            at: new Date().toISOString(),
+          },
+        }),
+      });
+      return json({ ok: true, commission: updated }, 200);
+    }
+
+    return json({ ok: true, commission: current }, 200);
   } catch (err) {
     return json(
       { ok: false, error: 'COMMISSION_READ_THREW', detail: err instanceof Error ? err.message : String(err) },

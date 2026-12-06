@@ -44,6 +44,16 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   brand (400). **PROVEN live:** 401 without a token; 400 with no brand; 200 with a persisted pickup;
   a brand naming another brand is still booked against **ITS OWN** tenant; pickups 1 → 3 — then the
   test pickups were **DELETED again** (pickups back to 1, no audit rows).
+- **§Stage 0.3r DONE (this commit): the LAST DHL writes.** The **commission setting**
+  (`POST /api/dhl/commission` — **Super-Admin only**; the rate is clamped to **0–45%** and the fee to
+  **£0–500**) and the **collection-address add/remove** (`POST` + `DELETE`) now run on Supabase,
+  reusing the 0.3p write pattern. **A SECURITY DEFECT WAS FIXED:** the address **read** had **no
+  login check** — per-tenant contact names, phone numbers and emails were readable by anyone who
+  had the URL; it now **requires a session**, exactly as the server always did. **PROVEN live:**
+  401 without a login / 200 with one; add → 200; remove → 200; remove-again → 404; missing fields →
+  400; commission → 403 for a brand, 401 with no login, 200 for Super Admin with **99 → 45** (the
+  clamp). **All test data was then REMOVED and the commission restored** (12.5% / £8.50; audit rows
+  0; addresses back to 1). **Every DHL write now runs on Supabase.**
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
