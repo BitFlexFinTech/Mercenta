@@ -238,6 +238,8 @@ const PROTECTED_EXCLUDES = [
   ':(exclude)supabase/migrations/039_seed_footer_badges.sql',
   /** §Stage 0.3z (2026-12-06) — the `platform-admin-campaigns` write function (declared above). */
   ':(exclude)supabase/functions/platform-admin-campaigns',
+  /** §Stage 0.4a (2026-12-06) — the `platform-admin-crm-notes` write function (declared above). */
+  ':(exclude)supabase/functions/platform-admin-crm-notes',
 ];
 
 const git = (args) =>
@@ -351,10 +353,10 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  // §Stage 0.3b–0.3z (2026-12-06) — REPOINTED, not weakened: seventeen NEW, DECLARED edge functions move
-  // the count 18 → 35. The gate keeps its force: a function that DISAPPEARS still fails, and any
+  // §Stage 0.3b–0.4a (2026-12-06) — REPOINTED, not weakened: eighteen NEW, DECLARED edge functions move
+  // the count 18 → 36. The gate keeps its force: a function that DISAPPEARS still fails, and any
   // change outside the declared surface is still refused above.
-  test('the edge-function directory count is unchanged (35)', functions === 35,
+  test('the edge-function directory count is unchanged (36)', functions === 36,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

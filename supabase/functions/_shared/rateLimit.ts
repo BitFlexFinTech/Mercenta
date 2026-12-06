@@ -112,6 +112,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-public-footer-badges',
   /* §Stage 0.3z (2026-12-06) — the admin campaign WRITE (CAP §18 gates). */
   'platform-admin-campaigns',
+  /* §Stage 0.4a (2026-12-06) — the admin CRM-note WRITE. */
+  'platform-admin-crm-notes',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -171,6 +173,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-public-footer-badges': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.3z (2026-12-06) — the admin campaign WRITE: a tight budget (it writes + audits). */
   'platform-admin-campaigns': { limit: 30, windowMs: 60_000 },
+  /* §Stage 0.4a (2026-12-06) — the admin CRM-note WRITE: a tight budget (it writes + audits). */
+  'platform-admin-crm-notes': { limit: 30, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

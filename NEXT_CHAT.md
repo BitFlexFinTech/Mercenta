@@ -126,6 +126,13 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
 - The next admin writes (cases, CRM notes, messages, onboarding stage, PO status, tenant tracking) and
   then the **partner actions** (PO acknowledge/decision, cases, messages, campaign approve) follow the
   SAME template. The template is proven; each is a separate step.
+- **§Stage 0.4a DONE (this commit): the CRM-note WRITE.** `/api/admin/crm/:brandId/notes` (add) and
+  `/api/admin/crm/notes/:noteId` (tick a task) are served by `platform-admin-crm-notes` (admin-only),
+  with the note shape / type whitelist / author rule copied verbatim and **an audit row added on
+  create** (the model requires it; the old server did not audit a CRM note). **PROVEN live:** 401 /
+  403 (brand) / 404 (unknown brand) / 400 (empty body); a task → 200 (author "Super Admin",
+  completed false); a tick → 200 (completed true); an unknown note → 404. The test note was then
+  DELETED and the audit row cleared. **The measured unported figure moved 56 → 54.**
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
