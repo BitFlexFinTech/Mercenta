@@ -12,6 +12,7 @@
  * configured) — never `clientSecret` or `refreshToken`. Nothing sensitive is exposed.
  */
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
+import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -38,8 +39,25 @@ Deno.serve(async (req: Request) => {
 
   const url = denoEnv('SUPABASE_URL');
   const serviceKey = denoEnv('SUPABASE_SERVICE_ROLE_KEY');
+  const secret = denoEnv('MERCENTA_SESSION_SECRET');
   if (!url || !serviceKey) {
     return json({ ok: false, error: 'CONFIG_SERVICE_UNAVAILABLE' }, 503);
+  }
+
+  // §Stage 0.4f SECURITY FIX — the server's route is requireAuth + requireAdmin, but THIS function
+  // answered an UNAUTHENTICATED caller (verified live: HTTP 200 with no token) and returned the
+  // platformConfig payload WHOLESALE. Nothing sensitive is in that row today (clientId is empty),
+  // but the moment a clientId or a secret were added, it would have been readable by anyone with
+  // the URL. The session is now REQUIRED, and the caller must be an admin.
+  if (!secret) return json({ ok: false, error: 'CONFIG_SESSION_SECRET_UNCONFIGURED' }, 503);
+  const session = await verifyToken(secret, bearerOf(req.headers.get('authorization')));
+  if (!session) return json({ ok: false, error: 'CONFIG_UNAUTHORIZED' }, 401);
+  const tier = String(session.tier ?? '');
+  if (tier !== 'super_admin' && tier !== 'admin_staff') {
+    return json(
+      { ok: false, error: 'ADMIN_REQUIRED — Platform configuration is restricted to Mercenta admin staff.' },
+      403
+    );
   }
 
   try {
