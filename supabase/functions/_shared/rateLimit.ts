@@ -86,6 +86,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-collection-addresses',
   /* §Stage 0.3e (2026-12-06) — the Marketing Studio (social + email) read. */
   'platform-marketing-studio',
+  /* §Stage 0.3f (2026-12-06) — the platform-config read. */
+  'platform-platform-config',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -119,6 +121,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-collection-addresses': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.3e (2026-12-06) — the Marketing Studio read (same read budget). */
   'platform-marketing-studio': { limit: 120, windowMs: 60_000 },
+  /* §Stage 0.3f (2026-12-06) — the platform-config read (same read budget). */
+  'platform-platform-config': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

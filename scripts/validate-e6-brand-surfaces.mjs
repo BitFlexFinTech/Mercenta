@@ -974,6 +974,10 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/034_seed_marketing_studio.sql',
   'supabase/functions/platform-marketing-studio/',
   'supabase/functions/platform-marketing-studio/index.ts',
+  /* §Stage 0.3f (2026-12-06) — the platform-config read + its fixture seed. */
+  'supabase/migrations/035_seed_platform_config.sql',
+  'supabase/functions/platform-platform-config/',
+  'supabase/functions/platform-platform-config/index.ts',
 ]);
 
 /**
@@ -3351,7 +3355,8 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('031_') ||
         migFiles.sort().at(-1).startsWith('032_') ||
         migFiles.sort().at(-1).startsWith('033_') ||
-        migFiles.sort().at(-1).startsWith('034_')) &&
+        migFiles.sort().at(-1).startsWith('034_') ||
+        migFiles.sort().at(-1).startsWith('035_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
