@@ -1049,6 +1049,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.4m (2026-12-06) — the brand GROWTH-REQUEST WRITE. */
   'supabase/functions/platform-admin-growth-request/',
   'supabase/functions/platform-admin-growth-request/index.ts',
+  /* §Stage 0.4p (2026-12-06) — the partner PO ACKNOWLEDGE + DECISION writes. */
+  'supabase/functions/platform-partner-po-decision/',
+  'supabase/functions/platform-partner-po-decision/index.ts',
 ]);
 
 /**
