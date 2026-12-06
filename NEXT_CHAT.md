@@ -153,11 +153,13 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   (`PO_STATUS_UPDATED`). **PROVEN live:** 401 / 403 (brand) / 404 (unknown PO) / 400 (bad status) /
   200 (write + audit). The PO was then **restored to its original payload** and the audit row
   cleared. **The measured unported figure moved 50 → 49.**
-- **§Stage 0.4d ALSO OWED A CONSOLIDATION, now started:** the same session-verifier block had been
-  **COPIED into twenty functions**. It now has ONE owner, `supabase/functions/_shared/sessionAuth.ts`,
-  which this new function imports. **The twenty earlier functions still carry their own copy and must
-  be repointed to the shared module as each is next touched** — recorded in `PROJECT_STATUS.md` so it
-  cannot be forgotten.
+- **§Stage 0.4e (2026-12-06) — the duplication count MEASURED, and the refactor deliberately NOT
+  rushed.** Twenty was my estimate; the measured figure is **13 function files** still carrying an
+  inline `verifyToken` (smallest: `platform-appearance` 51 lines · `platform-platform-config` 62 ·
+  `platform-dhl-shipments` 66). Each is repointed to `_shared/sessionAuth.ts` **as it is next
+  touched**. A one-shot 13-file refactor was **not** started: every one of those functions is LIVE,
+  and without the budget to deploy and re-verify each, a mistake would break a working function —
+  worse than the duplication. This is recorded, not forgotten.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
