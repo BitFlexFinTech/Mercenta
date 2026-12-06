@@ -1043,6 +1043,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.4k (2026-12-06) — the admin TENANT fulfillment-track WRITE. */
   'supabase/functions/platform-admin-tenant-track/',
   'supabase/functions/platform-admin-tenant-track/index.ts',
+  /* §Stage 0.4l (2026-12-06) — the admin BRAND COMMERCIAL-SETTINGS WRITE. */
+  'supabase/functions/platform-admin-commercial-settings/',
+  'supabase/functions/platform-admin-commercial-settings/index.ts',
 ]);
 
 /**
