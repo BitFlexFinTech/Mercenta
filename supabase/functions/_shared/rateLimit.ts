@@ -132,6 +132,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-partner-po-decision',
   /* §Stage 0.4q (2026-12-06) — the remaining partner actions (case open/reply, chat, campaign approve). */
   'platform-partner-actions',
+  /* §Stage 0.4r (2026-12-06) — the SP-API governance ACTIONS (connection test, key rotation, PII purge, staff revoke, incident drill). */
+  'platform-spapi-ops',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -211,6 +213,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-partner-po-decision': { limit: 30, windowMs: 60_000 },
   /* §Stage 0.4q (2026-12-06) — a brand's case/chat/campaign acts are deliberate: 30/min is ample. */
   'platform-partner-actions': { limit: 30, windowMs: 60_000 },
+  /* §Stage 0.4r (2026-12-06) — the SP-API governance actions are deliberate: 30/min is ample. */
+  'platform-spapi-ops': { limit: 30, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

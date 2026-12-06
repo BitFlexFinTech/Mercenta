@@ -263,6 +263,12 @@ const PROTECTED_EXCLUDES = [
    * `_shared/rateLimit.ts` it registers a bucket in is already excluded above. EXACT path, not a folder.
    */
   ':(exclude)supabase/functions/platform-partner-actions',
+  /**
+   * §Stage 0.4r (2026-12-06) — the `platform-spapi-ops` write function (SP-API connection test,
+   * vault key rotation, 30-day PII purge, staff revoke, incident drill), declared in the same act.
+   * The shared `_shared/rateLimit.ts` it registers a bucket in is already excluded above. EXACT path.
+   */
+  ':(exclude)supabase/functions/platform-spapi-ops',
 ];
 
 const git = (args) =>
@@ -376,10 +382,10 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  // §Stage 0.3b–0.4q (2026-12-06) — REPOINTED, not weakened: twenty-seven NEW, DECLARED edge functions
-  // move the count 18 → 45. The gate keeps its force: a function that DISAPPEARS still fails, and any
+  // §Stage 0.3b–0.4r (2026-12-06) — REPOINTED, not weakened: twenty-eight NEW, DECLARED edge functions
+  // move the count 18 → 46. The gate keeps its force: a function that DISAPPEARS still fails, and any
   // change outside the declared surface is still refused above.
-  test('the edge-function directory count is unchanged (45)', functions === 45,
+  test('the edge-function directory count is unchanged (46)', functions === 46,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,
