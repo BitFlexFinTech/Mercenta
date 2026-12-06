@@ -132,6 +132,55 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, post }, 200);
   }
 
+  // ── EMAIL CAMPAIGN: create (POST ?op=email) ────────────────────────────────────────
+  if (req.method === 'POST' && params.get('op') === 'email') {
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const subject = typeof body.subject === 'string' ? body.subject.trim() : '';
+    const preheader = typeof body.preheader === 'string' ? body.preheader.trim() : '';
+    const heroTitle = typeof body.heroTitle === 'string' ? body.heroTitle.trim() : name;
+    const bodyText = typeof body.bodyText === 'string' ? body.bodyText.trim() : '';
+    const ctaLabel =
+      typeof body.ctaLabel === 'string' && body.ctaLabel.trim() ? body.ctaLabel.trim() : 'View Details';
+    const segment = SEGMENTS.includes(body.segment) ? body.segment : 'all_partners';
+    const emailVertical =
+      segment === 'core' || segment === 'bws' || segment === 'talent_commerce' ? segment : 'all';
+    const actionMode = body.status === 'sent' ? 'sent' : body.status === 'scheduled' ? 'scheduled' : 'draft';
+
+    if (!name || !subject || !bodyText) {
+      return json({ error: 'CAMPAIGN_NAME_SUBJECT_AND_BODY_REQUIRED' }, 400);
+    }
+    const recipientsCount =
+      segment === 'all_partners' ? 42 : segment === 'prospects' ? 128 : segment === 'core' ? 18 : 14;
+    const created = {
+      id: `em-${Date.now()}`,
+      name,
+      subject,
+      preheader: preheader || subject,
+      segment,
+      vertical: emailVertical,
+      heroTitle,
+      bodyText,
+      ctaLabel,
+      status: actionMode,
+      recipientsCount,
+      openRatePct: actionMode === 'sent' ? 62.5 : 0,
+      clickRatePct: actionMode === 'sent' ? 24.0 : 0,
+      sentOrScheduledAt: new Date().toISOString(),
+    };
+    const verticalForRow = emailVertical === 'all' ? 'core' : emailVertical;
+    if (!(await putRow('emailCampaigns', created.id, verticalForRow, created))) {
+      return json({ error: 'EMAIL_WRITE_FAILED' }, 500);
+    }
+    await audit(
+      verticalForRow,
+      null,
+      'MARKETING_EMAIL_CAMPAIGN_CREATED',
+      created.id,
+      `Created ${actionMode} email campaign "${name}" targeting ${segment}`
+    );
+    return json({ ok: true, emailCampaign: created }, 200);
+  }
+
   // ── SOCIAL POST: create (POST) ─────────────────────────────────────────────────────
   const title = typeof body.title === 'string' ? body.title.trim() : '';
   const copy = typeof body.copy === 'string' ? body.copy.trim() : '';
