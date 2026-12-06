@@ -988,6 +988,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/036_seed_dhl_commission.sql',
   'supabase/functions/platform-dhl-commission/',
   'supabase/functions/platform-dhl-commission/index.ts',
+  /* §Stage 0.3k (2026-12-06) — the DHL track read (no migration: reads the dhlShipments seed). */
+  'supabase/functions/platform-dhl-track/',
+  'supabase/functions/platform-dhl-track/index.ts',
 ]);
 
 /**

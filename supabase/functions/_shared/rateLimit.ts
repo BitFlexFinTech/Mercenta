@@ -94,6 +94,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-partner-summary',
   /* §Stage 0.3i (2026-12-06) — the DHL commission config (Super-Admin only). */
   'platform-dhl-commission',
+  /* §Stage 0.3k (2026-12-06) — the DHL track-by-waybill read (session-scoped). */
+  'platform-dhl-track',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -135,6 +137,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-partner-summary': { limit: 60, windowMs: 60_000 },
   /* §Stage 0.3i (2026-12-06) — the DHL commission read (Super-Admin, internal config). */
   'platform-dhl-commission': { limit: 60, windowMs: 60_000 },
+  /* §Stage 0.3k (2026-12-06) — the DHL track read (a session-scoped read). */
+  'platform-dhl-track': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },
