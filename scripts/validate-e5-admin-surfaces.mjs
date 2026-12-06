@@ -288,9 +288,17 @@ try {
    * force: a migration the current phase did not declare still fails, because the newest
    * file must be one of those two.
    */
+  /**
+   * §Stage 0.3 (2026-12-06) — REPOINTED, NOT WEAKENED. Stage 0.3 legitimately added 031
+   * (`031_create_domain_persistence_gaps.sql`), declared in `validate-e6-brand-surfaces`
+   * → `STAGE0_SCHEMA_SCOPE`. The assertion keeps its force: a migration the current phase
+   * did not declare still fails, because the newest file must be one of these.
+   */
   test('J1 no undeclared migration was added by E5 (history is at least 29 after §PHASE 3)',
     migFiles.length >= 29 &&
-      (migFiles.sort().at(-1).startsWith('029_') || migFiles.sort().at(-1).startsWith('030_')));
+      (migFiles.sort().at(-1).startsWith('029_') ||
+        migFiles.sort().at(-1).startsWith('030_') ||
+        migFiles.sort().at(-1).startsWith('031_')));
   /**
    * §P11 — REPOINTED (not weakened). OLD CONTRACT (recorded verbatim):
    *

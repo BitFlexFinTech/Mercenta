@@ -157,6 +157,18 @@ const PROTECTED_EXCLUDES = [
    * key exists, so the wizard would show a disconnected card forever.
    */
   ':(exclude)supabase/functions/_shared/integrationSecrets.ts',
+  /**
+   * §Stage 0.3 (2026-12-06) — REPOINTED, NOT WEAKENED (EXACT-FILE, never a folder).
+   *
+   * The platform's persistence port (`src/lib/data/domainRepository.ts`) referenced three
+   * tables that NO migration ever created (`preaudit_assessments`, `routing_decisions`,
+   * `commercial_readiness_records`), so those writes/reads would fail with HTTP 404 the
+   * moment browser Supabase credentials are configured. The ADDITIVE migration
+   * `031_create_domain_persistence_gaps.sql` closes that gap, and is DECLARED in
+   * `scripts/validate-e6-brand-surfaces.mjs` → `STAGE0_SCHEMA_SCOPE`. Only THIS ONE FILE
+   * is excluded; every other migration and edge function stays fully protected.
+   */
+  ':(exclude)supabase/migrations/031_create_domain_persistence_gaps.sql',
 ];
 
 const git = (args) =>

@@ -944,6 +944,24 @@ const P1_ENVIRONMENT_SCOPE = new Set([
 ]);
 
 /**
+ * §Stage 0.3 (2026-12-06) — DECLARED SURFACE: the domain-persistence GAP TABLES.
+ *
+ * The platform's persistence port (`src/lib/data/domainRepository.ts`) declared three
+ * tables that NO migration ever created — `preaudit_assessments`, `routing_decisions`
+ * and `commercial_readiness_records` — so every write/read for them would fail with
+ * HTTP 404 (PGRST205) the moment browser Supabase credentials are configured. The
+ * additive migration `031_create_domain_persistence_gaps.sql` closes that gap.
+ *
+ * `supabase/migrations/` is a PROTECTED prefix, so the file is DECLARED here and read
+ * by ALL THREE scope guards (F5/F5b/F6) — exactly as M11 declared its migrations. This
+ * is the documented, reviewable act, NOT a weakening: an undeclared protected change is
+ * still refused.
+ */
+const STAGE0_SCHEMA_SCOPE = new Set([
+  'supabase/migrations/031_create_domain_persistence_gaps.sql',
+]);
+
+/**
  * §P1-fix — THE DOWNLOAD CONTROL (2026-10-02, owner decision D3 = print AND download).
  *
  * P0 recorded a finding (P0-fix): programme decision 6 says the Logistics Hub is *"where
@@ -3304,11 +3322,21 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
   // migration still fails.
   // §PHASE 3 (2026-11-28) — REPOINTED, not weakened: 030 is the audit-retention job, declared
   // by PHASE3_SPAPI_AND_TALENT_SCOPE. An undeclared new migration still fails this assertion.
+  /**
+   * §Stage 0.3 (2026-12-06) — REPOINTED, NOT WEAKENED. Stage 0.3 legitimately added 031
+   * (`031_create_domain_persistence_gaps.sql` — the three tables the persistence port
+   * referenced but no migration created), declared in `STAGE0_SCHEMA_SCOPE`. The
+   * assertion keeps its force: the newest migration MUST be DECLARED by the current
+   * phase's scope set, and an UNDECLARED new migration still fails.
+   */
   test('F4 no undeclared migration was added (history is at least 29 after §PHASE 3)',
     migFiles.length >= 29 &&
-      (migFiles.sort().at(-1).startsWith('029_') || migFiles.sort().at(-1).startsWith('030_')) &&
+      (migFiles.sort().at(-1).startsWith('029_') ||
+        migFiles.sort().at(-1).startsWith('030_') ||
+        migFiles.sort().at(-1).startsWith('031_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
-        PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
+        PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
+        STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
 
   /**
    * §BATCH 4 (2026-10-10) — MERCENTA BRAIN REMOVAL (Part 2.5).
@@ -3943,6 +3971,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /** §P1 — the ONE SWITCH (see above). Same declaration, first protected-path check (F5). */
         P1_ENVIRONMENT_SCOPE.has(p) ||
         [...P1_ENVIRONMENT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §Stage 0.3 (2026-12-06) — the domain-persistence gap tables (see the declaration above). First check (F5). */
+        STAGE0_SCHEMA_SCOPE.has(p) ||
+        [...STAGE0_SCHEMA_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P1-fix — the DOWNLOAD CONTROL (see above). First protected-path check (F5). */
         P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
         [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -4110,6 +4141,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /** §P1 — the ONE SWITCH (see above). Same declaration, second protected-path check (F5b). */
         P1_ENVIRONMENT_SCOPE.has(p) ||
         [...P1_ENVIRONMENT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §Stage 0.3 (2026-12-06) — the domain-persistence gap tables (see the declaration above). Second check (F5b). */
+        STAGE0_SCHEMA_SCOPE.has(p) ||
+        [...STAGE0_SCHEMA_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P1-fix — the DOWNLOAD CONTROL (see above). Second protected-path check (F5b). */
         P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
         [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -5361,6 +5395,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §P1 — the ONE SWITCH (see above). */
           P1_ENVIRONMENT_SCOPE.has(p) ||
           [...P1_ENVIRONMENT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §Stage 0.3 (2026-12-06) — the domain-persistence gap tables (see the declaration above). */
+          STAGE0_SCHEMA_SCOPE.has(p) ||
+          [...STAGE0_SCHEMA_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §P1-fix — the DOWNLOAD CONTROL (see above). */
           P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
           [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
