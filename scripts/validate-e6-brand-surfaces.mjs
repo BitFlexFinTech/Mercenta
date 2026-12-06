@@ -1040,6 +1040,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.4i (2026-12-06) — the Marketing Studio social-post WRITE. */
   'supabase/functions/platform-marketing-writes/',
   'supabase/functions/platform-marketing-writes/index.ts',
+  /* §Stage 0.4k (2026-12-06) — the admin TENANT fulfillment-track WRITE. */
+  'supabase/functions/platform-admin-tenant-track/',
+  'supabase/functions/platform-admin-tenant-track/index.ts',
 ]);
 
 /**

@@ -194,3 +194,12 @@ added to PORTED_PATHS were ALREADY counted as ported — the `/api/admin/marketi
 folds them in — so adding them explicitly changed nothing. The gate passes at **49** (recorded =
 measured). No user-visible behaviour is affected; this note exists so the wrong number in that commit
 message is not believed.
+
+- **§Stage 0.4k DONE (this commit): the TENANT fulfillment-track WRITE.** `/api/admin/tenants/:id/track`
+  (switching a brand between **direct shipment** and **Mercenta-run WePrep storage**) is served by
+  `platform-admin-tenant-track` (admin-only), with the two allowed tracks, the derived
+  `fulfilmentPathway` text, and the audit `FULFILLMENT_TRACK_UPDATED` copied verbatim; the response is
+  `{ ok, tenant }` as the server returns. **PROVEN live:** 401 / 403 (brand) / 404 (unknown brand) /
+  400 (invalid track); a real change → 200 with the pathway re-derived. The tenant was then
+  **restored** to `direct_shipment` and the audit row cleared. **The measured unported figure moved
+  49 → 48** (this path is not folded into any prefix, so it genuinely drops).
