@@ -54,6 +54,22 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   400; commission → 403 for a brand, 401 with no login, 200 for Super Admin with **99 → 45** (the
   clamp). **All test data was then REMOVED and the commission restored** (12.5% / £8.50; audit rows
   0; addresses back to 1). **Every DHL write now runs on Supabase.**
+- **§Stage 0.3s DONE (this commit): the public footer-badge read.** `/api/public/footer-badges` is
+  served by `platform-public-footer-badges` (a PUBLIC read, matching the server). The 8 badge rows
+  are seeded by `039_seed_footer_badges.sql`, **GENERATED from the platform's own badge seed** so
+  the two cannot drift. **PROVEN: PARITY IDENTICAL** — the function returns exactly the server's 7
+  enabled badges in the same order.
+- **⚠ A CORRECTION (this stage) — my earlier "only accounting remains" was WRONG.** It was an
+  assumption, not a reading of the code. Measured from the client, **about fifty** `/api/*` calls are
+  still unported, in these groups: **(i) AI/provider-backed** (`ai/proxy`, `ai/status`,
+  `discovery/*`, `outreach/generate`, `research/brief`, `campaigns/generate`, `amazon/aplus`,
+  `vine/*`, `spapi/rdt-check`) — they need provider credentials; **(ii) admin data reads/writes**
+  (footer-badges admin, campaigns, cases, CRM notes, messages, Marketing Studio social/email,
+  onboarding stage, PO status, tenants track, super-admin AI keys, brand commercial settings) —
+  portable with the 0.3p write pattern; **(iii) partner actions** (PO approve/reject, cases,
+  messages, campaign approve); **(iv) agencies/talent**; **(v) catalog-feed / cdn-img**;
+  **(vi) auth/logout**; **(vii) SP-API vault operations**. **That is the real Stage 0 remainder** —
+  the DHL side is complete; the rest is not.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.

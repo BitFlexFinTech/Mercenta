@@ -1002,6 +1002,25 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/038_seed_appearance_config.sql',
   'supabase/functions/platform-appearance/',
   'supabase/functions/platform-appearance/index.ts',
+  /* §Stage 0.3o (2026-12-06) — the DHL rate/landed-cost quote. */
+  'supabase/functions/platform-dhl-calculate-po/',
+  'supabase/functions/platform-dhl-calculate-po/index.ts',
+  /* §Stage 0.3p (2026-12-06) — the DHL booking WRITE, and the calculator the quote + booking SHARE
+     (`_shared/dhlCalc.ts` — its ONE owner). */
+  'supabase/functions/platform-dhl-book/',
+  'supabase/functions/platform-dhl-book/index.ts',
+  'supabase/functions/_shared/dhlCalc.ts',
+  /* §Stage 0.3q (2026-12-06) — the DHL pickup WRITE. */
+  'supabase/functions/platform-dhl-pickup/',
+  'supabase/functions/platform-dhl-pickup/index.ts',
+  /* §Stage 0.3r (2026-12-06) — the commission + collection-address WRITES live in the two EXISTING
+     functions (`platform-dhl-commission`, `platform-collection-addresses`; both declared above),
+     plus the shared rate-limit bucket list this stage extends. */
+  'supabase/functions/_shared/rateLimit.ts',
+  /* §Stage 0.3s (2026-12-06) — the PUBLIC footer-badge read + its generated fixture seed. */
+  'supabase/migrations/039_seed_footer_badges.sql',
+  'supabase/functions/platform-public-footer-badges/',
+  'supabase/functions/platform-public-footer-badges/index.ts',
 ]);
 
 /**
@@ -3383,7 +3402,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('035_') ||
         migFiles.sort().at(-1).startsWith('036_') ||
         migFiles.sort().at(-1).startsWith('037_') ||
-        migFiles.sort().at(-1).startsWith('038_')) &&
+        migFiles.sort().at(-1).startsWith('038_') ||
+        /* §Stage 0.3s (2026-12-06) — the footer-badge seed (generated from the platform badge seed). */
+        migFiles.sort().at(-1).startsWith('039_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));

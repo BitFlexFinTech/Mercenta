@@ -305,7 +305,9 @@ try {
         migFiles.sort().at(-1).startsWith('035_') ||
         migFiles.sort().at(-1).startsWith('036_') ||
         migFiles.sort().at(-1).startsWith('037_') ||
-        migFiles.sort().at(-1).startsWith('038_')));
+        migFiles.sort().at(-1).startsWith('038_') ||
+        /* §Stage 0.3s (2026-12-06) — the footer-badge seed, declared in the e6 STAGE0_SCHEMA_SCOPE. */
+        migFiles.sort().at(-1).startsWith('039_')));
   /**
    * §P11 — REPOINTED (not weakened). OLD CONTRACT (recorded verbatim):
    *
