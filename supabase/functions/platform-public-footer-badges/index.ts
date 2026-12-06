@@ -251,7 +251,12 @@ Deno.serve(async (req: Request) => {
 
       // §Stage 0.3w — CREATE (one badge). The server's `createFooterBadge` semantics, verbatim:
       // the slug is derived from the title, the sortOrder is max+1, and the two safety filters run.
-      if (req.method === 'POST') {
+      // §Stage 0.3x FIX: this branch must EXCLUDE `?action=reorder` — otherwise a reorder POST
+      // (whose body carries only `orderedIds`) was caught here and wrongly answered 400.
+      if (
+        req.method === 'POST' &&
+        (new URL(req.url).searchParams.get('action') ?? '') !== 'reorder'
+      ) {
         const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
         const category =
           typeof body.category === 'string' && VALID_BADGE_CATEGORIES.has(body.category)
@@ -344,6 +349,162 @@ Deno.serve(async (req: Request) => {
           .filter((b): b is Record<string, unknown> => Boolean(b))
           .sort((a, b) => Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0));
         return json({ ok: true, badge: created, badges: all }, 201);
+      }
+
+      // §Stage 0.3x — EDIT (one badge).
+      const writeAudit = async (action: string, entityId: string, reason: string): Promise<void> => {
+        await fetch(`${url}/rest/v1/platform_admin_state`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify({
+            collection: 'auditLog',
+            id: `${action}-${entityId}-${Date.now()}`,
+            brand_id: null,
+            vertical: 'core',
+            payload: {
+              actorId: String(session.sub ?? ''),
+              actorTier: session.tier,
+              vertical: 'core',
+              action,
+              entityId,
+              reason,
+              at: new Date().toISOString(),
+            },
+          }),
+        });
+      };
+
+      if (req.method === 'PATCH') {
+        const id = (new URL(req.url).searchParams.get('id') ?? '').trim();
+        if (!id) return json({ ok: false, error: 'BADGE_ID_REQUIRED' }, 400);
+        const idx = rows.findIndex((r) => (r.payload as { id?: string } | undefined)?.id === id);
+        if (idx === -1) return json({ ok: false, error: 'FOOTER_BADGE_NOT_FOUND' }, 404);
+        const prev = rows[idx].payload as Record<string, unknown>;
+        const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+        const next: Record<string, unknown> = { ...prev };
+
+        if (body.category !== undefined) {
+          if (typeof body.category !== 'string' || !VALID_BADGE_CATEGORIES.has(body.category)) {
+            return json({ ok: false, error: 'INVALID_BADGE_CATEGORY' }, 400);
+          }
+          next.category = body.category;
+        }
+        if (body.artworkVariant !== undefined) {
+          if (typeof body.artworkVariant !== 'string' || !VALID_BADGE_VARIANTS.has(body.artworkVariant)) {
+            return json({ ok: false, error: 'INVALID_ARTWORK_VARIANT' }, 400);
+          }
+          next.artworkVariant = body.artworkVariant;
+        }
+        if (body.title !== undefined) {
+          const clean = typeof body.title === 'string' ? body.title.trim() : '';
+          if (!clean) return json({ ok: false, error: 'BADGE_TITLE_CANNOT_BE_EMPTY' }, 400);
+          next.title = clean.slice(0, 120);
+        }
+        if (body.detail !== undefined) {
+          const clean = typeof body.detail === 'string' ? body.detail.trim() : '';
+          if (!clean) return json({ ok: false, error: 'BADGE_DETAIL_CANNOT_BE_EMPTY' }, 400);
+          next.detail = clean.slice(0, 180);
+        }
+        if (body.subLabel !== undefined) {
+          const v = typeof body.subLabel === 'string' ? body.subLabel.trim().slice(0, 120) : '';
+          if (v) next.subLabel = v;
+          else delete next.subLabel;
+        }
+        if (body.statusPill !== undefined) {
+          const v = typeof body.statusPill === 'string' ? body.statusPill.trim().slice(0, 80) : '';
+          if (v) next.statusPill = v;
+          else delete next.statusPill;
+        }
+        if (body.linkUrl !== undefined) {
+          const c = sanitizeBadgeLinkUrl(body.linkUrl);
+          if (!c.ok) return json({ ok: false, error: c.error }, 400);
+          if (c.value) next.linkUrl = c.value;
+          else delete next.linkUrl;
+        }
+        if (body.customArtworkUrl !== undefined) {
+          const c = sanitizeBadgeArtwork(body.customArtworkUrl);
+          if (!c.ok) return json({ ok: false, error: c.error }, 400);
+          if (c.value) next.customArtworkUrl = c.value;
+          else delete next.customArtworkUrl;
+        }
+        if (body.enabled !== undefined) next.enabled = Boolean(body.enabled);
+        next.updatedAt = new Date().toISOString();
+
+        const upd = await fetch(
+          `${url}/rest/v1/platform_admin_state?collection=eq.footerBadges&id=eq.${encodeURIComponent(id)}`,
+          {
+            method: 'PATCH',
+            headers: {
+              apikey: serviceKey,
+              Authorization: `Bearer ${serviceKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ payload: next }),
+          }
+        );
+        if (!upd.ok) return json({ ok: false, error: 'BADGE_WRITE_FAILED', status: upd.status }, 500);
+        await writeAudit('FOOTER_BADGE_UPDATED', id, `Updated footer badge "${next.title}"`);
+
+        const all = rows
+          .map((r) =>
+            (r.payload as { id?: string }).id === id ? next : (r.payload as Record<string, unknown>)
+          )
+          .filter((b): b is Record<string, unknown> => Boolean(b))
+          .sort((a, b) => Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0));
+        return json({ ok: true, badge: next, badges: all }, 200);
+      }
+
+      // §Stage 0.3x — REORDER. `reorderFooterBadges` semantics verbatim: ids take 1..n, the rest
+      // keep their order after them, and every badge is re-stamped with a new sortOrder.
+      if (req.method === 'POST' && (new URL(req.url).searchParams.get('action') ?? '') === 'reorder') {
+        const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+        const orderedIds = Array.isArray(body.orderedIds)
+          ? body.orderedIds.map((x) => String(x).trim()).filter(Boolean)
+          : [];
+        if (orderedIds.length === 0) {
+          return json({ ok: false, error: 'ORDERED_IDS_ARRAY_REQUIRED' }, 400);
+        }
+
+        const orderMap = new Map<string, number>();
+        orderedIds.forEach((oid, i) => {
+          if (!orderMap.has(oid)) orderMap.set(oid, i + 1);
+        });
+        let tail = orderedIds.length + 1;
+        const sorted = rows
+          .map((r) => r.payload as Record<string, unknown>)
+          .sort((a, b) => Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0));
+        const nowIso = new Date().toISOString();
+        for (const badge of sorted) {
+          badge.sortOrder = orderMap.get(String(badge.id)) ?? tail++;
+          badge.updatedAt = nowIso;
+        }
+
+        const wrote = await fetch(`${url}/rest/v1/platform_admin_state`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify(
+            sorted.map((b) => ({
+              collection: 'footerBadges',
+              id: b.id,
+              brand_id: null,
+              vertical: 'core',
+              payload: b,
+            }))
+          ),
+        });
+        if (!wrote.ok) return json({ ok: false, error: 'BADGE_WRITE_FAILED', status: wrote.status }, 500);
+        await writeAudit('FOOTER_BADGES_REORDERED', 'footer-trust-strip', `Reordered ${sorted.length} footer badges`);
+        return json({ ok: true, badges: sorted }, 200);
       }
     }
 
