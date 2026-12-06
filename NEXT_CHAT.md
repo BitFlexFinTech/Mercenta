@@ -96,6 +96,23 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   category **400**; **an unsafe SVG 400 `UNSAFE_SVG_CONTENT`**; a real create **201** with the slug
   derived from the title and `sortOrder` = max+1 (9). **The test badge was then DELETED** and the
   audit rows cleared (8 badges, audit 0). **Only the badge EDIT and REORDER remain unported.**
+- **§Stage 0.3y — STOPPED BEFORE BUILDING, DELIBERATELY (2026-12-06).** The next admin write is
+  `/api/admin/campaigns`, and reading it showed it is **compliance-critical** — a half-built version
+  could let an unlawful alcohol advert through. So it is **briefed here, not rushed**:
+  - **`POST /api/admin/campaigns` (create)** — `requireAdmin`. Required: `name`, `asin`, `adFormat`,
+    `headline`, and `monthlyBudgetGbp ≥ 100` (else **400**). The ASIN must be **owned by the named
+    brand** (else **403** `ASIN_NOT_OWNED_BY_BRAND`). **BWS (alcohol) gates, in order:** any
+    `adFormat`+`channel` containing **"alexa voice"** → **400** `BWS_COMPLIANCE_BLOCKED` (UK CAP §18);
+    **`ageGate18Plus` must be true** → else **400**; the name+headline must NOT match
+    `/\b(get drunk|binge|irresponsible|youth|teen|underage|cure|health benefit|therapeutic)\b/i` →
+    else **400** `BWS_CAP18_COPY_VIOLATION`. Then audit **`CAMPAIGN_CREATED`**.
+  - **`PATCH /api/admin/campaigns/:id` (update)** — `requireAdmin`; **404** if unknown; `status` must
+    be one of `active · awaiting_approval · paused · draft`; `monthlyBudgetGbp > 0` is rounded; audit
+    **`CAMPAIGN_UPDATED`**.
+  - **The data already exists**: the `campaigns` collection in `platform_admin_state` (the
+    `platform-admin-overview` read already returns it — only the two WRITES are unported).
+  - **The template to follow** is the footer-badge work (0.3u–0.3x): session + role check → validate →
+    persist → audit → return the list → **then delete the test data**.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
