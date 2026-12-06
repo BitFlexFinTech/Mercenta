@@ -203,3 +203,23 @@ message is not believed.
   400 (invalid track); a real change → 200 with the pathway re-derived. The tenant was then
   **restored** to `direct_shipment` and the audit row cleared. **The measured unported figure moved
   49 → 48** (this path is not folded into any prefix, so it genuinely drops).
+
+- **§Stage 0.4n — THE AI-KEYS FAMILY BRIEFED, DELIBERATELY NOT STARTED (2026-12-06).** Three paths:
+  `GET /api/super-admin/ai-keys`, `POST /api/super-admin/ai-keys/:featureId`, and
+  `POST /api/super-admin/ai-keys/:featureId/test`. **All three are Super-Admin only.** This family
+  **stores an API KEY** (`body.apiKey` in the POST), so it is the LAST place to rush a port: a slip
+  could return or log a key.
+  - **The security property to preserve:** the GET returns `features: platformState.listAiFeaturesMasked()`
+    — **MASKED, never a key value** — plus `hasServerMasterFallback` as a BOOLEAN (from
+    `process.env.OPENROUTER_MASTER_API_KEY`), never the key itself. A port must keep every one of those
+    true, and must never echo `apiKey` back.
+  - **The POST** validates `selectedModel` against `ALLOWED_OPENROUTER_MODEL_IDS` (400
+    `MODEL_EXCEEDS_POLICY`), then `updateAiFeatureConfig(featureId, body, actor)` (404
+    `AI_FEATURE_NOT_FOUND`), returning `{ ok, feature, features: masked }`. Support `clearKey`.
+  - **Dependencies to read FIRST (not yet read):** `listAiFeaturesMasked`, `updateAiFeatureConfig`,
+    the `OPENROUTER_MAX_PAID_MODEL` / `OPENROUTER_RATE_LIMIT_NOTE` / `OPENROUTER_MODEL_OPTIONS`
+    constants, and `ALLOWED_OPENROUTER_MODEL_IDS`.
+  - **`/:featureId/test` calls the PROVIDER (OpenRouter)** — it is provider-dependent and belongs with
+    the **credential activation**, not with a read/write port. Do not fake it.
+  - **WHERE THE KEY MUST LIVE:** a Supabase Function secret, never the browser bundle (the existing
+    `validate-no-browser-secrets` gate enforces this on the platform side).
