@@ -223,3 +223,33 @@ message is not believed.
     the **credential activation**, not with a read/write port. Do not fake it.
   - **WHERE THE KEY MUST LIVE:** a Supabase Function secret, never the browser bundle (the existing
     `validate-no-browser-secrets` gate enforces this on the platform side).
+
+- **§Stage 0.4o — THE PARTNER PO ACKNOWLEDGE + DECISION, FULLY BRIEFED (2026-12-06).** These are the
+  **business core** (a brand's approve/reject, routed via Mercenta). Both are `requireAuth` (a BRAND
+  PARTNER, not admin) and both start `const pinnedTenantId = resolvePinnedTenant(req, res)` — **null
+  means it already answered (a brand MUST have a tenant)**. Then `purchaseOrders.find(p => p.id ===
+  req.params.poId)` → **404 `PO_NOT_FOUND`**. **The exact sequences to copy verbatim:**
+
+  **`POST /api/partner/po/:poId/acknowledge`**
+  1. `po.brandId !== pinnedTenantId` → `appendAudit({actorId: sub, actorTier: tier, vertical:
+     session.operatingVertical, brandId: pinnedTenantId, action: 'CROSS_TENANT_BLOCKED', entityId:
+     po.poNumber, reason: 'Partner "<pinned>" attempted to acknowledge PO belonging to "<po.brandId>"'})`
+     then **403 `CROSS_TENANT_BLOCKED`** (note: the AUDIT uses the SESSION's vertical).
+  2. `tenant.fulfillmentTrack === 'local_storage_weprep'` → **403 `PO_MANAGED_BY_MERCENTA`** — "Purchase
+     Orders under Local Storage (WePrep) are managed directly by Mercenta."
+  3. `po.status = 'acknowledged'`; audit `action: 'PARTNER_PO_ACKNOWLEDGED'`, `vertical: po.vertical`,
+     `brandId: po.brandId`, `entityId: po.poNumber`, `reason: "<brandName> acknowledged non-PII PO
+     <poNumber> for ASIN <asin>"`.
+  4. **200 `{ ok: true, po: sanitizePoForPartner(po) }`** — the response is **SANITIZED** (PII removed).
+
+  **`POST /api/partner/po/:poId/decision`** — identical shape with THREE differences:
+  - cross-tenant is a **plain 403 `CROSS_TENANT_BLOCKED` with NO audit row** (do not add one);
+  - `decision = req.body?.decision === 'reject' ? 'reject' : 'accept'` — **anything that is not the exact
+    string `reject` means accept (fail-safe to accept, matching the server)**;
+  - `po.status = reject ? 'rejected' : 'acknowledged'`; audit `PARTNER_PO_REJECTED` / `PARTNER_PO_ACCEPTED`,
+    `vertical: po.vertical`, `reason: "<brandName> <decision>ed PO <poNumber> (Direct Shipment)"`.
+  - **403 `PO_MANAGED_BY_MERCENTA`** wording differs: "…who are accepted and dispatched by Mercenta."
+
+  **STILL TO READ BEFORE BUILDING (2 things only):** `resolvePinnedTenant` (what it returns/does when the
+  session has no tenant) and **`sanitizePoForPartner`** (the EXACT fields it strips — the port must strip
+  the same fields, never more or fewer). **Both responses go through it — do not return the raw PO.**
