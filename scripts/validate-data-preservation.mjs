@@ -207,6 +207,9 @@ const PROTECTED_EXCLUDES = [
   ':(exclude)supabase/functions/platform-auth-session',
   /** §Stage 0.3h (2026-12-06) — the `platform-partner-summary` function (declared above). */
   ':(exclude)supabase/functions/platform-partner-summary',
+  /** §Stage 0.3i (2026-12-06) — the DHL commission fixtures migration + read function (declared above). */
+  ':(exclude)supabase/migrations/036_seed_dhl_commission.sql',
+  ':(exclude)supabase/functions/platform-dhl-commission',
 ];
 
 const git = (args) =>
@@ -320,10 +323,10 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  // §Stage 0.3b–0.3h (2026-12-06) — REPOINTED, not weakened: seven NEW, DECLARED edge functions move
-  // the count 18 → 25. The gate keeps its force: a function that DISAPPEARS still fails, and any
+  // §Stage 0.3b–0.3i (2026-12-06) — REPOINTED, not weakened: eight NEW, DECLARED edge functions move
+  // the count 18 → 26. The gate keeps its force: a function that DISAPPEARS still fails, and any
   // change outside the declared surface is still refused above.
-  test('the edge-function directory count is unchanged (25)', functions === 25,
+  test('the edge-function directory count is unchanged (26)', functions === 26,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,
