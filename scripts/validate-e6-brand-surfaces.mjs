@@ -1037,6 +1037,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/functions/platform-admin-po-status/',
   'supabase/functions/platform-admin-po-status/index.ts',
   'supabase/functions/_shared/sessionAuth.ts',
+  /* §Stage 0.4i (2026-12-06) — the Marketing Studio social-post WRITE. */
+  'supabase/functions/platform-marketing-writes/',
+  'supabase/functions/platform-marketing-writes/index.ts',
 ]);
 
 /**
