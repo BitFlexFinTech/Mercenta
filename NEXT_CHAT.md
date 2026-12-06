@@ -140,6 +140,14 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   case) / 400 (empty reply) / 400 (bad status); a reply → 200 with the case's messages 2 → 3; a
   status change → 200 (`resolved`). The case was then **restored to its original payload** (status
   `in_progress`, 2 messages) and the audit rows cleared. **The measured unported figure moved 54 → 52.**
+- **§Stage 0.4c DONE (this commit): the MESSAGE + ONBOARDING-STAGE WRITES.** `/api/admin/messages`
+  (an admin → brand live message) and `/api/admin/onboarding/:id/stage` (moving an application
+  through its five stages) are served by `platform-admin-messaging` (admin-only), each writing its
+  audit row (`LIVE_MESSAGE_SENT` / `ONBOARDING_STAGE_ADVANCED`). **PROVEN live:** 401 / 403 (brand) /
+  400 (no brand or empty body) for the message, and 404 (unknown) / 400 (bad stage) / 200 (stage
+  advanced) for onboarding; the message create returned **200** with the sender **"Super Admin —
+  Mercenta"**. The test message was then **DELETED** and the onboarding item **restored to its
+  original stage** (`compliance_gate`); audit rows cleared. **The measured unported figure moved 52 → 50.**
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.

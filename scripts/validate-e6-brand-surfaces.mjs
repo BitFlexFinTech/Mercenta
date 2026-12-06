@@ -1030,6 +1030,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.4b (2026-12-06) — the admin CASE reply + status WRITE. */
   'supabase/functions/platform-admin-cases/',
   'supabase/functions/platform-admin-cases/index.ts',
+  /* §Stage 0.4c (2026-12-06) — the admin MESSAGE + ONBOARDING-STAGE WRITE. */
+  'supabase/functions/platform-admin-messaging/',
+  'supabase/functions/platform-admin-messaging/index.ts',
 ]);
 
 /**
