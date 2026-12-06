@@ -74,7 +74,9 @@ Deno.serve(async (req: Request) => {
   const track = body.fulfillmentTrack;
   if (!TRACKS.includes(track)) return json({ error: 'INVALID_FULFILLMENT_TRACK' }, 400);
 
-  const tenant = {
+  /* §Stage 0.4q — annotate (see platform-admin-po-status): a spread drops the index signature, so
+     the audit block below could not see the tenant's own fields. Type-only. */
+  const tenant: Record<string, any> = {
     ...found.payload,
     fulfillmentTrack: track,
     fulfilmentPathway:

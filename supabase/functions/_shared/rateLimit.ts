@@ -130,6 +130,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-admin-growth-request',
   /* §Stage 0.4p (2026-12-06) — the partner PO acknowledge/decision write. */
   'platform-partner-po-decision',
+  /* §Stage 0.4q (2026-12-06) — the remaining partner actions (case open/reply, chat, campaign approve). */
+  'platform-partner-actions',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -207,6 +209,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-admin-growth-request': { limit: 30, windowMs: 60_000 },
   /* §Stage 0.4p (2026-12-06) — a brand's PO approve/reject is a deliberate act: 30/min is ample. */
   'platform-partner-po-decision': { limit: 30, windowMs: 60_000 },
+  /* §Stage 0.4q (2026-12-06) — a brand's case/chat/campaign acts are deliberate: 30/min is ample. */
+  'platform-partner-actions': { limit: 30, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

@@ -154,7 +154,9 @@ Deno.serve(async (req: Request) => {
     const stage = body.stage;
     if (!ONBOARDING_STAGES.includes(stage)) return json({ error: 'INVALID_ONBOARDING_STAGE' }, 400);
 
-    const item = { ...found.payload, stage, updatedAt: new Date().toISOString() };
+    /* §Stage 0.4q — annotate (see platform-admin-po-status): a spread drops the index signature,
+       so the audit block below could not see the item's own fields. Type-only. */
+    const item: Record<string, any> = { ...found.payload, stage, updatedAt: new Date().toISOString() };
     const ok = await fetch(
       `${url}/rest/v1/platform_admin_state?collection=eq.onboarding&id=eq.${encodeURIComponent(found.id)}`,
       { method: 'PATCH', headers: h, body: JSON.stringify({ payload: item }) }

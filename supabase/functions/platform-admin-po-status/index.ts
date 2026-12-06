@@ -83,7 +83,9 @@ Deno.serve(async (req: Request) => {
   const status = body.status;
   if (!PO_STATUSES.includes(status)) return json({ error: 'INVALID_PO_STATUS' }, 400);
 
-  const po = { ...found.payload, status };
+  /* §Stage 0.4q — annotate: TS drops an index signature when a Record is spread with a new
+     property, so without this the audit block below cannot see the PO's own fields. Type-only. */
+  const po: Record<string, any> = { ...found.payload, status };
   const ok = await fetch(
     `${url}/rest/v1/platform_admin_state?collection=eq.purchaseOrders&id=eq.${encodeURIComponent(found.id)}`,
     { method: 'PATCH', headers: h, body: JSON.stringify({ payload: po }) }

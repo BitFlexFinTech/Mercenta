@@ -253,3 +253,31 @@ message is not believed.
   **STILL TO READ BEFORE BUILDING (2 things only):** `resolvePinnedTenant` (what it returns/does when the
   session has no tenant) and **`sanitizePoForPartner`** (the EXACT fields it strips — the port must strip
   the same fields, never more or fewer). **Both responses go through it — do not return the raw PO.**
+
+- **§Stage 0.4q DONE (this commit): the REST of the PARTNER actions.** `POST /api/partner/cases`
+  (open a case), `POST /api/partner/cases/:caseId/reply`, `POST /api/partner/messages` (live team
+  chat) and `POST /api/partner/campaigns/:campaignId/approve` are served by ONE new function,
+  **`platform-partner-actions`**, selected by `?action=cases|case-reply|messages|campaign-approve`.
+  The guard order, the cross-tenant behaviour (cases/reply/campaign AUDIT the refused attempt), the
+  refusal codes/reasons, the generated ids/case-refs, the audit actions (`PARTNER_CASE_CREATED`,
+  `PARTNER_CHAT_SENT`, `PARTNER_CAMPAIGN_APPROVED`) and the response shapes are copied verbatim from
+  `server.ts`; where the server wrote NO audit (a partner case reply) none is written here either.
+  **PROVEN live — 23/23 checks:** 401 with no token; 400 for a missing field; 403 for another brand's
+  case/campaign; 404 for an unknown id; 400 `BRAND_ID_REQUIRED` when an admin names no brand; 200 for
+  each real action; the four audit actions written. **The demo dataset was then RESTORED exactly**
+  (liveMessages 7, cases 5, `ucmp-bws-2` back to `awaiting_approval`, auditLog 0). **The measured
+  unported figure moved 44 → 40.**
+- **TWO DEFECTS FIXED AT SOURCE in the same step.** (1) All six `/api/partner/*` routes in `server.ts`
+  did `if (!pinnedTenantId) return;` — a request from a non-brand caller naming no brand was left to
+  HANG (no response). They now answer **400 `BRAND_ID_REQUIRED`** (the function was written correct
+  from the start; the reference is now corrected too — never mirror a defect). (2) **20 pre-existing
+  type errors** in `platform-admin-messaging`, `platform-admin-po-status` and
+  `platform-admin-tenant-track` (TypeScript DROPS a `Record`'s index signature when it is spread with
+  a new key, so the audit block could not see the object's own fields) — each object is now explicitly
+  annotated. **Type-only; no runtime change.** The homepage `npm run typecheck` is now CLEAN.
+- **THE NEXT STEP (unchanged groups, now smaller):** the remaining **40** unported paths are
+  **AI/provider-backed** (needs the credential activation), **SP-API vault operations** (6 admin
+  paths: `aplus-status`, `incidents/drill`, `purge-pii`, `rotate-key`, `staff/:id/revoke`,
+  `test-connection`), **admin appearance**, **super-admin AI keys ×3** (BRIEFED at 0.4n — it stores a
+  key, so it is the last to rush), **agencies/talent** (13), **catalog-feed ×2 / cdn-img / talent
+  mockup**, and **auth/logout**.
