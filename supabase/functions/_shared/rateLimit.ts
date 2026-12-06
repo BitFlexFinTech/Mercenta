@@ -126,6 +126,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-admin-tenant-track',
   /* §Stage 0.4l (2026-12-06) — the admin BRAND COMMERCIAL-SETTINGS WRITE. */
   'platform-admin-commercial-settings',
+  /* §Stage 0.4m (2026-12-06) — the brand GROWTH-REQUEST WRITE (a brand may request for itself). */
+  'platform-admin-growth-request',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -199,6 +201,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-admin-tenant-track': { limit: 30, windowMs: 60_000 },
   /* §Stage 0.4l (2026-12-06) — the admin BRAND COMMERCIAL-SETTINGS WRITE: a tight budget. */
   'platform-admin-commercial-settings': { limit: 30, windowMs: 60_000 },
+  /* §Stage 0.4m (2026-12-06) — the brand GROWTH-REQUEST WRITE: a tight budget. */
+  'platform-admin-growth-request': { limit: 30, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

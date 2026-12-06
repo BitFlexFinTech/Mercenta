@@ -1046,6 +1046,9 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.4l (2026-12-06) — the admin BRAND COMMERCIAL-SETTINGS WRITE. */
   'supabase/functions/platform-admin-commercial-settings/',
   'supabase/functions/platform-admin-commercial-settings/index.ts',
+  /* §Stage 0.4m (2026-12-06) — the brand GROWTH-REQUEST WRITE. */
+  'supabase/functions/platform-admin-growth-request/',
+  'supabase/functions/platform-admin-growth-request/index.ts',
 ]);
 
 /**
