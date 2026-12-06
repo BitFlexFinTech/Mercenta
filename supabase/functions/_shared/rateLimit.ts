@@ -118,6 +118,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-admin-cases',
   /* §Stage 0.4c (2026-12-06) — the admin MESSAGE + ONBOARDING-STAGE WRITE. */
   'platform-admin-messaging',
+  /* §Stage 0.4d (2026-12-06) — the admin PO-STATUS WRITE. */
+  'platform-admin-po-status',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -183,6 +185,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-admin-cases': { limit: 30, windowMs: 60_000 },
   /* §Stage 0.4c (2026-12-06) — the admin MESSAGE + ONBOARDING-STAGE WRITE: a tight budget. */
   'platform-admin-messaging': { limit: 30, windowMs: 60_000 },
+  /* §Stage 0.4d (2026-12-06) — the admin PO-STATUS WRITE: a tight budget. */
+  'platform-admin-po-status': { limit: 30, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

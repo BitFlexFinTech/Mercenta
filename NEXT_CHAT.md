@@ -148,6 +148,16 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   advanced) for onboarding; the message create returned **200** with the sender **"Super Admin —
   Mercenta"**. The test message was then **DELETED** and the onboarding item **restored to its
   original stage** (`compliance_gate`); audit rows cleared. **The measured unported figure moved 52 → 50.**
+- **§Stage 0.4d DONE (this commit): the PO-STATUS WRITE.** `/api/admin/po/:poId/status` (the five
+  fulfilment statuses) is served by `platform-admin-po-status` (admin-only) + its audit row
+  (`PO_STATUS_UPDATED`). **PROVEN live:** 401 / 403 (brand) / 404 (unknown PO) / 400 (bad status) /
+  200 (write + audit). The PO was then **restored to its original payload** and the audit row
+  cleared. **The measured unported figure moved 50 → 49.**
+- **§Stage 0.4d ALSO OWED A CONSOLIDATION, now started:** the same session-verifier block had been
+  **COPIED into twenty functions**. It now has ONE owner, `supabase/functions/_shared/sessionAuth.ts`,
+  which this new function imports. **The twenty earlier functions still carry their own copy and must
+  be repointed to the shared module as each is next touched** — recorded in `PROJECT_STATUS.md` so it
+  cannot be forgotten.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.

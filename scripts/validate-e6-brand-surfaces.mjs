@@ -1033,6 +1033,10 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.4c (2026-12-06) — the admin MESSAGE + ONBOARDING-STAGE WRITE. */
   'supabase/functions/platform-admin-messaging/',
   'supabase/functions/platform-admin-messaging/index.ts',
+  /* §Stage 0.4d (2026-12-06) — the admin PO-STATUS WRITE + the shared session-auth module. */
+  'supabase/functions/platform-admin-po-status/',
+  'supabase/functions/platform-admin-po-status/index.ts',
+  'supabase/functions/_shared/sessionAuth.ts',
 ]);
 
 /**
