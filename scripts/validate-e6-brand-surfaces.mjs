@@ -991,6 +991,10 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.3k (2026-12-06) — the DHL track read (no migration: reads the dhlShipments seed). */
   'supabase/functions/platform-dhl-track/',
   'supabase/functions/platform-dhl-track/index.ts',
+  /* §Stage 0.3l (2026-12-06) — the SP-API governance read + its fixture seed. */
+  'supabase/migrations/037_seed_spapi_governance.sql',
+  'supabase/functions/platform-spapi-governance/',
+  'supabase/functions/platform-spapi-governance/index.ts',
 ]);
 
 /**
@@ -3370,7 +3374,8 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('033_') ||
         migFiles.sort().at(-1).startsWith('034_') ||
         migFiles.sort().at(-1).startsWith('035_') ||
-        migFiles.sort().at(-1).startsWith('036_')) &&
+        migFiles.sort().at(-1).startsWith('036_') ||
+        migFiles.sort().at(-1).startsWith('037_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
