@@ -72,6 +72,13 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   ×2, messages, campaign approve); **(iv) agencies/talent** (13 paths); **(v) catalog-feed ×2 /
   cdn-img / talent mockup**; **(vi) auth/logout**. **That is the real Stage 0 remainder** — the DHL
   side is complete; 61 calls are not.
+- **§Stage 0.3u DONE (this commit): the Super-Admin footer-badge LIST.** The same badges function now
+  serves `?scope=admin` — **Super Admin only**, returning **ALL** badges (enabled and disabled).
+  **PROVEN live:** public scope 200 / 7; admin with no login **401**; admin as a brand **403**; admin
+  as Super Admin **200 / 8** (including the switched-off DHL Express). **The 61 UNPORTED count is
+  UNCHANGED** — this path's add/edit/reorder/remove still do not run on Supabase, and the gate counts
+  a path as ported only when **none** of its calls fall back to `/api`, so the figure is never
+  under-stated.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
