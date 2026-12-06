@@ -102,6 +102,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-dhl-document',
   /* §Stage 0.3n (2026-12-06) — the public appearance read. */
   'platform-appearance',
+  /* §Stage 0.3o (2026-12-06) — the DHL rate/landed-cost quote. */
+  'platform-dhl-calculate-po',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -151,6 +153,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-dhl-document': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.3n (2026-12-06) — the public appearance read. */
   'platform-appearance': { limit: 60, windowMs: 60_000 },
+  /* §Stage 0.3o (2026-12-06) — the DHL quote: a read-heavy calculation (read budget). */
+  'platform-dhl-calculate-po': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

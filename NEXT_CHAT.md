@@ -11,7 +11,22 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
 
 - **NEXT TASK:** Stage 0 — connect Supabase as the platform's single back-end (**no VPS**).
 - **Second repo in play:** this folder (`/Users/tadii/Desktop/1. Mercenta`) holds the public homepage
-  (mercenta.co.uk). Its branch is `main`, last verified commit `21c508e`.
+  (mercenta.co.uk). Its branch is `main`; the last verified commit is the one closing §Stage 0.3o
+  (see `git --no-pager log --oneline -1`; the previous was `21c508e`).
+- **§Stage 0.3o DONE (this commit):** `/api/dhl/calculate-po` (the DHL rate/landed-cost quote) is
+  served by the new `platform-dhl-calculate-po` Edge Function — **PROVEN byte-identical to the
+  original server calculator** (pieces 24 · chargeable 196.1 kg · P=`673.67` / Y=`815.96` / K=`958.24`
+  · commission `58.35`), and a cross-tenant / unverified-ASIN caller is refused (403).
+- **A real `.env` defect was found and FIXED at source:** the homepage `.env` named project
+  `jcjevaepsweoeiawfurr` while its `SUPABASE_SECRET_KEY` was **REJECTED by that project**
+  ("Unregistered API key"). The key was replaced (the VALUE is never printed; PROVEN by a REST
+  HTTP 200) and a new gate `scripts/validate-supabase-env-coherence.mjs` — auto-discovered by
+  `validate:all`, proved able to fail (mutation → FAIL → exit 1; sha256 `773caa8b…`) — now refuses
+  a URL and a key that describe DIFFERENT projects.
+- **The DHL quote is the LAST endpoint portable as a plain read/compute.** The remaining `/api/*`
+  calls WRITE (book / pickup / address / commission POST) and need a PERSISTENCE design; the
+  ACCOUNTING endpoints need HMRC/Xero provider integrations. Both are DECLARED as their own later
+  sets — no undefined endpoint work remains.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
