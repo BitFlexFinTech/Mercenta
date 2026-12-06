@@ -60,16 +60,18 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   the two cannot drift. **PROVEN: PARITY IDENTICAL** — the function returns exactly the server's 7
   enabled badges in the same order.
 - **⚠ A CORRECTION (this stage) — my earlier "only accounting remains" was WRONG.** It was an
-  assumption, not a reading of the code. Measured from the client, **about fifty** `/api/*` calls are
-  still unported, in these groups: **(i) AI/provider-backed** (`ai/proxy`, `ai/status`,
-  `discovery/*`, `outreach/generate`, `research/brief`, `campaigns/generate`, `amazon/aplus`,
-  `vine/*`, `spapi/rdt-check`) — they need provider credentials; **(ii) admin data reads/writes**
-  (footer-badges admin, campaigns, cases, CRM notes, messages, Marketing Studio social/email,
-  onboarding stage, PO status, tenants track, super-admin AI keys, brand commercial settings) —
-  portable with the 0.3p write pattern; **(iii) partner actions** (PO approve/reject, cases,
-  messages, campaign approve); **(iv) agencies/talent**; **(v) catalog-feed / cdn-img**;
-  **(vi) auth/logout**; **(vii) SP-API vault operations**. **That is the real Stage 0 remainder** —
-  the DHL side is complete; the rest is not.
+  assumption, not a reading of the code. **MEASURED (2026-12-06, §Stage 0.3t): 82 distinct client
+  `/api/*` paths exist; 21 are ported; 61 are UNPORTED.** (My first correction said "about fifty" —
+  that too was understated; the measured figure is **61**.) The unported calls, by group:
+  **(i) AI/provider-backed** (`ai/proxy`, `ai/status`, `discovery/*`, `outreach/generate`,
+  `research/brief`, `campaigns/generate`, `amazon/aplus`, `vine/*`, `spapi/rdt-check`, `spapi/*`
+  vault ops) — they need provider credentials; **(ii) admin data reads/writes**
+  (admin footer-badges ×3, campaigns ×2, cases ×2, CRM notes ×2, messages, onboarding stage, PO
+  status, tenants track, super-admin AI keys ×3, brand commercial-settings, growth-request) —
+  portable with the 0.3p write pattern; **(iii) partner actions** (PO acknowledge + decision, cases
+  ×2, messages, campaign approve); **(iv) agencies/talent** (13 paths); **(v) catalog-feed ×2 /
+  cdn-img / talent mockup**; **(vi) auth/logout**. **That is the real Stage 0 remainder** — the DHL
+  side is complete; 61 calls are not.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
