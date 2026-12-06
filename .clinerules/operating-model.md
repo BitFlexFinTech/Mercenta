@@ -189,8 +189,10 @@ Scope size is not a hard stop. The genuine ones are:
 - activation of an external paid service requiring Founder approval that is not available to the agent;
 - an external dependency that cannot be implemented safely without Founder input.
 
-Standing safety rules that remain unchanged: never read, print, log, bundle or screenshot secrets (`/.env*` is never
-read and never included in the review ZIP); never invent credentials; never claim simulated provider data is live and
+Standing safety rules that remain unchanged: **env files (`.env*`) MAY be read to configure a project** (owner directive,
+2026-12-06 — rules can change and this one did), but a secret VALUE is **never printed, logged, put on a command line,
+screenshot, committed, or written into a report, document or the review ZIP** (the ZIP still EXCLUDES `/.env*`, so a
+value can never ship); never invent credentials; never claim simulated provider data is live and
 never treat an UNKNOWN provider mode as simulation; never weaken, disable or delete a validator or test to make a gate
 pass; never destroy history or audit records.
 
@@ -483,9 +485,10 @@ Two repos are in play; a rule belongs to the repo whose behaviour it describes:
    on Supabase): `jcjevaepsweoeiawfurr`.
 3. **Palletline STAYS.** It must NOT be removed from the rules, the code or the carrier lists — the
    owner may set the account up this week (week of 2026-12-06).
-4. **Credentials never appear on a command line, in a report, in a document or in the review ZIP.**
-   Only locations and key NAMES are ever written down; `/ .env*` is never read, printed, logged or
-   bundled.
+4. **A secret VALUE never appears on a command line, in a report, in a document or in the review ZIP**
+   — only locations and key NAMES are ever written down. **Env files (`.env*`) MAY be read to configure
+   the project** (owner directive 2026-12-06; rules can change). The review ZIP still EXCLUDES `/.env*`,
+   so a value can never ship.
 5. **The platform's sample data is the single source of truth for the demo.** The 18 agencies /
    336 talents / 54 active portals seed lives ONLY in demo mode; live returns empty. Gated by the
    platform's `scripts/validate-demo-dataset.mjs`.
