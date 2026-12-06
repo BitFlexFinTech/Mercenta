@@ -963,6 +963,10 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   'supabase/migrations/032_create_platform_admin_state.sql',
   'supabase/functions/platform-admin-overview/',
   'supabase/functions/platform-admin-overview/index.ts',
+  /* §Stage 0.3c (2026-12-06) — the DHL shipments/pickups read + its fixture seed. */
+  'supabase/migrations/033_seed_dhl_admin_state.sql',
+  'supabase/functions/platform-dhl-shipments/',
+  'supabase/functions/platform-dhl-shipments/index.ts',
 ]);
 
 /**
@@ -3338,7 +3342,8 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
       (migFiles.sort().at(-1).startsWith('029_') ||
         migFiles.sort().at(-1).startsWith('030_') ||
         migFiles.sort().at(-1).startsWith('031_') ||
-        migFiles.sort().at(-1).startsWith('032_')) &&
+        migFiles.sort().at(-1).startsWith('032_') ||
+        migFiles.sort().at(-1).startsWith('033_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));

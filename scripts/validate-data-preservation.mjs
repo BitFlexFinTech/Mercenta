@@ -182,6 +182,13 @@ const PROTECTED_EXCLUDES = [
    * function's bucket + policy — 2 ADDITIVE entries; no existing rule changed, nothing removed.
    */
   ':(exclude)supabase/functions/_shared/rateLimit.ts',
+  /**
+   * §Stage 0.3c (2026-12-06) — same documented act, EXACT paths: the DHL fixtures migration
+   * `033_seed_dhl_admin_state.sql` and the `platform-dhl-shipments` read function
+   * (both declared in validate-e6-brand-surfaces → STAGE0_SCHEMA_SCOPE).
+   */
+  ':(exclude)supabase/migrations/033_seed_dhl_admin_state.sql',
+  ':(exclude)supabase/functions/platform-dhl-shipments',
 ];
 
 const git = (args) =>
@@ -295,11 +302,11 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  // §Stage 0.3b (2026-12-06) — REPOINTED, not weakened: the admin-overview server-side read
-  // function is a NEW, DECLARED edge function, so the count moves 18 → 19. The gate keeps its
+  // §Stage 0.3b–0.3c (2026-12-06) — REPOINTED, not weakened: two NEW, DECLARED edge functions
+  // (platform-admin-overview, platform-dhl-shipments) move the count 18 → 20. The gate keeps its
   // force: a function that DISAPPEARS still fails, and any change outside the declared surface
   // is still refused by the protected-path check above.
-  test('the edge-function directory count is unchanged (19)', functions === 19,
+  test('the edge-function directory count is unchanged (20)', functions === 20,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,
