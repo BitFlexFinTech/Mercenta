@@ -101,6 +101,53 @@ Deno.serve(async (req: Request) => {
           403
         );
       }
+
+      // §Stage 0.3v — REMOVE (one badge). The server's `deleteFooterBadge(id, actor)` deletes the
+      // record and audits it; here the row is deleted, an audit row is written, and the ADMIN list
+      // is returned (the same shape the server returns).
+      if (req.method === 'DELETE') {
+        const id = (new URL(req.url).searchParams.get('id') ?? '').trim();
+        if (!id) return json({ ok: false, error: 'BADGE_ID_REQUIRED' }, 400);
+        const exists = rows.some((r) => (r.payload as { id?: string } | undefined)?.id === id);
+        if (!exists) return json({ ok: false, error: 'FOOTER_BADGE_NOT_FOUND' }, 404);
+
+        const del = await fetch(
+          `${url}/rest/v1/platform_admin_state?collection=eq.footerBadges&id=eq.${encodeURIComponent(id)}`,
+          { method: 'DELETE', headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } }
+        );
+        if (!del.ok) return json({ ok: false, error: 'BADGE_DELETE_FAILED', status: del.status }, 500);
+
+        await fetch(`${url}/rest/v1/platform_admin_state`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify({
+            collection: 'auditLog',
+            id: `FOOTER_BADGE_DELETED-${id}-${Date.now()}`,
+            brand_id: null,
+            vertical: 'core',
+            payload: {
+              actorId: String(session.sub ?? ''),
+              actorTier: session.tier,
+              vertical: 'core',
+              action: 'FOOTER_BADGE_DELETED',
+              entityId: id,
+              reason: `Deleted footer badge ${id}`,
+              at: new Date().toISOString(),
+            },
+          }),
+        });
+
+        const remaining = rows
+          .map((r) => r.payload)
+          .filter((b): b is Record<string, unknown> => Boolean(b) && (b as { id?: string }).id !== id)
+          .sort((a, b) => Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0));
+        return json({ ok: true, removedId: id, badges: remaining }, 200);
+      }
     }
 
     const badges = rows

@@ -79,6 +79,16 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   UNCHANGED** — this path's add/edit/reorder/remove still do not run on Supabase, and the gate counts
   a path as ported only when **none** of its calls fall back to `/api`, so the figure is never
   under-stated.
+- **§Stage 0.3v DONE (this commit): the badge REMOVE.** Deleting a footer badge now runs on Supabase
+  — **Super Admin only** — and writes an **audit row**. **PROVEN live:** no login **401**; brand
+  **403**; no id **400**; unknown id **404**; a real delete **200** with 7 remaining — then **the
+  badge was RESTORED** (8 back, audit rows 0). **The badge ADD / EDIT / REORDER still fall back to
+  `/api`**, so the 61 stays (the gate counts partial porting as unported). **Their exact rules are
+  captured for the next session:** ADD/EDIT validate category ∈ {partner_logo, uk_compliance},
+  variant ∈ the 9 declared variants, title ≤120, detail ≤180, subLabel ≤120, statusPill ≤80, and run
+  the server's `sanitizeBadgeLinkUrl` (https/http or a `/` path; ≤500) and `sanitizeBadgeArtwork`
+  (inline `<svg>` → base64 data-URI with scripts/foreignObject/`on*` rejected; data-URI limited to
+  png/jpeg/webp/svg+xml ≤90KB; else https/http/`/`); REORDER takes an `orderedIds` array.
 - **Do not remove Palletline.** The owner may set the account up this week; it stays exactly as it is.
 - **The address decides the data mode:** `demo.mercenta.co.uk` = demo/sample data ·
   `app.mercenta.co.uk` = live data only · `mercenta.co.uk` + `www` = the public homepage.
