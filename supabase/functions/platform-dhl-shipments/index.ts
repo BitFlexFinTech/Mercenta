@@ -14,6 +14,7 @@
  * nothing is invented; it makes no provider call.
  */
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
+import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -40,9 +41,19 @@ Deno.serve(async (req: Request) => {
 
   const url = denoEnv('SUPABASE_URL');
   const serviceKey = denoEnv('SUPABASE_SERVICE_ROLE_KEY');
+  const secret = denoEnv('MERCENTA_SESSION_SECRET');
   if (!url || !serviceKey) {
     return json({ ok: false, error: 'DHL_SERVICE_UNAVAILABLE' }, 503);
   }
+
+  // §Stage 0.4h SECURITY FIX (the last of the sweep, and the one that leaked MOST: it returned every
+  // brand's shipments). The server's route is `requireAuth` WITH TENANT FILTERING — a brand sees ONLY
+  // its own rows, an admin sees all. Both halves are enforced here.
+  if (!secret) return json({ ok: false, error: 'DHL_SESSION_SECRET_UNCONFIGURED' }, 503);
+  const session = await verifyToken(secret, bearerOf(req.headers.get('authorization')));
+  if (!session) return json({ ok: false, error: 'DHL_UNAUTHORIZED' }, 401);
+  const tier = String(session.tier ?? '');
+  const tenantId = String(session.tenantId ?? '');
 
   try {
     const read = async (collection: string): Promise<unknown[]> => {
@@ -55,8 +66,12 @@ Deno.serve(async (req: Request) => {
       return rows.map((r) => r.payload);
     };
 
-    const [shipments, pickups] = await Promise.all([read('dhlShipments'), read('dhlPickups')]);
-    return json({ ok: true, shipments, pickups }, 200);
+    const [allShipments, allPickups] = await Promise.all([read('dhlShipments'), read('dhlPickups')]);
+    const mine = (rows: unknown[]): unknown[] =>
+      tier === 'brand'
+        ? rows.filter((r) => (r as { brandId?: string } | null)?.brandId === tenantId)
+        : rows;
+    return json({ ok: true, shipments: mine(allShipments), pickups: mine(allPickups) }, 200);
   } catch (err) {
     return json(
       { ok: false, error: 'DHL_READ_THREW', detail: err instanceof Error ? err.message : String(err) },
