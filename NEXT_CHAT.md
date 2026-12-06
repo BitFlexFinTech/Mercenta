@@ -187,3 +187,10 @@ Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN
   shipment list is exposed today. FIX THIS FIRST.**
 
 · **§Stage 0.4h — THE LAST SECURITY HOLE IS CLOSED.** `platform-dhl-shipments` now REQUIRES a session and enforces the server's TENANT SCOPE: **verified live** — no token → 401 (it previously returned EVERY brand's shipments); a brand → ONLY its own rows; an admin → all rows. **All five endpoints found by the 0.4f/0.4g sweep are now fixed.**
+
+· **§Stage 0.4i CORRECTION (2026-12-06): the commit message for this stage says "now 48"; the
+MEASURED figure is 49, and 49 is what the gate records and enforces.** The two social-post paths I
+added to PORTED_PATHS were ALREADY counted as ported — the `/api/admin/marketing-studio` prefix rule
+folds them in — so adding them explicitly changed nothing. The gate passes at **49** (recorded =
+measured). No user-visible behaviour is affected; this note exists so the wrong number in that commit
+message is not believed.
