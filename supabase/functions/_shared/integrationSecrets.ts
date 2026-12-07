@@ -60,6 +60,11 @@ export const INTEGRATION_SECRET_PROVIDERS: readonly string[] = [
   'palletline',
   'delta_fulfillment',
   'rakazo',
+  /* §Stage Integrations-4 (2026-12-07) — the two Amazon cards now hold a real
+     credential set (LWA refresh token + client id/secret), so the server must be
+     able to report whether one is stored. */
+  'amazon_sp_api',
+  'amazon_ads',
 ];
 
 /**

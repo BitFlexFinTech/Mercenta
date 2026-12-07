@@ -327,6 +327,41 @@ export const PROVIDER_TESTS: Record<string, Record<string, ProviderTest>> = {
       harmless: 'Lists the organisations the token can read. Resolves no issue and changes nothing.',
     },
   },
+
+  /* ─────────────────────────────────────────────────────────────────────────
+   * §Stage Integrations-4 (2026-12-07) — THE TWO AMAZON CARDS.
+   *
+   * Both authenticate with the SAME Login-With-Amazon credential set Mercenta
+   * actually holds: a REFRESH TOKEN plus the app's client id and secret. The
+   * harmless test is LWA's own token exchange — it proves the credential is
+   * accepted and changes NOTHING (no order is read, no catalogue touched).
+   *
+   * PROBED 2026-12-07: `POST https://api.amazon.com/auth/o2/token` answers
+   * `401 {"error":"invalid_client"}` for a bad credential, and it accepts the
+   * parameters as a QUERY STRING as well as a form body — so no request-body
+   * plumbing is needed here.
+   * ───────────────────────────────────────────────────────────────────────── */
+
+  /** Amazon Selling Partner API — the platform's core provider. */
+  amazon_sp_api: {
+    '': {
+      url: 'https://api.amazon.com/auth/o2/token?grant_type=refresh_token&refresh_token={credential}&client_id={field:client_id}&client_secret={field:client_secret}',
+      method: 'POST',
+      headers: () => ({}),
+      harmless:
+        "Exchanges the stored refresh token for a short-lived access token — Login With Amazon's own credential check. Reads no order and changes nothing.",
+    },
+  },
+  /** Amazon Ads API — the same LWA credential set, a separate app registration. */
+  amazon_ads: {
+    '': {
+      url: 'https://api.amazon.com/auth/o2/token?grant_type=refresh_token&refresh_token={credential}&client_id={field:client_id}&client_secret={field:client_secret}',
+      method: 'POST',
+      headers: () => ({}),
+      harmless:
+        'Validates the Ads credential through the same LWA token exchange. Reads no campaign and changes nothing.',
+    },
+  },
 };
 
 /** Every declared `integrationId/provider` pair — asserted by the gate. */

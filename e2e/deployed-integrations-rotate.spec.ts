@@ -117,4 +117,44 @@ test.describe('deployed: Integrations ROTATE is visible and functional', () => {
 
     await page.screenshot({ path: 'test-screenshots/deployed-integrations-rotate.png', fullPage: true });
   });
+
+  /**
+   * §Stage Integrations-4 (2026-12-07) — THE AMAZON CARDS, ON THE DEPLOYED BUNDLE.
+   *
+   * The phase gave the two Amazon cards their credential fields (they had `fields: []`,
+   * so an operator had nothing to type). `.clinerules/ui-phase-clickthrough-verification.md`
+   * requires the change to be proved VISIBLE and FUNCTIONAL on the DEPLOYED bundle — so
+   * this opens the real wizard and looks for the real input, not the source.
+   */
+  test('the Amazon SP-API card renders its credential fields on the live site', async ({ page }) => {
+    await signInAsSuperAdmin(page);
+    await openIntegrationSettings(page);
+
+    /* Scope to THIS card — the screen lists every provider, so an unscoped
+       `Connect` click opens the wrong wizard (which is what the first run did).
+       The card is the `div[data-connection]` that CONTAINS its own heading. */
+    const card = page
+      .locator('div[data-connection]', {
+        has: page.getByRole('heading', { name: 'Amazon Selling Partner API', exact: true }),
+      })
+      .first();
+    await expect(card, 'the Amazon SP-API card must be listed.').toBeVisible({ timeout: 15000 });
+    await card.scrollIntoViewIfNeeded();
+
+    const openWizard = card.getByRole('button', { name: /^(Connect|Reconnect|Retry Connect)$/ }).first();
+    await openWizard.scrollIntoViewIfNeeded();
+    await openWizard.click();
+    await page.waitForTimeout(2500);
+
+    await expect(
+      page.getByLabel(/LWA Refresh Token/i).first(),
+      'the SP-API wizard must render the "LWA Refresh Token" input (it had NO fields before this phase).'
+    ).toBeVisible({ timeout: 10000 });
+    await expect(
+      page.getByLabel(/LWA Client Secret/i).first(),
+      'the SP-API wizard must render the "LWA Client Secret" input.'
+    ).toBeVisible({ timeout: 10000 });
+
+    await page.screenshot({ path: 'test-screenshots/deployed-amazon-spapi-fields.png', fullPage: true });
+  });
 });

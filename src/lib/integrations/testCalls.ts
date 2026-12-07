@@ -199,6 +199,10 @@ export const LIVE_TEST_ENDPOINTS: ReadonlyArray<{ integrationId: string; provide
      than being given an invented one. */
   { integrationId: 'printful', provider: '' },
   { integrationId: 'sentry', provider: '' },
+  /* §Stage Integrations-4 (2026-12-07) — the two Amazon cards: the live test is
+     Login With Amazon's own token exchange. */
+  { integrationId: 'amazon_sp_api', provider: '' },
+  { integrationId: 'amazon_ads', provider: '' },
 ];
 
 export function hasLiveTestEndpoint(integrationId: string, provider: string): boolean {
