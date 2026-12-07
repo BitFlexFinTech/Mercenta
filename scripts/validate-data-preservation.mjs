@@ -377,12 +377,42 @@ if (baselineOk) {
     'supabase/functions/_shared/proxyRoutes.ts',
     'supabase/functions/spapi/index.ts',
   ];
+
+  /**
+   * §STAGE INTEGRATIONS (2026-12-07) — NAMED WAIVERS for the Integrations workstream.
+   *
+   * The owner's directive: every external URL, key and credential lives in the
+   * Integrations tab as an INPUT BOX — never hardcoded — and every card can ROTATE its
+   * stored credential. That work legitimately touches three protected paths, each named
+   * here so the waiver is reviewable rather than implied:
+   *
+   *   src/lib/integrations/connectClient.ts
+   *     · the rotate client calls (`?action=rotate` / `?action=rotate-all`);
+   *     · the OPERATOR-TOKEN fix — this used to fall back to the ANON key, so the
+   *       function saw an anonymous caller and refused every live connect and every
+   *       rotation with OPERATOR_REQUIRED. The Supabase session token is now sent, the
+   *       same way `src/lib/catalog/csvImport.ts` already does it.
+   *   supabase/functions/integration-connect/index.ts
+   *     · the rotate action: re-encrypt each stored secret and bump the key version.
+   *   supabase/functions/_shared/credentialRotation.ts        (NEW)
+   *     · the pure rotation logic, with its side effects injected so the gate can
+   *       execute it against a scripted vault.
+   *
+   * Every OTHER protected path still fails, and every existing assertion is unchanged.
+   */
+  const INTEGRATIONS_WAIVER = [
+    'src/lib/integrations/connectClient.ts',
+    'supabase/functions/integration-connect/index.ts',
+    'supabase/functions/_shared/credentialRotation.ts',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return PHASE3_WAIVER.some((w) => (w.endsWith('/') ? q.startsWith(w) : q === w));
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER].some((w) =>
+      w.endsWith('/') ? q.startsWith(w) : q === w
+    );
   };
   const waived = [...changed, ...deleted, ...untracked].filter(waivedBy);
   for (const p of [...changed]) if (waivedBy(p)) changed.splice(changed.indexOf(p), 1);

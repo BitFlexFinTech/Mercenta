@@ -21,6 +21,13 @@ export interface ServerConnectResult {
   expiresIn?: number;
   code?: string;
   error?: string;
+  /* §Stage Integrations-3 — rotation. NAMES only; a value is never returned. */
+  keyVersion?: number;
+  rotatedAt?: string;
+  rotated?: string[];
+  skipped?: string[];
+  failed?: string[];
+  metaPersisted?: boolean;
 }
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
@@ -47,11 +54,28 @@ async function postFunction(
   accessToken?: string | null
 ): Promise<ServerConnectResult> {
   try {
+    /* §Stage Integrations-3 (2026-12-07) — SEND THE OPERATOR TOKEN, NOT THE ANON KEY.
+       These functions are deployed with JWT verification ON and read the operator role
+       from the token's `app_metadata`. This used to fall back to the ANON key, so the
+       function saw an anonymous caller and refused every live connect and every rotation
+       with OPERATOR_REQUIRED — the browser was never signed in as far as it could tell.
+       The Supabase session token is now fetched here, the same way
+       `src/lib/catalog/csvImport.ts` already does it. Fail-closed: if there is no
+       session the anon key is still sent, and the function refuses honestly. */
+    let token = accessToken ?? null;
+    if (!token) {
+      try {
+        const mod = await import('@/lib/supabase');
+        token = (await mod.supabase?.auth.getSession())?.data.session?.access_token ?? null;
+      } catch {
+        token = null;
+      }
+    }
     const res = await fetchImpl(`${functionsBase()}/${name}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken ?? anonKey()}`,
+        Authorization: `Bearer ${token ?? anonKey()}`,
       },
       body: JSON.stringify(payload),
     });
@@ -114,3 +138,36 @@ export function exchangeSpapiCode(args: {
     args.accessToken
   );
 }
+
+/**
+ * §Stage Integrations-3 (2026-12-07) — ROTATE ONE CARD'S CREDENTIAL.
+ *
+ * Re-encrypts the stored secret (a fresh IV under the current vault key) and bumps
+ * the recorded key version. Returns NAMES and a version — never a value. A card with
+ * nothing stored is reported as `skipped`, not as rotated.
+ */
+export function rotateIntegrationCredential(args: {
+  integrationId: string;
+  accessToken?: string | null;
+  fetchImpl?: FetchLike;
+}): Promise<ServerConnectResult> {
+  return postFunction(
+    `integration-connect?action=rotate&integrationId=${encodeURIComponent(args.integrationId)}`,
+    {},
+    args.fetchImpl ?? fetch,
+    args.accessToken
+  );
+}
+
+/** §Stage Integrations-3 — ROTATE EVERY STORED CREDENTIAL ("Rotate All"). */
+export function rotateAllIntegrationCredentials(
+  args: { accessToken?: string | null; fetchImpl?: FetchLike } = {}
+): Promise<ServerConnectResult> {
+  return postFunction(
+    'integration-connect?action=rotate-all',
+    {},
+    args.fetchImpl ?? fetch,
+    args.accessToken
+  );
+}
+

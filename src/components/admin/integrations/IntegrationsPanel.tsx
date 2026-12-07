@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { hasLiveTestEndpoint } from '@/lib/integrations/testCalls';
-import { connectProvider, exchangeSpapiCode } from '@/lib/integrations/connectClient';
+import { connectProvider, exchangeSpapiCode, rotateIntegrationCredential, rotateAllIntegrationCredentials } from '@/lib/integrations/connectClient';
 import { runHealthCheck } from '@/lib/integrations/health';
 import { INTEGRATION_CATEGORY_LABELS, INTEGRATION_MODE_LABELS } from '@/integrations/types';
 import {
@@ -424,8 +424,20 @@ function ConnectWizard({ id, onClose }: WizardProps) {
     setStepError(null);
 
     if (!hasLiveTestEndpoint(id, provider)) {
-      // No provider API to verify — record the operator's choice and claim nothing.
-      markManualConnect(id, provider, { note: 'No provider API to verify — nothing was connected.' });
+      /* §Stage Integrations-2/3 (2026-12-07) — RECORD THE OPERATOR'S NON-SECRET VALUES.
+         The manual path used to record only a note, so a card like Rakazo — whose whole
+         configuration is a URL — threw away what the operator typed. The NON-SECRET
+         fields are now kept (the dashboard URL, an account number, a client id); a
+         field marked `secret` is NEVER copied into browser state, because holding a real
+         credential in the browser is exactly what the Vault move exists to prevent. */
+      const nonSecret: Record<string, string> = {};
+      for (const f of def.fields) {
+        if (!f.secret) nonSecret[f.key] = (fieldValues[f.key] ?? '').trim();
+      }
+      markManualConnect(id, provider, {
+        ...nonSecret,
+        note: 'No provider API to verify — nothing was connected.',
+      });
       onClose();
       return;
     }
@@ -644,6 +656,44 @@ export function IntegrationsPanel() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<HubFilter>('all');
 
+  /* §Stage Integrations-3 (2026-12-07) — ROTATE. One card, or every stored credential.
+     The server RE-ENCRYPTS each stored secret and BUMPS the recorded key version; the
+     reply carries NAMES and a version, never a value. A card with nothing stored is
+     reported as skipped — it is never counted as rotated. */
+  const [rotating, setRotating] = useState<string | null>(null);
+  const [rotationNotice, setRotationNotice] = useState<string | null>(null);
+
+  async function rotateOne(id: IntegrationId) {
+    setRotating(id);
+    setRotationNotice(null);
+    const res = await rotateIntegrationCredential({ integrationId: id });
+    setRotating(null);
+    if (!res.ok) {
+      setRotationNotice(res.error ?? 'The credential could not be rotated.');
+      return;
+    }
+    const n = res.rotated?.length ?? 0;
+    setRotationNotice(
+      n > 0
+        ? `Rotated ${id} to key version ${res.keyVersion} — ${n} secret${n === 1 ? '' : 's'} re-encrypted.`
+        : `Nothing to rotate for ${id}: no credential is stored yet. (Key version ${res.keyVersion}.)`
+    );
+  }
+
+  async function rotateAll() {
+    setRotating('__all__');
+    setRotationNotice(null);
+    const res = await rotateAllIntegrationCredentials();
+    setRotating(null);
+    if (!res.ok) {
+      setRotationNotice(res.error ?? 'Rotation did not complete.');
+      return;
+    }
+    setRotationNotice(
+      `Rotate All complete — key version ${res.keyVersion}: ${res.rotated?.length ?? 0} credential(s) re-encrypted, ${res.skipped?.length ?? 0} skipped (nothing stored).`
+    );
+  }
+
   /** One predicate drives the tiles, the counts and the list — no drift. */
   function matchesFilter(f: HubFilter, id: IntegrationId): boolean {
     const mode = modes[id];
@@ -741,6 +791,24 @@ export function IntegrationsPanel() {
                 </Button>
               )}
             </div>
+            {/* §Stage Integrations-3 (2026-12-07) — ROTATE ALL. Re-encrypts every stored
+                credential and bumps the recorded key version. A card with nothing stored
+                is SKIPPED and reported as such — it is never counted as rotated. */}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-ds-label"
+              onClick={() => void rotateAll()}
+              disabled={rotating !== null}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${rotating === '__all__' ? 'animate-spin' : ''}`} />
+              {rotating === '__all__' ? 'Rotating all…' : 'Rotate All Credentials'}
+            </Button>
+            {rotationNotice && (
+              <span role="status" className="text-ds-label text-muted">
+                {rotationNotice}
+              </span>
+            )}
           </div>
         }
       />
@@ -963,6 +1031,15 @@ export function IntegrationsPanel() {
                       className="text-xs"
                     >
                       <RefreshCw className="w-3.5 h-3.5 mr-1" /> Reconnect
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => void rotateOne(id)}
+                      disabled={rotating !== null}
+                      className="text-xs"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 mr-1 ${rotating === id ? 'animate-spin' : ''}`} />
+                      {rotating === id ? 'Rotating…' : 'Rotate'}
                     </Button>
                     <Button
                       variant="ghost"

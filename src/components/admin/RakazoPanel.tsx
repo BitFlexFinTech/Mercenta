@@ -1,14 +1,26 @@
-/** §Rakazo — Super Admin iframe dashboard for the Rakazo bot fleet. */
+/**
+ * §Rakazo — Super Admin iframe dashboard for the Rakazo bot fleet.
+ *
+ * §Stage Integrations-2/3 (2026-12-07) — THE HOST URL IS CONFIGURED, NOT HARDCODED.
+ *
+ * This panel used to fall back to a hard-coded address
+ * (`https://24-144-86-50.sslip.io` — which does NOT resolve; probed 000 on
+ * 2026-12-07) and to a build-time `VITE_RAKAZO_URL`. Every URL, key and
+ * credential now lives in the **Integrations tab as an input box**, so the
+ * address is read from the Rakazo card's `dashboard_url` field. An empty value
+ * reads **"not configured"**. Nothing is hardcoded anywhere in this file.
+ */
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Bot, ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Bot, ExternalLink, RefreshCw, AlertTriangle, Settings2 } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { useIntegrations } from '@/integrations/IntegrationsContext';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
-const RAKAZO_URL =
-  (typeof import.meta !== 'undefined' &&
-    (import.meta.env.VITE_RAKAZO_URL as string | undefined)) ||
-  'https://24-144-86-50.sslip.io';
+/** The address the operator saved on the Integrations → Rakazo card, or ''. */
+export function rakazoUrlFrom(metadata: Record<string, string> | undefined): string {
+  return (metadata?.dashboard_url ?? '').trim();
+}
 
 /**
  * If the iframe hasn't fired onLoad within TIMEOUT_MS we show the fallback
@@ -20,6 +32,9 @@ const RAKAZO_URL =
 const TIMEOUT_MS = 10_000;
 
 export function RakazoPanel() {
+  const { integrations } = useIntegrations();
+  /* §Stage Integrations-2/3 — the ONE source: the Integrations card's saved URL. */
+  const rakanoUrl = rakazoUrlFrom(integrations.rakazo?.metadata);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [iframeKey, setIframeKey] = useState(0);
@@ -56,12 +71,42 @@ export function RakazoPanel() {
   }, []);
 
   const openInNewTab = useCallback(() => {
-    window.open(RAKAZO_URL, '_blank', 'noopener,noreferrer');
-  }, []);
+    if (!rakanoUrl) return;
+    window.open(rakanoUrl, '_blank', 'noopener,noreferrer');
+  }, [rakanoUrl]);
 
   const retry = useCallback(() => {
     handleRefresh();
   }, [handleRefresh]);
+  /* §Stage Integrations-2/3 (2026-12-07) — AN EMPTY ADDRESS IS A STATE, NOT AN ERROR.
+     Nothing is hardcoded: the panel renders whatever the Integrations → Rakazo card
+     holds, and says so plainly until the operator pastes a host URL. */
+  if (!rakanoUrl) {
+    return (
+      <div className="flex flex-col h-full gap-0">
+        <div className="flex items-center gap-3 px-0 py-4">
+          <Bot className="w-5 h-5 text-muted" />
+          <h2 className="text-lg font-semibold text-strong">Rakazo Bot Dashboard</h2>
+        </div>
+        <div className="flex-1 flex items-center justify-center min-h-[300px]">
+          <div className="flex flex-col items-center gap-4 p-8 rounded-ds-lg border border-hairline bg-surface-subtle max-w-md text-center">
+            <Settings2 className="w-10 h-10 text-muted" />
+            <div>
+              <h3 className="text-base font-semibold text-strong mb-1">Not configured</h3>
+              <p className="text-sm text-muted">
+                No Rakazo dashboard address has been set. Add it on the{' '}
+                <strong>Integrations</strong> tab, on the Rakazo card — paste the host URL
+                when the server is ready. The panel uses the address saved there, and
+                shows this message until one is set.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+
 return (
     <div className="flex flex-col h-full gap-0">
       {/* ── Header row ────────────────────────────────────────────── */}
@@ -130,7 +175,7 @@ return (
                   Unable to reach Rakazo droplet
                 </h3>
                 <p className="text-sm text-muted">
-                  The bot dashboard at <code className="text-xs bg-surface-hover px-1.5 py-0.5 rounded-ds-sm">{RAKAZO_URL}</code>{' '}
+                  The bot dashboard at <code className="text-xs bg-surface-hover px-1.5 py-0.5 rounded-ds-sm">{rakanoUrl}</code>{' '}
                   did not respond within {TIMEOUT_MS / 1000} seconds.
                 </p>
               </div>
@@ -160,7 +205,7 @@ return (
           <iframe
             ref={iframeRef}
             key={iframeKey}
-            src={RAKAZO_URL}
+            src={rakanoUrl}
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
             style={{ width: '100%', height: 'calc(100vh - 200px)', border: 'none' }}
             title="Rakazo Bot Dashboard"
@@ -173,8 +218,8 @@ return (
 
       {/* ── Footer strip ───────────────────────────────────────── */}
       <div className="flex items-center justify-between px-0 py-3 text-xs text-muted border-t border-hairline mt-4">
-        <span>20 bots active · Demo mode</span>
-        <span>Droplet: 24.144.86.50</span>
+        <span>Rakazo dashboard (address configured on the Integrations tab)</span>
+        <span>{rakanoUrl}</span>
       </div>
     </div>
   );

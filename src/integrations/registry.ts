@@ -382,15 +382,15 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
    * it has no harmless endpoint to test and the card records the dashboard
    * address instead.
    *
-   * HONEST: the hard-coded default address in `RakazoPanel.tsx`
-   * (`https://24-144-86-50.sslip.io`) DOES NOT RESOLVE — probed 2026-12-07,
-   * curl returned 000 — so the URL must be supplied.
+   * §Stage Integrations-3 — THE ADDRESS IS CONFIGURED HERE AND NOWHERE ELSE. The
+   * panel no longer holds a default: it renders whatever is saved on this card and
+   * shows "not configured" while the field is empty. Nothing is hardcoded.
    */
   rakazo: {
     id: 'rakazo',
     name: 'Rakazo (bot fleet dashboard)',
     description:
-      'The Rakazo bot-fleet dashboard, embedded in the Super-Admin console. Supply the dashboard address — the previously hard-coded default does not resolve (verified 2026-12-07).',
+      'The Rakazo bot-fleet dashboard, embedded in the Super-Admin console. Paste the host URL here when the server is ready — the panel reads this value and shows "not configured" until it is set.',
     authMethod: 'api_key',
     fields: [
       {
