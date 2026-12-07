@@ -289,6 +289,11 @@ const PROTECTED_EXCLUDES = [
    */
   ':(exclude)supabase/functions/_shared/storeBuilder.ts',
   ':(exclude)supabase/functions/_shared/storefrontMockupSvg.ts',
+  /**
+   * §Stage 0.4w (2026-12-06) — the `platform-cdn-img` proxy (a credential-free passthrough to the
+   * PUBLIC Printful CDN, so a mock-up image can be drawn canvas-safe). EXACT path, never a folder.
+   */
+  ':(exclude)supabase/functions/platform-cdn-img',
 ];
 
 const git = (args) =>
@@ -402,10 +407,10 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  // §Stage 0.3b–0.4t (2026-12-06) — REPOINTED, not weakened: thirty NEW, DECLARED edge functions
-  // move the count 18 → 48. The gate keeps its force: a function that DISAPPEARS still fails, and any
+  // §Stage 0.3b–0.4w (2026-12-06) — REPOINTED, not weakened: thirty-one NEW, DECLARED edge functions
+  // move the count 18 → 49. The gate keeps its force: a function that DISAPPEARS still fails, and any
   // change outside the declared surface is still refused above.
-  test('the edge-function directory count is unchanged (48)', functions === 48,
+  test('the edge-function directory count is unchanged (49)', functions === 49,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

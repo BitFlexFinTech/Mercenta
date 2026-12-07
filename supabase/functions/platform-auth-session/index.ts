@@ -17,6 +17,7 @@
  * HONESTY. It mints a session; it does NOT fabricate a user. No provider call is made.
  */
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
+import { bearerOf } from '../_shared/sessionAuth.ts';
 
 const VALID_ROLES = new Set(['Brand Partner', 'Agency Admin', 'Mercenta Admin', 'Super Admin']);
 const VALID_VERTICALS = new Set(['core', 'bws', 'talent_commerce']);
@@ -69,6 +70,39 @@ Deno.serve(async (req: Request) => {
   const secret = denoEnv('MERCENTA_SESSION_SECRET');
   if (!url || !serviceKey) return json({ error: 'AUTH_SERVICE_UNAVAILABLE' }, 503);
   if (!secret || secret.length < 16) return json({ error: 'AUTH_SESSION_SECRET_UNCONFIGURED' }, 503);
+
+  /* ── action=logout — the client's clean sign-out (the server's `POST /api/auth/logout`). ────────
+     §Stage 0.4w: NO auth is required (the server's route has none). When a bearer IS presented it
+     writes the SAME `SESSION_SIGNED_OUT` audit the server wrote; the reply is always `{ ok: true }`. */
+  if (new URL(req.url).searchParams.get('action') === 'logout') {
+    if (bearerOf(req.headers.get('authorization'))) {
+      await fetch(`${url}/rest/v1/platform_admin_state`, {
+        method: 'POST',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify({
+          collection: 'auditLog',
+          id: `SESSION_SIGNED_OUT-${Date.now()}`,
+          brand_id: null,
+          vertical: 'core',
+          payload: {
+            actorId: 'session-logout',
+            actorTier: 'user',
+            vertical: 'core',
+            action: 'SESSION_SIGNED_OUT',
+            entityId: 'bearer-revoked',
+            reason: 'User signed out cleanly from isolated session',
+            at: new Date().toISOString(),
+          },
+        }),
+      });
+    }
+    return json({ ok: true }, 200);
+  }
 
   let body: Record<string, unknown> = {};
   try {

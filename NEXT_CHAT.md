@@ -410,3 +410,33 @@ message is not believed.
   `research/brief`, `campaigns/generate`, `amazon/aplus`, `amazon/marketing-packages`, `vine/*`,
   `spapi/rdt-check`, `aplus-status`) — the **credential activation**.
 
+
+- **§Stage 0.4w DONE (this commit): the SIGN-OUT endpoint + the Printful CDN image proxy.** (1) `POST
+  /api/auth/logout` is added to **`platform-auth-session`** (`?action=logout`): NO auth required, and it
+  writes the SAME `SESSION_SIGNED_OUT` audit ONLY when a bearer was presented — the reply is always
+  `{ ok: true }`. (2) **`platform-cdn-img`** is a NEW function: a credential-free passthrough to the
+  PUBLIC `files.cdn.printful.com` CDN, so a product mock-up image can be drawn into a `<canvas>` without
+  tainting it. The client's `toCanvasSafeUrl` now routes to it (via a new `cdnImageProxyBase()`), falling
+  back to the legacy `/api/cdn-img…` path when Supabase is not configured. **PROVEN live — 8/8** (logout
+  200 with and without a token; NO audit for an anonymous call; `SESSION_SIGNED_OUT` written with a
+  token; session ISSUANCE unaffected; the proxy 400s a non-leading-slash path and a traversal path, and
+  passes an unknown asset's upstream status through rather than faking a 200). **The measured unported
+  figure moved 21 → 19.**
+- **⚠ DEFERRED, DELIBERATELY: `/api/catalog-feed` ×2.** It is a **Printful catalog API** — and NO Printful
+  provider or credential is configured ANYWHERE (no server route, no Vite proxy, no `.env` entry). It
+  therefore belongs with the **credential activation**, exactly like the AI/provider set. It is NOT
+  faked: `fetchLiveCatalogProducts` already falls back to the static `/data/catalog-products.json`
+  snapshot, so nothing is broken.
+- **HONEST LIMIT:** the proxy's SUCCESS case could not be exercised — no real Printful asset path exists
+  anywhere in the repo, and the CDN 403s unknown paths. What IS proven: the proxy reaches upstream and
+  mirrors its status; the guard cases are proven.
+- **DEPLOYED (§0.4w):** the new build `index-CkJ_Devq.js` is live on BOTH hosts (HTTP 200,
+  `content-length: 2753080` = the exact local size; asset audit **0 mismatches on both**; the served
+  bundle CONTAINS both new wirings). Safe order again: every asset first, `index.html` LAST.
+- **THE NEXT STEP:** the remaining **19** unported paths — and they are now MOSTLY the credential
+  activation. The still-plain data ports are the **super-admin AI keys ×3** (BRIEFED at 0.4n — it stores
+  a key, so it is the last to rush; its `/:featureId/test` path calls OpenRouter and belongs with the
+  credentials). The rest need credentials: `ai/proxy`, `ai/status`, `discovery/*`, `outreach/generate`,
+  `research/brief`, `campaigns/generate`, `amazon/aplus`, `amazon/marketing-packages`, `vine/*`,
+  `spapi/rdt-check`, `aplus-status`, `catalog-feed/*`.
+

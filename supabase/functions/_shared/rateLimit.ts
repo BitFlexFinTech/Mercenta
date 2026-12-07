@@ -138,6 +138,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-agencies',
   /* §Stage 0.4t (2026-12-06) — the TALENT CONCEPT workflow (list, submit, review, resubmit). */
   'platform-talent',
+  /* §Stage 0.4w (2026-12-06) — the Printful CDN image proxy for canvas-safe mockups. */
+  'platform-cdn-img',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -223,6 +225,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-agencies': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.4t (2026-12-06) — the talent concept workflow: a read-heavy operator view. */
   'platform-talent': { limit: 120, windowMs: 60_000 },
+  /* §Stage 0.4w (2026-12-06) — the CDN image proxy: images are read-heavy, so a generous budget. */
+  'platform-cdn-img': { limit: 240, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },
