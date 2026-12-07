@@ -142,6 +142,9 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-cdn-img',
   /* §Stage 0.4x (2026-12-06) — the Super-Admin AI-keys READ (masked; never a key value). */
   'platform-super-admin-ai-keys',
+  /* §STAGE 2 (2026-12-07) — the STAFF-ONLY read of the public submissions (partner applications +
+     Explore-UK-Market-Fit pre-audit assessments). */
+  'platform-submissions',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -231,6 +234,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-cdn-img': { limit: 240, windowMs: 60_000 },
   /* §Stage 0.4x (2026-12-06) — the AI-keys read: an operator read. */
   'platform-super-admin-ai-keys': { limit: 60, windowMs: 60_000 },
+  /* §STAGE 2 (2026-12-07) — the staff submissions read: an operator read. */
+  'platform-submissions': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },
