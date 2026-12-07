@@ -193,6 +193,12 @@ export const LIVE_TEST_ENDPOINTS: ReadonlyArray<{ integrationId: string; provide
   { integrationId: 'dhl', provider: '' },
   { integrationId: 'payoneer', provider: '' },
   { integrationId: 'xero', provider: '' },
+  /* §Stage Integrations-2 (2026-12-07) — the two new cards WITH a real test.
+     Palletline, Delta Fulfillment and Rakazo are deliberately ABSENT: no harmless
+     endpoint is evidenced for them, so they take the wizard's manual path rather
+     than being given an invented one. */
+  { integrationId: 'printful', provider: '' },
+  { integrationId: 'sentry', provider: '' },
 ];
 
 export function hasLiveTestEndpoint(integrationId: string, provider: string): boolean {

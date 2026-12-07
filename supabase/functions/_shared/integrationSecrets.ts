@@ -47,6 +47,19 @@ export const INTEGRATION_SECRET_PROVIDERS: readonly string[] = [
   'payoneer',
   'dhl',
   'xero',
+  /*
+   * §Stage Integrations-2 (2026-12-07) — the six missing cards.
+   * `email` above IS the Resend card (Phase 1 made Resend its provider), so
+   * Resend needs no second entry. `printful` and `sentry` have real harmless
+   * endpoints; `palletline`, `delta_fulfillment` and `rakazo` do NOT — no
+   * endpoint is evidenced for them anywhere, so they take the wizard's manual
+   * path and are listed here only so their held credential can be reported.
+   */
+  'printful',
+  'sentry',
+  'palletline',
+  'delta_fulfillment',
+  'rakazo',
 ];
 
 /**

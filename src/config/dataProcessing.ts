@@ -162,7 +162,11 @@ export const DATA_PROCESSORS: readonly DataProcessor[] = [
     lawfulBasis: 'legitimate_interests',
     location: 'European Union / United States',
     dpaRequired: true,
-    provider: null,
+    /* §Stage Integrations-2 (2026-12-07) — LINKED. Sentry previously had no
+       Integrations card, so this row carried `provider: null` and the link
+       between the register and the integration was broken. The card now exists,
+       so the link is real and the gate can see it. */
+    provider: 'sentry',
     status: 'active',
   },
   {
@@ -410,6 +414,14 @@ export const INVENTORY_EXCLUSIONS: Readonly<Record<string, string>> = {
     'Public web research for market analysis. It reads publicly published pages; Mercenta stores no personal data collected through it.',
   gemini:
     'Marketing image generation for the public site. Prompts describe products and scenes, never a data subject, and no personal data is sent to or stored by it.',
+  /* §Stage Integrations-2 (2026-12-07) — the two cards added this phase that
+     engage no personal data. Each is a CONSCIOUS decision, which is what this
+     register exists to force; if either use changes, the reason below becomes
+     false and this gate must be revisited. */
+  printful:
+    'Print-on-demand mock-up generation for Talent Commerce. Prompts and images describe products and scenes, never a data subject; no recipient name or address is sent to it today. If Printful is ever used to FULFIL an order it will process the recipient’s identity and address, and this exclusion must then be replaced by a declared processor row.',
+  rakazo:
+    'Mercenta’s OWN internal bot-fleet dashboard (the Super-Admin console embeds it). It is Mercenta infrastructure rather than a third-party supplier, and no data subject’s personal data is disclosed to a supplier through it.',
 };
 
 /* ── 6. The public-safe projection (what the privacy policy may publish) ────

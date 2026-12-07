@@ -327,6 +327,87 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     ],
     testCallDescription: 'Validate the app credentials against Xero identity (posts no invoice)',
   },
+  /**
+   * §Stage Integrations-2 (2026-12-07) — PRINTFUL.
+   *
+   * The provider behind the talent mock-up/catalogue path (`/api/catalog-feed`,
+   * the CDN image proxy, `files.cdn.printful.com`). The code USED Printful but
+   * there was no Integrations card for it at all.
+   */
+  printful: {
+    id: 'printful',
+    name: 'Printful',
+    description:
+      'Print-on-demand catalogue and mock-up generation for Talent Commerce (the catalogue feed and the canvas-safe CDN images). Simulated until a Printful API token is entered.',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'Printful API Token',
+        placeholder: 'Paste the Printful API token',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'List the stores on the account (creates no order)',
+  },
+  /**
+   * §Stage Integrations-2 (2026-12-07) — SENTRY.
+   *
+   * Error monitoring. The browser only ever held a DSN (`VITE_SENTRY_DSN`), which
+   * is a WRITE-ONLY reporting address and not an API credential — so there was
+   * nothing an operator could configure. This card holds an API token, which is
+   * what the read below actually needs.
+   */
+  sentry: {
+    id: 'sentry',
+    name: 'Sentry',
+    description:
+      'Error monitoring and crash reporting. The public site reports through a DSN; this card holds the API token used for reads.',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'Sentry Auth Token',
+        placeholder: 'Paste the Sentry API auth token',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'List the organisations the token can read',
+  },
+  /**
+   * §Stage Integrations-2 (2026-12-07) — RAKAZO.
+   *
+   * The Super-Admin bot-fleet dashboard. It is EMBEDDED in the console
+   * (`RakazoPanel` renders it in an iframe) rather than called through an API, so
+   * it has no harmless endpoint to test and the card records the dashboard
+   * address instead.
+   *
+   * HONEST: the hard-coded default address in `RakazoPanel.tsx`
+   * (`https://24-144-86-50.sslip.io`) DOES NOT RESOLVE — probed 2026-12-07,
+   * curl returned 000 — so the URL must be supplied.
+   */
+  rakazo: {
+    id: 'rakazo',
+    name: 'Rakazo (bot fleet dashboard)',
+    description:
+      'The Rakazo bot-fleet dashboard, embedded in the Super-Admin console. Supply the dashboard address — the previously hard-coded default does not resolve (verified 2026-12-07).',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'dashboard_url',
+        label: 'Dashboard URL',
+        placeholder: 'https://your-rakazo-host',
+        secret: false,
+      },
+      {
+        key: 'api_key',
+        label: 'API Key (optional)',
+        placeholder: 'Rakazo API key, if the host requires one',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'No harmless endpoint is declared — connects manually',
+  },
   companies_house: {
     id: 'companies_house',
     name: 'Companies House',
@@ -432,6 +513,11 @@ export const INTEGRATION_ORDER: IntegrationId[] = [
   'keepa',
   'firecrawl',
   'usertour',
+  // §Stage Integrations-2 (2026-12-07) — the cards this phase adds, in the wizard
+  // order. Printful and Sentry are testable; Rakazo is an embedded dashboard.
+  'printful',
+  'sentry',
+  'rakazo',
   // §Priority-1 — provider control-plane coverage: logistics + compliance +
   // finance providers with authoritative simulation defaults.
   'dhl',
@@ -486,6 +572,10 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   openrouter: { category: 'ai', defaultMode: 'available', serverSecretName: 'OPENROUTER_API_KEY' },
   // §IMAGERY (2026-11-20) — Gemini holds the imagery-generation key server-side.
   gemini: { category: 'ai', defaultMode: 'available', serverSecretName: 'GEMINI_API_KEY' },
+  /* §Stage Integrations-2 (2026-12-07) — the three cards this phase adds. */
+  printful: { category: 'commerce', defaultMode: 'simulation', serverSecretName: 'PRINTFUL_API_TOKEN' },
+  sentry: { category: 'infrastructure', defaultMode: 'available', serverSecretName: 'SENTRY_AUTH_TOKEN' },
+  rakazo: { category: 'infrastructure', defaultMode: 'simulation', serverSecretName: 'RAKAZO_API_KEY' },
   hunter: { category: 'data', defaultMode: 'available', serverSecretName: 'HUNTER_API_KEY' },
   instantly: { category: 'marketing', defaultMode: 'available', serverSecretName: 'INSTANTLY_API_KEY' },
   keepa: { category: 'data', defaultMode: 'available', serverSecretName: 'KEEPA_API_KEY' },
@@ -499,12 +589,12 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   // mock/real adapter now EXISTS (`src/lib/palletline`), so simulation is the
   // authoritative state: a simulated Palletline consignment is fully demoable
   // with zero network calls, and entering credentials activates the live path.
-  palletline: { category: 'logistics', defaultMode: 'simulation' },
+  palletline: { category: 'logistics', defaultMode: 'simulation', serverSecretName: 'PALLETLINE_API_KEY' },
   // §PHASE 3 — the 3PL fulfilment partner (Delta Fulfillment). The mock/real
   // adapter now EXISTS (`src/lib/fulfillment/`), so simulation is the
   // authoritative state: a simulated 3PL route is fully demoable with zero
   // network calls, and entering credentials activates the live path.
-  delta_fulfillment: { category: 'logistics', defaultMode: 'simulation' },
+  delta_fulfillment: { category: 'logistics', defaultMode: 'simulation', serverSecretName: 'DELTA_FULFILLMENT_API_KEY' },
   xero: { category: 'finance', defaultMode: 'simulation', serverSecretName: 'XERO_CLIENT_SECRET' },
   // §Priority-1 — compliance providers. No live credentials held today;
   // simulation is the authoritative documented state.

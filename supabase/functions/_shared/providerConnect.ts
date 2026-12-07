@@ -297,6 +297,36 @@ export const PROVIDER_TESTS: Record<string, Record<string, ProviderTest>> = {
       harmless: 'Reads the connected organisation. Posts no invoice and no journal.',
     },
   },
+
+  /* ─────────────────────────────────────────────────────────────────────────
+   * §Stage Integrations-2 (2026-12-07) — THE TWO NEW CARDS WITH A REAL TEST.
+   *
+   * The other three cards added in this phase (Palletline, Delta Fulfillment,
+   * Rakazo) deliberately have NO entry here: no harmless endpoint is evidenced
+   * for them anywhere in this repository or in the provider's public docs, and
+   * an invented endpoint is forbidden. They therefore take the wizard's
+   * MANUAL-connect path, which records the choice and claims nothing verified.
+   * See the note at the foot of this file.
+   * ───────────────────────────────────────────────────────────────────────── */
+
+  /** Printful — probed 401. The platform's mock-up/catalogue provider. */
+  printful: {
+    '': {
+      url: 'https://api.printful.com/stores',
+      method: 'GET',
+      headers: bearer,
+      harmless: 'Lists the stores on the account. Creates no order and prints nothing.',
+    },
+  },
+  /** Sentry — probed 401. Error monitoring; reads the organisation list only. */
+  sentry: {
+    '': {
+      url: 'https://sentry.io/api/0/organizations/',
+      method: 'GET',
+      headers: bearer,
+      harmless: 'Lists the organisations the token can read. Resolves no issue and changes nothing.',
+    },
+  },
 };
 
 /** Every declared `integrationId/provider` pair — asserted by the gate. */
