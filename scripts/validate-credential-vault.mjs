@@ -68,8 +68,28 @@ try {
   test('the secret field keys are DERIVED from the canonical registry (email → api_key)',
     equals(emailContract.secretFieldKeys, emailDef.fields.filter((f) => f.secret).map((f) => f.key)) &&
       equals(emailContract.secretFieldKeys, ['api_key']));
-  test('a provider with NO fields declares no secret field (dhl)',
-    (contracts.find((c) => c.providerId === 'dhl')?.secretFieldKeys ?? ['x']).length === 0);
+  /* §Stage Integrations-1 (2026-12-07) — REPOINTED, and made STRONGER.
+     This check used to hard-code `dhl` as the example of "a provider with NO
+     fields". That was precisely the DEFECT it was meant to guard: DHL and Xero
+     declared `authMethod: 'api_key'` with `fields: []`, so the wizard rendered an
+     EMPTY form and there was nothing to save. Naming one provider also meant the
+     check could not see the same fault appear on any other card.
+     The invariant is now stated directly and DERIVED from the registry. */
+  test('every contract\'s secret field keys are DERIVED from that provider\'s own registry fields',
+    contracts.every((c) => equals(
+      c.secretFieldKeys,
+      (reg.INTEGRATION_REGISTRY[c.providerId]?.fields ?? [])
+        .filter((f) => f.secret)
+        .map((f) => f.key)
+    )));
+  test('NO api_key provider is left with an empty form (the defect this check replaced)',
+    Object.values(reg.INTEGRATION_REGISTRY)
+      .filter((d) => d.authMethod === 'api_key')
+      .every((d) => d.fields.length > 0),
+    Object.values(reg.INTEGRATION_REGISTRY)
+      .filter((d) => d.authMethod === 'api_key' && d.fields.length === 0)
+      .map((d) => d.id)
+      .join(', '));
 
   console.log('\n── B. the mask policy (a value is never readable) ──');
   test('a longer value reveals only the last few characters',

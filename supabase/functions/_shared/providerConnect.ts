@@ -81,6 +81,23 @@ export interface ProviderTest {
 
 const bearer = (credential: string) => ({ Authorization: `Bearer ${credential}` });
 const jsonHeaders = { 'Content-Type': 'application/json' } as Record<string, string>;
+/**
+ * §Stage Integrations-1 (2026-12-07) — HTTP Basic auth built from TWO form fields.
+ *
+ * Several providers authenticate with a PAIR rather than one key: DHL MyDHL
+ * (`API key` + `API secret`), Payoneer (`client id` + `client secret`) and
+ * Companies House (the key as the username, with an empty password). Before
+ * this, a card could only ever test with a single `api_key`, which is exactly
+ * why those cards had no usable test.
+ */
+const basic = (user: string, pass: string) => ({
+  Authorization: `Basic ${btoa(`${user}:${pass}`)}`,
+});
+/** The pair a two-part provider authenticates with, read from its form fields. */
+const pair = (credential: string, fields: Record<string, string>) => ({
+  user: credential,
+  pass: (fields.api_secret ?? fields.client_secret ?? '').trim(),
+});
 
 /**
  * THE DECLARED TEST REGISTRY — one entry per provider whose harmless endpoint is
@@ -132,18 +149,20 @@ export const PROVIDER_TESTS: Record<string, Record<string, ProviderTest>> = {
       harmless: 'Lists the sending accounts. Changes nothing.',
     },
   },
+  /**
+   * §Stage Integrations-1 (2026-12-07) — TRANSACTIONAL EMAIL IS **RESEND**.
+   *
+   * The card offered Postmark and SendGrid, but the platform SENDS through
+   * Resend (`server/mailSend.ts` → `https://api.resend.com/emails`), so the card
+   * named providers this code does not use. Resend is now the declared provider;
+   * the harmless test reads the domain list and sends no email.
+   */
   email: {
-    postmark: {
-      url: 'https://api.postmarkapp.com/server',
-      method: 'GET',
-      headers: (credential) => ({ Accept: 'application/json', 'X-Postmark-Server-Token': credential }),
-      harmless: 'Reads the server record. Sends no email.',
-    },
-    sendgrid: {
-      url: 'https://api.sendgrid.com/v3/scopes',
+    resend: {
+      url: 'https://api.resend.com/domains',
       method: 'GET',
       headers: bearer,
-      harmless: 'Reads the key scopes. Sends no email.',
+      harmless: 'Lists the sending domains on the account. Sends no email.',
     },
   },
   lead_sourcing: {
@@ -159,6 +178,123 @@ export const PROVIDER_TESTS: Record<string, Record<string, ProviderTest>> = {
       method: 'GET',
       headers: () => ({}),
       harmless: 'Lists the sending accounts. Changes nothing.',
+    },
+  },
+
+  /* ─────────────────────────────────────────────────────────────────────────
+   * §Stage Integrations-1 (2026-12-07) — THE NINE CARDS THAT COULD NOT SAVE.
+   *
+   * Seven cards (Keepa, Firecrawl, Usertour, Companies House, HMRC, Wise,
+   * Payoneer) rendered a key box whose "Test Connection & Save" ALWAYS failed
+   * with TEST_ENDPOINT_NOT_DECLARED, because no harmless endpoint was declared
+   * for them. DHL and Xero declared `api_key` with NO form fields at all, so
+   * there was nothing to submit.
+   *
+   * Every endpoint below is EVIDENCED, not invented: each was taken from the
+   * provider's own documentation or from this repository's existing call sites,
+   * and then PROBED with a deliberately invalid credential — the recorded answer
+   * (400/401/403 = the endpoint exists and demands auth; 404 = wrong path) is in
+   * the comment beside it. Nothing here guesses a URL.
+   *
+   * `harmless` is mandatory: each call reads, and cannot change anything at the
+   * provider. None of them books, sends, files, transfers or pays.
+   * ───────────────────────────────────────────────────────────────────────── */
+
+  /** Keepa — probed 400 (the endpoint exists and rejects a bad key). */
+  keepa: {
+    '': {
+      url: 'https://api.keepa.com/token?key={credential}',
+      method: 'GET',
+      headers: () => ({}),
+      harmless: 'Reads the token balance for the submitted key. Reads no product data.',
+    },
+  },
+  /** Firecrawl — probed 401. Path is from the provider docs (Account → Credit Usage). */
+  firecrawl: {
+    '': {
+      url: 'https://api.firecrawl.dev/v2/team/credit-usage',
+      method: 'GET',
+      headers: bearer,
+      harmless: 'Reads remaining credits for the team. Crawls nothing.',
+    },
+  },
+  /** Companies House — probed 401. The key is the Basic username, password blank. */
+  companies_house: {
+    '': {
+      url: 'https://api.company-information.service.gov.uk/search/companies?q=mercenta&items_per_page=1',
+      method: 'GET',
+      headers: (credential) => basic(credential, ''),
+      harmless: 'Runs one fixed company search. Registers and files nothing.',
+    },
+  },
+  /** Wise — probed 401 on the host this repository already calls (api.transferwise.com). */
+  wise: {
+    '': {
+      url: 'https://api.transferwise.com/v1/profiles',
+      method: 'GET',
+      headers: bearer,
+      harmless: 'Lists the account profiles. Creates no transfer and moves no money.',
+    },
+  },
+  /** HMRC — probed 401. HMRC's own documented "hello world" read. */
+  hmrc: {
+    '': {
+      url: 'https://api.service.hmrc.gov.uk/hello/application',
+      method: 'GET',
+      headers: bearer,
+      harmless: 'HMRC hello-world read: returns the application name. Files no return.',
+    },
+  },
+  /** Usertour — probed 401 against the HOSTED API. */
+  usertour: {
+    '': {
+      url: 'https://api.usertour.io/v2/me',
+      method: 'GET',
+      headers: bearer,
+      harmless: 'Reads the authenticated API identity. Changes no tour.',
+    },
+  },
+  /**
+   * DHL MyDHL — probed 401 with `Authorization: Basic key:secret`.
+   *
+   * REPOINTED from the connectivity path the card implied (`/mydhlapi/test`),
+   * which returns **404** — it does not exist. `address-validate` is a genuine
+   * GET and is the harmless read: it validates one fixed UK postcode and can
+   * neither book nor move anything.
+   */
+  dhl: {
+    '': {
+      url: 'https://express.api.dhl.com/mydhlapi/address-validate?countryCode=GB&postalCode=SW1A1AA',
+      method: 'GET',
+      headers: (credential, fields) => {
+        const p = pair(credential, fields);
+        return basic(p.user, p.pass);
+      },
+      harmless: 'Validates one fixed UK postcode. Books no shipment and moves no parcel.',
+    },
+  },
+  /**
+   * Payoneer — probed 403 on the program path. Every Payoneer call is scoped to a
+   * program, so the program id travels in the path via `{field:program_id}`.
+   */
+  payoneer: {
+    '': {
+      url: 'https://api.payoneer.com/v2/programs/{field:program_id}',
+      method: 'GET',
+      headers: (credential, fields) => {
+        const p = pair(credential, fields);
+        return basic(p.user, p.pass);
+      },
+      harmless: 'Reads the program record. Submits no payout and pays nobody.',
+    },
+  },
+  /** Xero — probed 401. Read-only organisation read; posts no invoice. */
+  xero: {
+    '': {
+      url: 'https://api.xero.com/api.xro/2.0/Organisation',
+      method: 'GET',
+      headers: bearer,
+      harmless: 'Reads the connected organisation. Posts no invoice and no journal.',
     },
   },
 };
@@ -181,9 +317,22 @@ export function resolveProviderTest(
   return byProvider[provider] ?? byProvider[''] ?? null;
 }
 
-/** `{credential}` placeholders become the URL-encoded submitted key. */
-function materialise(text: string, credential: string): string {
-  return text.replace(/\{credential\}/g, encodeURIComponent(credential));
+/**
+ * `{credential}` becomes the URL-encoded submitted key; `{field:<name>}` becomes
+ * that form field, URL-encoded.
+ *
+ * §Stage Integrations-1 (2026-12-07) — the `{field:…}` form was added because two
+ * providers need a value IN THE PATH that is not the key: Payoneer scopes every
+ * call to a `program_id`, and DHL MyDHL scopes some reads to an account number.
+ * Without it, those cards could only be tested by hard-coding an id, which would
+ * be a guess about the operator's account.
+ */
+function materialise(text: string, credential: string, fields: Record<string, string> = {}): string {
+  return text
+    .replace(/\{credential\}/g, encodeURIComponent(credential))
+    .replace(/\{field:([a-z0-9_]+)\}/gi, (_m, name: string) =>
+      encodeURIComponent((fields[name] ?? '').trim())
+    );
 }
 
 /** Short, honest error text — the provider's own words where they exist. */
@@ -269,7 +418,7 @@ export async function handleProviderConnect(
   let res: ConnectTransportResponse;
   try {
     networkCalls += 1;
-    res = await deps.transport(materialise(test.url, credential), {
+    res = await deps.transport(materialise(test.url, credential, fields), {
       method: test.method,
       headers: test.headers(credential, fields),
       ...(test.body ? { body: JSON.stringify(test.body(credential, fields)) } : {}),
@@ -309,9 +458,30 @@ export async function handleProviderConnect(
   /* The test passed. Store it — and if storage fails, say so: a verified key
      that was NOT stored is not a connection. */
   const name = deps.secretName(integrationId, provider);
+  /**
+   * §Stage Integrations-1 (2026-12-07) — STORE EVERY SUBMITTED FIELD, NOT JUST THE KEY.
+   *
+   * This was a real defect. The write stored `credential` (`fields.api_key`) and
+   * nothing else, so a provider that authenticates with a PAIR — DHL MyDHL
+   * (`api_key` + `api_secret`), Payoneer (`api_key` + `client_secret` +
+   * `program_id`) — would have been stored with its second half SILENTLY DROPPED.
+   * The provider client would then be handed an incomplete credential, and the
+   * reader (`parseCredentialBlob`) already EXPECTS a JSON blob, so the two halves
+   * of the design disagreed.
+   *
+   * One field (the common case) still stores the bare value, byte-for-byte as
+   * before, so every existing single-key connection is unchanged. Two or more
+   * fields store a JSON blob — which is exactly what `parseCredentialBlob` reads.
+   */
+  const blob = Object.fromEntries(
+    Object.entries(fields)
+      .map(([k, v]) => [k, String(v ?? '').trim()] as const)
+      .filter(([, v]) => v.length > 0)
+  );
+  const storedValue = Object.keys(blob).length > 1 ? JSON.stringify(blob) : credential;
   const stored = await deps.writeSecret(
     name,
-    credential,
+    storedValue,
     `Mercenta integration credential for ${integrationId}${provider ? ` (${provider})` : ''}`
   );
   if (!stored) {

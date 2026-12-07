@@ -411,6 +411,42 @@ message is not believed.
   `spapi/rdt-check`, `aplus-status`) — the **credential activation**.
 
 
+- **§Integrations Phase 1 DONE (this commit, 2026-12-07) — THE NINE BROKEN INTEGRATIONS CARDS.**
+  A blocker surfaced mid-Stage-0 and was cleared as its own sub-task. SEVEN cards (keepa, firecrawl,
+  usertour, companies_house, hmrc, wise, payoneer) rendered a key box whose Save ALWAYS failed with
+  `TEST_ENDPOINT_NOT_DECLARED`, because no harmless endpoint was declared for them. DHL and Xero
+  declared `api_key` with `fields: []`, so their wizard rendered an EMPTY form. The Email card named
+  Postmark/SendGrid while the platform SENDS through **Resend**.
+  - **Every new endpoint is EVIDENCED, not invented** — taken from the provider's own docs or this
+    repo's existing call sites, then PROBED with a deliberately invalid key and the answer recorded in
+    the code: Keepa 400; Firecrawl, Companies House, Wise, HMRC, Usertour, DHL, Xero 401; Payoneer 403.
+    **404s were rejected as wrong paths** — DHL's implied `/mydhlapi/test` IS a 404 and was REPOINTED
+    to `address-validate`.
+  - **TWO DEEPER DEFECTS FIXED AT SOURCE.** (1) The Vault write stored ONLY `api_key` and silently
+    DROPPED every other field, so a two-part provider (DHL key+secret, Payoneer program+client+secret)
+    would have been stored half-complete — while the reader `parseCredentialBlob` already EXPECTED a
+    JSON blob. It now stores the whole field set; a single-field provider still stores the bare value,
+    so existing connections are unchanged. (2) The Usertour card was seeded `connected` to
+    `usertour.mercenta.co.uk`, which **does NOT resolve** (curl 000, verified).
+  - The server allowlist `INTEGRATION_SECRET_PROVIDERS` went **5 → 15** so every key-holding card can
+    be asked about; `validate-no-browser-secrets` pins it EQUAL to the registry.
+  - **LIVE, 10/10:** with a fake key, every fixed card now returns 400 `CREDENTIAL_REJECTED` carrying
+    the PROVIDER'S OWN status — proved through the DEPLOYED `integration-connect` with a temporary
+    Supabase operator JWT, **created and DELETED in the same run**. Before this phase seven of them
+    refused without ever calling anyone.
+  - **Gates proved able to fail:** dropping `dhl` from the allowlist → `validate-no-browser-secrets`
+    EXIT 1 (restored byte-identical, sha `f44f25a2…`); giving DHL an empty form →
+    `validate-credential-vault` EXIT 1 on the new check (restored, sha `e96fd966…`). The old check
+    that hard-coded `dhl` as "no fields" was itself the defect and was REPOINTED to a derived invariant.
+  - Homepage `validate:all` **216 PASS / 0 FAIL**; platform `validate:all` + `typecheck` exit 0;
+    unported stays **17** (Phase 1 fixed cards, not API routes). Deployed `assets/index-C3qkeYcO.js`
+    to BOTH hosts, exact size, 0 mismatches; the served bundle contains the new fields and Postmark /
+    SendGrid are gone. **HONEST LIMIT:** no real provider key, so a SUCCESSFUL save is unverified —
+    what is proved is that the call leaves Mercenta and the provider answers.
+  - **NEXT: Integrations Phase 2** (the 6 missing cards), then Phases 3–6, then RESUME the original
+    plan — the remaining 17 `/api/*` paths, then Stage 0.4/0.5 deploy + verify.
+
+
 - **§Stage 0.4w DONE (this commit): the SIGN-OUT endpoint + the Printful CDN image proxy.** (1) `POST
   /api/auth/logout` is added to **`platform-auth-session`** (`?action=logout`): NO auth required, and it
   writes the SAME `SESSION_SIGNED_OUT` audit ONLY when a bearer was presented — the reply is always

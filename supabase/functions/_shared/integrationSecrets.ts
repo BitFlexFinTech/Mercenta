@@ -27,6 +27,26 @@ export const INTEGRATION_SECRET_PROVIDERS: readonly string[] = [
   'gemini',
   'hunter',
   'instantly',
+  /*
+   * §Stage Integrations-1 (2026-12-07) — the allowlist is now COMPLETE.
+   *
+   * It previously named only the five providers whose tests happened to be
+   * declared, so the other fifteen cards could not even be ASKED whether a key
+   * was held — the Integrations screen showed no hint for them at all. Every
+   * provider the connect wizard can write to Vault is listed here, and the list
+   * is pinned EQUAL to the client registry's `serverSecretName` entries by
+   * `scripts/validate-no-browser-secrets.mjs`, so the two cannot drift.
+   */
+  'lead_sourcing',
+  'keepa',
+  'firecrawl',
+  'usertour',
+  'companies_house',
+  'hmrc',
+  'wise',
+  'payoneer',
+  'dhl',
+  'xero',
 ];
 
 /**

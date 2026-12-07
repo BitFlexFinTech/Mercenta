@@ -134,32 +134,25 @@ export async function pingApollo(
   }
 }
 
-export async function pingPostmark(
+/**
+ * §Stage Integrations-1 (2026-12-07) — RESEND REPLACES POSTMARK / SENDGRID.
+ *
+ * The platform SENDS through Resend (`server/mailSend.ts` →
+ * `https://api.resend.com/emails`), so the Email card's ping is now Resend's.
+ * Postmark and SendGrid were removed rather than left beside it: keeping a ping
+ * for a provider the platform does not use is the same defect as the card naming
+ * the wrong provider.
+ *
+ * The call reads the sending-domain list and sends no email.
+ */
+export async function pingResend(
   key: string,
   fetchImpl: PingFetch = fetch
 ): Promise<PingResult> {
   try {
-    const res = await fetchWithTimeout(
-      fetchImpl,
-      'https://api.postmarkapp.com/server',
-      { headers: { Accept: 'application/json', 'X-Postmark-Server-Token': key } }
-    );
-    return classify(res, await res.json().catch(() => undefined));
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : String(e) };
-  }
-}
-
-export async function pingSendGrid(
-  key: string,
-  fetchImpl: PingFetch = fetch
-): Promise<PingResult> {
-  try {
-    const res = await fetchWithTimeout(
-      fetchImpl,
-      'https://api.sendgrid.com/v3/scopes',
-      { headers: { Authorization: `Bearer ${key}` } }
-    );
+    const res = await fetchWithTimeout(fetchImpl, 'https://api.resend.com/domains', {
+      headers: { Authorization: `Bearer ${key}` },
+    });
     return classify(res, await res.json().catch(() => undefined));
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
@@ -184,10 +177,22 @@ export const LIVE_TEST_ENDPOINTS: ReadonlyArray<{ integrationId: string; provide
   { integrationId: 'gemini', provider: '' },
   { integrationId: 'hunter', provider: '' },
   { integrationId: 'instantly', provider: '' },
-  { integrationId: 'email', provider: 'postmark' },
-  { integrationId: 'email', provider: 'sendgrid' },
+  /* §Stage Integrations-1 (2026-12-07) — email is RESEND, and the seven cards
+     that previously had NO declared test (so their Save always failed) plus the
+     two that had no form fields at all are now declared here too. This list must
+     stay IDENTICAL to the server's PROVIDER_TESTS. */
+  { integrationId: 'email', provider: 'resend' },
   { integrationId: 'lead_sourcing', provider: 'apollo' },
   { integrationId: 'lead_sourcing', provider: 'instantly' },
+  { integrationId: 'keepa', provider: '' },
+  { integrationId: 'firecrawl', provider: '' },
+  { integrationId: 'companies_house', provider: '' },
+  { integrationId: 'hmrc', provider: '' },
+  { integrationId: 'wise', provider: '' },
+  { integrationId: 'usertour', provider: '' },
+  { integrationId: 'dhl', provider: '' },
+  { integrationId: 'payoneer', provider: '' },
+  { integrationId: 'xero', provider: '' },
 ];
 
 export function hasLiveTestEndpoint(integrationId: string, provider: string): boolean {
@@ -214,7 +219,7 @@ export async function pingForService(
     case 'instantly':
       return pingInstantly(key, fetchImpl);
     case 'email':
-      return p === 'sendgrid' ? pingSendGrid(key, fetchImpl) : pingPostmark(key, fetchImpl);
+      return pingResend(key, fetchImpl);
     case 'lead_sourcing':
       if (p === 'apollo') return pingApollo(key, fetchImpl);
       if (p === 'instantly') return pingInstantly(key, fetchImpl);

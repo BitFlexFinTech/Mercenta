@@ -102,7 +102,7 @@ test(
   JSON.stringify(clientEntries) === JSON.stringify(declared),
   `client ${clientEntries.join(', ')} | server ${declared.join(', ')}`
 );
-test('parity: the declared set is non-empty (the registry cannot silently empty)', declared.length === 8, `${declared.length}`);
+test('parity: the declared set is non-empty and matches the fixed count', declared.length === 16, `${declared.length}`);
 
 /* ═══ 2. NO FAKE SUCCESS — every declared provider, failing transport ════════ */
 for (const pair of declared) {
@@ -187,9 +187,14 @@ for (const pair of declared) {
 
 /* ═══ 5. FAIL CLOSED — undeclared provider / missing key ════════════════════ */
 {
+  /* §Stage Integrations-1 (2026-12-07) — the fixture used `keepa`, which is now a
+     DECLARED provider (its card was one of the nine that could not save), so the
+     test would have proved the opposite of its name. `stripe` is genuinely
+     undeclared: it is OAuth-only and has no harmless test, so it must still fail
+     closed. If a test is ever declared for it, this fixture must move again. */
   const { deps, calls, writes } = makeDeps({ responder: () => ({ status: 200, body: '' }) });
   const out = await connect.handleProviderConnect(
-    { integrationId: 'keepa', provider: '', fields: { api_key: 'sk-key' } },
+    { integrationId: 'stripe', provider: '', fields: { api_key: 'sk-key' } },
     deps
   );
   test(

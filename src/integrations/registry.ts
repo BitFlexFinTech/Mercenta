@@ -59,25 +59,29 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     fields: [],
     testCallDescription: 'Fetch account/profile details',
   },
+  /**
+   * §Stage Integrations-1 (2026-12-07) — THE EMAIL CARD NOW NAMES RESEND.
+   *
+   * It offered Postmark and SendGrid, but the platform SENDS through Resend
+   * (`server/mailSend.ts` → `https://api.resend.com/emails`), so the card named
+   * providers the code does not use. Resend is the declared provider.
+   */
   email: {
     id: 'email',
     name: 'Transactional Email',
     description:
-      'Outreach sequencing and messaging hub power-sends (§7/§9). Confirm which provider account exists before wiring.',
+      'Outreach sequencing and messaging hub power-sends (§7/§9). Mercenta sends through Resend.',
     authMethod: 'api_key',
-    providerOptions: [
-      { id: 'postmark', label: 'Postmark' },
-      { id: 'sendgrid', label: 'SendGrid' },
-    ],
+    providerOptions: [{ id: 'resend', label: 'Resend' }],
     fields: [
       {
         key: 'api_key',
-        label: 'API Key',
-        placeholder: 'Paste the server API token',
+        label: 'Resend API Key',
+        placeholder: 'Paste the Resend API key (starts with re_)',
         secret: true,
       },
     ],
-    testCallDescription: 'Send to the internal inbox-only test address',
+    testCallDescription: 'List the sending domains (sends no email)',
   },
   lead_sourcing: {
     id: 'lead_sourcing',
@@ -208,30 +212,56 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     ],
     testCallDescription: 'Crawl a single test URL to verify the API key works',
   },
+  /**
+   * §Stage Integrations-1 (2026-12-07) — USERTOUR IS HOSTED, AND ITS TEST IS REAL.
+   *
+   * Two defects fixed here. (1) The card was seeded `status:'connected'` while the
+   * address it named, `usertour.mercenta.co.uk`, does NOT resolve — verified
+   * 2026-12-07 (curl returns 000, no DNS answer). A card claimed a connection to a
+   * service that does not exist. (2) The `api_url` field was collected but no test
+   * could use it, so the key box failed on Save. The card is now hosted-only and
+   * the harmless test reads the authenticated identity from the hosted API.
+   */
   usertour: {
     id: 'usertour',
     name: 'Usertour',
     description:
-      'Self-hosted onboarding tour platform (MIT-licensed). Builds product tours, checklists, hotspots, and resource centers. SDK loaded in the brand portal for targeted tours by team role.',
+      'Onboarding tours, checklists, hotspots and resource centres. NOTE: the Mercenta self-hosted address (usertour.mercenta.co.uk) does NOT resolve — verified 2026-12-07 — so this card connects to the hosted API at api.usertour.io.',
     authMethod: 'api_key',
     fields: [
-      { key: 'api_url', label: 'Usertour URL', placeholder: 'http://localhost:8090', secret: false },
-      { key: 'api_key', label: 'API Key', placeholder: 'Usertour admin API key', secret: true },
+      { key: 'api_key', label: 'API Key', placeholder: 'Usertour API key', secret: true },
     ],
-    testCallDescription: 'Fetch Usertour health endpoint to verify connectivity',
+    testCallDescription: 'Read the authenticated API identity (changes no tour)',
   },
   // §Phase 4 — registered so their MODE is authoritative for scenario safety.
   // Deliberately NOT added to INTEGRATION_ORDER: they have dedicated
   // non-wizard integration paths (Xero: services/xero + AccountingPanel;
   // DHL: provider adapter to be wired when credentials arrive). The wizard
   // must not render an API-key form for an OAuth/enterprise provider.
+  /**
+   * §Stage Integrations-1 (2026-12-07) — DHL GETS ITS MISSING FIELDS.
+   *
+   * It declared `authMethod: 'api_key'` with `fields: []`, so the wizard rendered
+   * an EMPTY form: there was nothing to enter and nothing to save. DHL MyDHL
+   * authenticates with a key AND a secret (HTTP Basic), and every account-scoped
+   * call also needs the account number.
+   */
   dhl: {
     id: 'dhl',
     name: 'DHL UK',
     description: 'Logistics / shipment API. Simulated until production credentials are configured.',
     authMethod: 'api_key',
-    fields: [],
-    testCallDescription: 'Shipment status query against the connected DHL account',
+    fields: [
+      { key: 'api_key', label: 'DHL API Key', placeholder: 'MyDHL API key', secret: true },
+      { key: 'api_secret', label: 'DHL API Secret', placeholder: 'MyDHL API secret', secret: true },
+      {
+        key: 'account_number',
+        label: 'DHL Account Number',
+        placeholder: 'e.g. 8841XXXXX',
+        secret: false,
+      },
+    ],
+    testCallDescription: 'Validate one fixed UK postcode (books nothing)',
   },
   palletline: {
     id: 'palletline',
@@ -272,13 +302,30 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     testCallDescription:
       'Delta Fulfillment inventory query against the connected Mercenta account',
   },
+  /**
+   * §Stage Integrations-1 (2026-12-07) — XERO GETS ITS MISSING FIELDS.
+   *
+   * Same defect as DHL: `authMethod: 'api_key'` with `fields: []` rendered an
+   * empty form. Xero is an OAuth app, so what Mercenta configures is the APP
+   * credential pair; the harmless test validates that pair against Xero's own
+   * identity server (probed live: 411 Length Required = the endpoint exists).
+   */
   xero: {
     id: 'xero',
     name: 'Xero',
-    description: 'Accounting / financial records. Demo mode (28-day reset + auto-reseed) until live OAuth credentials are configured.',
+    description:
+      'Accounting / financial records. Demo mode (28-day reset + auto-reseed) until live OAuth credentials are configured.',
     authMethod: 'api_key',
-    fields: [],
-    testCallDescription: 'OAuth connection verified via the dedicated Xero panel',
+    fields: [
+      { key: 'api_key', label: 'Xero Client ID', placeholder: 'Xero app client id', secret: false },
+      {
+        key: 'api_secret',
+        label: 'Xero Client Secret',
+        placeholder: 'Xero app client secret',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'Validate the app credentials against Xero identity (posts no invoice)',
   },
   companies_house: {
     id: 'companies_house',
@@ -430,20 +477,24 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   amazon_ads: { category: 'marketing', defaultMode: 'available' },
   stripe: { category: 'finance', defaultMode: 'simulation' },
   esignature: { category: 'commerce', defaultMode: 'available' },
-  email: { category: 'communications', defaultMode: 'available', serverSecretName: 'POSTMARK_API_KEY' },
-  lead_sourcing: { category: 'marketing', defaultMode: 'available' },
+  /* §Stage Integrations-1 (2026-12-07) — every provider whose key the connect
+     wizard can write is declared here AND in the server allowlist
+     (`supabase/functions/_shared/integrationSecrets.ts`); the two lists are
+     pinned EQUAL by `scripts/validate-no-browser-secrets.mjs`. Email is RESEND. */
+  email: { category: 'communications', defaultMode: 'available', serverSecretName: 'RESEND_API_KEY' },
+  lead_sourcing: { category: 'marketing', defaultMode: 'available', serverSecretName: 'APOLLO_API_KEY' },
   openrouter: { category: 'ai', defaultMode: 'available', serverSecretName: 'OPENROUTER_API_KEY' },
   // §IMAGERY (2026-11-20) — Gemini holds the imagery-generation key server-side.
   gemini: { category: 'ai', defaultMode: 'available', serverSecretName: 'GEMINI_API_KEY' },
   hunter: { category: 'data', defaultMode: 'available', serverSecretName: 'HUNTER_API_KEY' },
   instantly: { category: 'marketing', defaultMode: 'available', serverSecretName: 'INSTANTLY_API_KEY' },
-  keepa: { category: 'data', defaultMode: 'available' },
-  firecrawl: { category: 'data', defaultMode: 'available' },
-  usertour: { category: 'communications', defaultMode: 'simulation' },
+  keepa: { category: 'data', defaultMode: 'available', serverSecretName: 'KEEPA_API_KEY' },
+  firecrawl: { category: 'data', defaultMode: 'available', serverSecretName: 'FIRECRAWL_API_KEY' },
+  usertour: { category: 'communications', defaultMode: 'simulation', serverSecretName: 'USERTOUR_API_KEY' },
   // §Phase 4 — scenario-required providers. Docs-verified simulation state:
   // DHL waiting/simulation, Xero demo/simulation. Registered so every scenario
   // provider resolves authoritatively (never falls to UNKNOWN).
-  dhl: { category: 'logistics', defaultMode: 'simulation' },
+  dhl: { category: 'logistics', defaultMode: 'simulation', serverSecretName: 'DHL_API_KEY' },
   // §Canonical model §11/§13 — the UK-domestic Mercenta carrier account. The
   // mock/real adapter now EXISTS (`src/lib/palletline`), so simulation is the
   // authoritative state: a simulated Palletline consignment is fully demoable
@@ -454,18 +505,18 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   // authoritative state: a simulated 3PL route is fully demoable with zero
   // network calls, and entering credentials activates the live path.
   delta_fulfillment: { category: 'logistics', defaultMode: 'simulation' },
-  xero: { category: 'finance', defaultMode: 'simulation' },
+  xero: { category: 'finance', defaultMode: 'simulation', serverSecretName: 'XERO_CLIENT_SECRET' },
   // §Priority-1 — compliance providers. No live credentials held today;
   // simulation is the authoritative documented state.
-  companies_house: { category: 'compliance', defaultMode: 'simulation' },
-  hmrc: { category: 'compliance', defaultMode: 'simulation' },
+  companies_house: { category: 'compliance', defaultMode: 'simulation', serverSecretName: 'COMPANIES_HOUSE_API_KEY' },
+  hmrc: { category: 'compliance', defaultMode: 'simulation', serverSecretName: 'HMRC_CLIENT_SECRET' },
   // §21 (M13 Phase 8) — Google. No OAuth exchange has been completed, so the
   // authoritative documented state is simulation (the setup wizard's mock client).
   google: { category: 'infrastructure', defaultMode: 'simulation' },
   // §Canonical model §6 — payout rails. Simulation is authoritative until real
   // rail credentials exist, and a simulated transfer is unmistakably labelled.
-  wise: { category: 'finance', defaultMode: 'simulation' },
-  payoneer: { category: 'finance', defaultMode: 'simulation' },
+  wise: { category: 'finance', defaultMode: 'simulation', serverSecretName: 'WISE_API_TOKEN' },
+  payoneer: { category: 'finance', defaultMode: 'simulation', serverSecretName: 'PAYONEER_CLIENT_SECRET' },
 };
 
 export function integrationMeta(id: IntegrationId): IntegrationMeta {
