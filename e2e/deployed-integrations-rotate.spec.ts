@@ -233,4 +233,33 @@ test.describe('deployed: Integrations ROTATE is visible and functional', () => {
 
     await page.screenshot({ path: 'test-screenshots/deployed-amazon-growth-hub.png', fullPage: true });
   });
+
+  /**
+   * §STAGE 2 (2026-12-07) — THE PUBLIC SUBMISSIONS ARE VISIBLE IN THE PLATFORM, ON THE DEPLOYED
+   * BUNDLE.
+   *
+   * The phase reads both public submission types from the database and shows them in the Super
+   * Admin console's Applications tab. The rule requires it proved VISIBLE on the actually-deployed
+   * bundle — a source-level check cannot see a component that is not in the build.
+   */
+  test('the public submissions panel is visible in the Super Admin console', async ({ page }) => {
+    await signInAsSuperAdmin(page);
+
+    const superAdminNav = page.getByRole('button', { name: /Super Admin & RBAC/i }).first();
+    await expect(superAdminNav, 'the "Super Admin & RBAC" item must be reachable.').toBeVisible({ timeout: 20000 });
+    await superAdminNav.click();
+    await page.waitForTimeout(2500);
+
+    const appsTab = page.getByText('Applications', { exact: false }).first();
+    await expect(appsTab, 'the Applications tab must be reachable.').toBeVisible({ timeout: 15000 });
+    await appsTab.click();
+    await page.waitForTimeout(3000);
+
+    await expect(
+      page.getByText('Pre-Audit Submissions', { exact: false }).first(),
+      'the "Explore UK Market Fit — Pre-Audit Submissions" panel must be VISIBLE on the deployed console.'
+    ).toBeVisible({ timeout: 15000 });
+
+    await page.screenshot({ path: 'test-screenshots/deployed-submissions-panel.png', fullPage: true });
+  });
 });
