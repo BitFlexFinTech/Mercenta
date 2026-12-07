@@ -335,3 +335,28 @@ message is not believed.
   /api/talent/stores/:id`). The rest: **admin appearance**, **super-admin AI keys ×3** (briefed at 0.4n —
   it stores a key), **catalog-feed ×2 / cdn-img**, **auth/logout**, and the **AI/provider-backed** set
   (the credential activation).
+
+- **§Stage 0.4t DONE (this commit): the TALENT CONCEPT workflow (3 paths).** `GET /api/talent/concepts`,
+  `POST /api/talent/concepts`, `POST /api/talent/concepts/:conceptId/review` and
+  `POST /api/talent/concepts/:conceptId/resubmit` are served by ONE new function, **`platform-talent`**
+  (`?action=concepts-list|concept-create|concept-review|concept-resubmit`). Copied verbatim: the
+  tier-scoped list (an agency sees only its own concepts; a brand sees only concepts for its brand or
+  talent), the generated id/sku/asin and every default, the `rrpGbp` floor of 5, the decision vocabulary
+  with a MANDATORY comment for anything but Approved, the resubmission version bump, the brand 403 and
+  the cross-agency 403, and the three audit actions. **PROVEN live — 23/23** and the demo data was
+  **RESTORED exactly** (concepts 0, auditLog 0). **The measured unported figure moved 28 → 25.**
+- **⚠ A CLIENT-SIDE OBSERVATION, recorded not hidden:** `createTalentConcept` has **NO caller anywhere in
+  the app** — it is a dead export. So the bundler **tree-shakes** its wiring out of the deployed bundle;
+  the deployed `index-Do26OKg6.js` contains the three USED wirings (`concepts-list`, `concept-review`,
+  `concept-resubmit`). The FUNCTION's create path is live-verified regardless, and the wiring is in the
+  source, so it works the moment a screen calls it.
+- **DEPLOYED (§0.4t):** the new build `index-Do26OKg6.js` is live on BOTH hosts (HTTP 200,
+  `content-length: 2752229` = the exact local size; asset audit **0 mismatches on both**). Safe order
+  again: every asset first, `index.html` LAST.
+- **THE NEXT STEP:** the remaining **25** unported paths. The next coherent batch is the **TALENT STORES
+  + MOCKUP** — `GET /api/talent/stores`, `PATCH /api/talent/stores/:brandId` and the public
+  `GET /api/talent/mockup.svg` — ported **TOGETHER**, because a store's product images ARE `mockup.svg`
+  URLs (they need `buildTailoredStoreRecord` + `renderBrandProductMockupSvg`). The rest: **admin
+  appearance**, **super-admin AI keys ×3** (briefed at 0.4n — it stores a key), **catalog-feed ×2 /
+  cdn-img**, **auth/logout**, and the **AI/provider-backed** set (the credential activation).
+

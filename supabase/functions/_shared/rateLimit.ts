@@ -136,6 +136,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-spapi-ops',
   /* §Stage 0.4s (2026-12-06) — the AGENCY group (directory, onboarding, activation, team, talents). */
   'platform-agencies',
+  /* §Stage 0.4t (2026-12-06) — the TALENT CONCEPT workflow (list, submit, review, resubmit). */
+  'platform-talent',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -219,6 +221,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-spapi-ops': { limit: 30, windowMs: 60_000 },
   /* §Stage 0.4s (2026-12-06) — the agency directory is a read-heavy operator view. */
   'platform-agencies': { limit: 120, windowMs: 60_000 },
+  /* §Stage 0.4t (2026-12-06) — the talent concept workflow: a read-heavy operator view. */
+  'platform-talent': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },
