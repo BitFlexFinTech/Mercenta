@@ -390,3 +390,23 @@ message is not believed.
   stores a key), **catalog-feed ×2 / cdn-img**, **auth/logout**, and the **AI/provider-backed** set (the
   credential activation).
 
+
+- **§Stage 0.4v DONE (this commit): the admin APPEARANCE write.** `PATCH /api/admin/appearance` is added
+  to the SAME **`platform-appearance`** function as the public read (`?action=update`). Copied verbatim
+  from `server.ts`: the admin guard (`requireAuth, requireAdmin`), the shape whitelist — only `rounded`
+  or `circle`, else **400 `INVALID_LOGO_SHAPE`** — the write to the one `appearanceConfig` row, and the
+  **`APPEARANCE_LOGO_SHAPE_UPDATED`** audit (with the server's hardcoded `actorTier: 'super_admin'`,
+  copied verbatim). **PROVEN live — 6/6** (401 no token; 403 for a brand; 400 an invalid shape; 200 a
+  valid shape; the PUBLIC read then returns the new shape; the audit row written) and the original shape
+  was **RESTORED** with the audit rows cleared. **The measured unported figure moved 22 → 21.**
+- **DEPLOYED (§0.4v):** the new build `index-Cr2kMRNi.js` is live on BOTH hosts (HTTP 200,
+  `content-length: 2752881` = the exact local size; asset audit **0 mismatches on both**; the served
+  bundle CONTAINS the new wiring — grep-verified). Safe order again: every asset first, `index.html`
+  LAST.
+- **THE NEXT STEP:** the remaining **21** unported paths. The next coherent batch is the **catalog-feed
+  pair + the CDN image** (`GET /api/catalog-feed`, `/api/catalog-feed/:brandId`, `/api/cdn-img...`). The
+  rest: **auth/logout**, **super-admin AI keys ×3** (BRIEFED at 0.4n — it stores a key), and the
+  **AI/provider-backed** set (`ai/proxy`, `ai/status`, `discovery/*`, `outreach/generate`,
+  `research/brief`, `campaigns/generate`, `amazon/aplus`, `amazon/marketing-packages`, `vine/*`,
+  `spapi/rdt-check`, `aplus-status`) — the **credential activation**.
+
