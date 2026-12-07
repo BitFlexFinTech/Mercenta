@@ -34,7 +34,23 @@ function corsHeaders(): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    /*
+     * §UI-PHASE CLICK-THROUGH FINDING (2026-12-07) — THE PREFLIGHT WAS REFUSED.
+     *
+     * The deployed console calls this function through the Supabase JS client, which
+     * sends `x-client-info` (and `apikey`) on the request. This allowlist named only
+     * `Content-Type, Authorization`, so the browser blocked the call outright:
+     *
+     *   Access to fetch at '.../integration-secrets-status' from origin
+     *   'https://demo.mercenta.co.uk' has been blocked by CORS policy:
+     *   Request header field x-client-info is not allowed by
+     *   Access-Control-Allow-Headers in preflight response.
+     *
+     * Found by the first Playwright click-through against the deployed bundle. The
+     * client's own headers are now allowed, so the presence probe can actually run.
+     */
+    'Access-Control-Allow-Headers':
+      'Content-Type, Authorization, apikey, x-client-info, x-supabase-api-version',
   };
 }
 

@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 430 · **Capabilities:** 8
+**Scenarios:** 431 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -28,7 +28,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | commerce_logistics | 128 |
 | finance | 32 |
 | founder | 49 |
-| integrations | 10 |
+| integrations | 11 |
 | onboarding_acquisition | 58 |
 | operations | 48 |
 | platform | 102 |
@@ -129,6 +129,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | in-hub-no-page-errors | integrations | super_admin | happy | `e2e/integration-hub.spec.ts` | `5. no page errors while operating the Hub` |
 | in-hub-search-truthful-count | integrations | super_admin | happy | `e2e/integration-hub.spec.ts` | `3. search filters providers and reports the true visible/total count` |
 | in-hub-tiles-derived | integrations | super_admin | happy | `e2e/integration-hub.spec.ts` | `1. overview tiles are derived from the rendered provider modes` |
+| integrations-deployed-rotate-clickthrough | integrations | super_admin | happy | `e2e/deployed-integrations-rotate.spec.ts` | `the Rotate UI exists on the live site and reports a truthful result` |
 | oa-ack-guidance-admin-preview | onboarding_acquisition | mercenta_admin | happy | `e2e/po-onboarding-ack-surfaces.spec.ts` | `3. the admin tour-management preview shows the OWNER’s rule (never a copy)` |
 | oa-ack-guidance-brand-tour | onboarding_acquisition | brand_user | happy | `e2e/po-onboarding-ack-surfaces.spec.ts` | `1. the brand tour step and the KB article it links to teach the OWNER’s rule` |
 | oa-ack-guidance-wizard | onboarding_acquisition | brand_admin | happy | `e2e/po-onboarding-ack-surfaces.spec.ts` | `2. the wizard’s operational-guidance step states the OWNER’s rule` |

@@ -4277,6 +4277,16 @@
       "spec": "e2e/typography-consistency.spec.ts",
       "test": "only the faces the site actually uses are downloaded",
       "expects": "The homepage requests Plus Jakarta Sans and Geist Mono only; the five ported leftovers (Archivo, Bricolage Grotesque, Geist, Schibsted Grotesk, Source Serif 4) and the never-loaded IBM Plex Mono are not fetched."
+    },
+    {
+      "id": "integrations-deployed-rotate-clickthrough",
+      "capability": "integrations",
+      "journey": "the DEPLOYED Integrations screen — rotate a stored credential",
+      "actor": "super_admin",
+      "type": "happy",
+      "spec": "e2e/deployed-integrations-rotate.spec.ts",
+      "test": "the Rotate UI exists on the live site and reports a truthful result",
+      "expects": "Against the actually-deployed bundle (not source, not a local build): the Integrations screen renders without the app-root error boundary, the 'Rotate All Credentials' control and at least one per-card 'Rotate' button are VISIBLE, and clicking Rotate All produces a TRUTHFUL result message. Required by .clinerules/ui-phase-clickthrough-verification.md."
     }
   ]
 }

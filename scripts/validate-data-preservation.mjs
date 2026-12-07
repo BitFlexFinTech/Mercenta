@@ -404,6 +404,14 @@ if (baselineOk) {
     'src/lib/integrations/connectClient.ts',
     'supabase/functions/integration-connect/index.ts',
     'supabase/functions/_shared/credentialRotation.ts',
+    /*
+     * §UI-PHASE CLICK-THROUGH FINDING (2026-12-07) — the CORS allowlist on this
+     * function named only `Content-Type, Authorization`, so the browser REFUSED the
+     * call the deployed console makes (the Supabase client sends `x-client-info`).
+     * Found by the first Playwright click-through against the deployed bundle; the
+     * client's own headers are now allowed.
+     */
+    'supabase/functions/integration-secrets-status/index.ts',
   ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
