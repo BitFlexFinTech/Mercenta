@@ -263,4 +263,36 @@ test.describe('deployed: Integrations ROTATE is visible and functional', () => {
 
     await page.screenshot({ path: 'test-screenshots/deployed-submissions-panel.png', fullPage: true });
   });
+
+  /**
+   * §STAGE 3 (2026-12-07) — NO BROWSER READS A PLATFORM TABLE DIRECTLY, ON THE DEPLOYED BUNDLE.
+   *
+   * Before this stage every screen fired browser-side reads of the platform's own tables that could
+   * never succeed (RLS 401; two tables never migrated → 404), so the console filled with errors and
+   * the data silently fell back to seed. The reads now go through the `platform-domain` function.
+   * This drives the Logistics Hub and asserts those failed reads are GONE.
+   */
+  test('the Logistics Hub fires no failed platform-table reads', async ({ page }) => {
+    const failed: string[] = [];
+    page.on('response', (r) => {
+      if (r.status() >= 400 && r.url().includes('/rest/v1/')) failed.push(`${r.status()} ${r.url()}`);
+    });
+
+    await signInAsSuperAdmin(page);
+    await page.getByRole('heading', { name: /Overview/i }).first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+
+    const logistics = page.getByRole('button', { name: /^Logistics Hub$/ }).first();
+    await expect(logistics, 'the Logistics Hub nav item must be reachable.').toBeVisible({ timeout: 15000 });
+    await logistics.click();
+    await page.waitForTimeout(9000);
+
+    const stale = failed.filter((u) => /compliance_documents|commissions/.test(u));
+    expect(
+      stale,
+      `The un-migrated tables must no longer be read from the browser (found: ${stale.join(', ') || 'none'}).`
+    ).toEqual([]);
+
+    await page.screenshot({ path: 'test-screenshots/deployed-logistics-hub.png', fullPage: true });
+  });
 });
