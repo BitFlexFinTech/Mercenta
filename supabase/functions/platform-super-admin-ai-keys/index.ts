@@ -24,6 +24,11 @@
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 import {
+  writeVaultSecret,
+  deleteVaultSecret,
+  readVaultSecret,
+} from '../_shared/vault.ts';
+import {
   AI_FEATURES_CATALOG,
   ALLOWED_OPENROUTER_MODEL_IDS,
   OPENROUTER_MAX_PAID_MODEL,
@@ -53,6 +58,53 @@ function json(body: unknown, status: number): Response {
 const denoEnv = (key: string): string | undefined =>
   typeof Deno !== 'undefined' ? Deno.env.get(key) : undefined;
 
+/* ── §Integrations Phase 5 — THE AI MODE (Simulation | Live) ────────────────────────────────────
+   Stored in `platform_admin_state` (collection `aiConfig`, id `aiMode`). The DEFAULT is
+   `simulation`. The MODE READ is PUBLIC — it is a single non-sensitive word that every user's AI
+   seam needs to know — and returns ONLY `{ aiMode }`; the MODE WRITE is SUPER-ADMIN only. */
+type AiMode = 'simulation' | 'live';
+const AI_CONFIG_COLLECTION = 'aiConfig';
+
+/** §Integrations Phase 5 — the Vault secret name for a feature's OpenRouter key. */
+function aiKeySecretName(featureId: string): string {
+  return `ai_openrouter_${featureId}`;
+}
+
+async function readAiMode(url: string, service: string): Promise<AiMode> {
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/platform_admin_state?select=payload&collection=eq.${AI_CONFIG_COLLECTION}&id=eq.aiMode&limit=1`,
+      { headers: { apikey: service, Authorization: `Bearer ${service}` } }
+    );
+    if (!res.ok) return 'simulation';
+    const rows = (await res.json()) as Array<{ payload?: { aiMode?: string } }>;
+    return rows[0]?.payload?.aiMode === 'live' ? 'live' : 'simulation';
+  } catch {
+    return 'simulation';
+  }
+}
+
+async function writeAiMode(url: string, service: string, mode: AiMode): Promise<boolean> {
+  return fetch(`${url}/rest/v1/platform_admin_state`, {
+    method: 'POST',
+    headers: {
+      apikey: service,
+      Authorization: `Bearer ${service}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal',
+    },
+    body: JSON.stringify({
+      collection: AI_CONFIG_COLLECTION,
+      id: 'aiMode',
+      brand_id: null,
+      vertical: 'core',
+      payload: { aiMode: mode, updatedAt: new Date().toISOString() },
+    }),
+  })
+    .then((r) => r.ok)
+    .catch(() => false);
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
   const limited = rateLimitGuard(req, 'platform-super-admin-ai-keys', corsHeaders());
@@ -62,6 +114,15 @@ Deno.serve(async (req: Request) => {
   const service = denoEnv('SUPABASE_SERVICE_ROLE_KEY');
   const secret = denoEnv('MERCENTA_SESSION_SECRET');
   if (!url || !service) return json({ error: 'AI_KEYS_SERVICE_UNAVAILABLE' }, 503);
+
+  const params = new URL(req.url).searchParams;
+
+  /* §Integrations Phase 5 — the PUBLIC mode read. Deliberately BEFORE the auth check, and it
+     returns ONLY the mode word (never a key, never a catalogue). */
+  if (params.get('scope') === 'mode') {
+    return json({ aiMode: await readAiMode(url, service) }, 200);
+  }
+
   if (!secret) return json({ error: 'AI_KEYS_SESSION_SECRET_UNCONFIGURED' }, 503);
 
   const session = await verifyToken(secret, bearerOf(req.headers.get('authorization')));
@@ -72,8 +133,6 @@ Deno.serve(async (req: Request) => {
       403
     );
   }
-
-  const params = new URL(req.url).searchParams;
 
   /** The store the SCREEN sees: the NON-SECRET config from the database + each key's presence and mask
    *  read from THIS function's own environment. A raw key never leaves this function. */
@@ -96,11 +155,23 @@ Deno.serve(async (req: Request) => {
     } catch {
       /* a missing table/row is not an error — the store stays at its defaults */
     }
-    /* §Stage 0.4y — THE OWNER'S DECISION (option B): an API key is a DEPLOYMENT SECRET, set OUTSIDE the
-       app. Its presence + mask are read from the function's OWN environment, never from the database. */
+    /* §Stage 0.4y — a key MAY still be a DEPLOYMENT SECRET set outside the app: its presence is read
+       from this function's OWN environment. §Integrations Phase 5 — a key may ALSO be entered on the
+       Super-Admin screen and stored in Supabase Vault: its presence is read from Vault. Either way a
+       raw key NEVER leaves this function — only a presence boolean and a mask are returned, and the
+       value read here is used solely to compute that mask. */
     for (const def of AI_FEATURES_CATALOG) {
       const envKey = (denoEnv(`OPENROUTER_KEY_${def.id.toUpperCase()}`) ?? '').trim();
       if (envKey) store[def.id] = { ...store[def.id], rawApiKey: envKey };
+    }
+    try {
+      for (const def of AI_FEATURES_CATALOG) {
+        if (store[def.id].rawApiKey) continue; /* an environment key already answered */
+        const value = await readVaultSecret(aiKeySecretName(def.id));
+        if (value) store[def.id] = { ...store[def.id], rawApiKey: value };
+      }
+    } catch {
+      /* Vault not wired — presence falls back to the environment only */
     }
     return store;
   };
@@ -119,15 +190,19 @@ Deno.serve(async (req: Request) => {
         400
       );
     }
-    /* §Stage 0.4y — REFUSED, never silently ignored: a key is NOT saved from this screen (owner option B). */
-    if (body.apiKey !== undefined || body.clearKey !== undefined) {
-      return json(
-        {
-          error:
-            'API_KEY_IS_A_DEPLOYMENT_SECRET — An OpenRouter key is NOT saved from this screen. It is set as a Supabase function secret named OPENROUTER_KEY_<FEATURE> (and OPENROUTER_MASTER_API_KEY for the fallback) by the operator.',
-        },
-        400
+    /* §Integrations Phase 5 — THE KEY BOX RETURNS. This SUPERSEDES §Stage 0.4y's option B (a key as a
+       deployment secret with the box removed). A key entered here is written to Supabase Vault,
+       server-side, ENCRYPTED; the value is never echoed back to the screen. `clearKey` removes it. */
+    if (typeof body.apiKey === 'string' && body.apiKey.trim()) {
+      const stored = await writeVaultSecret(
+        aiKeySecretName(featureId),
+        body.apiKey.trim(),
+        `OpenRouter key for ${featureId} (set from the Super-Admin AI panel)`
       );
+      if (!stored) return json({ error: 'AI_KEY_VAULT_WRITE_FAILED' }, 502);
+    } else if (body.clearKey === true) {
+      const cleared = await deleteVaultSecret(aiKeySecretName(featureId));
+      if (!cleared) return json({ error: 'AI_KEY_VAULT_CLEAR_FAILED' }, 502);
     }
     const readRow = await fetch(
       `${url}/rest/v1/platform_admin_state?select=payload&collection=eq.aiFeatureKeys&id=eq.${encodeURIComponent(
@@ -179,6 +254,15 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  /* ── action=set-mode — the AI MODE write (Super-Admin only). ──────────────────────────────────── */
+  if (params.get('action') === 'set-mode') {
+    const body = ((await req.json().catch(() => ({}))) ?? {}) as { aiMode?: string };
+    const mode: AiMode = body.aiMode === 'live' ? 'live' : 'simulation';
+    const ok = await writeAiMode(url, service, mode);
+    if (!ok) return json({ error: 'AI_MODE_WRITE_FAILED' }, 500);
+    return json({ ok: true, aiMode: mode }, 200);
+  }
+
   return json(
     {
       ok: true,
@@ -186,6 +270,7 @@ Deno.serve(async (req: Request) => {
       rateLimitNote: OPENROUTER_RATE_LIMIT_NOTE,
       modelOptions: OPENROUTER_MODEL_OPTIONS,
       hasServerMasterFallback: Boolean((denoEnv('OPENROUTER_MASTER_API_KEY') ?? '').trim()),
+      aiMode: await readAiMode(url, service),
       features: serializeAiFeaturesPublic(await loadStore()),
     },
     200

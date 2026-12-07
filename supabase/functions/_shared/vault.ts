@@ -125,6 +125,27 @@ export async function writeVaultSecret(
 }
 
 /**
+ * §Integrations Phase 5 (2026-12-07) — SUPABASE VAULT DELETE (server-side only).
+ *
+ * The counterpart to `writeVaultSecret`: the Super-Admin AI panel's "Clear" control removes a
+ * stored key. Returns TRUE only when the secret was genuinely gone (deleted, or never existed);
+ * FALSE — never throws — when Vault is unreachable, so the caller fails closed rather than
+ * reporting a clear that did not happen.
+ */
+export async function deleteVaultSecret(name: string): Promise<boolean> {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  if (!supabaseUrl || !serviceKey || !name) return false;
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    const { error } = await supabase.schema('vault').from('secrets').delete().eq('name', name);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Parse a stored credential blob. The wizard stores JSON; a bare string is
  * accepted only for the single-field case the caller names.
  */
