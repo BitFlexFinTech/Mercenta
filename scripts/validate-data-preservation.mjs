@@ -294,6 +294,13 @@ const PROTECTED_EXCLUDES = [
    * PUBLIC Printful CDN, so a mock-up image can be drawn canvas-safe). EXACT path, never a folder.
    */
   ':(exclude)supabase/functions/platform-cdn-img',
+  /**
+   * §Stage 0.4x (2026-12-06) — the Super-Admin AI-keys READ function, plus the pure registry module it
+   * shares (`_shared/aiRegistry.ts`, copied VERBATIM from the platform's own `server/aiRegistry.ts`, so
+   * the masking rule is identical). EXACT paths, never a folder.
+   */
+  ':(exclude)supabase/functions/platform-super-admin-ai-keys',
+  ':(exclude)supabase/functions/_shared/aiRegistry.ts',
 ];
 
 const git = (args) =>
@@ -407,10 +414,10 @@ try {
   // the floor still fails if a migration DISAPPEARS.
   test('the migration file count has not fallen below the §PHASE 3 baseline (29)', migrations.length >= 29,
     `measured ${migrations.length}`);
-  // §Stage 0.3b–0.4w (2026-12-06) — REPOINTED, not weakened: thirty-one NEW, DECLARED edge functions
-  // move the count 18 → 49. The gate keeps its force: a function that DISAPPEARS still fails, and any
+  // §Stage 0.3b–0.4x (2026-12-06) — REPOINTED, not weakened: thirty-two NEW, DECLARED edge functions
+  // move the count 18 → 50. The gate keeps its force: a function that DISAPPEARS still fails, and any
   // change outside the declared surface is still refused above.
-  test('the edge-function directory count is unchanged (49)', functions === 49,
+  test('the edge-function directory count is unchanged (50)', functions === 50,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

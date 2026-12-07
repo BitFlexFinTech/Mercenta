@@ -140,6 +140,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-talent',
   /* §Stage 0.4w (2026-12-06) — the Printful CDN image proxy for canvas-safe mockups. */
   'platform-cdn-img',
+  /* §Stage 0.4x (2026-12-06) — the Super-Admin AI-keys READ (masked; never a key value). */
+  'platform-super-admin-ai-keys',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -227,6 +229,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-talent': { limit: 120, windowMs: 60_000 },
   /* §Stage 0.4w (2026-12-06) — the CDN image proxy: images are read-heavy, so a generous budget. */
   'platform-cdn-img': { limit: 240, windowMs: 60_000 },
+  /* §Stage 0.4x (2026-12-06) — the AI-keys read: an operator read. */
+  'platform-super-admin-ai-keys': { limit: 60, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

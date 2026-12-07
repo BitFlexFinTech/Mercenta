@@ -440,3 +440,34 @@ message is not believed.
   `research/brief`, `campaigns/generate`, `amazon/aplus`, `amazon/marketing-packages`, `vine/*`,
   `spapi/rdt-check`, `aplus-status`, `catalog-feed/*`.
 
+
+- **§Stage 0.4x DONE (this commit): the Super-Admin AI-keys READ.** `GET /api/super-admin/ai-keys` is
+  served by a NEW function **`platform-super-admin-ai-keys`**: the 8-feature catalogue, the 5 model
+  options, the paid ceiling and a BOOLEAN master-fallback flag — with every feature's key state reported
+  **MASKED**. The registry + masker were copied VERBATIM into `_shared/aiRegistry.ts`. **PROVEN live —
+  11/11** (401 no token; 403 a brand; **403 a Mercenta Admin — Super-Admin only**; 200 a Super Admin with
+  the full catalogue; every feature `hasKey:false` + an empty mask; and **the RAW reply contains NO
+  `sk-or-` key and NO `rawApiKey` field**).
+- **⚠ THE MEASURED FIGURE STAYS 19 — CORRECTLY.** The gate counts a path as ported only when NONE of its
+  calls fall back to `/api`, and the AI-keys path still has TWO WRITES on `/api`. So the READ is ported
+  and the PATH is not — the gate is right, and the number is not nudged.
+- **⚠⚠ STOPPED BEFORE THE WRITE — AN OWNER DECISION IS NEEDED (recorded, not guessed).**
+  `POST /api/super-admin/ai-keys/:featureId` accepts an OpenRouter key and STORES it. In this
+  architecture there is no settled home for a runtime-set key: a **Supabase FUNCTION SECRET cannot be
+  written by the app**, and this project deliberately keeps **secret VALUES out of the database** (the
+  vault exposes STATUS only). The options, in plain terms:
+  **(A)** store the key in the RLS-protected `platform_admin_state` — the screen can set it; a secret
+  value would exist in a table for the first time;
+  **(B)** store it as a deployment secret set OUTSIDE the app — strongest, but the screen can never
+  change it;
+  **(C)** leave the screen read-only for now and decide at the credential-activation step.
+  The other write, `POST …/:featureId/test`, calls **OpenRouter** — it belongs with the credential
+  activation regardless. **Neither write is faked; both still call `/api`.**
+- **DEPLOYED (§0.4x):** the new build `index-Bi-YTsGo.js` is live on BOTH hosts (HTTP 200,
+  `content-length: 2753128` = the exact local size; asset audit **0 mismatches on both**; the served
+  bundle CONTAINS the new wiring). Safe order again: every asset first, `index.html` LAST.
+- **THE NEXT STEP:** 19 paths remain and they are ALL credential- or decision-gated. **Everything that
+  can be built without a credential or a decision has now been built.** The right next step is the
+  **credential activation** (the AI/provider set, Amazon SP-API, `aplus-status`, `catalog-feed`) plus the
+  decision above.
+
