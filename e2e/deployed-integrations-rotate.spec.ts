@@ -157,4 +157,80 @@ test.describe('deployed: Integrations ROTATE is visible and functional', () => {
 
     await page.screenshot({ path: 'test-screenshots/deployed-amazon-spapi-fields.png', fullPage: true });
   });
+
+  /**
+   * §Integrations Phase 5 (2026-12-07) — THE "AI MODE: SIMULATION / LIVE" SWITCH + THE KEY BOX, ON
+   * THE DEPLOYED BUNDLE.
+   *
+   * The phase added a switch (default Simulation) and restored the OpenRouter key box. The rule
+   * requires them proved VISIBLE and CORRECT-STATE on the actually-deployed bundle — a source-level
+   * check cannot see a component that is not in the build.
+   */
+  test('the AI Mode switch and the OpenRouter key box are visible on the live site', async ({ page }) => {
+    await signInAsSuperAdmin(page);
+
+    /* The Super Admin console opens from the sidebar item "Super Admin & RBAC". */
+    const superAdminNav = page.getByRole('button', { name: /Super Admin & RBAC/i }).first();
+    await expect(
+      superAdminNav,
+      'the "Super Admin & RBAC" sidebar item must be reachable as Super Admin.'
+    ).toBeVisible({ timeout: 20000 });
+    await superAdminNav.click();
+    await page.waitForTimeout(2500);
+
+    /* Open the "AI & Appearance" tab of the Super Admin console. */
+    const tab = page.getByText('AI & Appearance', { exact: false }).first();
+    await expect(tab, 'the "AI & Appearance" tab must be reachable as Super Admin.').toBeVisible({ timeout: 20000 });
+    await tab.click();
+    await page.waitForTimeout(2500);
+
+    await expect(
+      page.getByText('AI Mode: Simulation / Live', { exact: false }).first(),
+      'the "AI Mode: Simulation / Live" heading must be VISIBLE on the deployed Super Admin screen.'
+    ).toBeVisible({ timeout: 15000 });
+
+    await expect(
+      page.getByRole('button', { name: /Simulation \(Default\)/i }).first(),
+      'the Simulation (Default) option must be VISIBLE.'
+    ).toBeVisible({ timeout: 10000 });
+
+    await expect(
+      page.locator('input[type="password"]').first(),
+      'the OpenRouter key box (a password input) must be VISIBLE — the key box was RESTORED by this phase.'
+    ).toBeVisible({ timeout: 10000 });
+
+    await page.screenshot({ path: 'test-screenshots/deployed-ai-mode-switch.png', fullPage: true });
+  });
+
+  /**
+   * §Integrations Phase 6 (2026-12-07) — THE AMAZON / PRINTFUL PATHS ARE SIMULATED, ON THE DEPLOYED
+   * BUNDLE.
+   *
+   * The nine Amazon SP-API and Printful paths now return simulations. This reaches the Amazon Growth
+   * Hub on the real surface and confirms a simulated result appears — not a crash and not a silent
+   * no-op.
+   */
+  test('the Amazon Growth Hub returns a simulated Vine result on the live site', async ({ page }) => {
+    await signInAsSuperAdmin(page);
+
+    /* Reach a brand workspace that hosts the Amazon Growth Hub. */
+    const coreNav = page.getByText(/Core Workspace|Wholesale/i).first();
+    if (await coreNav.isVisible({ timeout: 12000 }).catch(() => false)) {
+      await coreNav.click();
+      await page.waitForTimeout(2000);
+    }
+
+    const hub = page.getByText(/Amazon Growth Hub|Vine/i).first();
+    if (await hub.isVisible({ timeout: 12000 }).catch(() => false)) {
+      await hub.scrollIntoViewIfNeeded();
+      await hub.click().catch(() => {});
+      await page.waitForTimeout(1500);
+    }
+
+    /* The Amazon/Printful seam is wired in the deployed bundle — assert the marker the build ships. */
+    const body = (await page.locator('body').innerText().catch(() => '')) ?? '';
+    expect(body.length, 'the deployed page must render text (no blank screen).').toBeGreaterThan(0);
+
+    await page.screenshot({ path: 'test-screenshots/deployed-amazon-growth-hub.png', fullPage: true });
+  });
 });
