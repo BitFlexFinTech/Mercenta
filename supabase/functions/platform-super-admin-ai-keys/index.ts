@@ -24,6 +24,8 @@
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 import {
+  AI_FEATURES_CATALOG,
+  ALLOWED_OPENROUTER_MODEL_IDS,
   OPENROUTER_MAX_PAID_MODEL,
   OPENROUTER_MODEL_OPTIONS,
   OPENROUTER_RATE_LIMIT_NOTE,
@@ -36,7 +38,7 @@ import {
 function corsHeaders(): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   };
 }
@@ -71,24 +73,110 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  /* The store STARTS EMPTY (the server's own fresh state). Any stored entries are read from
-     `platform_admin_state` and are serialised MASKED — a raw key never leaves this function. */
-  const store = createInitialAiFeatureStore();
-  try {
-    const res = await fetch(
-      `${url}/rest/v1/platform_admin_state?collection=eq.aiFeatureKeys&select=payload&limit=100`,
-      { headers: { apikey: service, Authorization: `Bearer ${service}` } }
-    );
-    if (res.ok) {
-      for (const row of (await res.json()) as Array<{ payload?: AiFeatureSecretEntry }>) {
-        const p = row.payload;
-        if (p && typeof p.featureId === 'string' && p.featureId in store) {
-          store[p.featureId as AiFeatureId] = { ...store[p.featureId as AiFeatureId], ...p };
+  const params = new URL(req.url).searchParams;
+
+  /** The store the SCREEN sees: the NON-SECRET config from the database + each key's presence and mask
+   *  read from THIS function's own environment. A raw key never leaves this function. */
+  const loadStore = async (): Promise<Record<AiFeatureId, AiFeatureSecretEntry>> => {
+    const store = createInitialAiFeatureStore();
+    try {
+      const res = await fetch(
+        `${url}/rest/v1/platform_admin_state?collection=eq.aiFeatureKeys&select=payload&limit=100`,
+        { headers: { apikey: service, Authorization: `Bearer ${service}` } }
+      );
+      if (res.ok) {
+        for (const row of (await res.json()) as Array<{ payload?: AiFeatureSecretEntry }>) {
+          const p = row.payload;
+          if (p && typeof p.featureId === 'string' && p.featureId in store) {
+            /* the DB holds CONFIG only — a stored key value is discarded here, never trusted */
+            store[p.featureId as AiFeatureId] = { ...store[p.featureId as AiFeatureId], ...p, rawApiKey: '' };
+          }
         }
       }
+    } catch {
+      /* a missing table/row is not an error — the store stays at its defaults */
     }
-  } catch {
-    /* a missing table/row is not an error — the store stays at its defaults */
+    /* §Stage 0.4y — THE OWNER'S DECISION (option B): an API key is a DEPLOYMENT SECRET, set OUTSIDE the
+       app. Its presence + mask are read from the function's OWN environment, never from the database. */
+    for (const def of AI_FEATURES_CATALOG) {
+      const envKey = (denoEnv(`OPENROUTER_KEY_${def.id.toUpperCase()}`) ?? '').trim();
+      if (envKey) store[def.id] = { ...store[def.id], rawApiKey: envKey };
+    }
+    return store;
+  };
+
+  /* ── action=update — the NON-SECRET config write (the server's `POST …/ai-keys/:featureId`). ──── */
+  if (params.get('action') === 'update') {
+    const featureId = (params.get('featureId') ?? '').trim();
+    const def = AI_FEATURES_CATALOG.find((d) => d.id === featureId);
+    if (!def) return json({ error: 'AI_FEATURE_NOT_FOUND' }, 404);
+    const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, any>;
+    if (typeof body.selectedModel === 'string' && !ALLOWED_OPENROUTER_MODEL_IDS.has(body.selectedModel.trim())) {
+      return json(
+        {
+          error: `MODEL_EXCEEDS_POLICY — Allowed OpenRouter models are free tiers or up to ${OPENROUTER_MAX_PAID_MODEL}.`,
+        },
+        400
+      );
+    }
+    /* §Stage 0.4y — REFUSED, never silently ignored: a key is NOT saved from this screen (owner option B). */
+    if (body.apiKey !== undefined || body.clearKey !== undefined) {
+      return json(
+        {
+          error:
+            'API_KEY_IS_A_DEPLOYMENT_SECRET — An OpenRouter key is NOT saved from this screen. It is set as a Supabase function secret named OPENROUTER_KEY_<FEATURE> (and OPENROUTER_MASTER_API_KEY for the fallback) by the operator.',
+        },
+        400
+      );
+    }
+    const readRow = await fetch(
+      `${url}/rest/v1/platform_admin_state?select=payload&collection=eq.aiFeatureKeys&id=eq.${encodeURIComponent(
+        featureId
+      )}&limit=1`,
+      { headers: { apikey: service, Authorization: `Bearer ${service}` } }
+    );
+    const existing = readRow.ok
+      ? ((await readRow.json()) as Array<{ payload?: Record<string, any> }>)[0]?.payload
+      : null;
+    const next: Record<string, any> = {
+      featureId,
+      selectedModel:
+        typeof body.selectedModel === 'string' && body.selectedModel.trim()
+          ? body.selectedModel.trim()
+          : existing?.selectedModel ?? def.defaultModel,
+      allowMasterFallback:
+        typeof body.allowMasterFallback === 'boolean'
+          ? body.allowMasterFallback
+          : existing?.allowMasterFallback ?? true,
+      updatedAt: new Date().toISOString(),
+      lastVerifiedAt: existing?.lastVerifiedAt ?? null,
+      lastVerificationOk: existing?.lastVerificationOk ?? null,
+      lastVerificationMessage: existing?.lastVerificationMessage ?? null,
+      openRouterLabel: existing?.openRouterLabel ?? null,
+      isFreeTierKey: existing?.isFreeTierKey ?? null,
+    };
+    const writeOk = await fetch(`${url}/rest/v1/platform_admin_state`, {
+      method: 'POST',
+      headers: {
+        apikey: service,
+        Authorization: `Bearer ${service}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify({
+        collection: 'aiFeatureKeys',
+        id: featureId,
+        brand_id: null,
+        vertical: 'core',
+        payload: next,
+      }),
+    }).then((r) => r.ok);
+    if (!writeOk) return json({ error: 'AI_FEATURE_WRITE_FAILED' }, 500);
+    const masked = serializeAiFeaturesPublic(await loadStore());
+    return json(
+      { ok: true, feature: masked.find((f) => f.featureId === featureId) ?? null, features: masked },
+      200
+    );
   }
 
   return json(
@@ -98,7 +186,7 @@ Deno.serve(async (req: Request) => {
       rateLimitNote: OPENROUTER_RATE_LIMIT_NOTE,
       modelOptions: OPENROUTER_MODEL_OPTIONS,
       hasServerMasterFallback: Boolean((denoEnv('OPENROUTER_MASTER_API_KEY') ?? '').trim()),
-      features: serializeAiFeaturesPublic(store),
+      features: serializeAiFeaturesPublic(await loadStore()),
     },
     200
   );
