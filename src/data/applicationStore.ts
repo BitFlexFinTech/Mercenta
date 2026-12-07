@@ -20,9 +20,32 @@
  *    created first and `updateApplicationLinkStatus` attaches the outcome when it
  *    resolves.
  */
+import { createClient } from '@supabase/supabase-js';
 import type { BrandApplication, ApplicationStatus, LinkVerificationStatus } from '@/types';
 import { APPLICATION_SPAM_POLICY, type ApplicationSubmissionCode } from '@/config/partnerApplication';
 import { applicationFingerprint } from '@/lib/onboarding/applicationGuard';
+
+/**
+ * §STAGE 1 (2026-12-07) — A DEDICATED SUPABASE CLIENT FOR THE PUBLIC APPLICATION SUBMISSION.
+ *
+ * WHY ITS OWN CLIENT AND ITS OWN VARIABLES. `src/lib/supabase.ts` is the shop-front's GLOBAL
+ * switch: the moment it is configured, every repository under `src/data` stops using its
+ * demo/seed fallback and reads the database instead. That is right for the platform but WRONG for
+ * this public marketing store, whose content IS canonical seed data — configuring the global
+ * client here made **29 validators fail** (measured: FULL VALIDATOR CORPUS fell 219/0 → 190/29).
+ * So the ONE thing that genuinely needs the database — the public partner-application submission —
+ * gets its OWN client and its OWN browser-safe variables, and the global switch stays untouched.
+ */
+const APPLICATIONS_SUPABASE_URL = import.meta.env.VITE_APPLICATIONS_SUPABASE_URL as string | undefined;
+const APPLICATIONS_SUPABASE_ANON_KEY = import.meta.env
+  .VITE_APPLICATIONS_SUPABASE_ANON_KEY as string | undefined;
+
+const applicationsClient =
+  APPLICATIONS_SUPABASE_URL && APPLICATIONS_SUPABASE_ANON_KEY
+    ? createClient(APPLICATIONS_SUPABASE_URL, APPLICATIONS_SUPABASE_ANON_KEY, {
+        auth: { persistSession: false },
+      })
+    : null;
 
 export const demoApplications: BrandApplication[] = [];
 
@@ -200,6 +223,48 @@ export function updateApplicationLinkStatus(
   return demoApplications[idx];
 }
 
+
+/**
+ * §STAGE 1 (2026-12-07, OWNER INSTRUCTION) — STORE THE APPLICATION SERVER-SIDE.
+ *
+ * `submitApplication` records the application in memory for the running session; this is what
+ * makes it SURVIVE a reload and reach Mercenta's staff. It writes to the `applications` table
+ * (migration 018, + the `phone` column added in migration 040) under the public-insert RLS
+ * policy (migration 027, which allows an unauthenticated visitor to create a PENDING record
+ * only — never to approve itself).
+ *
+ * It NEVER throws and NEVER lies: a failure is returned as `{ ok: false, reason }` so the form
+ * can tell the applicant the truth rather than claim a submission that did not happen. When no
+ * database is configured (a local/demo build) it returns `no_database`, and the in-memory record
+ * is the whole record.
+ */
+export async function persistApplication(
+  app: BrandApplication
+): Promise<{ ok: boolean; reason?: string }> {
+  if (!applicationsClient) return { ok: false, reason: 'no_database' };
+  try {
+    const { error } = await applicationsClient.from('applications').insert({
+      company_name: app.companyName,
+      country: app.country,
+      category: app.category,
+      phone: app.phone,
+      sku_count: app.skuCount,
+      monthly_revenue: app.monthlyRevenue,
+      website_url: app.websiteUrl,
+      instagram_url: app.instagramUrl,
+      facebook_url: app.facebookUrl,
+      website_status: app.websiteStatus,
+      instagram_status: app.instagramStatus,
+      facebook_status: app.facebookStatus,
+      referral_source: app.referralSource,
+      description: app.description,
+      status: 'pending',
+    });
+    return error ? { ok: false, reason: error.message } : { ok: true };
+  } catch (err) {
+    return { ok: false, reason: err instanceof Error ? err.message : String(err) };
+  }
+}
 
 export function updateApplicationStatus(
   appId: string,

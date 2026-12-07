@@ -1052,6 +1052,10 @@ const STAGE0_SCHEMA_SCOPE = new Set([
   /* §Stage 0.4p (2026-12-06) — the partner PO ACKNOWLEDGE + DECISION writes. */
   'supabase/functions/platform-partner-po-decision/',
   'supabase/functions/platform-partner-po-decision/index.ts',
+  /* §STAGE 1 (2026-12-07) — the public partner-application submission now STORES to the
+     `applications` table (migration 018), which lacked the `phone` column the form has required
+     since 2026-09-26. This additive migration adds it. DECLARED, not silent. */
+  'supabase/migrations/040_add_application_phone.sql',
 ]);
 
 /**
@@ -1074,6 +1078,33 @@ const STAGE0_SCHEMA_SCOPE = new Set([
  * The F5/F5b/F6 contract is UNCHANGED: a changed SOURCE file outside EVERY declared set
  * still fails, and no protected path is touched.
  */
+/**
+ * §STAGE 1 (2026-12-07, OWNER INSTRUCTION) — THE TWO ON-SITE PUBLIC FEATURES OPEN, AND THE
+ * PARTNER APPLICATION IS STORED.
+ *
+ * The owner's Stage 1: un-gate "Explore UK Market Fit" and "Request Partner Access" on
+ * mercenta.co.uk, and make a submitted application genuinely STORE — before this the form wrote to
+ * an in-memory array only, so a submission vanished on reload while the screen still said
+ * "Application Received".
+ *
+ * Declared set — every SOURCE file the phase touches, named. The F5/F5b/F6 contract is UNCHANGED: a
+ * changed SOURCE file outside EVERY declared set still fails, and no protected path is touched (the
+ * one migration this phase adds, `040_add_application_phone.sql`, is declared in
+ * STAGE0_SCHEMA_SCOPE).
+ */
+const STAGE1_PUBLIC_FEATURES_SCOPE = new Set([
+  'src/config/doors.ts',                              /* the ONE owner of the door states */
+  'src/components/marketing/Home.tsx',                /* the two features read platformFeaturesGated() */
+  'src/data/applicationStore.ts',                     /* persistApplication — the real store */
+  'src/components/auth/PartnerApplicationForm.tsx',   /* awaits the store; never fakes success */
+  'scripts/validate-doors-gate.mjs',                  /* DG9 repointed + DG12/DG13 added */
+  'scripts/validate-application-persistence.mjs',     /* the new gate */
+  'scripts/validate-api-exposure.mjs',                /* the dedicated pair declared browser-safe */
+  'scripts/validate-e5-admin-surfaces.mjs',           /* J1 repointed for 040 */
+  'scripts/validate-e6-brand-surfaces.mjs',
+  'package.json',
+]);
+
 const P1FIX_DOWNLOAD_CONTROL_SCOPE = new Set([
   'src/lib/documents/poDocumentPack.ts',                     /* the pack owner + pack-as-a-file */
   'src/components/shared/logistics/PoDocumentPackPanel.tsx', /* per-document + whole-pack Download */
@@ -3435,7 +3466,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('037_') ||
         migFiles.sort().at(-1).startsWith('038_') ||
         /* §Stage 0.3s (2026-12-06) — the footer-badge seed (generated from the platform badge seed). */
-        migFiles.sort().at(-1).startsWith('039_')) &&
+        migFiles.sort().at(-1).startsWith('039_') ||
+        /* §STAGE 1 (2026-12-07) — the application `phone` column (declared in STAGE0_SCHEMA_SCOPE). */
+        migFiles.sort().at(-1).startsWith('040_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
@@ -5709,7 +5742,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           PUBLIC_PAGE_STANDARD_SCOPE.has(p) ||
           /** §TRACKER NO-SURFACE (2026-11-29) — the hero tracker + the category-compliance fix (see above). */
           TRACKER_NO_SURFACE_SCOPE.has(p) ||
-          [...TRACKER_NO_SURFACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...TRACKER_NO_SURFACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §STAGE 1 (2026-12-07) — the two on-site features + the stored application (see above). */
+          STAGE1_PUBLIC_FEATURES_SCOPE.has(p) ||
+          [...STAGE1_PUBLIC_FEATURES_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(

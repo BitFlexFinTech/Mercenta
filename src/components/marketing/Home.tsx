@@ -10,6 +10,7 @@ import {
 import { cn } from '@/utils/cn';
 import {
   platformLinksGated,
+  platformFeaturesGated,
   PLATFORM_ORIGIN,
   DEMO_PLATFORM_ORIGIN,
   DEMO_HOST,
@@ -305,6 +306,9 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
   // navigates nowhere and shows nothing. DG6/DG10 in
   // `scripts/validate-doors-gate.mjs` FAIL if the notice text or banner returns.
   const doorsGated = platformLinksGated();
+  /* §STAGE 1 (2026-12-07) — the two ON-SITE features (Explore UK Market Fit, Request Partner
+     Access) are OPEN; only LOGIN keeps the §DOORS gate. See src/config/doors.ts. */
+  const featuresGated = platformFeaturesGated();
 
   const openPortal = () => {
     if (doorsGated) return;
@@ -323,7 +327,7 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
   // mercenta.co.uk exactly like the other platform-facing controls (silently —
   // see §REPOINTED above).
   const openRequestAccess = () => {
-    if (doorsGated) return;
+    if (featuresGated) return;
     navigate('partner-application');
   };
 
@@ -467,7 +471,7 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
             <Design
               content={c}
               onPrimary={() => {
-                if (doorsGated) return;
+                if (featuresGated) return;
                 navigate('explore-uk-market-fit');
               }}
               primaryLabel={c.hero.primaryCta}

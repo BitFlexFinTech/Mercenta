@@ -1,0 +1,12 @@
+-- §STAGE 1 (2026-12-07) — `applications` gains the PHONE column the public form requires.
+--
+-- WHY. `018_create_applications.sql` created the table WITHOUT a `phone` column, but the public
+-- enquiry form (`src/components/auth/PartnerApplicationForm.tsx`) has made a phone number
+-- COMPULSORY since the Founder decision of 2026-09-26 — the guard refuses an empty answer as
+-- `missing_phone`, and `BrandApplication.phone` is non-nullable. With no column, a submitted
+-- application's phone number had nowhere to be stored, so a faithful record could not be kept.
+-- This closes that gap so Stage 1's "submit and confirm it is stored" stores the WHOLE application.
+--
+-- NON-DESTRUCTIVE: purely additive. Existing rows keep `phone = null`, which is honest — those
+-- rows were submitted before the field was compulsory.
+alter table public.applications add column if not exists phone text;

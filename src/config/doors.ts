@@ -39,6 +39,31 @@ export const SHOPFRONT_PRODUCTION_HOST = 'mercenta.co.uk';
  */
 export const PLATFORM_READY = false;
 
+/**
+ * §STAGE 1 (2026-12-07, OWNER INSTRUCTION) — THE TWO ON-SITE PUBLIC FEATURES ARE OPEN.
+ *
+ * "Explore UK Market Fit" and "Request Partner Access" never leave this shop-front:
+ *   · Explore UK Market Fit  → the public pre-audit page, rendered here;
+ *   · Request Partner Access → the on-site enquiry form, rendered here.
+ * Neither needs the platform at app.mercenta.co.uk, so neither should wait for it. The
+ * owner's Stage 1 un-gates BOTH on mercenta.co.uk.
+ *
+ * LOGIN IS DELIBERATELY STILL GATED. It is the ONE control that leaves this store (it points
+ * at the platform), so it keeps the original §DOORS rule until the platform is live.
+ *
+ * Pinned by scripts/validate-doors-gate.mjs (DG12/DG13).
+ */
+export const PUBLIC_FEATURES_OPEN = true;
+
+/**
+ * True when the two on-site public features are held shut. FALSE by the owner's Stage 1
+ * decision — kept as a function so every call site reads the SAME value and the switch has
+ * one home.
+ */
+export function platformFeaturesGated(): boolean {
+  return !PUBLIC_FEATURES_OPEN;
+}
+
 function isProductionShopFrontHost(host: string): boolean {
   return host.replace(/^www\./, '') === SHOPFRONT_PRODUCTION_HOST;
 }

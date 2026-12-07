@@ -102,10 +102,24 @@ check(
     home.includes('PLATFORM_ORIGIN') &&
     home.includes('window.location.assign(')
 );
+/* §STAGE 1 (2026-12-07, OWNER INSTRUCTION) — DG9 IS REPOINTED (rule 08: a check whose contract
+   changed is rewritten to assert the NEW truth, never deleted, never weakened). It used to require
+   ALL THREE controls to share the §DOORS gate. The owner's Stage 1 OPENS the two ON-SITE features
+   (Explore UK Market Fit, Request Partner Access — neither leaves the shop-front) while LOGIN —
+   the ONE control that leaves the store for the platform — KEEPS the gate. The check now proves
+   exactly that split. */
 check(
-  'DG9 every platform-facing control is gated the SAME way (openPortal, openRequestAccess, the hero CTA)',
-  (home.match(/if \(doorsGated\)/g) || []).length >= 3,
-  `${(home.match(/if \(doorsGated\)/g) || []).length} gated controls`
+  'DG9 (repointed) LOGIN keeps the §DOORS gate (openPortal still refuses while gated)',
+  /if \(doorsGated\) return;/.test(home)
+);
+check(
+  'DG12 doors.ts declares PUBLIC_FEATURES_OPEN = true and exports platformFeaturesGated()',
+  /PUBLIC_FEATURES_OPEN\s*=\s*true/.test(doors) && /export function platformFeaturesGated\(/.test(doors)
+);
+check(
+  'DG13 the two ON-SITE features are gated by platformFeaturesGated (i.e. OPEN), not by the login gate',
+  (home.match(/if \(featuresGated\)/g) || []).length >= 2 && home.includes('platformFeaturesGated()'),
+  `${(home.match(/if \(featuresGated\)/g) || []).length} open-feature controls`
 );
 
 /* §ABSENCE GUARD 2 (was DG10) — no banner/notice UI may be rendered again. */

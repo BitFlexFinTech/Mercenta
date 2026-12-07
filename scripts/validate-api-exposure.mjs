@@ -60,6 +60,12 @@ const VITE_BUILTINS = new Set(['DEV', 'PROD', 'MODE', 'BASE_URL', 'SSR']);
 const BROWSER_SAFE = new Map([
   ['VITE_SUPABASE_URL', 'the project URL (public)'],
   ['VITE_SUPABASE_ANON_KEY', 'the RLS-bound anon key — browser-safe by design; RLS is the guard, not secrecy'],
+  /* §STAGE 1 (2026-12-07) — a DEDICATED pair for the PUBLIC partner-application submission ONLY.
+     It is the same project URL and the same RLS-bound anon key (browser-safe by design), kept under
+     its own names so the shop-front's GLOBAL Supabase switch stays unconfigured — configuring that
+     one made 29 validators fail (measured). RLS allows an anonymous PENDING insert only. */
+  ['VITE_APPLICATIONS_SUPABASE_URL', 'the project URL (public) — the applications-submission client'],
+  ['VITE_APPLICATIONS_SUPABASE_ANON_KEY', 'the RLS-bound anon key — browser-safe by design; RLS is the guard, not secrecy'],
   ['VITE_XERO_CLIENT_ID', 'a public OAuth client id (not a secret)'],
   ['VITE_SENTRY_DSN', 'a public error-reporting DSN (write-only)'],
   ['VITE_RAKAZO_URL', 'a URL'],

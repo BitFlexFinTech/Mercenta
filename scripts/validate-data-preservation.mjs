@@ -301,6 +301,20 @@ const PROTECTED_EXCLUDES = [
    */
   ':(exclude)supabase/functions/platform-super-admin-ai-keys',
   ':(exclude)supabase/functions/_shared/aiRegistry.ts',
+  /**
+   * §Integrations Phase 5 (2026-12-07) — `_shared/vault.ts` gains `deleteVaultSecret` (the
+   * counterpart to `writeVaultSecret`), so the Super-Admin AI panel's "Clear" control can remove a
+   * stored key. Purely additive; EXACT path, never a folder.
+   */
+  ':(exclude)supabase/functions/_shared/vault.ts',
+  /**
+   * §STAGE 1 (2026-12-07, owner instruction) — the public partner-application submission now
+   * STORES to the `applications` table: `src/data/applicationStore.ts` gains `persistApplication`
+   * (the write), and the additive migration `040_add_application_phone.sql` adds the `phone` column
+   * the form has required since 2026-09-26. EXACT paths, never a folder.
+   */
+  ':(exclude)src/data/applicationStore.ts',
+  ':(exclude)supabase/migrations/040_add_application_phone.sql',
 ];
 
 const git = (args) =>

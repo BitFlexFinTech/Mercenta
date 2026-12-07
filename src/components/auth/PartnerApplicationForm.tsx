@@ -15,6 +15,7 @@ import {
 } from '@/lib/onboarding/applicationGuard';
 import {
   getApplicationAttempts,
+  persistApplication,
   recordApplicationAttempt,
   submitApplication,
   updateApplicationLinkStatus,
@@ -202,6 +203,20 @@ export function PartnerApplicationForm({ onBack, onSubmitted }: PartnerApplicati
         description: normalised.description,
         opts: { now },
       });
+
+      /* §STAGE 1 (2026-12-07) — STORE IT SERVER-SIDE, AND NEVER CLAIM A SUBMISSION THAT DID NOT
+         HAPPEN. The record is created in memory above; this writes it to the `applications` table
+         so it survives a reload and reaches Mercenta's staff. `no_database` means this build has no
+         database (a local/demo run), where the in-memory record IS the record — that is not a
+         failure. Any OTHER failure (a real database error) is shown to the applicant verbatim, and
+         the success screen is NOT reached. */
+      const stored = await persistApplication(application);
+      if (!stored.ok && stored.reason !== 'no_database') {
+        setError(
+          'We could not save your application just now, so it has not been submitted. Please try again in a moment.'
+        );
+        return;
+      }
 
       handedOff = true;
       setSubmitting(false);
