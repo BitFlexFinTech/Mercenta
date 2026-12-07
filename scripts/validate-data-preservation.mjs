@@ -324,6 +324,12 @@ const PROTECTED_EXCLUDES = [
    */
   ':(exclude)supabase/functions/platform-submissions',
   ':(exclude)supabase/functions/DEPLOY.md',
+  /**
+   * §STAGE 3 (2026-12-07, owner decision "Option 2") — `platform-domain` is the ONE server-side read
+   * of the platform's OWN domain tables, so NO browser reads them directly. EXACT path, never a
+   * folder. Its bucket lives in `_shared/rateLimit.ts` (already excluded above).
+   */
+  ':(exclude)supabase/functions/platform-domain',
 ];
 
 const git = (args) =>
@@ -478,9 +484,11 @@ try {
   // §Stage 0.3b–0.4x (2026-12-06) — REPOINTED, not weakened: thirty-two NEW, DECLARED edge functions
   // move the count 18 → 50. The gate keeps its force: a function that DISAPPEARS still fails, and any
   // change outside the declared surface is still refused above.
-  /* §STAGE 2 (2026-12-07) — `platform-submissions` is ADDED (50 → 51), declared here and in
-     `STAGE0_SCHEMA_SCOPE`. A further undeclared addition still fails this. */
-  test('the edge-function directory count is unchanged (51)', functions === 51,
+  /* §STAGE 2 (2026-12-07) — `platform-submissions` is ADDED (50 → 51).
+     §STAGE 3 (2026-12-07, owner decision "Option 2") — `platform-domain` is ADDED (51 → 52), the ONE
+     server-side read of the platform's own domain tables so no browser reads them directly. Both are
+     declared here and in `STAGE0_SCHEMA_SCOPE`. A further undeclared addition still fails this. */
+  test('the edge-function directory count is unchanged (52)', functions === 52,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

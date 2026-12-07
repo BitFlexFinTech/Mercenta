@@ -145,6 +145,9 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   /* §STAGE 2 (2026-12-07) — the STAFF-ONLY read of the public submissions (partner applications +
      Explore-UK-Market-Fit pre-audit assessments). */
   'platform-submissions',
+  /* §STAGE 3 (2026-12-07, owner decision "Option 2") — the ONE server-side read of the platform's
+     OWN domain tables, so no browser reads them directly. */
+  'platform-domain',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -236,6 +239,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-super-admin-ai-keys': { limit: 60, windowMs: 60_000 },
   /* §STAGE 2 (2026-12-07) — the staff submissions read: an operator read. */
   'platform-submissions': { limit: 120, windowMs: 60_000 },
+  /* §STAGE 3 (2026-12-07) — the platform-domain read: read-heavy (every screen read). */
+  'platform-domain': { limit: 240, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },

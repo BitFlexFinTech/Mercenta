@@ -42,6 +42,7 @@ named below, so a new function cannot be added without declaring its deploy comm
 - `platform-dhl-pickup` — `supabase functions deploy platform-dhl-pickup --no-verify-jwt`
 - `platform-dhl-shipments` — `supabase functions deploy platform-dhl-shipments --no-verify-jwt`
 - `platform-dhl-track` — `supabase functions deploy platform-dhl-track --no-verify-jwt`
+- `platform-domain` — `supabase functions deploy platform-domain --no-verify-jwt`
 - `platform-marketing-studio` — `supabase functions deploy platform-marketing-studio --no-verify-jwt`
 - `platform-marketing-writes` — `supabase functions deploy platform-marketing-writes --no-verify-jwt`
 - `platform-partner-actions` — `supabase functions deploy platform-partner-actions --no-verify-jwt`

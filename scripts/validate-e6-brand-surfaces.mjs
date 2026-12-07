@@ -1056,6 +1056,13 @@ const STAGE0_SCHEMA_SCOPE = new Set([
      `applications` table (migration 018), which lacked the `phone` column the form has required
      since 2026-09-26. This additive migration adds it. DECLARED, not silent. */
   'supabase/migrations/040_add_application_phone.sql',
+  /* §STAGE 2 (2026-12-07) — the staff-only submissions read. */
+  'supabase/functions/platform-submissions/',
+  'supabase/functions/platform-submissions/index.ts',
+  /* §STAGE 3 (2026-12-07, owner decision "Option 2") — the ONE server-side read of the platform's
+     own domain tables, so no browser reads them directly. */
+  'supabase/functions/platform-domain/',
+  'supabase/functions/platform-domain/index.ts',
 ]);
 
 /**
