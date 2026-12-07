@@ -315,6 +315,15 @@ const PROTECTED_EXCLUDES = [
    */
   ':(exclude)src/data/applicationStore.ts',
   ':(exclude)supabase/migrations/040_add_application_phone.sql',
+  /**
+   * §STAGE 2 (2026-12-07, owner instruction) — `platform-submissions` is the NEW staff-only read of
+   * the two public submission types (partner applications + Explore-UK-Market-Fit pre-audits). Its
+   * deploy manifest `DEPLOY.md` is ADDED beside it, because the `--no-verify-jwt` flag is a
+   * deploy-time property no code can enforce (the defect it prevents is recorded in that file).
+   * EXACT paths, never a folder.
+   */
+  ':(exclude)supabase/functions/platform-submissions',
+  ':(exclude)supabase/functions/DEPLOY.md',
 ];
 
 const git = (args) =>
@@ -469,7 +478,9 @@ try {
   // §Stage 0.3b–0.4x (2026-12-06) — REPOINTED, not weakened: thirty-two NEW, DECLARED edge functions
   // move the count 18 → 50. The gate keeps its force: a function that DISAPPEARS still fails, and any
   // change outside the declared surface is still refused above.
-  test('the edge-function directory count is unchanged (50)', functions === 50,
+  /* §STAGE 2 (2026-12-07) — `platform-submissions` is ADDED (50 → 51), declared here and in
+     `STAGE0_SCHEMA_SCOPE`. A further undeclared addition still fails this. */
+  test('the edge-function directory count is unchanged (51)', functions === 51,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

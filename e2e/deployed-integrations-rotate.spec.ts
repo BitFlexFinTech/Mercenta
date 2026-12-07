@@ -250,10 +250,11 @@ test.describe('deployed: Integrations ROTATE is visible and functional', () => {
     await superAdminNav.click();
     await page.waitForTimeout(2500);
 
-    const appsTab = page.getByText('Applications', { exact: false }).first();
+    /* Scope to the TAB — an unscoped text match hits the page DESCRIPTION ("… brand applications …"). */
+    const appsTab = page.getByRole('tab', { name: /^Applications/ }).first();
     await expect(appsTab, 'the Applications tab must be reachable.').toBeVisible({ timeout: 15000 });
     await appsTab.click();
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(3500);
 
     await expect(
       page.getByText('Pre-Audit Submissions', { exact: false }).first(),
