@@ -281,6 +281,14 @@ const PROTECTED_EXCLUDES = [
    * registers a bucket in is already excluded above. EXACT path.
    */
   ':(exclude)supabase/functions/platform-talent',
+  /**
+   * §Stage 0.4u (2026-12-06) — the two SHARED modules the store/mockup port needs, both copied
+   * VERBATIM from the platform's own server code so the Edge Function serves the SAME records:
+   * `storeBuilder.ts` (the tailored-store builder + SKU blueprints) and `storefrontMockupSvg.ts`
+   * (the pure product-mockup SVG renderer + the brand-store themes). EXACT paths, never a folder.
+   */
+  ':(exclude)supabase/functions/_shared/storeBuilder.ts',
+  ':(exclude)supabase/functions/_shared/storefrontMockupSvg.ts',
 ];
 
 const git = (args) =>

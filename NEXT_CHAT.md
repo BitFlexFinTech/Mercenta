@@ -360,3 +360,33 @@ message is not believed.
   appearance**, **super-admin AI keys ×3** (briefed at 0.4n — it stores a key), **catalog-feed ×2 /
   cdn-img**, **auth/logout**, and the **AI/provider-backed** set (the credential activation).
 
+
+- **§Stage 0.4u DONE (this commit): the TALENT STORES + the public MOCKUP (3 paths).** `GET
+  /api/talent/stores` (tier-scoped, with the server's lazy `getOrBuildStoreForBrand`), `PATCH
+  /api/talent/stores/:brandId` and `GET /api/talent/mockup.svg` are served by the SAME
+  `platform-talent` function (`?action=stores-list|store-update|mockup`). They went in ONE step because
+  a store record's product images ARE `mockup.svg` URLs. **The two server modules were copied VERBATIM
+  into `_shared/`** — `storeBuilder.ts` (the tailored-store builder + SKU blueprints, extracted from the
+  platform's own `server/talentAgencySeed.ts`) and `storefrontMockupSvg.ts` (the pure SVG renderer +
+  the brand-store themes) — so the Edge Function serves the SAME records the local server did. The
+  CLIENT rewrites those `/api/talent/mockup.svg` URLs to the function as the store data arrives, because
+  on the static host that path returns the site's HTML. **PROVEN live — 15/15** and the demo data was
+  **RESTORED exactly** (amazonStores 0). **The measured unported figure moved 25 → 22.**
+- **⚠ A REAL DEFECT FOUND AND FIXED AT SOURCE (rule 07) — in BOTH the port and the server.** The
+  `store-update` route called `getOrBuildStoreForBrand` (which BUILDS and CACHES the store) BEFORE the
+  ownership guard, so a REFUSED edit (403) still created a store record — a refused request must not
+  create state. `getOrBuildStoreForBrand` now takes a `persist` flag (default `true`, so every other
+  caller is unchanged); the edit route builds **without** caching, refuses, and caches only when the
+  edit is allowed. Verified: a cross-tenant edit now leaves the store collection untouched.
+- **A BUILD LESSON RECORDED:** the Supabase bundler tries to READ a bare `'/src/...'` string literal as a
+  static asset, which FAILS the deploy (`failed to read file …: invalid argument`). The seed's
+  `DEFAULT_GENERATED_HERO` and the concept's default image path are therefore written as COMPUTED
+  strings (identical values, no bare path literal).
+- **DEPLOYED (§0.4u):** the new build `index-BKWTjOLM.js` is live on BOTH hosts (HTTP 200,
+  `content-length: 2752827` = the exact local size; asset audit **0 mismatches on both**; the served
+  bundle CONTAINS all six talent wirings; the live mockup endpoint answers HTTP 200 `image/svg+xml`).
+- **THE NEXT STEP:** the remaining **22** unported paths. The next coherent batch is the **admin
+  appearance** path (`/api/admin/appearance`). The rest: **super-admin AI keys ×3** (briefed at 0.4n — it
+  stores a key), **catalog-feed ×2 / cdn-img**, **auth/logout**, and the **AI/provider-backed** set (the
+  credential activation).
+

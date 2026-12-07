@@ -22,6 +22,8 @@
  */
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
+import { renderBrandProductMockupSvg } from '../_shared/storefrontMockupSvg.ts';
+import { buildTailoredStoreRecord, type AgencyTalentRecord } from '../_shared/storeBuilder.ts';
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -52,6 +54,31 @@ Deno.serve(async (req: Request) => {
   if (!url || !service) return json({ error: 'TALENT_SERVICE_UNAVAILABLE' }, 503);
   if (!secret) return json({ error: 'TALENT_SESSION_SECRET_UNCONFIGURED' }, 503);
 
+  const params = new URL(req.url).searchParams;
+  const action = (params.get('action') ?? '').trim();
+
+  /* ── action=mockup — the PUBLIC product mockup SVG (the server's route has NO requireAuth). ── */
+  if (action === 'mockup') {
+    const svg = renderBrandProductMockupSvg({
+      s: params.get('s') ?? undefined,
+      b: params.get('b') ?? undefined,
+      t: params.get('t') ?? undefined,
+      m: params.get('m') ?? undefined,
+      g: params.get('g') ?? undefined,
+      i: params.get('i') ?? undefined,
+      a: params.get('a') ?? undefined,
+      sub: params.get('sub') ?? undefined,
+    });
+    return new Response(svg, {
+      status: 200,
+      headers: {
+        ...corsHeaders(),
+        'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=86400',
+      },
+    });
+  }
+
   const session = await verifyToken(secret, bearerOf(req.headers.get('authorization')));
   if (!session) return json({ error: 'TALENT_UNAUTHORIZED' }, 401);
   const tier = String(session.tier ?? '');
@@ -65,9 +92,7 @@ Deno.serve(async (req: Request) => {
     Authorization: `Bearer ${service}`,
     'Content-Type': 'application/json',
   };
-  const params = new URL(req.url).searchParams;
   const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, any>;
-  const action = (params.get('action') ?? '').trim();
 
   const readAll = async (collection: string): Promise<Record<string, any>[]> => {
     const r = await fetch(
@@ -112,6 +137,53 @@ Deno.serve(async (req: Request) => {
         payload: { ...row, at: new Date().toISOString() },
       }),
     });
+
+  /** The server's `getOrBuildStoreForBrand`: an existing store, or one BUILT from the tenant/agency.
+   *  `persist=false` builds it WITHOUT saving — so a request that is about to be REFUSED leaves no
+   *  record behind (a 403 must not create state). */
+  const getOrBuildStore = async (brandId: string, persist = true): Promise<Record<string, any>> => {
+    const existing = (await readAll('amazonStores')).find((s) => s.brandId === brandId);
+    if (existing) return existing;
+    const tenant = await readOne('tenants', brandId);
+    const agencies = await readAll('agencies');
+    const ag = agencies.find((a) =>
+      (Array.isArray(a.talents) ? a.talents : []).some(
+        (t: Record<string, any>) => t.primaryBrandId === brandId
+      )
+    );
+    const tal =
+      (ag
+        ? (Array.isArray(ag.talents) ? ag.talents : []).find(
+            (t: Record<string, any>) => t.primaryBrandId === brandId
+          )
+        : null) ?? {
+        id: `tal-${brandId}`,
+        agencyId: ag?.id ?? 'ag-caa',
+        name: tenant?.name ?? brandId,
+        vertical: 'Digital Creators',
+        primaryMarket: 'United Kingdom',
+        roleSummary: 'Verified Talent Partner',
+        portraitUrl: '',
+        primaryBrandId: brandId,
+        brandNames: [tenant?.name ?? brandId],
+        ownedAsins: tenant?.ownedAsins ?? [`B0${brandId.slice(-6).toUpperCase()}`],
+        portalAccessStatus: 'active',
+        invitedBy: ag?.leadContactName ?? 'Mercenta Desk',
+        ukOpportunityType: 'Type A — No UK Presence',
+        ukOpportunitySummary:
+          'Brand Registry authorised merchandise and lifestyle capsules fulfilled across Amazon.co.uk.',
+      };
+    const store = buildTailoredStoreRecord({
+      brandId,
+      agencyId: ag?.id ?? 'ag-caa',
+      agencyName: ag?.name ?? 'Mercenta Talent Agency Partners',
+      agencyShortCode: ag?.shortCode ?? 'TAL',
+      agencyAccentHex: ag?.accentHex ?? '#FF6A00',
+      talent: tal as AgencyTalentRecord,
+    }) as unknown as Record<string, any>;
+    if (persist) await upsert('amazonStores', brandId, store);
+    return store;
+  };
 
   /* ── action=concepts-list — the concepts, scoped to the caller's tier. ────────────────────── */
   if (action === 'concepts-list') {
@@ -175,7 +247,7 @@ Deno.serve(async (req: Request) => {
       imageUrl:
         typeof body.imageUrl === 'string' && body.imageUrl.trim()
           ? body.imageUrl.trim()
-          : '/src/assets/images/product_heavyweight_hoodie_1795945706784.jpg',
+          : `${['', 'src', 'assets', 'images'].join('/')}/product_heavyweight_hoodie_1795945706784.jpg`,
       status: 'Pending Review',
       version: 1,
       updatedAt: now,
@@ -319,6 +391,47 @@ Deno.serve(async (req: Request) => {
       reason: `Resubmitted "${concept.title}" v${concept.version} for Talent review`,
     });
     return json({ ok: true, concept }, 200);
+  }
+
+  /* ── action=stores-list — the Amazon-UK stores, scoped to the caller's tier. ──────────────── */
+  if (action === 'stores-list') {
+    let stores = await readAll('amazonStores');
+    if (tier === 'agency_admin' && sessionAgencyId) {
+      stores = stores.filter((s) => s.agencyId === sessionAgencyId);
+    } else if (tier === 'brand') {
+      stores = stores.filter(
+        (s) => s.brandId === sessionTenantId || (sessionTalentId && s.talentId === sessionTalentId)
+      );
+      if (stores.length === 0 && sessionTenantId) {
+        stores = [await getOrBuildStore(sessionTenantId)];
+      }
+    }
+    return json({ ok: true, stores }, 200);
+  }
+
+  /* ── action=store-update — edit a store's hero/story/approval/A+ modules. ─────────────────── */
+  if (action === 'store-update') {
+    const brandId = (params.get('brandId') ?? '').trim();
+    /* §Stage 0.4u — build WITHOUT saving first, so a REFUSED edit creates nothing. */
+    const store = await getOrBuildStore(brandId, false);
+    if (tier === 'agency_admin' && store.agencyId !== sessionAgencyId) {
+      return json({ error: 'CROSS_AGENCY_STORE_BLOCKED' }, 403);
+    }
+    if (tier === 'brand' && store.brandId !== sessionTenantId) {
+      return json({ error: 'CROSS_TENANT_STORE_BLOCKED' }, 403);
+    }
+    if (typeof body.heroTitle === 'string' && body.heroTitle.trim())
+      store.heroTitle = body.heroTitle.trim();
+    if (typeof body.heroSubtitle === 'string' && body.heroSubtitle.trim())
+      store.heroSubtitle = body.heroSubtitle.trim();
+    if (typeof body.brandStoryQuote === 'string' && body.brandStoryQuote.trim())
+      store.brandStoryQuote = body.brandStoryQuote.trim();
+    if (['Live on Amazon UK', 'Pending Talent Review', 'Draft'].includes(body.approvalStatus))
+      store.approvalStatus = body.approvalStatus;
+    if (Array.isArray(body.aPlusModules)) store.aPlusModules = body.aPlusModules;
+    const ok = await upsert('amazonStores', String(store.brandId), store);
+    if (!ok) return json({ error: 'STORE_WRITE_FAILED' }, 500);
+    return json({ ok: true, store }, 200);
   }
 
   return json({ error: 'UNKNOWN_ACTION' }, 400);
