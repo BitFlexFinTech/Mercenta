@@ -309,3 +309,29 @@ message is not believed.
   `:id/resubmit`, `:id/review`, `/api/talent/stores`, `:id`, `/api/talent/mockup.svg`). The rest:
   **admin appearance**, **super-admin AI keys ×3** (briefed at 0.4n — it stores a key), **catalog-feed
   ×2 / cdn-img**, **auth/logout**, and the **AI/provider-backed** set (the credential activation).
+
+- **§Stage 0.4s DONE (this commit): the AGENCY group (7 paths).** `GET /api/agencies`,
+  `POST /api/agencies/onboard`, `POST .../:agencyId/activate`, `POST .../:agencyId/team`,
+  `PATCH .../:agencyId/team/:memberId`, `POST .../:agencyId/talents` and
+  `POST .../:agencyId/talents/:talentId/access` are served by ONE new function,
+  **`platform-agencies`** (`?action=list|onboard|activate|team-add|team-update|talent-add|talent-access`).
+  Copied verbatim: the **THREE-tier directory** (agency_admin sees ONLY its own agency; admin staff sees
+  ALL; anyone else gets the PUBLIC masked shape with every contact email blanked), the onboarding
+  validation + generated ids, the activation status, the team-member shape + role whitelist, the talent
+  shape + its tenant row, the portal-access statuses, and every audit action + reason. **PROVEN live —
+  30/30** (all three visibility tiers; 400/401/403/404 on each guard; the cross-agency 403; the created
+  tenant rows; the four audit actions) and the demo data was **RESTORED exactly** (agencies 18, tenants
+  23, commercialSettings 22, auditLog 0). **One defect NOT mirrored (rule 07):** the server's `activate`
+  called `getCommercialSettings()` for EVERY talent, and a seeded talent's `primaryBrandId` is the EMPTY
+  string — so it lazily created a junk settings entry keyed `''`. Here settings are ensured ONLY for a
+  NON-EMPTY brand id.
+- **DEPLOYED (§0.4s):** the new build `index-D5_BRBGy.js` is live on BOTH hosts (HTTP 200,
+  `content-length: 2751984` = the exact local size; asset audit **0 mismatches on both**; the served
+  bundle CONTAINS all seven new wirings — grep-verified). Safe order again: every asset first,
+  `index.html` LAST.
+- **THE NEXT STEP:** the remaining **28** unported paths. The next coherent batch is the **TALENT group**
+  (6 paths: `GET/POST /api/talent/concepts`, `POST /api/talent/concepts/:id/review`, `POST
+  /api/talent/concepts/:id/resubmit`, `GET /api/talent/mockup.svg`, `GET /api/talent/stores`, `PATCH
+  /api/talent/stores/:id`). The rest: **admin appearance**, **super-admin AI keys ×3** (briefed at 0.4n —
+  it stores a key), **catalog-feed ×2 / cdn-img**, **auth/logout**, and the **AI/provider-backed** set
+  (the credential activation).

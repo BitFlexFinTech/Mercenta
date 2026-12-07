@@ -134,6 +134,8 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-partner-actions',
   /* §Stage 0.4r (2026-12-06) — the SP-API governance ACTIONS (connection test, key rotation, PII purge, staff revoke, incident drill). */
   'platform-spapi-ops',
+  /* §Stage 0.4s (2026-12-06) — the AGENCY group (directory, onboarding, activation, team, talents). */
+  'platform-agencies',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -215,6 +217,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-partner-actions': { limit: 30, windowMs: 60_000 },
   /* §Stage 0.4r (2026-12-06) — the SP-API governance actions are deliberate: 30/min is ample. */
   'platform-spapi-ops': { limit: 30, windowMs: 60_000 },
+  /* §Stage 0.4s (2026-12-06) — the agency directory is a read-heavy operator view. */
+  'platform-agencies': { limit: 120, windowMs: 60_000 },
   'esign-envelope': { limit: 60, windowMs: 60_000 },
   'catalog-import': { limit: 60, windowMs: 60_000 },
   'discovery-directory': { limit: 60, windowMs: 60_000 },
