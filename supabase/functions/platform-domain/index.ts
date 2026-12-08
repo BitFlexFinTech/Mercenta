@@ -13,7 +13,18 @@
  * REFUSED, never guessed. A BRAND session is scoped to its own tenant on the table's own tenant
  * column (a brand can never read another brand's rows); Mercenta staff may read all rows.
  *
- * NO WRITE. This function only READS.
+ * §STAGE 5 (2026-12-08) — THE WRITE HALF. `mercenta-frontend-v1/src/data/domainRepository.ts →
+ * `SupabaseDomainRepository.upsert` was the LAST place a browser wrote a platform table with its own
+ * client (`supabase.from(table).upsert(...)`), and it could never work for the SAME reason the reads
+ * could not: these tables are RLS-protected, so the browser's publishable key is refused and EVERY
+ * domain write silently failed. `POST` now upserts through THIS function, which holds the service key,
+ * so the browser touches no platform table directly — read OR write.
+ *
+ * A WRITE IS STRICTER THAN A READ. It requires a session AND a table on `WRITE_TABLES` (the
+ * domain-persistence port's OWN tables — nothing else; a read-only table is refused
+ * `DOMAIN_TABLE_READ_ONLY`), a non-empty canonical `id` and `tenant_id`, and — for a BRAND session —
+ * a row that belongs to that brand. Every refusal is explicit and fail-closed, and a write NEVER
+ * reports a success it did not achieve.
  */
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
@@ -59,12 +70,56 @@ const ALLOWED_TABLES: Record<string, string> = {
   bi_snapshots: 'tenant_id',
   brand_onboarding: 'tenant_id',
   catalog_submissions: 'brand_id',
+  /* §STAGE 5 DEFECT FIX (2026-12-08) — the FOUR `commerce_*` domain tables were MISSING from this
+     allowlist. `domainRepository.hydrate()` asks for them on every visit, so this function correctly
+     refused with `DOMAIN_TABLE_NOT_ALLOWED` (403) and the operational-commerce records SILENTLY fell
+     back to seed data — the SAME defect class as `shipments` above. They are real tables
+     (`023_create_commerce_persistence.sql`, brand-scoped: `idx_commerce_po_brand ON
+     commerce_purchase_orders(brand_id)`), and they are also what the new write half persists to, so the
+     omission would have broken the write too. Guarded by `scripts/validate-domain-allowlist.mjs`, which
+     now reads this port's own `DOMAIN_TABLES` as a client owner as well as `src/data/api.ts`. */
+  commerce_purchase_orders: 'brand_id',
+  commerce_invoices: 'brand_id',
+  commerce_payments: 'brand_id',
+  commerce_activities: 'brand_id',
 };
+
+/**
+ * §STAGE 5 (2026-12-08) — THE TABLES THIS FUNCTION MAY **WRITE**.
+ *
+ * Exactly the domain-persistence port's own tables (`src/data/domainRepository.ts → DOMAIN_TABLES`) and
+ * NOTHING else. A read may reach any allowlisted table; a write may reach only these, so the new write
+ * path cannot become a general-purpose writer of `audit_log`, `purchase_orders` or any other
+ * RLS-protected table. A table here that is not also on `ALLOWED_TABLES` is unreachable, and a table on
+ * `ALLOWED_TABLES` that is not here is read-only.
+ *
+ * The two lists are pinned to each other by `scripts/validate-domain-allowlist.mjs`: it reads this set
+ * and the port's `DOMAIN_TABLES` and FAILS if they differ in EITHER direction, so neither can drift.
+ */
+const WRITE_TABLES = new Set<string>([
+  'acquisition_outreach',
+  'acquisition_responses',
+  'acquisition_opportunities',
+  'acquisition_events',
+  'bi_prospects',
+  'bi_intelligence_runs',
+  'bi_prospect_changes',
+  'bi_snapshots',
+  'brand_onboarding',
+  'catalog_submissions',
+  'commerce_purchase_orders',
+  'commerce_invoices',
+  'commerce_payments',
+  'commerce_activities',
+  'preaudit_assessments',
+  'routing_decisions',
+  'commercial_readiness_records',
+]);
 
 function corsHeaders(): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   };
 }
@@ -108,6 +163,82 @@ Deno.serve(async (req: Request) => {
   const tenantId = String(session.tenantId ?? session.tenant_id ?? '');
   const isBrand = tier === 'brand';
   if (isBrand && !tenantId) return json({ ok: false, error: 'DOMAIN_TENANT_REQUIRED' }, 403);
+
+  /* ── §STAGE 5 — THE WRITE ────────────────────────────────────────────────────────────────────────
+     Stricter than a read: only a table declared WRITABLE (the domain port's own tables), and a BRAND
+     session may write only a row that belongs to it. Every branch below is fail-closed. */
+  if (req.method === 'POST') {
+    if (!WRITE_TABLES.has(table)) {
+      return json(
+        {
+          ok: false,
+          error: `DOMAIN_TABLE_READ_ONLY — "${table}" may be read but is not a writable domain table.`,
+        },
+        403
+      );
+    }
+
+    let payload: { row?: Record<string, unknown> } | null = null;
+    try {
+      payload = (await req.json()) as { row?: Record<string, unknown> };
+    } catch {
+      return json({ ok: false, error: 'DOMAIN_ROW_INVALID_JSON' }, 400);
+    }
+    const row = payload?.row;
+    if (!row || typeof row !== 'object' || Array.isArray(row)) {
+      return json({ ok: false, error: 'DOMAIN_ROW_REQUIRED' }, 400);
+    }
+    const id = typeof row.id === 'string' ? row.id.trim() : '';
+    if (!id) return json({ ok: false, error: 'DOMAIN_ROW_ID_REQUIRED' }, 400);
+    const rowTenant = typeof row.tenant_id === 'string' ? row.tenant_id.trim() : '';
+    if (!rowTenant) return json({ ok: false, error: 'DOMAIN_ROW_TENANT_REQUIRED' }, 400);
+
+    if (isBrand) {
+      /* EXACTLY the read's brand rule (see `select()` in the platform's `domainRepository.ts`): a brand
+         writes its own tenant's rows, PLUS — for the two brand-linked tables only — a row whose
+         `brand_id` names that brand (an ops-owned opportunity / onboarding record handed to it). */
+      const brandLinked =
+        table === 'acquisition_opportunities' || table === 'brand_onboarding';
+      const rowBrand = typeof row.brand_id === 'string' ? row.brand_id.trim() : '';
+      if (rowTenant !== tenantId && !(brandLinked && rowBrand === tenantId)) {
+        return json({ ok: false, error: 'DOMAIN_TENANT_FORBIDDEN' }, 403);
+      }
+    }
+
+    try {
+      const res = await fetch(`${url}/rest/v1/${table}?on_conflict=id`, {
+        method: 'POST',
+        headers: {
+          apikey: service,
+          Authorization: `Bearer ${service}`,
+          'Content-Type': 'application/json',
+          /* Idempotent by the artefact's CANONICAL id, so a replayed domain operation updates the row
+             in place and can never create a duplicate — the port's documented contract. */
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify(row),
+      });
+      if (!res.ok) {
+        const detail = (await res.text().catch(() => '')).slice(0, 300);
+        return json({ ok: false, error: 'DOMAIN_WRITE_FAILED', status: res.status, detail }, 500);
+      }
+      return json({ ok: true, table, id }, 200);
+    } catch (err) {
+      return json(
+        {
+          ok: false,
+          error: 'DOMAIN_WRITE_THREW',
+          detail: err instanceof Error ? err.message : String(err),
+        },
+        500
+      );
+    }
+  }
+
+  /* Anything that is neither a read nor a write is refused rather than silently treated as a read. */
+  if (req.method !== 'GET') {
+    return json({ ok: false, error: `DOMAIN_METHOD_NOT_ALLOWED — ${req.method}` }, 405);
+  }
 
   const select = (params.get('select') ?? '*').replace(/[^a-zA-Z0-9_,*]/g, '');
   const scope = isBrand ? `&${tenantColumn}=eq.${encodeURIComponent(tenantId)}` : '';
