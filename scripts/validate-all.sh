@@ -21,6 +21,33 @@ cd "$(dirname "$0")/.." || exit 1
 PASS=0
 FAIL=0
 FAILED=""
+
+# ── §STAGE 6 (2026-12-08) — THE TYPE CHECK IS PART OF THIS CORPUS NOW ─────────
+# This command ran every validator and every registered `validate:*` script, but it
+# never ran `npm run typecheck`. The typecheck covers FOUR TypeScript projects —
+# including `supabase/functions/`, which no validator reads — so a real TYPE error
+# could ship while this command printed a whole-corpus green.
+#
+# THAT IS NOT HYPOTHETICAL: IT HAD ALREADY HAPPENED. `platform-domain` declared
+# `catalog_submissions` TWICE in one object literal, a TypeScript error (`TS1117`),
+# and nothing in this corpus could see it — the duplicate was found only when the
+# typecheck was run by hand. It is fixed, and this block is what stops the class
+# coming back.
+#
+# It is named here rather than discovered because it is a PROJECT-level gate (four
+# `tsc` projects), not a `scripts/validate-*.mjs` file. It runs FIRST, so a type
+# error is reported before 200-odd validators have been walked.
+OUT=$(npm run --silent typecheck 2>&1)
+CODE=$?
+if [ "$CODE" -eq 0 ]; then
+  PASS=$((PASS + 1))
+else
+  FAIL=$((FAIL + 1))
+  FAILED="$FAILED typecheck"
+  echo "FAIL  typecheck (exit $CODE)"
+  echo "$OUT" | grep -iE 'error TS' | head -4 | sed 's/^/        /'
+fi
+
 for f in scripts/validate-*.mjs; do
   OUT=$(node "$f" 2>&1)
   CODE=$?

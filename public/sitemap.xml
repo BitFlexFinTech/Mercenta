@@ -104,26 +104,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://mercenta.co.uk/resources/insights</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://mercenta.co.uk/resources/blog</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://mercenta.co.uk/resources/case-studies</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://mercenta.co.uk/resources/guides</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://mercenta.co.uk/categories</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

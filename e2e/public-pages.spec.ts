@@ -208,3 +208,39 @@ test.describe('§Phase 15 — an unknown address renders the custom 404, not the
   });
 });
 
+/**
+ * §STAGE 6 (2026-12-08, owner instruction) — THE FOUR REMOVED RESOURCE PAGES ARE GONE, IN A BROWSER.
+ *
+ * `insights`, `blog`, `case-studies` and `guides` were removed together with every dependent, and
+ * `scripts/validate-public-links.mjs` guards their ids in CODE. That gate cannot see what a VISITOR
+ * gets, though: the site is an SPA whose host serves `index.html` for EVERY path, so a leftover route
+ * would quietly render something rather than fail. This asserts the other half — each removed address
+ * now reaches the 404 view, exactly as any unknown address does — so a reintroduced route fails here
+ * instead of reappearing unnoticed.
+ *
+ * The same assertions as the unknown-address test above, run over the four real addresses that were
+ * removed. `uk-retail-guide` (the fifth Resources page) and `/faq` are NOT here: they stay.
+ */
+test.describe('§Stage 6 — the four removed Resource pages are gone', () => {
+  const REMOVED_ROUTES = [
+    '/resources/insights',
+    '/resources/blog',
+    '/resources/case-studies',
+    '/resources/guides',
+  ];
+
+  for (const route of REMOVED_ROUTES) {
+    test(`${route} renders the 404 view (the page is gone)`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+
+      await page.goto(route);
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(/couldn.t find that page/i);
+      await expect(page.getByRole('button', { name: /back to homepage/i })).toBeVisible();
+
+      expect(errors).toEqual([]);
+    });
+  }
+});
+

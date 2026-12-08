@@ -55,10 +55,6 @@ export type PublicContentPageId =
   | 'categories'
   | 'partnerships'
   | 'why-mercenta'
-  | 'insights'
-  | 'blog'
-  | 'case-studies'
-  | 'guides'
   | 'pricing'
   | 'amazon-ads'
   | 'excise-due-diligence'
@@ -1088,304 +1084,29 @@ export const PUBLIC_COMMERCIAL_PAGES: readonly PublicContentPage[] = [
 ];
 
 /* ── Resources ────────────────────────────────────────────────────────────── */
-
-export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
-  {
-    id: 'insights',
-    path: '/resources/insights',
-    navGroup: 'Resources',
-    navLabel: 'Insights',
-    title: 'Insights',
-    description: 'What Mercenta is seeing in UK market entry and wholesale distribution.',
-    eyebrow: 'Resources',
-    heading: 'What we are seeing.',
-    lede:
-      'Notes on entering the UK, on wholesale distribution, and on the operational detail that decides whether a product keeps selling.',
-    /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. The subject is
-       the reading of the work — what the operation shows — so it opens on a reporting screen rather
-       than on goods. */
-    hero: 'merc-15',
-    blocks: [
-      {
-        heading: 'Where these come from',
-        body: [
-          'Everything published here comes from the work itself — the enquiries we receive, the products we are asked to assess, and the problems brands bring us. Nothing is invented to fill a page.',
-        ],
-        /* The work the notes come from: the operation itself. */
-        media: 'merc-8',
-      },
-      {
-        heading: 'Starting with the market question',
-        body: [
-          'The most useful thing we publish is the honest read on whether the UK wants a product. That is what the UK Market Fit assessment exists to produce.',
-        ],
-      },
-      /* §CORPORATE SITE (2026-12-03) — the compliance checks before shipment. */
-      {
-        heading: 'What we check before a product ships to the UK',
-        bullets: [
-          'UKCA and CE conformity where the product requires it.',
-          'CLP classification and Safety Data Sheets (SDS) for chemicals and hazardous goods.',
-          'UK food and allergen labelling where the product is food or drink.',
-          'Extended Producer Responsibility (EPR) packaging data obligations.',
-          'Customs clearance and, for alcohol, the Excise Notice 2002 due-diligence framework.',
-        ],
-      },
-    ],
-    /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the worked example: how something observed in
-       the work becomes a published note. The SEQUENCE only — no amount, no price and no percentage. */
-    illustration: {
-      label: 'How a note gets published',
-      intro:
-        'What appears here comes from the work rather than from a publishing schedule. These are the stages between something being noticed and it appearing on this page.',
-      stages: [
-        {
-          label: 'It is noticed',
-          detail:
-            'Something shows up in the work — an enquiry we receive, a product we are asked to assess, or a problem a brand brings to us.',
-        },
-        {
-          label: 'It is checked',
-          detail:
-            'Before it is written up, the observation is checked against the records behind it, so it describes what happened rather than what we assumed.',
-        },
-        {
-          label: 'It is written plainly',
-          detail:
-            'It is written so a brand can act on it, without jargon and without a conclusion the evidence in front of us does not support.',
-        },
-        {
-          label: 'It is published',
-          detail:
-            'If it cannot help a brand decide something, it is not published at all, however interesting the observation happens to be.',
-        },
-      ],
-    },
-    limits: [
-      'We do not publish anything we cannot point at a record for.',
-      'We do not publish a brand’s information, a client’s name or a figure without the agreement that has to sit behind it.',
-      'We do not write a piece to fill a publishing schedule; nothing goes up that does not help a decision.',
-    ],
-    cta: { label: 'Explore UK Market Fit', to: 'explore-uk-market-fit' },
-  },
-  {
-    id: 'blog',
-    path: '/resources/blog',
-    navGroup: 'Resources',
-    navLabel: 'Blog',
-    title: 'Blog',
-    description: 'Short pieces on UK distribution, compliance and getting a product onto a shelf.',
-    eyebrow: 'Resources',
-    heading: 'Shorter notes.',
-    lede: 'Brief pieces on the practical questions we are asked most often about selling into the UK.',
-    /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. The page calls
-       itself “shorter notes”, so it opens on the notebook the notes are written in. */
-    hero: 'merc-22',
-    blocks: [
-      {
-        heading: 'What gets written',
-        bullets: [
-          'What UK buyers actually ask a brand for.',
-          'What has to be true before a product can be listed.',
-          'What a brand keeps, and what it can hand over.',
-        ],
-        /* Answering a question properly, once, rather than leaving it to a call. */
-        media: 'merc-1',
-      },
-      {
-        heading: 'Nothing here is a sales page',
-        body: ['If a piece does not help you decide something, it does not get published.'],
-      },
-    ],
-    /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the worked example: what happens to a question
-       between it being asked and it being answered in writing. The SEQUENCE only — no figure. */
-    illustration: {
-      label: 'What a short note answers',
-      intro:
-        'Every piece here answers one practical question a brand has actually asked us. These are the stages between the question arriving and the answer being published.',
-      stages: [
-        {
-          label: 'The question arrives',
-          detail:
-            'A brand asks something specific — what a buyer needs, what has to be true before a listing, or what can be handed over.',
-        },
-        {
-          label: 'It is answered once',
-          detail:
-            'The answer is written down properly, so the same question can be answered without a call and without waiting on a reply.',
-        },
-        {
-          label: 'It is kept short',
-          detail:
-            'A note is written to be read in one sitting, because a long piece nobody finishes does not help anybody decide.',
-        },
-        {
-          label: 'It is checked',
-          detail:
-            'Anything stated as fact is checked against the work behind it before the note is published under Mercenta’s name.',
-        },
-      ],
-    },
-    limits: [
-      'We do not publish a sales page dressed up as an article.',
-      'We do not write about a brand or a client without that brand’s or client’s agreement.',
-      'We do not publish a figure we cannot source, or a claim we cannot stand behind.',
-    ],
-    cta: { label: 'Explore UK Market Fit', to: 'explore-uk-market-fit' },
-  },
-  {
-    id: 'case-studies',
-    path: '/resources/case-studies',
-    navGroup: 'Resources',
-    navLabel: 'Case Studies',
-    title: 'Case Studies',
-    description: 'How Mercenta works with brands. Published only with the brand’s consent.',
-    eyebrow: 'Resources',
-    heading: 'How it works in practice.',
-    lede:
-      'We publish how an arrangement actually runs only where the brand has agreed to it — and we never publish a result we cannot stand behind.',
-    /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. A case study is
-       about work that ran, so it opens on the operation rather than on a document. */
-    hero: 'merc-10',
-    blocks: [
-      {
-        heading: 'How a case study is published',
-        body: [
-          'A case study that names a brand, a category or a figure requires that brand’s consent and a record behind every number. The publication sequence: the brand agrees in writing, the figures are pulled from the operating record, the brand approves the draft, and only then is the study published with the date and the record cited. Until a study passes every step, this page says so rather than filling the space with a story that did not happen.',
-        ],
-        /* The goods an arrangement actually moves — the subject a case study would describe once the
-           brand concerned has agreed to it. */
-        media: 'merc-4',
-      },
-      {
-        heading: 'What we can tell you today',
-        body: [
-          'How the process works end to end is on How It Works, and what a brand keeps is on For Brands. Those are true today and need nobody’s permission.',
-        ],
-      },
-    ],
-    /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the worked example: the stages that must be
-       passed before anything is published here. The SEQUENCE only — no amount, no price and no
-       percentage, because a case study's numbers may only be published with the brand's consent and a
-       record behind them. */
-    illustration: {
-      label: 'How a case study would be published',
-      intro:
-        'A case study is published only when the brand concerned has agreed to it and there is a record behind every statement. These are the stages, in order.',
-      stages: [
-        {
-          label: 'The work happens',
-          detail:
-            'An arrangement runs, and what actually happened is recorded as it happens rather than reconstructed from memory afterwards.',
-        },
-        {
-          label: 'The brand is asked',
-          detail:
-            'The brand is asked directly whether it is willing to be described, and it may decline at any point without giving a reason.',
-        },
-        {
-          label: 'The record is checked',
-          detail:
-            'Every statement that would go into the piece is matched to the record behind it, and anything that cannot be matched is left out.',
-        },
-        {
-          label: 'It is published',
-          detail:
-            'Only then is anything published. Where consent or a record is missing, this page stays short and says exactly why.',
-        },
-      ],
-    },
-    limits: [
-      'We do not publish a case study without the brand’s explicit agreement.',
-      'We do not publish a result, a figure or a name that has no record behind it.',
-      'We do not invent a story to fill this page; a short page is the honest version of it.',
-    ],
-    availability: {
-      label: 'Published as consent is given',
-      detail:
-        'No case study is published without the brand’s agreement and a supporting record. This is a deliberate limit, not an oversight.',
-    },
-    cta: { label: 'Contact Mercenta', to: 'contact' },
-  },
-  {
-    id: 'guides',
-    path: '/resources/guides',
-    navGroup: 'Resources',
-    navLabel: 'Guides',
-    title: 'Guides',
-    description: 'Practical guides to entering the UK market and operating the retail side.',
-    eyebrow: 'Resources',
-    heading: 'The practical version.',
-    lede: 'Step-by-step guides for the questions a brand has before it commits to the UK.',
-    /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. The guides are
-       written from the operation, so the page opens on the operation. */
-    hero: 'merc-18',
-    blocks: [
-      {
-        heading: 'Guides to start with',
-        bullets: [
-          'Working out whether the UK wants your product.',
-          'What a UK buyer needs from a brand before it will list.',
-          'What changes when someone else carries the retail side.',
-        ],
-        /* Reading it through and deciding, in one sitting — what the guides exist for. */
-        media: 'merc-5',
-      },
-      {
-        heading: 'How to use them',
-        body: [
-          'Each guide is written to be read in one sitting and to leave you able to decide something. None require a call with us first.',
-        ],
-      },
-      /* §CORPORATE SITE (2026-12-03) — the criteria a partner must meet. */
-      {
-        heading: 'The partner onboarding criteria',
-        bullets: [
-          'Genuine brand and product ownership.',
-          'A compliant, documented product for its category.',
-          'Honest demand and lead times.',
-          'Agreement to the chosen fulfilment model — Mercenta managed or brand managed.',
-        ],
-      },
-    ],
-    /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the worked example: how a guide is put together
-       and kept true. The SEQUENCE only — no figure. */
-    illustration: {
-      label: 'How a guide is put together',
-      intro:
-        'Each guide is written from the questions brands actually ask, in the order they ask them. These are the stages it goes through before it is published.',
-      stages: [
-        {
-          label: 'The question is chosen',
-          detail:
-            'A guide starts from a question we are asked often enough that answering it once, properly, is worth writing down.',
-        },
-        {
-          label: 'The answer is tested',
-          detail:
-            'The answer is checked against the work behind it, so a guide describes how it really runs rather than how it is meant to.',
-        },
-        {
-          label: 'It is written to be used',
-          detail:
-            'It is written so a brand can read it in one sitting and act on it, with no call to us needed first.',
-        },
-        {
-          label: 'It is kept current',
-          detail:
-            'A guide that stops being true is corrected or withdrawn, because a stale guide is worse than no guide at all.',
-        },
-      ],
-    },
-    limits: [
-      'We do not write a guide to lead into a sales conversation; each one stands on its own.',
-      'We do not give advice we would not follow in our own operation.',
-      'We do not describe a step we cannot show, or a result we cannot point at a record for.',
-    ],
-    cta: { label: 'Explore UK Market Fit', to: 'explore-uk-market-fit' },
-  },
-];
-
+/* §STAGE 6 (2026-12-08, owner instruction) — THE FOUR RESOURCE PAGES ARE REMOVED.
+ *
+ * `insights`, `blog`, `case-studies` and `guides` — and the `PUBLIC_RESOURCE_PAGES` array that
+ * held them — are gone, together with EVERY pointer to them, in one change:
+ *   · their four ids in `PublicContentPageId` (this file);
+ *   · the array itself and its entry in the `PUBLIC_CONTENT_PAGES` aggregate (this file);
+ *   · their four `PUBLIC_LINK` entries and their four `PUBLIC_NAV` children, and their four ids in
+ *     the `PublicLinkPage` union (`src/config/positioning.ts`);
+ *   · their routes, which are DERIVED from the pages, so they left with them
+ *     (`src/lib/seo/publicRoutes.ts`);
+ *   · their four `<loc>` entries in `public/sitemap.xml` and their four `Allow:` lines in
+ *     `public/robots.txt` (pinned by `validate-seo-foundation.mjs`, which fails if the two sets
+ *     disagree by even one route);
+ *   · their four image prompts in `docs/IMAGE_PROMPTS.md`;
+ *   · the e2e spec comment that named them (`e2e/public-infrastructure-pages.spec.ts`).
+ *
+ * `uk-retail-guide` — the FIFTH Resources page — STAYS, so the Resources group and the FAQ beside
+ * it both remain. WHY: the owner's Stage 6 instruction, "remove Insights / Case Studies / Blog /
+ * Guides from the homepage (KEEP FAQ)".
+ *
+ * THE ABSENCE GUARD: `scripts/validate-public-links.mjs` names these four ids and FAILS if any of
+ * them reappears in CODE. Comments are stripped before that check, so this record does not trip it.
+ */
 /* ── The aggregate ────────────────────────────────────────────────────────── */
 
 /** Every content page, in navigation order. */
@@ -2365,7 +2086,6 @@ export const PUBLIC_CONTENT_PAGES: readonly PublicContentPage[] = [
   ...PUBLIC_COMPANY_PAGES,
   PUBLIC_CATEGORY_PAGE,
   ...PUBLIC_COMMERCIAL_PAGES,
-  ...PUBLIC_RESOURCE_PAGES,
   /* §NAVIGATION REPAIR — "UK Retail Guide" sat in Resources with no page. */
   PAGE_UK_RETAIL_GUIDE,
   /* §CORPORATE SITE (2026-12-03) — the three routes added by the corporate upgrade. */

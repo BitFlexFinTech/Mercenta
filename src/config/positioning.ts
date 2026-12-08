@@ -575,12 +575,8 @@ export type PublicLinkPage =
   | 'lift-off'
   | 'partner-application'
   | 'contact'
-  | 'blog'
-  | 'case-studies'
-  | 'guides'
   | 'categories'
   | 'pricing'
-  | 'insights'
   | 'agencies-service-partners'
   | 'why-mercenta'
   | 'partnerships'
@@ -663,10 +659,6 @@ export const PUBLIC_LINK = {
   whyMercenta: { label: 'Why Mercenta', page: 'why-mercenta' },
   partnerships: { label: 'Partnerships', page: 'partnerships' },
   ukRetailGuide: { label: 'UK Retail Guide', page: 'uk-retail-guide' },
-  caseStudies: { label: 'Case Studies', page: 'case-studies' },
-  insights: { label: 'Insights', page: 'insights' },
-  blog: { label: 'Blog', page: 'blog' },
-  guides: { label: 'Guides', page: 'guides' },
   pricing: { label: 'Commercial Terms', page: 'pricing' },
   } as const satisfies Record<string, PublicNavLink>;
 
@@ -752,10 +744,11 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     page: PUBLIC_LINK.faq.page,
     children: [
       PUBLIC_LINK.faq,
-      PUBLIC_LINK.insights,
-      PUBLIC_LINK.blog,
-      PUBLIC_LINK.caseStudies,
-      PUBLIC_LINK.guides,
+      PUBLIC_LINK.faq,
+      /* §STAGE 6 (2026-12-08, owner instruction) — the four removed entries were here
+         (`PUBLIC_LINK.insights`, `.blog`, `.caseStudies`, `.guides`). The Resources group and the
+         FAQ link beside it remain; the pages themselves are gone (see the removal record in
+         `src/config/publicPages.ts`). */
     ],
   },
   {

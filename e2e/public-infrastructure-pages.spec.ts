@@ -34,9 +34,14 @@
  * `contact`) are asserted here exactly as the eighteen before them are.
  *
  * §Phase §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — `'Resources'` is APPENDED by the same rule, in
- * the same change as the gate, so the two scopes cannot drift: the five Resources pages (`insights`,
- * `blog`, `case-studies`, `guides`, `uk-retail-guide`) are asserted here exactly as the twenty before
- * them are.
+ * the same change as the gate, so the two scopes cannot drift: the Resources pages are asserted here
+ * exactly as the twenty before them are.
+ *
+ * §STAGE 6 (2026-12-08, owner instruction) — REPOINTED, NOT WEAKENED. Four of the five Resources pages
+ * (`insights`, `blog`, `case-studies`, `guides`) are REMOVED, so this scope now covers ONE Resources
+ * page: `uk-retail-guide`. The scope is still DERIVED from the pages themselves, so it cannot drift
+ * from the gate — the spec asserts whatever the pages actually declare. The ABSENCE of the four is
+ * guarded in `scripts/validate-public-links.mjs`, which fails if any of their ids reappears in code.
  */
 import { test, expect } from '@playwright/test';
 import { PUBLIC_CONTENT_PAGES } from '../src/config/publicPages';

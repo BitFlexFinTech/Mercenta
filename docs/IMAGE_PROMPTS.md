@@ -73,17 +73,10 @@ A private commercial agreement scene: a signed terms document under a lamp, a Me
 ### Contact (talk to a person)
 A warm direct scene: a Mercenta account manager on a call at a clean desk, orange headset and navy shirt accents, black background, human and approachable. No text. 16:9.
 
-### Insights (what we are seeing)
-A thoughtful editorial shot: a notebook and tablet on a dark desk with a market trend line drawn in Mercenta orange, navy accents, sense of observation. No text. 16:9.
-
-### Blog (shorter notes)
-A bright but simple reading scene: an open article on a tablet with orange and navy highlights over a black-and-white warehouse photo. No text. 16:9.
-
-### Case Studies (how it works in practice)
-A before-and-after brand story vignette: a product being shipped from a UK warehouse in orange and navy livery, clean and credible. No text. 16:9.
-
-### Guides (the practical version)
-A handbook and checklist on a dark desk, Mercenta orange tabs and Amazon navy cover accents, practical and step-by-step feel. No text. 16:9.
+### ~~Insights / Blog / Case Studies / Guides~~ — REMOVED (§STAGE 6, 2026-12-08)
+These four pages were removed at the owner's instruction (Stage 6: "remove Insights / Case Studies /
+Blog / Guides from the homepage — KEEP FAQ"), so their four prompts are gone with them. The FAQ
+prompt above stands; `uk-retail-guide` keeps its own page.
 
 ### Vendor of Record (a UK vendor without a UK company)
 A single stack of palletised goods beside a stamped retail purchase order, Mercenta orange stamp on black, Amazon navy accents, one accountable supplier. No text. 16:9.

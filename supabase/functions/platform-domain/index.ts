@@ -69,7 +69,13 @@ const ALLOWED_TABLES: Record<string, string> = {
   bi_prospect_changes: 'tenant_id',
   bi_snapshots: 'tenant_id',
   brand_onboarding: 'tenant_id',
-  catalog_submissions: 'brand_id',
+  /* §STAGE 6 DEFECT FIX (2026-12-08) — `catalog_submissions` was declared TWICE in this map: here and
+     in the general list at the top. A duplicate key in an object literal is a TypeScript ERROR
+     (`TS1117`), and it had been one since the function was written — invisible because the standard
+     validator corpus never ran the FUNCTIONS typecheck (`npm run typecheck` covers it, but nothing in
+     `validate-all.sh` called that). The value was identical in both places, so behaviour is unchanged;
+     the entry that remains is the one at the top of the map. The corpus now runs the typecheck
+     (`validate:typecheck`), so this class cannot return unnoticed. */
   /* §STAGE 5 DEFECT FIX (2026-12-08) — the FOUR `commerce_*` domain tables were MISSING from this
      allowlist. `domainRepository.hydrate()` asks for them on every visit, so this function correctly
      refused with `DOMAIN_TABLE_NOT_ALLOWED` (403) and the operational-commerce records SILENTLY fell

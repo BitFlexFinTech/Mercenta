@@ -48,6 +48,21 @@ const POSITIONING = read('src/config/positioning.ts');
 const PAGES = read('src/config/publicPages.ts');
 const ROUTES = read('src/lib/seo/publicRoutes.ts');
 
+/* §STAGE 6 (2026-12-08) — PARSE CODE, NOT PROSE.
+ *
+ * Every extraction below reads the COMMENT-STRIPPED source, and it has to. A removal record is REQUIRED
+ * by this repo's own rules and by readability, so it necessarily NAMES what it removed — and a comment
+ * naming a removed link then read as a live pointer, failing this gate on a removal that was complete
+ * (`insights → (no page declared in PUBLIC_LINK)`). The absence guard at the bottom already stripped
+ * comments for exactly this reason; now the whole gate does, so a record cannot create a phantom
+ * reference and prose can never satisfy a check either.
+ */
+const stripComments = (src) =>
+  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
+const CODE_POSITIONING = stripComments(POSITIONING);
+const CODE_PAGES = stripComments(PAGES);
+
 /* ── 1. THE DECLARED PAGES — id → path, discovered from their owners ────────── */
 
 /** Content pages: `id: 'x'` immediately followed by `path: '/y'`. */
@@ -72,9 +87,9 @@ test(
 
 /* ── 2. THE MENU — every PUBLIC_LINK entry, then every reference to it ──────── */
 
-const linkBlock = POSITIONING.slice(
-  POSITIONING.indexOf('export const PUBLIC_LINK'),
-  POSITIONING.indexOf('} as const satisfies Record<string, PublicNavLink>')
+const linkBlock = CODE_POSITIONING.slice(
+  CODE_POSITIONING.indexOf('export const PUBLIC_LINK'),
+  CODE_POSITIONING.indexOf('} as const satisfies Record<string, PublicNavLink>')
 );
 test('the PUBLIC_LINK map was found', linkBlock.length > 100, `block length ${linkBlock.length}`);
 
@@ -95,7 +110,7 @@ test(
 
 /** Every `PUBLIC_LINK.<name>` reference anywhere in the file (nav groups + footer). */
 const referenced = new Set(
-  [...POSITIONING.matchAll(/PUBLIC_LINK\.([A-Za-z][A-Za-z0-9]*)/g)].map((m) => m[1])
+  [...CODE_POSITIONING.matchAll(/PUBLIC_LINK\.([A-Za-z][A-Za-z0-9]*)/g)].map((m) => m[1])
 );
 test(
   'the navigation references PUBLIC_LINK entries',
@@ -149,24 +164,42 @@ test(
  * Comments are stripped before this check: a removal RECORD that names the ids
  * it removed (which both this repo's rules and readability require) is not the
  * same thing as a live pointer to them. Only CODE counts.
+ *
+ * §STAGE 6 (2026-12-08) — `stripComments` and the two `CODE_*` constants are now defined ONCE, near
+ * the top of this file, because every extraction above needs them too (see the note there). They were
+ * duplicated here when only this guard used them.
  */
-const stripComments = (src) =>
-  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-const CODE_POSITIONING = stripComments(POSITIONING);
-const CODE_PAGES = stripComments(PAGES);
 
 const REMOVED = [
   'order-automation-page',
   'client-portal-page',
   'listing-health-page',
   'reporting-analytics-page',
+  /*
+   * §STAGE 6 (2026-12-08, owner instruction) — THE FOUR REMOVED RESOURCE PAGES.
+   *
+   * `insights`, `blog`, `case-studies` and `guides` were four real pages, four menu links and four
+   * routes. The owner removed them ("remove Insights / Case Studies / Blog / Guides from the homepage —
+   * KEEP FAQ") and EVERY dependent went in the same change: their ids in `PublicContentPageId`, the
+   * `PUBLIC_RESOURCE_PAGES` array, their `PUBLIC_LINK` entries and `PUBLIC_NAV` children, their ids in
+   * `PublicLinkPage`, their derived routes, their `<loc>` entries and `Allow:` lines, their image
+   * prompts and the spec comment that named them.
+   *
+   * THIS LIST IS THE GUARD THAT PROVES THEY ARE GONE. It is a substring test over COMMENT-STRIPPED
+   * code, so the removal records left in both files (which must name what they removed) do not trip it
+   * while a live pointer does. Proved able to fail by mutation: restoring one `PUBLIC_LINK` entry
+   * FAILS this check; removing it again PASSES, with the file restored byte-identical.
+   */
+  'insights',
+  'blog',
+  'case-studies',
+  'guides',
 ];
 const resurrected = REMOVED.filter(
   (id) => CODE_POSITIONING.includes(id) || CODE_PAGES.includes(id)
 );
 test(
-  'the four removed "Platform Tools" ids are gone from CODE (absence guard)',
+  'the removed page ids (the "Platform Tools" four AND the four Resource pages) are gone from CODE (absence guard)',
   resurrected.length === 0,
   resurrected.join(', ')
 );

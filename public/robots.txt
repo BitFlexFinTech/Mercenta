@@ -48,10 +48,6 @@ Allow: /categories/personal-computer
 Allow: /categories/apparel
 Allow: /commercial/pricing        # commercial/pricing (public)
 Allow: /contact                   # contact (public)
-Allow: /resources/insights        # insights (public)
-Allow: /resources/blog            # blog (public)
-Allow: /resources/case-studies    # case-studies (public)
-Allow: /resources/guides
 Allow: /infrastructure/vendor-of-record  # /infrastructure/vendor-of-record (public)
 Allow: /infrastructure/import-compliance  # /infrastructure/import-compliance (public)
 Allow: /infrastructure/brand-registry  # /infrastructure/brand-registry (public)
