@@ -204,6 +204,74 @@ test("the editor is pinned to THIS project's TypeScript (workspace-relative tsdk
 test('the editor is told to use the workspace TypeScript without prompting',
   /"typescript\.enablePromptUseWorkspaceTsdk"\s*:\s*true/.test(vs), vs);
 
+/* ── 7b. §STAGE 7 (2026-12-08, owner instruction) — THE WORKSPACE ITSELF ──────
+ *
+ * THE DEFECT THIS EXISTS FOR. The editor workspace listed ONLY this homepage folder, so VS Code
+ * judged the PLATFORM's files with this project's settings and its own bundled TypeScript — the "51
+ * editor problems" while `tsc` was clean on both projects. Section 7 above pins THIS project's editor
+ * root; it cannot see that the workspace never opened the other project at all.
+ *
+ * WHAT IS PROVED:
+ *   1. the COMMITTED workspace file exists and names BOTH projects, so a fresh clone or a new machine
+ *      gets a workspace that opens both (machine-independent — this assertion always runs);
+ *   2. every folder the workspace names that is really present here carries a COMMITTED
+ *      `.vscode/settings.json` pinning ITS OWN TypeScript, workspace-relative — so no project can be
+ *      judged with another project's compiler;
+ *   3. the machine-local workspace the owner actually opens (on the Desktop, outside both repos) names
+ *      both projects too.
+ *
+ * HONEST LIMIT, STATED RATHER THAN HIDDEN: (2) and (3) can only be checked where the sibling
+ * repository exists. In CI only THIS repository is checked out, so the sibling is reported as absent
+ * rather than pretended to be verified. (1) is machine-independent.
+ */
+const WS = 'Mercenta.code-workspace';
+test('the committed editor workspace exists (Mercenta.code-workspace)', exists(WS));
+const wsRaw = exists(WS) ? read(WS) : '';
+/** Comments are not configuration: a comment naming a project is not a folder entry. */
+const wsCode = wsRaw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const wsFolders = [...wsCode.matchAll(/"path"\s*:\s*"([^"]+)"/g)].map((m) => m[1]);
+test('the workspace folder list was parsed (a vacuous parse is a FAILURE)', wsFolders.length >= 2,
+  `${wsFolders.length} folder(s): ${wsFolders.join(', ')}`);
+test('the committed workspace names BOTH projects (this repository AND the platform)',
+  wsFolders.some((p) => p === '.' || p === './') && wsFolders.some((p) => /mercenta-frontend-v1/.test(p)),
+  wsFolders.join(', '));
+
+/** Every folder the workspace names, resolved from this file's own directory. */
+const REPO_ROOT = fileURLToPath(ROOT);
+const folderPins = [];
+for (const p of wsFolders) {
+  const dir = `${REPO_ROOT}/${p}`;
+  if (!existsSync(dir)) {
+    folderPins.push(`${p} — not present on this machine (reported, not failed: CI has no sibling)`);
+    continue;
+  }
+  const settingsPath = `${dir}/.vscode/settings.json`;
+  if (!existsSync(settingsPath)) {
+    folderPins.push(`${p} — LISTED BY THE WORKSPACE BUT HAS NO .vscode/settings.json`);
+    continue;
+  }
+  const body = readFileSync(settingsPath, 'utf8');
+  if (!/"typescript\.tsdk"\s*:\s*"node_modules\/typescript\/lib"/.test(body)) {
+    folderPins.push(`${p} — .vscode/settings.json does not pin its OWN TypeScript (workspace-relative)`);
+  }
+}
+const unpinned = folderPins.filter((p) => !p.includes('not present on this machine'));
+test('every folder the workspace names that is present here pins its OWN TypeScript', unpinned.length === 0,
+  unpinned.join(' · ') || folderPins.join(' · '));
+
+/* (3) the machine-local workspace the OWNER opens — outside both repositories. */
+const OWNER_WS = `${REPO_ROOT}/../Mercenta.code-workspace`;
+if (existsSync(OWNER_WS)) {
+  const ownerCode = readFileSync(OWNER_WS, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '');
+  const ownerFolders = [...ownerCode.matchAll(/"path"\s*:\s*"([^"]+)"/g)].map((m) => m[1]);
+  test('the workspace the owner OPENS also names both projects', ownerFolders.length >= 2 &&
+    ownerFolders.some((p) => /mercenta-frontend-v1/.test(p)), ownerFolders.join(', '));
+} else {
+  console.log('  · the machine-local owner workspace is not present here — reported, not failed (CI has no Desktop)');
+}
+
 /* ── summary ────────────────────────────────────────────────────────────── */
 /* §BATCH 4 (2026-10-10) — the former `+ 2` also counted
    `scripts/brain-runtime-check.ts`, which is now deleted; only

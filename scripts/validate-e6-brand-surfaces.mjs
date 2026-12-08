@@ -1099,6 +1099,27 @@ const STAGE0_SCHEMA_SCOPE = new Set([
  * one migration this phase adds, `040_add_application_phone.sql`, is declared in
  * STAGE0_SCHEMA_SCOPE).
  */
+/**
+ * §STAGE 7 (2026-12-08, owner instruction) — THE EDITOR WORKSPACE.
+ *
+ * WHY A DECLARATION IS NEEDED. This phase adds a COMMITTED workspace file (`Mercenta.code-workspace`)
+ * so the editor opens BOTH projects, each pinned to its own TypeScript — the fix for the recorded
+ * "51 editor problems", where the editor judged the PLATFORM's files with the homepage's settings and
+ * its own bundled compiler while `tsc` was clean on both projects.
+ *
+ * A new file at the repository root sits in NO previously declared surface, so F6 refused it — which is
+ * exactly what F6 is for. The fix is to DECLARE the surface (this documented, reviewable act), never to
+ * skip the change: a file outside every declared scope is STILL refused.
+ *
+ * WHAT IT DOES NOT DO. It does not widen PROTECTED_PREFIXES, and it exempts nothing else: F5/F5b still
+ * refuse any protected path, and any other undeclared source file is still an F6 offender. The second
+ * entry is the gate that proves the workspace names both projects, which necessarily changes with it.
+ */
+const STAGE7_EDITOR_WORKSPACE_SCOPE = new Set([
+  'Mercenta.code-workspace',
+  'scripts/validate-typecheck-coverage.mjs',
+]);
+
 const STAGE1_PUBLIC_FEATURES_SCOPE = new Set([
   'src/config/doors.ts',                              /* the ONE owner of the door states */
   'src/components/marketing/Home.tsx',                /* the two features read platformFeaturesGated() */
@@ -4116,6 +4137,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /** §Stage 0.3 (2026-12-06) — the domain-persistence gap tables (see the declaration above). First check (F5). */
         STAGE0_SCHEMA_SCOPE.has(p) ||
         [...STAGE0_SCHEMA_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §STAGE 7 (2026-12-08) — the editor workspace (see the declaration above). First protected-path check (F5). */
+        STAGE7_EDITOR_WORKSPACE_SCOPE.has(p) ||
+        [...STAGE7_EDITOR_WORKSPACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P1-fix — the DOWNLOAD CONTROL (see above). First protected-path check (F5). */
         P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
         [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -4286,6 +4310,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /** §Stage 0.3 (2026-12-06) — the domain-persistence gap tables (see the declaration above). Second check (F5b). */
         STAGE0_SCHEMA_SCOPE.has(p) ||
         [...STAGE0_SCHEMA_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §STAGE 7 (2026-12-08) — the editor workspace (see the declaration above). Second protected-path check (F5b). */
+        STAGE7_EDITOR_WORKSPACE_SCOPE.has(p) ||
+        [...STAGE7_EDITOR_WORKSPACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P1-fix — the DOWNLOAD CONTROL (see above). Second protected-path check (F5b). */
         P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
         [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -5540,6 +5567,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §Stage 0.3 (2026-12-06) — the domain-persistence gap tables (see the declaration above). */
           STAGE0_SCHEMA_SCOPE.has(p) ||
           [...STAGE0_SCHEMA_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §STAGE 7 (2026-12-08) — the editor workspace (see the declaration above). */
+          STAGE7_EDITOR_WORKSPACE_SCOPE.has(p) ||
+          [...STAGE7_EDITOR_WORKSPACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §P1-fix — the DOWNLOAD CONTROL (see above). */
           P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
           [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||

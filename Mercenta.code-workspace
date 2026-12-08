@@ -1,0 +1,21 @@
+{
+  // §STAGE 7 (2026-12-08, owner instruction) — BOTH PROJECTS, ONE WORKSPACE.
+  //
+  // WHY THIS FILE IS COMMITTED. The editor workspace used to list ONLY the homepage folder, so the
+  // editor judged the PLATFORM's files with the homepage's settings and invented problems the command
+  // line never sees (`tsc` is clean on both). Rule `09-editor-and-cli-agree` requires the editor and
+  // the command line to check the SAME files with the SAME compiler — which needs BOTH folders open,
+  // each pinned to its OWN TypeScript by its own committed `.vscode/settings.json`.
+  //
+  // PATHS ARE RELATIVE to this file, so a clone anywhere works as long as the two repositories sit
+  // side by side (which they do: `/Users/tadii/Desktop/1. Mercenta` and
+  // `/Users/tadii/Desktop/mercenta-frontend-v1`). The owner's own entry point is the machine-local
+  // `/Users/tadii/Desktop/Mercenta.code-workspace`, which lists the same two projects by absolute path.
+  //
+  // GATED: `scripts/validate-typecheck-coverage.mjs` fails if this file stops naming both projects.
+  "folders": [
+    { "path": "." },
+    { "path": "../mercenta-frontend-v1" }
+  ],
+  "settings": {}
+}
