@@ -9,7 +9,24 @@ but the current work is on the PLATFORM. The plan and the live state are in ONE 
 
 Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN — 10 STAGES` section.
 
-- **NEXT TASK:** Stage 0 — connect Supabase as the platform's single back-end (**no VPS**).
+- **NEXT TASK:** **STAGE 5 — pictures** (the platform's `PROJECT_STATUS.md` is the authority): wire the
+  owner's new image set in `public/imagery/` into `src/config/homepageImagery.ts` with **no repeats and
+  0 broken**; then Stage 6 → 10 in order. (Stage 0's remaining 17 `/api/*` paths are all credential- or
+  decision-gated — see below.)
+- **§STAGE 5 (PLATFORM) DONE (2026-12-08) — THE WRITE SEAM + FOUR DEFECTS FIXED AT SOURCE.** The last
+  place a browser wrote a platform table with its own key (`domainRepository.upsert`) now goes through
+  `platform-domain` (`POST`), which holds the service key, verifies the session, enforces tenancy and
+  refuses a table that is not declared writable — so NO browser touches a platform table directly any
+  more, read OR write. **Four defects found and fixed:** (1) the four `commerce_*` tables were MISSING
+  from the function's `ALLOWED_TABLES`, so `hydrate()` was refused 403 and those records silently fell
+  back to seed (the `shipments` class); (2) `scripts/validate-domain-allowlist.mjs` could not see the
+  port's tables AT ALL (it scanned only `api.ts` string literals while the port passes a VARIABLE), so
+  it stayed green while (1) was true; (3) a COMMENT LINE inside the allowlist was parsed as a table
+  name; (4) **migration `020` is recorded as APPLIED on the remote project while its EIGHT tables did
+  not exist** (`acquisition_*` ×4, `bi_*` ×4 — every REST read 404 `PGRST205`), so 8 of the 17 domain
+  writes could never succeed. Migration 020's own declared DDL was applied; **all 17 tables now answer
+  HTTP 200**. **Verified live:** the write half **14/14**, the deployed click-through **9/9**, homepage
+  corpus **222 PASS / 0 FAIL**, platform `validate:all` **EXIT 0**.
 - **Second repo in play:** this folder (`/Users/tadii/Desktop/1. Mercenta`) holds the public homepage
   (mercenta.co.uk). Its branch is `main`; the last verified commit is the one closing §Stage 0.3o
   (see `git --no-pager log --oneline -1`; the previous was `21c508e`).
