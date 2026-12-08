@@ -9,11 +9,36 @@ but the current work is on the PLATFORM. The plan and the live state are in ONE 
 
 Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN — 10 STAGES` section.
 
-- **NEXT TASK:** **STAGE 5 — pictures** (the platform's `PROJECT_STATUS.md` is the authority): wire the
-  owner's new image set in `public/imagery/` into `src/config/homepageImagery.ts` with **no repeats and
-  0 broken**; then Stage 6 → 10 in order. (Stage 0's remaining 17 `/api/*` paths are all credential- or
-  decision-gated — see below.)
-- **§STAGE 5 (PLATFORM) DONE (2026-12-08) — THE WRITE SEAM + FOUR DEFECTS FIXED AT SOURCE.** The last
+- **NEXT TASK:** **STAGE 6 — remove Insights / Case Studies / Blog / Guides (KEEP FAQ)** from the
+  homepage — and update every dependent (navigation, routes, links, the requirement records) in the same
+  change, with absence guards so they cannot come back. **Then Stage 7 → 10 in order.** (Stage 0's
+  remaining 17 `/api/*` paths are all credential- or decision-gated — see below.)
+- **§STAGE 5 — PICTURES: DONE (2026-12-08), homepage repo `38e7267` — VERIFIED LOCAL/COMMITTED
+  CHECKPOINT, NOT COMPLETE** (its live deploy is BLOCKED by the `GO_LIVE.md` rule, which forbids
+  deploying to the shop-front's live domain). Measured before: 28 public pages sharing only 23 opening
+  pictures, with **FIVE pairs on the same picture**. Measured after: **28 pages, 28 distinct pictures,
+  0 missing files**. **22 alt texts described something the picture is NOT** (e.g. `merc-6` claimed a
+  "fulfilment centre aisle view" but is an open parcel of premium products on a table; `merc-8` claimed
+  a "conveyor and sortation system" but is a kitchen counter) and now describe the real photograph,
+  naming no retail channel — naming it broke the wording lint 13 times first. **Two pages' own reasoning
+  comments had drifted from their hero** (the pricing page's comment describes "a notebook and pen on a
+  desk" while the hero was an open parcel; institutional-partners' describes "a container terminal"
+  while the hero was the same parcel) and both match again. **The two pictures made to replace two WRONG
+  page openings were ORPHANED** — referenced by nothing while their credit rows, fetch script and doc
+  comment all claimed they were in use — and are wired again. **NEW GATES:** `S12` no two public pages
+  open with the same picture, `S13` a picture declared FOR a page must be USED (both mutation-proved
+  able to fail, files restored byte-identical). **Evidence:** corpus **222 PASS / 0 FAIL**, wording lint
+  **PASS**, typecheck clean, local Playwright/Chromium **83 passed**.
+- **⚠ ONE PRE-EXISTING FAILURE FOUND AND DELIBERATELY NOT HIDDEN (BLOCKED — not caused by this change,
+  proven by re-running it with the change stashed):** `e2e/homepage-designs.spec.ts` **cannot pass in
+  this store**. It needs the Super Admin login portal and the Homepage Editor, which §PHASE A4
+  deliberately removed from the shop-front (`e2e/helpers/auth.ts` documents it; the absence is pinned by
+  `e2e/next-console-smoke.spec.ts`), and the platform store — where the console lives — has no Playwright
+  setup, so it cannot simply be moved. It is **NOT skipped and NOT deleted** (that would hide it). Next
+  action: decide whether that design-render assertion belongs in a new platform-store Playwright suite
+  or is rewritten to assert only what the shop-front can render.
+- **§STAGE 3's WRITE SEAM — DONE (2026-12-08), platform repo; four defects fixed at source.** (The plan's
+  own STAGE 5 is different work — the pictures — recorded just above.) The last
   place a browser wrote a platform table with its own key (`domainRepository.upsert`) now goes through
   `platform-domain` (`POST`), which holds the service key, verifies the session, enforces tenancy and
   refuses a table that is not declared writable — so NO browser touches a platform table directly any
