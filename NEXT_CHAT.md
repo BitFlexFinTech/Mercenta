@@ -9,10 +9,34 @@ but the current work is on the PLATFORM. The plan and the live state are in ONE 
 
 Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN — 10 STAGES` section.
 
-- **NEXT TASK:** **STAGE 6 — remove Insights / Case Studies / Blog / Guides (KEEP FAQ)** from the
-  homepage — and update every dependent (navigation, routes, links, the requirement records) in the same
-  change, with absence guards so they cannot come back. **Then Stage 7 → 10 in order.** (Stage 0's
-  remaining 17 `/api/*` paths are all credential- or decision-gated — see below.)
+- **NEXT TASK:** **THE PLAN'S STAGE 7 — the 51 editor problems.** Cause already found: the editor
+  workspace (`/Users/tadii/Desktop/Mercenta.code-workspace`) opens ONLY the homepage folder, so the
+  editor judges platform files with the wrong settings while the command line is clean. Fix the
+  workspace to include the platform folder and **prove the editor and the command line agree** (global
+  rule `09-editor-and-cli-agree`). **Then Stage 8 → 10 in order.** (Stage 0's remaining 17 `/api/*`
+  paths are all credential- or decision-gated — see below.)
+- **§STAGE 6 — REMOVED INSIGHTS / CASE STUDIES / BLOG / GUIDES: DONE (2026-12-08), homepage repo
+  `ae0781e` — VERIFIED LOCAL/COMMITTED CHECKPOINT, NOT COMPLETE** (its live deploy is BLOCKED by the
+  `GO_LIVE.md` rule, like Stage 5's). **This was a REMOVAL, so every dependent went in ONE change:**
+  the four ids in `PublicContentPageId`, the whole `PUBLIC_RESOURCE_PAGES` array and its aggregate
+  entry (`src/config/publicPages.ts`); their four ids in `PublicLinkPage`, their four `PUBLIC_LINK`
+  entries and their four Resources nav children (`src/config/positioning.ts`); their four routes (the
+  route table is DERIVED, so they left with the pages — **44 routes, was 48**); four `<loc>` entries in
+  `public/sitemap.xml`; four `Allow:` lines in `public/robots.txt`; four prompt blocks in
+  `docs/IMAGE_PROMPTS.md`; and the spec comment that named them. **KEPT: `uk-retail-guide` (the fifth
+  Resources page), the Resources group, and FAQ.** **ABSENCE GUARDS, each proved able to fail with every
+  file restored byte-identical:** `validate-public-links.mjs` gained the four ids and now parses
+  COMMENT-STRIPPED code (a removal record was being read as a live pointer — the same class fixed twice
+  before); **NEW browser guard** in `e2e/public-pages.spec.ts`: all four removed addresses must render
+  the 404 view (4 new tests); `validate-seo-foundation.mjs` already pins sitemap+robots to the route
+  table by COUNT, so a leftover entry fails it. **Evidence:** corpus **223 PASS / 0 FAIL** · typecheck
+  clean · build ok · Playwright **64 passed / 0 failed**.
+- **⚠ ALSO FIXED THIS SESSION, FOUND BY RUNNING THE FULL TYPECHECK (which the corpus had never run):**
+  `supabase/functions/platform-domain/index.ts` declared `catalog_submissions` **TWICE** in one object
+  literal (`TS1117`) — **PRE-EXISTING** (present in the version *before* the Stage 3 commit), invisible
+  because **no validator reads `supabase/functions/`**. Fixed, and the CLASS closed: `validate-all.sh`
+  now **runs `npm run typecheck`** as part of the corpus (**223 validators, was 222**). Proved able to
+  fail: the duplicate put back → `222 PASS / 1 FAIL — FAILED: typecheck` → restored → PASS.
 - **§STAGE 5 — PICTURES: DONE (2026-12-08), homepage repo `38e7267` — VERIFIED LOCAL/COMMITTED
   CHECKPOINT, NOT COMPLETE** (its live deploy is BLOCKED by the `GO_LIVE.md` rule, which forbids
   deploying to the shop-front's live domain). Measured before: 28 public pages sharing only 23 opening
