@@ -10,12 +10,17 @@ but the current work is on the PLATFORM. The plan and the live state are in ONE 
 Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN — 10 STAGES` section.
 
 - **NEXT TASK:** **THE PLAN'S STAGE 8 — finish the deployed-file repair**, auditing until **0 mismatches
-  on both hosts**. **⚠ TWO THINGS TO KNOW BEFORE STARTING:** (a) the plan points at a section called
-  **"THE TWO STATIC HOSTS"** which **does not exist** in either `PROJECT_STATUS.md` or this file — a
-  dangling reference to fix (write the section, or repoint the sentence); (b) deploying to the
-  shop-front's live domain is the OWNER's call under the `GO_LIVE.md` rule, so confirm that before
-  pushing files. **Then Stage 9 → 10 in order.** (Stage 0's remaining 17 `/api/*` paths are all
-  credential- or decision-gated — see below.)
+  on both hosts**. **⚠ TWO THINGS TO KNOW BEFORE STARTING:** (a) **the commands are already in the
+  platform's `PROJECT_STATUS.md`, under "## THE TWO STATIC HOSTS — DEPLOY AND REPAIR (the throttle
+  workaround)"** — the host, the credentials, the error-451 throttle workaround (~12KB appended pieces),
+  and the audit/repair helpers (`/tmp/mrc-size-audit.sh`, `/tmp/mrc-repair.sh`, both **verified present
+  2026-12-08**; they live in `/tmp`, so a reboot loses them and that section records the pattern to
+  rebuild them); (b) deploying to the shop-front's live domain is the OWNER's call under the `GO_LIVE.md`
+  rule, so confirm that before pushing files. **Then Stage 9 → 10 in order.** (Stage 0's remaining 17
+  `/api/*` paths are all credential- or decision-gated — see below.)
+  **⚠ A CORRECTION MADE IN THIS SESSION:** an earlier draft of this bullet claimed that section did NOT
+  exist. **That was WRONG.** The claim came from a search whose output was truncated; the section was
+  always there. It is corrected here rather than left standing.
 - **§STAGE 7 — THE EDITOR WORKSPACE: DONE (2026-12-08), homepage repo `d9ee458`.** The recorded cause of
   the "51 editor problems": `/Users/tadii/Desktop/Mercenta.code-workspace` listed **ONLY the homepage
   folder**, so VS Code judged the PLATFORM's files with the homepage's settings and its own bundled
