@@ -35,6 +35,16 @@ const ALLOWED_TABLES: Record<string, string> = {
   products: 'brand_id',
   purchase_orders: 'brand_id',
   shipping_margins: 'brand_id',
+  /* §STAGE 4 DEFECT FIX (2026-12-08) — `shipments` was MISSING from this allowlist. The read seam
+     (`mercenta-frontend-v1/src/data/api.ts` → `queryOrSeed('shipments', …)` and
+     `paginatedQueryOrSeed('shipments', …)`) asked for it on every visit, so this function correctly
+     refused with `DOMAIN_TABLE_NOT_ALLOWED` (403) and the shipments screens SILENTLY fell back to
+     seed data — forever. The table is real (`supabase/migrations/006_create_shipments.sql`, brand-
+     scoped: `idx_shipments_brand_id ON shipments(brand_id)`), so the omission was the defect.
+     Found by the Stage 4 deployed click-through, which asserts ZERO failed requests.
+     Guarded by `scripts/validate-domain-allowlist.mjs`, which fails if any table the client's read
+     seam asks for EXISTS in the migrations but is missing here — the whole class, not this instance. */
+  shipments: 'brand_id',
   preaudit_assessments: 'tenant_id',
   routing_decisions: 'tenant_id',
   commercial_readiness_records: 'tenant_id',

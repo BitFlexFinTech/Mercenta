@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 431 · **Capabilities:** 8
+**Scenarios:** 432 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -31,7 +31,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | integrations | 11 |
 | onboarding_acquisition | 58 |
 | operations | 48 |
-| platform | 102 |
+| platform | 103 |
 
 ## Scenarios
 
@@ -262,6 +262,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | pf-tenant-messages-scoped | platform | brand_user | refusal | `e2e/multi-tenant.spec.ts` | `Brand A cannot see Brand B messages` |
 | pf-tenant-payout-ledger-scoped | platform | brand_user | refusal | `e2e/multi-tenant.spec.ts` | `payout ledger is tenant-scoped` |
 | pf-tenant-pos-scoped | platform | brand_user | refusal | `e2e/multi-tenant.spec.ts` | `Brand A cannot see Brand B POs` |
+| platform-deployed-workspace-shell-clickthrough | platform | super_admin | happy | `e2e/deployed-workspace-shell.spec.ts` | `rail + header + its own menu + content, with no console errors` |
 | po-ack-duty-completeness | commerce_logistics | brand_user | happy | `e2e/po-ack-duties.spec.ts` | `2. the panel states the completeness rule, and the verdict is real data` |
 | po-ack-duty-omitted-lines-conditional | commerce_logistics | brand_user | happy | `e2e/po-ack-duties.spec.ts` | `3. the omitted-lines notice appears ONLY when the record carries that fact` |
 | po-ack-duty-on-hold | commerce_logistics | brand_user | happy | `e2e/po-ack-duties.spec.ts` | `1. the panel states the channel’s on-hold duty, or says it is unverified` |
