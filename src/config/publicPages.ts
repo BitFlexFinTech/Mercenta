@@ -948,7 +948,7 @@ export const PUBLIC_COMMERCIAL_PAGES: readonly PublicContentPage[] = [
        only. The subject is an arrangement worked out and written down, and a notebook and pen on a desk
        is the honest image of it: a published price list is precisely what this page says does not
        exist. */
-    hero: 'merc-9',
+    hero: 'desk-notebook',
     blocks: [
       {
         heading: 'Why there is no price list',
@@ -1770,7 +1770,7 @@ const PAGE_CREATIVE_ASSETS: PublicContentPage = {
   heading: 'The images and the words that actually sell it.',
   lede:
     'A product photographed badly reads as a cheap product. Mercenta produces the assets a category needs — on-brand, correctly sized for each placement, and reusable.',
-  hero: 'merc-8',
+  hero: 'page-photo-studio',
   blocks: [
     {
       heading: 'What we produce',
@@ -1913,7 +1913,7 @@ const PAGE_INSTITUTIONAL_PARTNERS: PublicContentPage = {
     'Development finance institutions, export promotion agencies, embassies and trade bodies already carry brands that could sell in the UK and cannot get there alone. This page sets out what Mercenta does for institutions like these.',
   /* §PUBLIC SURFACES BATCH 5 PART 4 (2026-11-28) — the page opens with a picture. A portfolio of
      brands from many countries arrives by sea, so the opening image is a container terminal. */
-  hero: 'merc-6',
+  hero: 'port-containers',
   blocks: [
     {
       heading: 'Who this is for',
@@ -1989,8 +1989,10 @@ const PAGE_UK_RETAIL_GUIDE: PublicContentPage = {
   lede:
     'A market guide is only useful if you can check it. Every figure on this page names the body that published it and the period it covers, and a figure with no publisher is not shown at all.',
   /* §PUBLIC SURFACES BATCH 5 PART 7 (2026-11-28) — the page opens with a picture. The guide is about
-     the market goods arrive into, so it opens on goods arriving rather than on a chart. */
-  hero: 'merc-23',
+     the market goods arrive into, so it opens on stocked retail shelving rather than on a chart.
+     §STAGE 5 (2026-12-08) — REPOINTED: the hero was `merc-23`, which the Categories page also used,
+     so this page now opens on its OWN picture, `page-product-display`. */
+  hero: 'page-product-display',
   blocks: [
     {
       heading: 'Where the numbers come from',
@@ -2071,7 +2073,7 @@ const PAGE_AMAZON_ADS: PublicContentPage = {
     'The Mercenta Amazon Ads Manager: every ad format, every placement channel, and how campaigns sync with 1P retail stock and merchandising.',
   eyebrow: 'Retail Infrastructure',
   heading: 'One advertising operation, run for you.',
-  hero: 'merc-12',
+  hero: 'merc-9',
   lede:
     'Mercenta runs your channel advertising end to end — every format, every placement — and reports on what it actually produces. Campaigns are planned against 1P stock and merchandising so visibility and availability arrive together.',
   blocks: [
@@ -2150,7 +2152,7 @@ const PAGE_EXCISE_DUE_DILIGENCE: PublicContentPage = {
     'The due diligence and record-keeping framework Mercenta Partners Ltd applies to the supply and movement of alcohol, aligned with HMRC Excise Notice 2002.',
   eyebrow: 'Legal · Compliance',
   heading: 'Excise due diligence and record-keeping policy',
-  hero: 'merc-17',
+  hero: 'desk-phone',
   lede:
     `Mercenta Partners Ltd (Company No. ${PUBLIC_COMPANY_NUMBER}, UK VAT: ${COMPANY_TAX_REGISTRATION.vatNumber}) carries a compliance responsibility for every alcoholic product it trades. This policy sets out the six controls we operate — from board oversight to six-year digital records — in line with HMRC Excise Notice 2002.`,
   blocks: [
@@ -2249,7 +2251,7 @@ const PAGE_SUPPLY_CHAIN_STANDARDS: PublicContentPage = {
     'The seven-pillar ethical supply chain framework Mercenta Partners Ltd requires of its suppliers, aligned with the UN Guiding Principles and ILO Core Conventions.',
   eyebrow: 'Legal · Compliance',
   heading: 'Supplier and supply chain standards',
-  hero: 'merc-19',
+  hero: 'fulfillment-warehouse',
   lede:
     'Every supplier to Mercenta Partners Ltd must meet this seven-pillar framework. It is aligned with the UN Guiding Principles on Business and Human Rights, the ILO Core Conventions, and the expectations of leading UK retail supply chains, and it is written into our supplier agreements.',
   blocks: [

@@ -351,5 +351,59 @@ test(
       : ''
 );
 
+/* ── S12 — §STAGE 5 (2026-12-08): NO TWO PAGES SHARE AN OPENING PICTURE ───── */
+/**
+ * THE ACCEPTANCE CONDITION OF STAGE 5, MEASURED RATHER THAN EYEBALLED.
+ *
+ * Every public page opens with a picture. TWO pages opening with the SAME picture is visible to a
+ * reader moving between them, and it was true of FIVE pairs before this check existed — `merc-6`,
+ * `merc-19`, `merc-12`, `merc-23` and `merc-17` were each used by two different pages — while every
+ * other check stayed green, because none of them compared the pages with EACH OTHER.
+ *
+ * The comparison is page-against-page, which is the repeat a reader can actually see: the homepage
+ * designs live on a different route and only one of them renders per visit, so a picture shared with
+ * a design is not a visible repeat (those are reported, not failed, by `validate-homepage-imagery`).
+ */
+const heroUse = new Map();
+for (const p of pages) {
+  if (!p.hero) continue;
+  if (!heroUse.has(p.hero)) heroUse.set(p.hero, []);
+  heroUse.get(p.hero).push(p.id);
+}
+const repeatedHeroes = [...heroUse.entries()].filter(([, ids]) => ids.length > 1);
+test(
+  'S12 no two public pages open with the SAME picture (a repeat is visible to a reader moving between pages)',
+  repeatedHeroes.length === 0 && pages.length > 0,
+  repeatedHeroes.map(([role, ids]) => `${role} → ${ids.join(', ')}`).join(' · ') ||
+    `${pages.length} pages, all with their own picture`
+);
+
+/* ── S13 — a picture declared FOR a page must be USED by a page ───────────── */
+/**
+ * §STAGE 5 (2026-12-08) — THE ORPHAN GUARD, AND THE DEFECT IT WAS WRITTEN FOR.
+ *
+ * `PAGE_IMAGES` exists for one reason, recorded in its own doc comment: two Retail Infrastructure pages
+ * opened on the wrong picture, and these two were chosen by eye to replace them. By this session BOTH
+ * were referenced by NOTHING — the fix had been lost while its licence rows, its fetch script and its
+ * doc comment all still claimed it was in use — and no check noticed, because S8 asks only whether a
+ * picture a page NAMES exists, never whether a picture was LEFT UNUSED. A declared-but-unused picture
+ * is how a fix silently disappears.
+ */
+const pageImageRoles = (() => {
+  const block = imagerySrc.match(/export const PAGE_IMAGES[^=]*=\s*\{([\s\S]*?)\n\};/);
+  return block ? [...block[1].matchAll(/'([a-z0-9-]+)':\s*\{/g)].map((m) => m[1]) : [];
+})();
+const usedHeroes = new Set(pages.map((p) => p.hero).filter(Boolean));
+const orphanedPageImages = pageImageRoles.filter((r) => !usedHeroes.has(r));
+test(
+  'S13 every picture declared for a specific page is USED by a page (an orphaned picture means the fix it was made for was lost)',
+  pageImageRoles.length > 0 && orphanedPageImages.length === 0,
+  pageImageRoles.length === 0
+    ? 'PAGE_IMAGES was not found — a check that finds nothing is a FAILURE'
+    : orphanedPageImages.length
+      ? `declared but used by no page: ${orphanedPageImages.join(', ')}`
+      : `${pageImageRoles.length} page picture(s), both in use`
+);
+
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
 process.exit(failures === 0 ? 0 : 1);
