@@ -9,12 +9,28 @@ but the current work is on the PLATFORM. The plan and the live state are in ONE 
 
 Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN — 10 STAGES` section.
 
-- **NEXT TASK:** **THE PLAN'S STAGE 7 — the 51 editor problems.** Cause already found: the editor
-  workspace (`/Users/tadii/Desktop/Mercenta.code-workspace`) opens ONLY the homepage folder, so the
-  editor judges platform files with the wrong settings while the command line is clean. Fix the
-  workspace to include the platform folder and **prove the editor and the command line agree** (global
-  rule `09-editor-and-cli-agree`). **Then Stage 8 → 10 in order.** (Stage 0's remaining 17 `/api/*`
-  paths are all credential- or decision-gated — see below.)
+- **NEXT TASK:** **THE PLAN'S STAGE 8 — finish the deployed-file repair**, auditing until **0 mismatches
+  on both hosts**. **⚠ TWO THINGS TO KNOW BEFORE STARTING:** (a) the plan points at a section called
+  **"THE TWO STATIC HOSTS"** which **does not exist** in either `PROJECT_STATUS.md` or this file — a
+  dangling reference to fix (write the section, or repoint the sentence); (b) deploying to the
+  shop-front's live domain is the OWNER's call under the `GO_LIVE.md` rule, so confirm that before
+  pushing files. **Then Stage 9 → 10 in order.** (Stage 0's remaining 17 `/api/*` paths are all
+  credential- or decision-gated — see below.)
+- **§STAGE 7 — THE EDITOR WORKSPACE: DONE (2026-12-08), homepage repo `d9ee458`.** The recorded cause of
+  the "51 editor problems": `/Users/tadii/Desktop/Mercenta.code-workspace` listed **ONLY the homepage
+  folder**, so VS Code judged the PLATFORM's files with the homepage's settings and its own bundled
+  compiler — while `tsc` was clean on both projects. **FIXED:** that file now names both projects, and a
+  **committed** `Mercenta.code-workspace` (relative paths) means a fresh clone or a new machine gets the
+  same workspace. Both projects already carried a committed `.vscode/settings.json` pinning **their own**
+  TypeScript workspace-relative; the platform's pin is now **proved, not assumed**. **THE GATE:**
+  `scripts/validate-typecheck-coverage.mjs` gained **§7b** — the committed workspace must exist and name
+  BOTH projects; every folder it names that is present here must pin its OWN TypeScript; and the
+  workspace the **owner opens** must name both. **All three proved able to fail by mutation, every file
+  restored byte-identical.** `validate-e6-brand-surfaces` **refused** the new root file (F6 — correctly),
+  so the surface was **DECLARED** (`STAGE7_EDITOR_WORKSPACE_SCOPE`, in all three guards F5/F5b/F6) rather
+  than skipped — and the declaration was **proved not to weaken the guard** (an undeclared file is still
+  refused). **Evidence:** corpus **223 PASS / 0 FAIL** · the coverage gate **31 assertions / 0 failures** ·
+  typecheck clean.
 - **§STAGE 6 — REMOVED INSIGHTS / CASE STUDIES / BLOG / GUIDES: DONE (2026-12-08), homepage repo
   `ae0781e` — VERIFIED LOCAL/COMMITTED CHECKPOINT, NOT COMPLETE** (its live deploy is BLOCKED by the
   `GO_LIVE.md` rule, like Stage 5's). **This was a REMOVAL, so every dependent went in ONE change:**
