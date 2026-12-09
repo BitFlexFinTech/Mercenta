@@ -183,8 +183,23 @@ work, COMPLETE additionally requires deployment of the verified commit and live 
   change.
 - Only deploy to demo.mercenta.co.uk (Namecheap shared hosting) — that is the standing demo target.
 - The deploy script is scripts/deploy-demo.sh — do NOT create any other deploy script.
-- **Never deploy to mercenta.co.uk (the shop-front's live domain) until the GO_LIVE.md playbook is executed** — and
-  the shop-front starts in Coming Soon mode (decision D4): nothing public until the owner explicitly says so.
+- **mercenta.co.uk — OWNER DIRECTIVE 2026-12-09: THE MARKETING SITE GOES LIVE, AND THE OLD GO_LIVE GATE NO LONGER
+  APPLIES TO IT.** The owner's words: *"it is the live public marketing site and it needs to go live now. The old rule
+  about not deploying there until GO_LIVE no longer applies to the marketing site."* The superseded rule is kept
+  verbatim below so it cannot be re-quoted as current. What this changes, and what it does NOT:
+  - **MAY be deployed:** the **marketing site** (the homepage/shop-front build, from this repository) to
+    **mercenta.co.uk ONLY**, over **SFTP with the demo key**, writing inside **`/home/bitfempm/mercenta.co.uk`** and
+    nowhere else. Every directory must be `755` and every file `644` (the folder was found at `700`/`600`, which is
+    why the domain answered **403 Forbidden**).
+  - **MUST STAY UNCHANGED:** **`app.mercenta.co.uk` is still NOT to be deployed** (the platform stays off that host),
+    and the marketing site's **Login button stays GATED** — `PLATFORM_READY` in `src/config/doors.ts` stays `false`,
+    so Login / Explore Market Fit / Request Partner Access remain inert on the production shop-front. Opening those
+    doors is a SEPARATE, documented decision.
+  - **`~~Never deploy to mercenta.co.uk (the shop-front's live domain) until the GO_LIVE.md playbook is executed~~`**
+    — **SUPERSEDED for the marketing site only, 2026-12-09.** It remains the rule for the PLATFORM and for
+    `app.mercenta.co.uk`. The `GO_LIVE.md` playbook still governs any PLATFORM go-live.
+  - The standing safeguards are unchanged: **one deploy at a time**, never two concurrently; verify the live site
+    afterwards; never print or commit a secret.
 - **Never deploy the PLATFORM to app.mercenta.co.uk until §PHASE A5 protection is in place AND the platform is
   genuinely ready** (decision D2 — the doors fail shut). While it is not ready, the shop-front's Login / Explore
   Market Fit / Request Partner Access controls are INERT on mercenta.co.uk (the §DOORS gate, `src/config/doors.ts`,
