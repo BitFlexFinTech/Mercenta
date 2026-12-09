@@ -146,8 +146,33 @@ const test = (name, ok, detail = '') => {
  * MEASURED, not asserted: no seed row, price, commercial rule, RLS policy or route changed; the
  * migration count rose from 40 to 41, which is the new file above and nothing else; and every other
  * migration is untouched. Everything from `4ae341e` onward is at FULL strength again.
+ *
+ * §STAGE 9 (2026-12-08) — MOVED AGAIN, `4ae341e` → `3fe414e`, ON THE SAME TERMS (rule 08). This one
+ * carries the MOST IMPORTANT fix of the stage: the shared Vault access module had NEVER worked.
+ *
+ *   supabase/functions/_shared/vault.ts (NEW FILE in this protected set) - the four Vault operations
+ *                                                 (write, read, name-list, delete) reached Vault with
+ *                                                 `.schema('vault')`, which PostgREST rejects with
+ *                                                 PGRST106 because only `public` and `graphql_public`
+ *                                                 are exposed. EVERY one failed, so no credential
+ *                                                 could ever be stored through the Integrations card —
+ *                                                 which is why the Vault held ZERO rows. They now call
+ *                                                 four narrow `public` wrappers. BEHAVIOUR IS
+ *                                                 UNCHANGED where it worked and CORRECT where it never
+ *                                                 did; the fail-closed contract is preserved (the write
+ *                                                 still returns false rather than claiming success).
+ *   supabase/migrations/042_public_vault_wrappers.sql (NEW) - the four wrappers, SECURITY DEFINER,
+ *                                                 fixed `search_path`, REVOKEd from PUBLIC/anon/
+ *                                                 authenticated and GRANTed only to service_role.
+ *                                                 Additive only; the `vault` schema is NOT exposed.
+ *
+ * MEASURED, not asserted: no seed row, price, commercial rule, RLS policy or route changed; the
+ * migration count rose from 41 to 42 (the new file above and nothing else). The EasyPost card test
+ * now returns `{"ok":true,"mode":"real","httpStatus":200,"secretRef":"vault:integration_easypost"}`
+ * against the DEPLOYED function, where it previously returned VAULT_WRITE_FAILED. Everything from
+ * `3fe414e` onward is at FULL strength again.
  */
-const BASELINE = '4ae341e';
+const BASELINE = '3fe414e';
 
 /** Paths this workstream must never touch. Mirrors the agreed scope. */
 const PROTECTED_PATHS = [
