@@ -362,9 +362,24 @@ export function investorDemoViewOnlyActor(tenantId?: string) {
 
 /* ── Provider-mode resolution (the app's own default, fail-closed) ────────── */
 
-/** Default mode lookup — the app's documented default per provider. */
+/**
+ * Default mode lookup — the app's documented default per provider.
+ *
+ * §Stage 9 (2026-12-08) — A DEMO SIMULATES, AND SAYS SO. DHL now holds a REAL credential verified
+ * against MyDHL's SANDBOX, so the app's own default for it is `test_environment`. The investor demo,
+ * however, is a SIMULATION: it replays a whole lifecycle deterministically and must make NO real
+ * provider calls. A `test_environment` provider inside it is therefore reported as `simulation` —
+ * which is what it genuinely is IN THAT CONTEXT — while the Integrations card still shows
+ * "DHL test environment", because there the real sandbox credential is the truth.
+ *
+ * This is deliberately narrow: ONLY `test_environment` is mapped, and only here. The canonical rule
+ * "never treat an unknown provider as simulation" is untouched — an unknown mode still fails closed
+ * through `defaultIntegrationMode`, and `isProviderSimulationSafe` still demands a POSITIVE
+ * `simulation`.
+ */
 export function defaultDemoProviderMode(providerId: string): ProviderResolutionMode {
-  return defaultIntegrationMode(providerId);
+  const mode = defaultIntegrationMode(providerId);
+  return mode === 'test_environment' ? 'simulation' : mode;
 }
 
 /* ── Baseline / reset (deterministic replay) ─────────────────────────────── */

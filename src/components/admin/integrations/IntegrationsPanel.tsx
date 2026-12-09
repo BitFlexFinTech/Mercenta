@@ -158,13 +158,26 @@ function StatusBadge({ state }: { state: IntegrationState }) {
   );
 }
 
-/** §8 — operational mode badge. SIMULATION is displayed amber, LIVE emerald. */
-function ModeBadge({ mode }: { mode: IntegrationMode }) {
-  const label = INTEGRATION_MODE_LABELS[mode];
+/**
+ * §8 — operational mode badge. SIMULATION is displayed amber, LIVE emerald.
+ *
+ * §Stage 9 (2026-12-08) — A PROVIDER'S TEST ENVIRONMENT IS NAMED BY THE PROVIDER, AND IS AMBER,
+ * NEVER GREEN. `test_environment` means a REAL credential against a provider's SANDBOX: calling it
+ * "Live" would overstate it and calling it "Simulation" would understate it. It is coloured like
+ * simulation on purpose — nothing connected to a sandbox may look like production.
+ */
+const PROVIDER_MODE_LABEL_OVERRIDE: Partial<Record<string, string>> = {
+  dhl: 'DHL test environment',
+};
+
+function ModeBadge({ mode, integrationId }: { mode: IntegrationMode; integrationId?: string }) {
+  const label =
+    (integrationId && PROVIDER_MODE_LABEL_OVERRIDE[integrationId]) ||
+    INTEGRATION_MODE_LABELS[mode];
   const cls =
     mode === 'live'
       ? 'bg-state-success/10 text-state-success border-state-success/20'
-      : mode === 'simulation'
+      : mode === 'simulation' || mode === 'test_environment'
       ? 'bg-state-warning/10 text-state-warning border-state-warning/20'
       : mode === 'error'
       ? 'bg-state-danger/10 text-state-danger border-state-danger/20'
@@ -922,7 +935,7 @@ export function IntegrationsPanel() {
                   <h3 className="text-sm font-semibold text-strong">{def.name}</h3>
                   <div className="flex flex-col items-end gap-1.5">
                     <StatusBadge state={state} />
-                    <ModeBadge mode={mode} />
+                    <ModeBadge mode={mode} integrationId={id} />
                   </div>
                 </div>
               </div>

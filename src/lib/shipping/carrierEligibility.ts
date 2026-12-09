@@ -93,8 +93,22 @@ export interface CarrierEligibility {
   rationale: string[];
 }
 
-/** The mode states in which a carrier may actually be used. */
-const OPERATIONAL_MODES: readonly ProviderResolutionMode[] = ['simulation', 'live'];
+/**
+ * The mode states in which a carrier may actually be used.
+ *
+ * §Stage 9 (2026-12-08) — `test_environment` ADDED, DELIBERATELY.
+ * DHL now holds a REAL credential verified against MyDHL's SANDBOX. Before this, the only
+ * operational states were `simulation` and `live`, so switching DHL to `test_environment` would
+ * have made the carrier INELIGIBLE and broken every shipping flow in the demo — which is a real
+ * regression, not a cosmetic one. A sandbox credential is genuinely operational for testing: the
+ * calls are real, they reach the provider, and they cannot touch production. It is therefore
+ * operational, and `carrierStateReason` names it so the UI can say WHICH environment it is.
+ */
+const OPERATIONAL_MODES: readonly ProviderResolutionMode[] = [
+  'simulation',
+  'live',
+  'test_environment',
+];
 
 /** Is the provider positively in an operational state? */
 export function isCarrierOperational(mode: ProviderResolutionMode): boolean {
@@ -108,6 +122,8 @@ export function carrierStateReason(mode: ProviderResolutionMode): string {
   if (mode === 'degraded') return 'the provider is degraded (connected with errors) — refused fail-closed';
   if (mode === 'configuring') return 'the provider is still configuring';
   if (mode === 'available') return 'the provider is registered but not configured — no adapter is active';
+  if (mode === 'test_environment')
+    return "the provider is connected to its TEST environment — a sandbox credential, not production";
   if (mode === 'not_registered') return 'the provider is not registered';
   return 'the provider state is unknown — never treated as operational';
 }

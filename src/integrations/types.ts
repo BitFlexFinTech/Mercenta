@@ -92,6 +92,12 @@ export type IntegrationStatus =
  */
 export type IntegrationMode =
   | 'simulation'
+  /* §Stage 9 (2026-12-08) — A REAL CREDENTIAL AGAINST A PROVIDER'S TEST ENVIRONMENT.
+     Distinct from `simulation` (which means mock adapters, no provider call at all) and from
+     `live` (a verified NON-sandbox connection). DHL is the first: the credential is real and the
+     call is real, but it is the provider's SANDBOX, so calling it "Live" would overstate it and
+     calling it "Simulation" would understate it. */
+  | 'test_environment'
   | 'available'
   | 'configuring'
   | 'live'
@@ -101,6 +107,7 @@ export type IntegrationMode =
 
 export const INTEGRATION_MODE_LABELS: Record<IntegrationMode, string> = {
   simulation: 'Simulation',
+  test_environment: 'Test environment',
   available: 'Available',
   configuring: 'Configuring',
   live: 'Live',

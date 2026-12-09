@@ -262,15 +262,32 @@ export const PROVIDER_TESTS: Record<string, Record<string, ProviderTest>> = {
    * GET and is the harmless read: it validates one fixed UK postcode and can
    * neither book nor move anything.
    */
+  /* §Stage 9 (2026-12-08) — POINTED AT THE SANDBOX, AND IT NEEDS `type`.
+   *
+   * The declared URL was the PRODUCTION base (`/mydhlapi/address-validate`). Measured with the
+   * sandbox credentials the project holds: production answers **401 Unauthorized**, while the
+   * sandbox accepts them — so the test could never have passed as written.
+   *
+   * The sandbox base is `/mydhlapi/test`, and `address-validate` REQUIRES the `type` parameter:
+   * without it the API answers `400 — Required parameter 'type' is not present`. With it:
+   *
+   *   GET /mydhlapi/test/address-validate?type=delivery&countryCode=GB&postalCode=SW1A1AA
+   *   → 200 {"address":[{"countryCode":"GB","postalCode":"SW1A1","cityName":"LONDON",…}]}
+   *
+   * Still read-only: it validates one fixed UK postcode and can neither book nor move anything.
+   * The rate-quote endpoint was also probed and is NOT usable here — it answers
+   * `422 #/accounts/0/number: expected minLength: 1`, i.e. it requires an ACCOUNT NUMBER, which
+   * Mercenta has not supplied. A harmless test must work without one, so address-validate is used.
+   */
   dhl: {
     '': {
-      url: 'https://express.api.dhl.com/mydhlapi/address-validate?countryCode=GB&postalCode=SW1A1AA',
+      url: 'https://express.api.dhl.com/mydhlapi/test/address-validate?type=delivery&countryCode=GB&postalCode=SW1A1AA',
       method: 'GET',
       headers: (credential, fields) => {
         const p = pair(credential, fields);
         return basic(p.user, p.pass);
       },
-      harmless: 'Validates one fixed UK postcode. Books no shipment and moves no parcel.',
+      harmless: 'Validates one fixed UK postcode on the DHL sandbox. Books no shipment and moves no parcel.',
     },
   },
   /**

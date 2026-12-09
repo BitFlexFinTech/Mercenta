@@ -3806,6 +3806,18 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
    *  `PROTECTED_PREFIXES`. A future protected-path change still follows the rule:
    *  raise it and record it BLOCKED first.
    */
+  /**
+   * §STAGE 9 (2026-12-08) — DECLARED, NOT WIDENED. Switching DHL to `test_environment` (a REAL
+   * sandbox credential) required ONE carrier-eligibility file to move, because the only operational
+   * states were `simulation` and `live` — so the change would otherwise have made DHL INELIGIBLE and
+   * broken every shipping flow. `carrierEligibility.ts` now lists `test_environment` as operational
+   * and names it in `carrierStateReason`, so the UI can say WHICH environment a carrier is in.
+   *
+   * Only that one file is declared here. Everything else this stage changed is either a registry,
+   * a validator or a test — none of which F6 tracks as source.
+   */
+  const STAGE9_DHL_MODE_SCOPE = new Set<string>(['src/lib/shipping/carrierEligibility.ts']);
+
   const PHASE_B_AUTH_SCOPE = new Set([
     /* 1 — no provider secret may reach the browser */
     'src/lib/auth/supabaseAuth.ts',
@@ -5798,6 +5810,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §PHASE B (2026-10-13) — the auth/secret-hardening phase (see the declaration above). */
           PHASE_B_AUTH_SCOPE.has(p) ||
           [...PHASE_B_AUTH_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /* §STAGE 9 (2026-12-08) — the one carrier-eligibility file the DHL test-environment
+             switch had to touch (declared just above). */
+          STAGE9_DHL_MODE_SCOPE.has(p) ||
           /** §PHASE C4 (2026-10-13) — the operational type scale (see the declaration above). */
           PHASE_C4_TYPOGRAPHY_SCOPE.has(p) ||
           [...PHASE_C4_TYPOGRAPHY_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||

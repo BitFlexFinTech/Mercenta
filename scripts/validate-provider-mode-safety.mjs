@@ -50,6 +50,9 @@ try {
   const types = await server.ssrLoadModule('/src/integrations/types.ts');
   const registry = await server.ssrLoadModule('/src/integrations/registry.ts');
   const scenarioEngine = await server.ssrLoadModule('/src/lib/simulation/scenarioEngine.ts');
+  /* §Stage 9 (2026-12-08) — the carrier-eligibility seam, so the gate can prove that a
+     `test_environment` carrier is OPERATIONAL and not silently refused. */
+  const carrierEligibility = await server.ssrLoadModule('/src/lib/shipping/carrierEligibility.ts');
 
   const {
     isProviderSimulationSafe,
@@ -96,13 +99,27 @@ try {
     '`defaultIntegrationMode` refuses an unregistered provider (never simulation)',
     registry.defaultIntegrationMode('not_a_registered_provider') === 'not_registered'
   );
-  for (const id of ['dhl', 'palletline', 'xero', 'companies_house', 'hmrc', 'wise', 'payoneer']) {
+  /* §Stage 9 (2026-12-08) — REPOINTED, NOT WEAKENED. `dhl` was in this list because it held no
+     credential and resolved to `simulation`. It now holds a REAL sandbox credential, so it resolves
+     to `test_environment` — and it is asserted SEPARATELY below, so the fact stays pinned rather
+     than simply dropped from the list. */
+  for (const id of ['palletline', 'xero', 'companies_house', 'hmrc', 'wise', 'payoneer']) {
     test(
       `registered scenario/finance provider "${id}" resolves authoritatively to simulation`,
       registry.defaultIntegrationMode(id) === 'simulation',
       registry.defaultIntegrationMode(id)
     );
   }
+  test(
+    'dhl resolves to `test_environment` (a REAL sandbox credential, not simulation and not live)',
+    registry.defaultIntegrationMode('dhl') === 'test_environment',
+    registry.defaultIntegrationMode('dhl')
+  );
+  test(
+    'a carrier IS operational in `test_environment` (otherwise switching DHL would break shipping)',
+    registry.defaultIntegrationMode('dhl') !== 'simulation' &&
+      carrierEligibility.isCarrierOperational('test_environment') === true
+  );
 
   /* ── C. DERIVATION ───────────────────────────────────────────────────── */
   console.log('\n── C. modeForState derivation ──');

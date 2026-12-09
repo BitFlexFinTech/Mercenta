@@ -675,7 +675,9 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   // §Phase 4 — scenario-required providers. Docs-verified simulation state:
   // DHL waiting/simulation, Xero demo/simulation. Registered so every scenario
   // provider resolves authoritatively (never falls to UNKNOWN).
-  dhl: { category: 'logistics', defaultMode: 'simulation', serverSecretName: 'DHL_API_KEY' },
+  /* §Stage 9 (2026-12-08) — DHL now holds a REAL credential, verified against the provider's
+     SANDBOX, so it is no longer `simulation` and must not claim `live`. */
+  dhl: { category: 'logistics', defaultMode: 'test_environment', serverSecretName: 'DHL_API_KEY' },
   // §Canonical model §11/§13 — the UK-domestic Mercenta carrier account. The
   // mock/real adapter now EXISTS (`src/lib/palletline`), so simulation is the
   // authoritative state: a simulated Palletline consignment is fully demoable
