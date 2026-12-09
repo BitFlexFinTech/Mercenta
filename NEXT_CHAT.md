@@ -9,18 +9,35 @@ but the current work is on the PLATFORM. The plan and the live state are in ONE 
 
 Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN — 10 STAGES` section.
 
-- **NEXT TASK:** **THE PLAN'S STAGE 8 — finish the deployed-file repair**, auditing until **0 mismatches
-  on both hosts**. **⚠ TWO THINGS TO KNOW BEFORE STARTING:** (a) **the commands are already in the
-  platform's `PROJECT_STATUS.md`, under "## THE TWO STATIC HOSTS — DEPLOY AND REPAIR (the throttle
-  workaround)"** — the host, the credentials, the error-451 throttle workaround (~12KB appended pieces),
-  and the audit/repair helpers (`/tmp/mrc-size-audit.sh`, `/tmp/mrc-repair.sh`, both **verified present
-  2026-12-08**; they live in `/tmp`, so a reboot loses them and that section records the pattern to
-  rebuild them); (b) deploying to the shop-front's live domain is the OWNER's call under the `GO_LIVE.md`
-  rule, so confirm that before pushing files. **Then Stage 9 → 10 in order.** (Stage 0's remaining 17
-  `/api/*` paths are all credential- or decision-gated — see below.)
-  **⚠ A CORRECTION MADE IN THIS SESSION:** an earlier draft of this bullet claimed that section did NOT
-  exist. **That was WRONG.** The claim came from a search whose output was truncated; the section was
-  always there. It is corrected here rather than left standing.
+- **NEXT TASK:** **THE PLAN'S STAGE 9 — the live integrations, one at a time, each with a REAL result.**
+  **9a Email (Resend)** — credentials present → send a real email and confirm it arrived. **9b Amazon
+  SP-API** — credentials present (outside the repo) → exchange them and make a real call; if Amazon
+  refuses (approval pending), report the EXACT refusal as blocked — never a fake pass. **9c Xero** —
+  credentials present → real call, real record; refresh consent if expired. **9d HMRC** — credentials
+  present → real call in HMRC's sandbox first. **9e DHL** — BLOCKED: no credentials exist; the owner is
+  supplying them. **Palletline — DO NOT REMOVE** (the owner may set the account up; it stays in the
+  rules, the code and the carrier lists exactly as it is). **Then Stage 10 — records + handover.**
+  ⚠ **ONE THING STAGE 9 NEEDS FROM THE OWNER:** 9a/9c/9d send or read REAL data through a third party,
+  so each needs a destination or an account to act on (e.g. which address the test email should reach).
+- **§STAGE 8 — DEPLOYED-FILE REPAIR ON demo.mercenta.co.uk: DONE (2026-12-08), homepage repo — the demo
+  host now serves EVERY file it can serve, matching the build.** **THE SCOPE YOU SET:** demo only —
+  `app.mercenta.co.uk` and `mercenta.co.uk` were NOT touched. **WHAT THE AUDIT FOUND FIRST:** the
+  existing `/tmp` audit iterated the REMOTE listing and printed **"mismatches: 0"**, while a complete
+  audit of the same host found the build's files **MISSING or the wrong size in bulk** (many 0-byte —
+  the documented throttle). A check that cannot see an ABSENT file certifies the wrong state; that was
+  the real defect. **THE HOST'S BEHAVIOUR, MEASURED (not assumed):** a single transfer of **16–96KB lands
+  as 0 bytes**, **192KB–1MB lands exactly**, **≤12KB lands exactly**, and a 60KB piece is LOST even on a
+  reused connection — so every piece must be **≤12KB or ≥192KB**, never in the band; reusing ONE FTP
+  connection is ~2.5x faster (~2.8s vs ~7s per append). **THE REPAIR:** 115 files rebuilt by appending
+  (72 large, then 43 small), **0 failures**, largest-first. **THE RESULT, over HTTP (what a visitor
+  receives): 684 files in the build · 681 SERVED CORRECTLY (109.3 MB) · 3 not served.** The 3 are
+  `imagery/CREDITS*.md` — the host answers **HTTP 403** for `.md` files by its own security rule, so no
+  repair can make them servable; they are licence notes, not app assets. **So: 0 mismatches among every
+  file the host can serve.** **TOOLS NOW COMMITTED** (they used to live only in `/tmp`, lost on reboot):
+  `scripts/audit-deployed-files.sh demo <build>` (asks the host what it SERVES — the FTP listing version
+  was itself wrong, because FTP folder listings truncate) and `scripts/repair-deployed-files.sh`
+  (**demo host only**; the old `/tmp` repair looped demo AND app, which your instruction forbids). Both
+  are declared in the project's scope guard (`STAGE8_DEPLOY_AUDIT_SCOPE`).
 - **§STAGE 7 — THE EDITOR WORKSPACE: DONE (2026-12-08), homepage repo `d9ee458`.** The recorded cause of
   the "51 editor problems": `/Users/tadii/Desktop/Mercenta.code-workspace` listed **ONLY the homepage
   folder**, so VS Code judged the PLATFORM's files with the homepage's settings and its own bundled
