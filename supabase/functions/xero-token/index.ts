@@ -15,19 +15,26 @@
  *   · write those tokens into `xero_connections` for an arbitrary `partnerId`
  *     using the SERVICE-ROLE key, bypassing row-level security entirely.
  *
- * It now requires a verified OPERATOR session (`super_admin` or `admin_staff`) —
+ * It requires a verified OPERATOR session (`super_admin` or `admin_staff`) —
  * the same rule the provider proxies and `payouts-transfer` already apply —
  * checked BEFORE the Xero token endpoint is contacted and before any database
- * write. JWT verification must stay ON at deploy time.
+ * write.
  *
- * Deploy with JWT verification ON: `supabase functions deploy xero-token`
- * (never `--no-verify-jwt`). The browser attaches the session token
- * automatically — see `src/services/xero/tokenManager.ts`.
+ * §Stage 9 (2026-12-08) — HOW THE SESSION IS TRUSTED, AND THE DEPLOY CHANGE.
+ * The session token is the PLATFORM'S OWN signed token, which Supabase's gateway
+ * CANNOT verify — it rejected it with `UNAUTHORIZED_INVALID_JWT_FORMAT`, which made
+ * this function unreachable. It therefore now VERIFIES THE SIGNATURE ITSELF
+ * (`_shared/sessionAuth.ts → verifyToken`, HMAC-SHA256). Because it no longer trusts
+ * an unsigned token, it MUST now be deployed WITH the flag:
+ * `supabase functions deploy xero-token --no-verify-jwt`. The previous instruction
+ * here said "never `--no-verify-jwt`", which was correct ONLY while the gateway was
+ * doing the verifying — and the gateway never could. The browser attaches the session
+ * token automatically — see `src/services/xero/tokenManager.ts`.
  */
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
-import { operatorFromAuthorization } from '../_shared/operatorAuth.ts';
+import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -56,7 +63,22 @@ serve(async (req: Request) => {
 
   /* §PHASE B — AUTHORISE BEFORE ANYTHING ELSE. No operator session means no
      Xero call and no database write. */
-  const operator = operatorFromAuthorization(req.headers.get('Authorization'));
+  /* §Stage 9 (2026-12-08) — SIGNATURE-VERIFIED, not merely decoded. See the note in
+     `spapi-token-exchange`: the token used to be decoded with no signature check, which the
+     gateway's rejection made unreachable. `verifyToken` checks the HMAC itself.
+     FAIL CLOSED when the secret is unconfigured: with no secret, NO token can verify, so refuse
+     with a stated code rather than leaving the check implicit. */
+  const sessionSecret = Deno.env.get('MERCENTA_SESSION_SECRET') ?? '';
+  if (!sessionSecret) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'SESSION_SECRET_UNCONFIGURED' }),
+      { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+  const session = await verifyToken(sessionSecret, bearerOf(req.headers.get('authorization')));
+  const operator = session
+    ? { actorId: String(session.sub ?? ''), role: String(session.tier ?? '') }
+    : null;
   if (!operator) {
     return new Response(
       JSON.stringify({

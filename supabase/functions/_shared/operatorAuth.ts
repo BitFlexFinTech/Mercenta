@@ -1,4 +1,18 @@
 /**
+ * ⚠ §Stage 9 (2026-12-08) — THIS HELPER IS NOW UNUSED, AND IT MUST NOT BE REUSED AS IT STANDS.
+ *
+ * Every function that used it has been changed to VERIFY THE TOKEN'S SIGNATURE ITSELF
+ * (`_shared/sessionAuth.ts → verifyToken`). `operatorFromAuthorization` does NOT verify anything: it
+ * base64-decodes the payload and reads `app_metadata.role`. That is only safe while something ELSE
+ * verifies the signature first, and the reason this file is now dead is precisely that the assumption
+ * broke — the gateway rejects this platform's custom token, so the functions relying on it were both
+ * unreachable AND, had `--no-verify-jwt` been added to make them reachable, forgeable into a
+ * Super Admin.
+ *
+ * DO NOT reintroduce this pattern. If a function needs to know who is calling, use
+ * `verifyToken(MERCENTA_SESSION_SECRET, bearerOf(header))`. `validate-platform-function-deploys.mjs`
+ * FAILS if a function that does not verify its own signature is declared with `--no-verify-jwt`.
+ *
  * §BATCH1a — OPERATOR AUTHORISATION for the integration proxies.
  *
  * WHY: these functions can read the retail channel with Mercenta's own

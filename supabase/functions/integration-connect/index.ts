@@ -17,7 +17,7 @@
 import { handleProviderConnect, type ConnectRequest } from '../_shared/providerConnect.ts';
 import { credentialSecretName, writeVaultSecret, readVaultSecret, listVaultSecretNames } from '../_shared/vault.ts';
 import { rotateCredentials, CREDENTIAL_PREFIX } from '../_shared/credentialRotation.ts';
-import { operatorFromAuthorization } from '../_shared/operatorAuth.ts';
+import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { defaultLiveFetch } from '../_shared/liveFetch.ts';
 
@@ -59,7 +59,16 @@ Deno.serve(async (req: Request) => {
    * credentials for every provider. No value is read out, printed or returned.
    * ═══════════════════════════════════════════════════════════════════════════ */
   if (action === 'rotate' || action === 'rotate-all') {
-    const operator = operatorFromAuthorization(req.headers.get('Authorization'));
+    /* §Stage 9 (2026-12-08) — SIGNATURE-VERIFIED, not merely decoded. See the note in
+       `spapi-token-exchange`: the token used to be decoded with no signature check, which the
+       gateway's rejection made unreachable. `verifyToken` checks the HMAC itself. */
+    const session = await verifyToken(
+      Deno.env.get('MERCENTA_SESSION_SECRET') ?? '',
+      bearerOf(req.headers.get('authorization'))
+    );
+    const operator = session
+      ? { actorId: String(session.sub ?? ''), role: String(session.tier ?? '') }
+      : null;
     if (!operator) {
       return json(
         {
@@ -156,7 +165,14 @@ Deno.serve(async (req: Request) => {
 
   const simulate = body.simulate === true;
   if (!simulate) {
-    const operator = operatorFromAuthorization(req.headers.get('Authorization'));
+    /* §Stage 9 (2026-12-08) — SIGNATURE-VERIFIED, not merely decoded (see the note above). */
+    const session = await verifyToken(
+      Deno.env.get('MERCENTA_SESSION_SECRET') ?? '',
+      bearerOf(req.headers.get('authorization'))
+    );
+    const operator = session
+      ? { actorId: String(session.sub ?? ''), role: String(session.tier ?? '') }
+      : null;
     if (!operator) {
       return json(
         {

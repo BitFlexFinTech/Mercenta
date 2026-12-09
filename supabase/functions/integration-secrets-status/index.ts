@@ -27,7 +27,7 @@
  */
 import { INTEGRATION_SECRET_PROVIDERS, secretPrefixFor } from '../_shared/integrationSecrets.ts';
 import { listVaultSecretNames } from '../_shared/vault.ts';
-import { operatorFromAuthorization } from '../_shared/operatorAuth.ts';
+import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 
 function corsHeaders(): Record<string, string> {
@@ -68,7 +68,16 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'POST required.' }, 405);
 
   /* Authorisation BEFORE any Vault access. */
-  const operator = operatorFromAuthorization(req.headers.get('Authorization'));
+  /* §Stage 9 (2026-12-08) — SIGNATURE-VERIFIED, not merely decoded. See the note in
+     `spapi-token-exchange`: the token used to be decoded with no signature check, which the
+     gateway's rejection made unreachable. `verifyToken` checks the HMAC itself. */
+  const session = await verifyToken(
+    Deno.env.get('MERCENTA_SESSION_SECRET') ?? '',
+    bearerOf(req.headers.get('authorization'))
+  );
+  const operator = session
+    ? { actorId: String(session.sub ?? ''), role: String(session.tier ?? '') }
+    : null;
   if (!operator) {
     return json(
       {

@@ -12,12 +12,15 @@
  * Supabase secrets required for a LIVE exchange:
  *   SPAPI_CLIENT_ID · SPAPI_CLIENT_SECRET   (supabase secrets set ...)
  *
- * Deploy with JWT verification ON: `supabase functions deploy spapi-token-exchange`
- * (never --no-verify-jwt).
+ * §Stage 9 (2026-12-08) — THE DEPLOY INSTRUCTION IS NOW THE OPPOSITE, AND HERE IS WHY. The app
+ * sends the PLATFORM'S OWN signed session token, which Supabase's gateway CANNOT verify — it
+ * rejected it with `UNAUTHORIZED_INVALID_JWT_FORMAT`, so this function was UNREACHABLE. It now
+ * verifies the token's HMAC-SHA256 signature ITSELF (`_shared/sessionAuth.ts → verifyToken`), so it
+ * MUST be deployed WITH the flag: `supabase functions deploy spapi-token-exchange --no-verify-jwt`.
  */
 import { handleSpapiTokenExchange, type TokenExchangeRequest } from '../_shared/tokenExchange.ts';
 import { credentialSecretName, writeVaultSecret } from '../_shared/vault.ts';
-import { operatorFromAuthorization } from '../_shared/operatorAuth.ts';
+import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { defaultLiveFetch } from '../_shared/liveFetch.ts';
 
@@ -50,7 +53,21 @@ Deno.serve(async (req: Request) => {
   }
 
   if (body.simulate !== true) {
-    const operator = operatorFromAuthorization(req.headers.get('Authorization'));
+    /* §Stage 9 (2026-12-08) — SIGNATURE-VERIFIED, not merely decoded. It was previously DECODED with
+       NO signature check (`operatorFromAuthorization`), which was safe only while the gateway
+       verified it — and the gateway REJECTS this platform's token, so the function was
+       unreachable (401 UNAUTHORIZED_INVALID_JWT_FORMAT). `verifyToken` checks the HMAC signature
+       itself, so the function is now both reachable and safe, and it may be deployed with
+       `--no-verify-jwt` because it no longer trusts an unverified token.
+       FAIL CLOSED when the secret is unconfigured: with no secret no token can verify. */
+    const sessionSecret = Deno.env.get('MERCENTA_SESSION_SECRET') ?? '';
+    if (!sessionSecret) {
+      return json({ ok: false, error: 'SESSION_SECRET_UNCONFIGURED' }, 503);
+    }
+    const session = await verifyToken(sessionSecret, bearerOf(req.headers.get('authorization')));
+    const operator = session
+      ? { actorId: String(session.sub ?? ''), role: String(session.tier ?? '') }
+      : null;
     if (!operator) {
       return json(
         {

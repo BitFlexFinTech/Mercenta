@@ -63,24 +63,24 @@ NOTHING — and the `UNAUTHORIZED_INVALID_JWT_FORMAT` defect duly recurred in on
 deployed `spapi-token-exchange` answered `401 UNAUTHORIZED_INVALID_JWT_FORMAT` to the app's own
 session token.
 
-**NONE of these carries `--no-verify-jwt`, and that is a SECURITY REQUIREMENT, not an omission.**
-Each authenticates its caller through `_shared/operatorAuth.ts → operatorFromAuthorization`, which
-DECODES the token's payload WITHOUT VERIFYING ITS SIGNATURE — that file's own header states the role
-claim is "only safe because Supabase's gateway VERIFIES the token signature before the function
-runs". Adding the flag here would let anyone send a FORGED, unsigned token and be trusted as a Super
-Admin on a function that writes live credentials to the Vault.
-`scripts/validate-platform-function-deploys.mjs` FAILS if the flag is added to any of them.
+**ALL SEVEN now carry `--no-verify-jwt`, and that is now SAFE, because each VERIFIES THE TOKEN'S
+SIGNATURE ITSELF.** Previously they merely DECODED the token (`_shared/operatorAuth.ts →
+operatorFromAuthorization`, which reads the payload without checking the signature), so the gateway's
+check was the only thing making them safe — and the gateway REJECTS this platform's token, so they
+were unreachable. They now call `_shared/sessionAuth.ts → verifyToken`, which checks the HMAC-SHA256
+signature, exactly as `platform-submissions` does. Because they no longer trust an unsigned token,
+`--no-verify-jwt` is now REQUIRED (the gateway cannot verify a custom token) and is no longer
+dangerous. `scripts/validate-platform-function-deploys.mjs` FAILS in BOTH directions: it demands the
+flag for a self-verifying function, and FAILS LOUDLY ("PRIVILEGE ESCALATION") if the flag is added to
+one that does NOT verify its own signature.
 
-The correct fix for the 401 is therefore NOT the flag: the app must send a token the gateway
-ACCEPTS (a real Supabase JWT), because these functions' security depends on the gateway verifying
-it. That app-side change is recorded as outstanding work in `PROJECT_STATUS.md`.
+- `dhl` — `supabase functions deploy dhl --no-verify-jwt`
+- `palletline` — `supabase functions deploy palletline --no-verify-jwt`
+- `spapi` — `supabase functions deploy spapi --no-verify-jwt`
+- `integration-connect` — `supabase functions deploy integration-connect --no-verify-jwt`
+- `integration-secrets-status` — `supabase functions deploy integration-secrets-status --no-verify-jwt`
+- `spapi-token-exchange` — `supabase functions deploy spapi-token-exchange --no-verify-jwt`
+- `xero-token` — `supabase functions deploy xero-token --no-verify-jwt`
+- `send-email` — `supabase functions deploy send-email` (does NOT self-verify, so the gateway check is the only thing authenticating it — it must NOT carry the flag)
 
-- `dhl` — `supabase functions deploy dhl`
-- `palletline` — `supabase functions deploy palletline`
-- `spapi` — `supabase functions deploy spapi`
-- `integration-connect` — `supabase functions deploy integration-connect`
-- `integration-secrets-status` — `supabase functions deploy integration-secrets-status`
-- `spapi-token-exchange` — `supabase functions deploy spapi-token-exchange`
-- `xero-token` — `supabase functions deploy xero-token`
-- `send-email` — `supabase functions deploy send-email`
 

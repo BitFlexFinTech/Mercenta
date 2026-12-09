@@ -163,11 +163,13 @@ test(
 /* ── 5. the edge function authorises BEFORE it touches Vault ─────────────── */
 const fnRaw = read('supabase/functions/integration-secrets-status/index.ts');
 const fnSrc = stripComments(fnRaw);
-/* The CALL, not the import at the top of the file. */
-const authPos = fnSrc.lastIndexOf('operatorFromAuthorization');
+/* The CALL, not the import at the top of the file. §Stage 9 (2026-12-08) — REPOINTED from
+   `operatorFromAuthorization`, which DECODED the token without verifying its signature; the function
+   now verifies the HMAC itself, and the two assertions below follow the current helper. */
+const authPos = fnSrc.lastIndexOf('verifyToken');
 const vaultPos = fnSrc.lastIndexOf('listVaultSecretNames');
 test(
-  'the status function calls operatorFromAuthorization at all',
+  'the status function calls verifyToken (signature-verifying) at all',
   authPos >= 0
 );
 test(

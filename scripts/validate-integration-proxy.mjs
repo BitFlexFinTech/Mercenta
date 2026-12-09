@@ -182,8 +182,10 @@ for (const { provider, file } of FUNCTION_FILES) {
 test('helpers: each function serves the manifest and resolves its own mode', unwired.length === 0, unwired.join(' | '));
 test(
   'helpers: a live call requires an operator session in both live-capable functions',
-  read('supabase/functions/spapi/index.ts').includes('operatorFromAuthorization(') &&
-    read('supabase/functions/dhl/index.ts').includes('operatorFromAuthorization(')
+  /* §Stage 9 (2026-12-08) — REPOINTED from `operatorFromAuthorization(`, which DECODED the token
+     without verifying it. Both functions now verify the HMAC signature themselves. */
+  read('supabase/functions/spapi/index.ts').includes('verifyToken(') &&
+    read('supabase/functions/dhl/index.ts').includes('verifyToken(')
 );
 test(
   'helpers: simulation does no credential work (credentials resolved ONLY for mode === live)',

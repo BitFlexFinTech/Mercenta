@@ -70,6 +70,31 @@ const PUBLIC_ENDPOINTS = {
   },
 };
 
+/* §Stage 9 (2026-12-08) — SESSION-VERIFYING FUNCTIONS (a THIRD class).
+ *
+ * Distinct from a third-party webhook. These are called BY OUR OWN APP, which sends the PLATFORM'S
+ * OWN SIGNED SESSION TOKEN — a token Supabase's gateway CANNOT verify (it rejected it with
+ * `UNAUTHORIZED_INVALID_JWT_FORMAT`, which made the function unreachable). They therefore verify the
+ * token's HMAC-SHA256 signature THEMSELVES and MUST carry `--no-verify-jwt`.
+ *
+ * Declaring them is deliberate, exactly as for the webhooks: a function that carries the flag
+ * without proving its caller must never pass this gate. The `proves` field is asserted below.
+ */
+const SESSION_VERIFYING = {
+  'xero-token': {
+    reason:
+      "the app sends the platform's own signed session token, which the gateway cannot verify",
+    proves:
+      'HMAC-SHA256 via verifyToken + MERCENTA_SESSION_SECRET, checked before any Xero call',
+  },
+  'spapi-token-exchange': {
+    reason:
+      "the app sends the platform's own signed session token, which the gateway cannot verify",
+    proves:
+      'HMAC-SHA256 via verifyToken + MERCENTA_SESSION_SECRET, checked before the exchange',
+  },
+};
+
 /* Discover EVERY function — never a hand-maintained list. */
 const functionsDir = join(rootDir, 'supabase/functions');
 /* Underscore-prefixed folders (`_shared`, `_types`) hold shared modules, not
@@ -145,12 +170,18 @@ for (const name of functionNames) {
     continue;
   }
 
-  /* Path (b): a declared third-party endpoint must PROVE its caller. */
-  const declared = PUBLIC_ENDPOINTS[name];
+  /* Path (b): a declared endpoint must PROVE its caller. Two declarations count: a third-party
+     webhook (`PUBLIC_ENDPOINTS`) or a function that verifies the platform's own session token
+     (`SESSION_VERIFYING`, §Stage 9). */
+  const declared = PUBLIC_ENDPOINTS[name] ?? SESSION_VERIFYING[name];
   const hasHmac = /timingSafeEqual/.test(code);
   const hasSharedSecret = /Invalid webhook secret/.test(code);
+  /* §Stage 9 (2026-12-08) — the platform-session proof: verifyToken() plus the session secret. */
+  const hasSessionVerify = /verifyToken\(/.test(code) && /MERCENTA_SESSION_SECRET/.test(code);
   const refusesWhenUnset =
-    /if\s*\(!expectedSecret\)/.test(code) || /if\s*\(!getWebhookSecret\(\)\)/.test(code);
+    /if\s*\(!expectedSecret\)/.test(code) ||
+    /if\s*\(!getWebhookSecret\(\)\)/.test(code) ||
+    /if\s*\(!sessionSecret\)/.test(code);
 
   test(
     `${name}: may use --no-verify-jwt ONLY because it is a DECLARED third-party endpoint`,
@@ -159,8 +190,8 @@ for (const name of functionNames) {
   );
   test(
     `${name}: authenticates its caller by HMAC or a shared secret (never nobody)`,
-    hasHmac || hasSharedSecret,
-    `hmac=${hasHmac} sharedSecret=${hasSharedSecret}`
+    hasHmac || hasSharedSecret || hasSessionVerify,
+    `hmac=${hasHmac} sharedSecret=${hasSharedSecret} sessionVerify=${hasSessionVerify}`
   );
   test(
     `${name}: REFUSES when its secret is not configured (fail-closed, not fail-open)`,
@@ -188,12 +219,22 @@ test(
 const xeroTokenCode = stripComments(read('supabase/functions/xero-token/index.ts'));
 test(
   'xero-token: requires a verified operator session before any Xero call or DB write',
-  /operatorFromAuthorization/.test(xeroTokenCode) &&
-    xeroTokenCode.indexOf('operatorFromAuthorization') < xeroTokenCode.indexOf('identity.xero.com')
+  /* §Stage 9 (2026-12-08) — REPOINTED. The old contract here was `operatorFromAuthorization`,
+     which DECODED the token payload WITHOUT verifying its signature — safe only while the gateway
+     verified it, and the gateway rejects this platform's token, so the function was unreachable.
+     Every function now verifies the HMAC-SHA256 signature ITSELF (`verifyToken`), so this assertion
+     follows the CURRENT canonical helper and still proves the check happens BEFORE the Xero call. */
+  /verifyToken/.test(xeroTokenCode) &&
+    xeroTokenCode.indexOf('verifyToken') < xeroTokenCode.indexOf('identity.xero.com')
 );
 test(
-  'xero-token: no longer instructs deploying it with --no-verify-jwt',
-  !/functions deploy xero-token --no-verify-jwt/.test(read('supabase/functions/xero-token/index.ts'))
+  /* §Stage 9 (2026-12-08) — REPOINTED, AND DELIBERATELY INVERTED. The old contract asserted the
+     function must NOT instruct the flag, which was right only while the GATEWAY verified the token.
+     The gateway cannot verify this platform's token, so the function now verifies the signature
+     itself and MUST instruct the flag. Pinning the inverse is what stops a future session
+     "restoring" the old instruction and making the function unreachable again. */
+  'xero-token: instructs deploying it WITH --no-verify-jwt (it verifies its own signature)',
+  /functions deploy xero-token --no-verify-jwt/.test(read('supabase/functions/xero-token/index.ts'))
 );
 const tokenManagerSrc = read('src/services/xero/tokenManager.ts');
 test(
