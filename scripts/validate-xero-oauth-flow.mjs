@@ -123,5 +123,50 @@ test(
   /if\s*\(!sessionSecret\)/.test(fn) && /SESSION_SECRET_UNCONFIGURED/.test(fn)
 );
 
+/* ── 6. THE ONE-CLICK FLOW: BUTTON + CALLBACK (added 2026-12-09) ─────────────
+   The platform repo holds the UI and the static callback; these assert the SAFETY properties, not
+   just that the files exist. */
+const CALLBACK = `${PLATFORM}/public/api/accounting/xero/callback/index.html`;
+const PANEL = `${PLATFORM}/src/components/admin/integrations/IntegrationsPanel.tsx`;
+
+test('the Xero callback page exists at the registered redirect path', existsSync(CALLBACK), CALLBACK);
+test('the Integrations panel exists', existsSync(PANEL), PANEL);
+
+const cb = existsSync(CALLBACK) ? readFileSync(CALLBACK, 'utf8') : '';
+const panel = existsSync(PANEL) ? readFileSync(PANEL, 'utf8') : '';
+
+test(
+  'the callback VERIFIES state and REFUSES a mismatch (CSRF)',
+  /state !== expected/.test(cb) && /REFUSED/.test(cb)
+);
+test(
+  'the callback clears the state after use (single use — a replay cannot pass again)',
+  /removeItem\(STATE_KEY\)/.test(cb)
+);
+/* Strip HTML/JS comments before the "courier, not an authority" check: the page's own comment
+   EXPLAINS that the exchange happens in `xero-token`, so scanning raw text matched the explanation
+   rather than a live call. Same false-positive class as the other gates; strip first. */
+const cbCode = cb.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+test(
+  'the callback performs NO token exchange and holds NO credential (it is a courier, not an authority)',
+  !/xero-token/.test(cbCode) && !/client_secret/i.test(cbCode)
+);
+test(
+  'the callback hands the code back via postMessage, same-origin only',
+  /postMessage/.test(cb) && /window\.location\.origin/.test(cb)
+);
+test(
+  'the panel has a "Connect Xero" button, shown ONLY on the xero card',
+  /'Connect Xero'/.test(panel) && /id === 'xero'/.test(panel)
+);
+test(
+  'the button builds the authorize URL and exchanges through the session-bearing helper',
+  /buildAuthorizationUrl\(/.test(panel) && /exchangeCodeForTokens\(/.test(panel)
+);
+test(
+  'the button refuses when no brand is active rather than writing a row that cannot exist',
+  /partner_id` is a FOREIGN KEY|is a FOREIGN KEY/.test(panel) && /No brand is active/.test(panel)
+);
+
 console.log(`\nXERO_OAUTH_FLOW: ${failures === 0 ? 'PASS' : 'FAIL'} — ${checks} assertion(s), ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);
