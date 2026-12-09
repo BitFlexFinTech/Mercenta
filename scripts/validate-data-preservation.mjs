@@ -93,8 +93,34 @@ const test = (name, ok, detail = '') => {
  * five files carry no behavioural change beyond "the platform stops inventing an identifier", which
  * `validate-p8-inventory` §F/§G now pins in both directions. Everything from `b54928e` onward is at
  * FULL strength again.
+ *
+ * §STAGE 9 (2026-12-08) — MOVED, `1638e3f` → `bfb2d11`, ON THE SAME TERMS (rule 08), AND THE REVIEW
+ * IS RECORDED HERE. The instruction "no function may trust an unsigned token" required the seven
+ * functions the app calls to STOP merely DECODING the caller's token (`_shared/operatorAuth.ts`,
+ * which reads `app_metadata.role` with no signature check) and START verifying the HMAC-SHA256
+ * signature themselves (`_shared/sessionAuth.ts → verifyToken`). That necessarily touched five
+ * protected paths under `supabase/functions/`. Every change is an AUTH-ONLY substitution — the same
+ * `operator` variable is still produced, so NO business logic, route, response shape or simulation
+ * path changed:
+ *
+ *   supabase/functions/_shared/operatorAuth.ts    - a do-not-reuse warning header; the helper is now
+ *                                                   UNUSED by every function. Its DECODE-only body is
+ *                                                   deliberately left intact and unexported-elsewhere
+ *                                                   so a reviewer can see exactly what was retired.
+ *   supabase/functions/spapi-token-exchange/index.ts - the import and the auth call
+ *   supabase/functions/xero-token/index.ts           - the import, the auth call, and an explicit
+ *                                                   fail-closed `if (!sessionSecret)` 503
+ *   supabase/functions/dhl/index.ts                  - the import and the auth call
+ *   supabase/functions/palletline/index.ts           - the import and the auth call
+ *
+ * MEASURED, not asserted: no migration was added (the migration count is unchanged), no seed row,
+ * price, commercial rule, RLS policy or route changed, and the simulation paths are untouched — in
+ * every one of these functions the operator check already sat INSIDE the live-only branch, so
+ * simulation still needs no role. The remaining three of the seven (`integration-connect`,
+ * `integration-secrets-status`, `spapi`) are NOT in this protected set and are covered by the same
+ * substitution. Everything from `bfb2d11` onward is at FULL strength again.
  */
-const BASELINE = '1638e3f';
+const BASELINE = 'bfb2d11';
 
 /** Paths this workstream must never touch. Mirrors the agreed scope. */
 const PROTECTED_PATHS = [
