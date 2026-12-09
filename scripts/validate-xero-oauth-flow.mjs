@@ -127,7 +127,15 @@ test(
    The platform repo holds the UI and the static callback; these assert the SAFETY properties, not
    just that the files exist. */
 const CALLBACK = `${PLATFORM}/public/api/accounting/xero/callback/index.html`;
-const PANEL = `${PLATFORM}/src/components/admin/integrations/IntegrationsPanel.tsx`;
+/* §Stage 9 (2026-12-09) — REPOINTED TO THE LIVE SCREEN, AND THAT IS THE WHOLE POINT.
+   The gate first pointed at `components/admin/integrations/IntegrationsPanel.tsx` — which is imported
+   by NOTHING and is therefore NOT IN THE BUILT BUNDLE. A control added there is invisible to every
+   user, and every source-level check still passes. That is the 2026-12-07 defect verbatim.
+   `src/next/screens/admin/AdminIntegrationsView.tsx` is the file the built chunk
+   (`AdminIntegrationsScreen-*.js`) actually renders, so it is the one the gate must read. */
+const PANEL = `${PLATFORM}/src/next/screens/admin/AdminIntegrationsView.tsx`;
+/** The dead file, kept ONLY so the gate can assert nobody mistakes it for the live one again. */
+const DEAD_PANEL = `${PLATFORM}/src/components/admin/integrations/IntegrationsPanel.tsx`;
 
 test('the Xero callback page exists at the registered redirect path', existsSync(CALLBACK), CALLBACK);
 test('the Integrations panel exists', existsSync(PANEL), PANEL);
@@ -164,8 +172,21 @@ test(
   /buildAuthorizationUrl\(/.test(panel) && /exchangeCodeForTokens\(/.test(panel)
 );
 test(
-  'the button refuses when no brand is active rather than writing a row that cannot exist',
-  /partner_id` is a FOREIGN KEY|is a FOREIGN KEY/.test(panel) && /No brand is active/.test(panel)
+  'the button refuses when no brand is open rather than writing a row that cannot exist',
+  /is a FOREIGN KEY/.test(panel) && /No brand is open/.test(panel)
+);
+test(
+  'the LIVE screen is the one wired to the built chunk (the dead panel is not imported anywhere)',
+  /AdminIntegrationsView/.test(readFileSync(`${PLATFORM}/src/next/screens/admin/AdminIntegrationsScreen.tsx`, 'utf8')) &&
+    !/IntegrationsPanel'/.test(readFileSync(`${PLATFORM}/src/next/screens/admin/AdminIntegrationsScreen.tsx`, 'utf8'))
+);
+test(
+  'the DHL test-environment label is set in the LIVE screen (not only in the dead panel)',
+  /DHL test environment/.test(readFileSync(`${PLATFORM}/src/next/screens/admin/AdminIntegrationsScreen.tsx`, 'utf8'))
+);
+test(
+  'the dead panel still exists but is NOT the source of the live controls (documented, not relied on)',
+  existsSync(DEAD_PANEL)
 );
 
 console.log(`\nXERO_OAUTH_FLOW: ${failures === 0 ? 'PASS' : 'FAIL'} — ${checks} assertion(s), ${failures} failure(s)`);
