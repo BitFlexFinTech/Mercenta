@@ -958,6 +958,12 @@ const P1_ENVIRONMENT_SCOPE = new Set([
  * still refused.
  */
 const STAGE0_SCHEMA_SCOPE = new Set([
+  /* §STAGE 9 (2026-12-08) — THE VAULT WRITE THAT NEVER WORKED. `.schema('vault')` always failed with
+     PGRST106 because PostgREST exposes only `public` and `graphql_public`, so NO credential could be
+     stored through the Integrations card. Narrow `public` SECURITY DEFINER wrappers (service_role
+     only) replace it; the `vault` schema stays unexposed. */
+  'supabase/migrations/042_public_vault_wrappers.sql',
+  'supabase/functions/_shared/vault.ts',
   /* §STAGE 9 (2026-12-08) — XERO TOKENS MOVE OUT OF PLAINTEXT COLUMNS INTO VAULT. Adds `secret_ref`
      plus a `vault:` constraint, and corrects migration 019's false "encrypted at rest" comments (the
      columns were documented as encrypted while the OAuth flow wrote LIVE tokens into them). */
@@ -3522,7 +3528,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /* §STAGE 1 (2026-12-07) — the application `phone` column (declared in STAGE0_SCHEMA_SCOPE). */
         migFiles.sort().at(-1).startsWith('040_') ||
         /* §STAGE 9 (2026-12-08) — the Xero tokens-to-Vault migration (declared in STAGE0_SCHEMA_SCOPE). */
-        migFiles.sort().at(-1).startsWith('041_')) &&
+        migFiles.sort().at(-1).startsWith('041_') ||
+        /* §STAGE 9 (2026-12-08) — the narrow `public` Vault wrappers (declared in STAGE0_SCHEMA_SCOPE). */
+        migFiles.sort().at(-1).startsWith('042_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));

@@ -23,13 +23,12 @@ export async function readVaultSecret(secretRef: string): Promise<string | null>
   if (!supabaseUrl || !serviceKey || !name) return null;
   try {
     const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-    const { data } = await supabase
-      .schema('vault')
-      .from('decrypted_secrets')
-      .select('decrypted_secret')
-      .eq('name', name)
-      .maybeSingle();
-    const value = (data as { decrypted_secret?: string } | null)?.decrypted_secret ?? '';
+    /* §Stage 9 (2026-12-08) — THE VAULT SCHEMA IS NOT EXPOSED TO POSTGREST. `.schema('vault')` always
+       failed with PGRST106 ("Invalid schema: vault" — only public and graphql_public are exposed), so
+       this read never worked. Vault is reached through the narrow `public` SECURITY DEFINER wrapper
+       instead, which is service_role-only. */
+    const { data } = await supabase.rpc('integration_vault_read', { p_name: name });
+    const value = (data as string | null) ?? '';
     return value.length > 0 ? value : null;
   } catch {
     return null;
@@ -60,14 +59,9 @@ export async function listVaultSecretNames(prefix: string): Promise<string[]> {
   if (!supabaseUrl || !serviceKey || !prefix) return [];
   try {
     const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-    const { data } = await supabase
-      .schema('vault')
-      .from('decrypted_secrets')
-      .select('name')
-      .like('name', `${prefix}%`);
-    return ((data ?? []) as { name?: string }[])
-      .map((row) => row.name ?? '')
-      .filter((name) => name.length > 0);
+    /* §Stage 9 — same PGRST106 defect as the read above: the `vault` schema is not exposed. */
+    const { data } = await supabase.rpc('integration_vault_names', { p_prefix: prefix });
+    return ((data ?? []) as string[]).filter((n) => typeof n === 'string' && n.length > 0);
   } catch {
     return [];
   }
@@ -102,23 +96,17 @@ export async function writeVaultSecret(
   if (!supabaseUrl || !serviceKey || !name || !value) return false;
   try {
     const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-    const existing = await supabase
-      .schema('vault')
-      .from('secrets')
-      .select('id')
-      .eq('name', name)
-      .maybeSingle();
-    const id = (existing.data as { id?: string } | null)?.id;
-    if (id) {
-      const { error } = await supabase
-        .schema('vault')
-        .rpc('update_secret', { secret_id: id, new_secret: value });
-      return !error;
-    }
-    const { error } = await supabase
-      .schema('vault')
-      .rpc('create_secret', { new_secret: value, new_name: name, new_description: description });
-    return !error;
+    /* §Stage 9 (2026-12-08) — THE WRITE THAT NEVER WORKED. This used `.schema('vault')`, which
+       PostgREST rejects with PGRST106 because only `public` and `graphql_public` are exposed — so
+       NO credential could ever be stored through the Integrations card. The narrow `public`
+       SECURITY DEFINER wrapper does the update-or-create atomically and FAILS CLOSED (false), so a
+       caller is never told a credential was stored when it was not. */
+    const { data, error } = await supabase.rpc('integration_vault_write', {
+      p_name: name,
+      p_value: value,
+      p_description: description,
+    });
+    return !error && data === true;
   } catch {
     return false;
   }
@@ -138,8 +126,9 @@ export async function deleteVaultSecret(name: string): Promise<boolean> {
   if (!supabaseUrl || !serviceKey || !name) return false;
   try {
     const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-    const { error } = await supabase.schema('vault').from('secrets').delete().eq('name', name);
-    return !error;
+    /* §Stage 9 — the delete had the same PGRST106 defect. */
+    const { data, error } = await supabase.rpc('integration_vault_delete', { p_name: name });
+    return !error && data === true;
   } catch {
     return false;
   }
