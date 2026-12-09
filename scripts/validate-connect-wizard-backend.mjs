@@ -102,7 +102,12 @@ test(
   JSON.stringify(clientEntries) === JSON.stringify(declared),
   `client ${clientEntries.join(', ')} | server ${declared.join(', ')}`
 );
-test('parity: the declared set is non-empty and matches the fixed count', declared.length === 20, `${declared.length}`);
+/* §Stage 9 (2026-12-08) — REPOINTED. The old contract here was `=== 20` (the 20
+   providers declared before EasyPost). The count is a deliberate canary: it makes
+   adding or removing a declared test a conscious act rather than a silent drift, so
+   it is REPOINTED to the new truth (21) rather than loosened to `>= 1`, which would
+   have let the set shrink unnoticed. EasyPost is the 21st. */
+test('parity: the declared set is non-empty and matches the fixed count', declared.length === 21, `${declared.length}`);
 
 /* ═══ 2. NO FAKE SUCCESS — every declared provider, failing transport ════════ */
 for (const pair of declared) {

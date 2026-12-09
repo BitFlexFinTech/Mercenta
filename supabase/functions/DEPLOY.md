@@ -55,3 +55,32 @@ named below, so a new function cannot be added without declaring its deploy comm
 - `platform-submissions` — `supabase functions deploy platform-submissions --no-verify-jwt`
 - `platform-super-admin-ai-keys` — `supabase functions deploy platform-super-admin-ai-keys --no-verify-jwt`
 - `platform-talent` — `supabase functions deploy platform-talent --no-verify-jwt`
+
+## §Stage 9 (2026-12-08) — THE FUNCTIONS THE APP CALLS THAT WERE NEVER DECLARED
+
+The gate below previously inspected only folders named `platform-*`, so these were covered by
+NOTHING — and the `UNAUTHORIZED_INVALID_JWT_FORMAT` defect duly recurred in one of them: the
+deployed `spapi-token-exchange` answered `401 UNAUTHORIZED_INVALID_JWT_FORMAT` to the app's own
+session token.
+
+**NONE of these carries `--no-verify-jwt`, and that is a SECURITY REQUIREMENT, not an omission.**
+Each authenticates its caller through `_shared/operatorAuth.ts → operatorFromAuthorization`, which
+DECODES the token's payload WITHOUT VERIFYING ITS SIGNATURE — that file's own header states the role
+claim is "only safe because Supabase's gateway VERIFIES the token signature before the function
+runs". Adding the flag here would let anyone send a FORGED, unsigned token and be trusted as a Super
+Admin on a function that writes live credentials to the Vault.
+`scripts/validate-platform-function-deploys.mjs` FAILS if the flag is added to any of them.
+
+The correct fix for the 401 is therefore NOT the flag: the app must send a token the gateway
+ACCEPTS (a real Supabase JWT), because these functions' security depends on the gateway verifying
+it. That app-side change is recorded as outstanding work in `PROJECT_STATUS.md`.
+
+- `dhl` — `supabase functions deploy dhl`
+- `palletline` — `supabase functions deploy palletline`
+- `spapi` — `supabase functions deploy spapi`
+- `integration-connect` — `supabase functions deploy integration-connect`
+- `integration-secrets-status` — `supabase functions deploy integration-secrets-status`
+- `spapi-token-exchange` — `supabase functions deploy spapi-token-exchange`
+- `xero-token` — `supabase functions deploy xero-token`
+- `send-email` — `supabase functions deploy send-email`
+

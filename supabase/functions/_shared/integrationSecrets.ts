@@ -57,6 +57,11 @@ export const INTEGRATION_SECRET_PROVIDERS: readonly string[] = [
    */
   'printful',
   'sentry',
+  /* §Stage 9 (2026-12-08) — EasyPost. Listed here so the status endpoint may report
+     whether its key is held; the card has a declared harmless test, so it also has a
+     real `PROVIDER_TESTS` entry. This list is pinned EQUAL to the client registry's
+     `serverSecretName` entries by `scripts/validate-no-browser-secrets.mjs`. */
+  'easypost',
   'palletline',
   'delta_fulfillment',
   'rakazo',

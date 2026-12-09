@@ -421,6 +421,41 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     testCallDescription: 'List the organisations the token can read',
   },
   /**
+   * §Stage 9 (2026-12-08) — EASYPOST.
+   *
+   * Shipping rates, labels and tracking. The card holds ONE secret — the EasyPost
+   * API key — and accepts a TEST key or a PRODUCTION key: EasyPost's own test and
+   * production keys are the same shape (`EZTK…`), so the card does not distinguish
+   * them and the field is deliberately NOT validated for a prefix. Nothing ships
+   * until a key is entered.
+   *
+   * §PROBED 2026-12-08 — the declared harmless test is
+   * `GET https://api.easypost.com/v2/users` with HTTP Basic auth (the key as the
+   * USERNAME and an EMPTY password), which reads the account record and buys no
+   * label. THE PROBE FOUND EASYPOST DOES NOT ANSWER 401 FOR A BAD KEY: a bad key
+   * of any shape answers **403 `APIKEY.INACTIVE`**, and 401 `UNAUTHORIZED` is
+   * returned only when NO credential is presented at all. The test therefore
+   * treats ONLY a 2xx as success and reports every other status verbatim — the
+   * Printful/Sentry "probed 401" wording is NOT copied here, because it would be
+   * false for this provider.
+   */
+  easypost: {
+    id: 'easypost',
+    name: 'EasyPost',
+    description:
+      'Shipping rates, labels and tracking. This card holds the EasyPost API key; a test key and a production key are both accepted, and nothing ships until a key is entered.',
+    authMethod: 'api_key',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'EasyPost API Key',
+        placeholder: 'Paste the EasyPost API key (test or production)',
+        secret: true,
+      },
+    ],
+    testCallDescription: 'Read the account record (buys no label, ships nothing)',
+  },
+  /**
    * §Stage Integrations-2 (2026-12-07) — RAKAZO.
    *
    * The Super-Admin bot-fleet dashboard. It is EMBEDDED in the console
@@ -563,6 +598,9 @@ export const INTEGRATION_ORDER: IntegrationId[] = [
   // order. Printful and Sentry are testable; Rakazo is an embedded dashboard.
   'printful',
   'sentry',
+  /* §Stage 9 (2026-12-08) — EasyPost, in the SAME position in both registries so
+     the display order cannot drift (pinned by the parity gate). */
+  'easypost',
   'rakazo',
   // §Priority-1 — provider control-plane coverage: logistics + compliance +
   // finance providers with authoritative simulation defaults.
@@ -621,6 +659,12 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   gemini: { category: 'ai', defaultMode: 'available', serverSecretName: 'GEMINI_API_KEY' },
   /* §Stage Integrations-2 (2026-12-07) — the three cards this phase adds. */
   printful: { category: 'commerce', defaultMode: 'simulation', serverSecretName: 'PRINTFUL_API_TOKEN' },
+  /* §Stage 9 (2026-12-08) — EasyPost. `available`, not `simulation`: there is no
+     EasyPost mock or adapter in this codebase, so claiming a simulated shipping
+     path would be a lie. The credential is the card's whole value, exactly as for
+     Sentry. The secret name is owned here and pinned EQUAL to the server allowlist
+     (`supabase/functions/_shared/integrationSecrets.ts`). */
+  easypost: { category: 'logistics', defaultMode: 'available', serverSecretName: 'EASYPOST_API_KEY' },
   sentry: { category: 'infrastructure', defaultMode: 'available', serverSecretName: 'SENTRY_AUTH_TOKEN' },
   rakazo: { category: 'infrastructure', defaultMode: 'simulation', serverSecretName: 'RAKAZO_API_KEY' },
   hunter: { category: 'data', defaultMode: 'available', serverSecretName: 'HUNTER_API_KEY' },

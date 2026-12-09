@@ -254,6 +254,25 @@ export const DATA_PROCESSORS: readonly DataProcessor[] = [
     provider: 'dhl',
     status: 'active',
   },
+  /* §Stage 9 (2026-12-08) — EASYPOST. Named here because it genuinely processes
+     personal data: the recipient's name and address, and the description of what
+     is in the parcel. The shape mirrors the DHL row (the other carrier) so the
+     category and data categories are ones the public-safe projection already
+     covers. `active` is honest: the card and the integration exist, and the
+     credential is the only missing input. */
+  {
+    id: 'easypost-shipping',
+    name: 'EasyPost',
+    category: 'logistics',
+    purpose:
+      'Buying shipping rates and labels and tracking parcels, so orders can be despatched and their delivery progress reported.',
+    dataCategories: ['contact', 'transaction'],
+    lawfulBasis: 'contract',
+    location: 'United States',
+    dpaRequired: true,
+    provider: 'easypost',
+    status: 'active',
+  },
   {
     id: 'domestic-freight',
     name: 'Palletline',

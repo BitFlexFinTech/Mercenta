@@ -327,6 +327,31 @@ export const PROVIDER_TESTS: Record<string, Record<string, ProviderTest>> = {
       harmless: 'Lists the organisations the token can read. Resolves no issue and changes nothing.',
     },
   },
+  /* ─────────────────────────────────────────────────────────────────────────
+   * §Stage 9 (2026-12-08) — EASYPOST.
+   *
+   * Shipping rates, labels and tracking. The harmless test is a READ-ONLY account
+   * read: it buys no label, creates no shipment and moves no parcel.
+   *
+   * PROBED 2026-12-08 — THE EXPECTED STATUS IS 403, NOT 401. EasyPost answers
+   * `403 {"error":{"code":"APIKEY.INACTIVE",…}}` for a bad key of ANY shape, and
+   * `401 {"error":{"code":"UNAUTHORIZED",…}}` only when no credential is presented
+   * at all. The comment on the Printful/Sentry entries above ("probed 401") is
+   * therefore NOT copied here, and the caller must treat ONLY a 2xx as success —
+   * a 403 is a genuine failure and is surfaced verbatim.
+   *
+   * AUTH SHAPE — EasyPost uses HTTP Basic with the KEY AS THE USERNAME AND AN EMPTY
+   * PASSWORD (`-u <key>:`), which is why this entry builds its header from the
+   * credential alone rather than from a two-field pair.
+   * ───────────────────────────────────────────────────────────────────────── */
+  easypost: {
+    '': {
+      url: 'https://api.easypost.com/v2/users',
+      method: 'GET',
+      headers: (credential) => basic(credential, ''),
+      harmless: 'Reads the account record. Buys no label, creates no shipment and ships nothing.',
+    },
+  },
 
   /* ─────────────────────────────────────────────────────────────────────────
    * §Stage Integrations-4 (2026-12-07) — THE TWO AMAZON CARDS.
