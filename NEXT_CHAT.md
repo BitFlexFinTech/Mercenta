@@ -9,16 +9,33 @@ but the current work is on the PLATFORM. The plan and the live state are in ONE 
 
 Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN — 10 STAGES` section.
 
-- **NEXT TASK:** **THE PLAN'S STAGE 9 — the live integrations, one at a time, each with a REAL result.**
-  **9a Email (Resend)** — credentials present → send a real email and confirm it arrived. **9b Amazon
-  SP-API** — credentials present (outside the repo) → exchange them and make a real call; if Amazon
-  refuses (approval pending), report the EXACT refusal as blocked — never a fake pass. **9c Xero** —
-  credentials present → real call, real record; refresh consent if expired. **9d HMRC** — credentials
-  present → real call in HMRC's sandbox first. **9e DHL** — BLOCKED: no credentials exist; the owner is
-  supplying them. **Palletline — DO NOT REMOVE** (the owner may set the account up; it stays in the
-  rules, the code and the carrier lists exactly as it is). **Then Stage 10 — records + handover.**
-  ⚠ **ONE THING STAGE 9 NEEDS FROM THE OWNER:** 9a/9c/9d send or read REAL data through a third party,
-  so each needs a destination or an account to act on (e.g. which address the test email should reach).
+- **§STAGE 9 — 9b/9c/9d ATTEMPTED (2026-12-08): ALL THREE ARE BLOCKED, with the exact input named. 9a NOT
+  sent (no recipient given — see below) · 9e BLOCKED (no DHL credentials exist).**
+  **THE OWNER'S RULES FOR THIS STAGE (binding):** read-only / auth-only · credentials **only** from the
+  Integrations vault · **no** OpenRouter calls · no invented or simulated "real" results · **no
+  deployment to app.mercenta.co.uk or mercenta.co.uk** · deployed click-through after each · REAL RESULT
+  (with the actual provider response, masked) or BLOCKED with the exact missing input.
+  **WHAT THE VAULT HOLDS — MEASURED, NOT ASSUMED:** `select count(*) from vault.secrets` = **0**, and
+  `integration_connections` = **0 rows**. The Integrations vault is **EMPTY**, so there is no credential
+  to use and nothing to connect with. **9b SP-API:** `platform-platform-config` returns
+  `spapiCredentials.configured: false` (empty client id) — no server-side SP-API credential exists; the
+  only "success" available is `test-connection`, which itself says **`mode: "demo"` / "validated
+  SIMULATED sandbox connection"** — a SIMULATION, so it is NOT reported as a real result.
+  **9c Xero:** `xero-token` answers **HTTP 404 — "Requested function was not found"** (it exists in the
+  repo but is **not deployed**). **9d HMRC:** **no HMRC function exists at all**
+  (`supabase/functions/` holds no hmrc-* folder), so there is no server-side path to call.
+  **EXACT INPUT NEEDED:** the SP-API / Xero / HMRC credentials entered into the **Integrations vault**
+  (plus, for Xero, deploying `xero-token`; and, for HMRC, building the integration itself).
+  **⚠ A REAL DEFECT FOUND WHILE TESTING (recorded, NOT deployed — the fix is a production runtime
+  change that needs your authority):** the app calls `spapi-token-exchange` **with the platform's own
+  session token** (`src/lib/integrations/connectClient.ts:119-139`), and the DEPLOYED function answers
+  **HTTP 401 `UNAUTHORIZED_INVALID_JWT_FORMAT`** — Supabase's GATEWAY, before the code runs. That is the
+  **same class as the Stage 2 defect** (a function deployed without `--no-verify-jwt`), in a function the
+  deploy gate **does not cover**, because that gate only checks folders named `platform-*`. **Exact fix:**
+  deploy it with `--no-verify-jwt` — **after** confirming it authenticates the caller itself — and widen
+  `scripts/validate-platform-function-deploys.mjs` to discover the functions the platform's client calls,
+  instead of only those named `platform-*`.
+  **THE DEPLOYED CLICK-THROUGH RAN ON THE DEMO HOST (demo.mercenta.co.uk only): 9 PASSED / 0 FAILED.**
 - **§STAGE 8 — DEPLOYED-FILE REPAIR ON demo.mercenta.co.uk: DONE (2026-12-08), homepage repo — the demo
   host now serves EVERY file it can serve, matching the build.** **THE SCOPE YOU SET:** demo only —
   `app.mercenta.co.uk` and `mercenta.co.uk` were NOT touched. **WHAT THE AUDIT FOUND FIRST:** the
