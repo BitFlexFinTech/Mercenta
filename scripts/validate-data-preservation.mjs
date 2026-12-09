@@ -119,8 +119,35 @@ const test = (name, ok, detail = '') => {
  * simulation still needs no role. The remaining three of the seven (`integration-connect`,
  * `integration-secrets-status`, `spapi`) are NOT in this protected set and are covered by the same
  * substitution. Everything from `bfb2d11` onward is at FULL strength again.
+ *
+ * §STAGE 9 (2026-12-08) — MOVED, `bfb2d11` → `4ae341e`, ON THE SAME TERMS (rule 08), AND THE REVIEW
+ * IS RECORDED HERE. Adding the one-click Xero sign-in exposed the defect that the tokens were stored
+ * in PLAINTEXT while their own column comments claimed "encrypted at rest". Fixing that necessarily
+ * touched two protected paths and added one migration:
+ *
+ *   supabase/functions/xero-token/index.ts      - the token write now goes through
+ *                                                 `_shared/vault.ts → writeVaultSecret` (encrypted at
+ *                                                 rest) and the row keeps only the `vault:<name>`
+ *                                                 REFERENCE. The plaintext columns are cleared to
+ *                                                 `''` (NOT null — they are `NOT NULL DEFAULT ''`),
+ *                                                 and a failed Vault write now returns 503 rather than
+ *                                                 pretending to have stored. AUTH-ONLY change: the
+ *                                                 refresh contract, the grants, the response shape and
+ *                                                 the simulation path are all untouched.
+ *   supabase/migrations/019_create_xero_tables.sql - COMMENT TEXT ONLY. The two misleading
+ *                                                 "encrypted at rest" comments are corrected in place
+ *                                                 and point at migration 041. NO DDL was altered: the
+ *                                                 column definitions are byte-identical.
+ *   supabase/migrations/041_xero_tokens_to_vault.sql (NEW) - adds `secret_ref`, constrains it to a
+ *                                                 `vault:` reference, and repairs the column comments
+ *                                                 on the LIVE schema. Additive only: no column is
+ *                                                 dropped, no row is touched, no policy changes.
+ *
+ * MEASURED, not asserted: no seed row, price, commercial rule, RLS policy or route changed; the
+ * migration count rose from 40 to 41, which is the new file above and nothing else; and every other
+ * migration is untouched. Everything from `4ae341e` onward is at FULL strength again.
  */
-const BASELINE = 'bfb2d11';
+const BASELINE = '4ae341e';
 
 /** Paths this workstream must never touch. Mirrors the agreed scope. */
 const PROTECTED_PATHS = [

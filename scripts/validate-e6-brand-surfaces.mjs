@@ -3520,7 +3520,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /* §Stage 0.3s (2026-12-06) — the footer-badge seed (generated from the platform badge seed). */
         migFiles.sort().at(-1).startsWith('039_') ||
         /* §STAGE 1 (2026-12-07) — the application `phone` column (declared in STAGE0_SCHEMA_SCOPE). */
-        migFiles.sort().at(-1).startsWith('040_')) &&
+        migFiles.sort().at(-1).startsWith('040_') ||
+        /* §STAGE 9 (2026-12-08) — the Xero tokens-to-Vault migration (declared in STAGE0_SCHEMA_SCOPE). */
+        migFiles.sort().at(-1).startsWith('041_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
