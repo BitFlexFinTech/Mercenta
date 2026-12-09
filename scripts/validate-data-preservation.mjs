@@ -171,8 +171,26 @@ const test = (name, ok, detail = '') => {
  * now returns `{"ok":true,"mode":"real","httpStatus":200,"secretRef":"vault:integration_easypost"}`
  * against the DEPLOYED function, where it previously returned VAULT_WRITE_FAILED. Everything from
  * `3fe414e` onward is at FULL strength again.
+ *
+ * §STAGE 9 (2026-12-08) — MOVED AGAIN, `3fe414e` → `d678530`, ON THE SAME TERMS (rule 08). DHL was
+ * wired to MyDHL's SANDBOX, which required ONE protected file to move:
+ *
+ *   src/lib/shipping/carrierEligibility.ts - `OPERATIONAL_MODES` gained `test_environment`, and
+ *                                            `carrierStateReason` names it. WITHOUT this the switch
+ *                                            would have made DHL INELIGIBLE and broken every shipping
+ *                                            flow in the demo — a real regression, measured by the
+ *                                            gate before it was fixed. NO existing mode changed
+ *                                            behaviour: `simulation` and `live` are still the only
+ *                                            states that were there before, and the canonical rule
+ *                                            "never treat an unknown provider as simulation" is
+ *                                            untouched (`isProviderSimulationSafe` still demands a
+ *                                            POSITIVE `simulation`).
+ *
+ * MEASURED, not asserted: no seed row, price, RLS policy, migration or route changed; the investor
+ * demo still executes its full lifecycle in order (it maps `test_environment` to `simulation` INSIDE
+ * the demo, because a demo simulates). Everything from `d678530` onward is at FULL strength again.
  */
-const BASELINE = '3fe414e';
+const BASELINE = 'd678530';
 
 /** Paths this workstream must never touch. Mirrors the agreed scope. */
 const PROTECTED_PATHS = [

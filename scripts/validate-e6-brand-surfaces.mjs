@@ -3816,7 +3816,7 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
    * Only that one file is declared here. Everything else this stage changed is either a registry,
    * a validator or a test — none of which F6 tracks as source.
    */
-  const STAGE9_DHL_MODE_SCOPE = new Set<string>(['src/lib/shipping/carrierEligibility.ts']);
+  const STAGE9_DHL_MODE_SCOPE = new Set(['src/lib/shipping/carrierEligibility.ts']);
 
   const PHASE_B_AUTH_SCOPE = new Set([
     /* 1 — no provider secret may reach the browser */
