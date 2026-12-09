@@ -1120,6 +1120,26 @@ const STAGE7_EDITOR_WORKSPACE_SCOPE = new Set([
   'scripts/validate-typecheck-coverage.mjs',
 ]);
 
+/**
+ * §STAGE 8 (2026-12-08, owner instruction) — THE DEPLOYED-FILE AUDIT AND REPAIR TOOLS.
+ *
+ * WHY A DECLARATION IS NEEDED. Stage 8 repairs the deployed files on the demo host. The audit that
+ * existed only in `/tmp` iterated the REMOTE listing, so it could not see a file MISSING from the host
+ * — it printed "mismatches: 0" while a complete audit found 522 files missing and 42 the wrong size.
+ * Two tools are therefore committed so the procedure survives a reboot and can be reviewed:
+ * `scripts/audit-deployed-files.sh` (reports, never uploads) and `scripts/repair-deployed-files.sh`
+ * (**demo host only**). Both are new root-level files, so F6 refused them — correctly. The fix is to
+ * DECLARE the surface (this documented, reviewable act), never to skip the work.
+ *
+ * WHAT IT DOES NOT DO. It does not widen PROTECTED_PREFIXES and it exempts nothing else: an undeclared
+ * file is still refused (proved by mutation with a probe file at the repository root). Neither script
+ * is a deploy path — `scripts/deploy-demo.sh` remains the only one.
+ */
+const STAGE8_DEPLOY_AUDIT_SCOPE = new Set([
+  'scripts/audit-deployed-files.sh',
+  'scripts/repair-deployed-files.sh',
+]);
+
 const STAGE1_PUBLIC_FEATURES_SCOPE = new Set([
   'src/config/doors.ts',                              /* the ONE owner of the door states */
   'src/components/marketing/Home.tsx',                /* the two features read platformFeaturesGated() */
@@ -4140,6 +4160,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /** §STAGE 7 (2026-12-08) — the editor workspace (see the declaration above). First protected-path check (F5). */
         STAGE7_EDITOR_WORKSPACE_SCOPE.has(p) ||
         [...STAGE7_EDITOR_WORKSPACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §STAGE 8 (2026-12-08) — the deployed-file audit + repair tools (see the declaration above). First protected-path check (F5). */
+        STAGE8_DEPLOY_AUDIT_SCOPE.has(p) ||
+        [...STAGE8_DEPLOY_AUDIT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P1-fix — the DOWNLOAD CONTROL (see above). First protected-path check (F5). */
         P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
         [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -4313,6 +4336,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /** §STAGE 7 (2026-12-08) — the editor workspace (see the declaration above). Second protected-path check (F5b). */
         STAGE7_EDITOR_WORKSPACE_SCOPE.has(p) ||
         [...STAGE7_EDITOR_WORKSPACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §STAGE 8 (2026-12-08) — the deployed-file audit + repair tools (see the declaration above). Second protected-path check (F5b). */
+        STAGE8_DEPLOY_AUDIT_SCOPE.has(p) ||
+        [...STAGE8_DEPLOY_AUDIT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P1-fix — the DOWNLOAD CONTROL (see above). Second protected-path check (F5b). */
         P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
         [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -5570,6 +5596,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §STAGE 7 (2026-12-08) — the editor workspace (see the declaration above). */
           STAGE7_EDITOR_WORKSPACE_SCOPE.has(p) ||
           [...STAGE7_EDITOR_WORKSPACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §STAGE 8 (2026-12-08) — the deployed-file audit + repair tools (see the declaration above). */
+          STAGE8_DEPLOY_AUDIT_SCOPE.has(p) ||
+          [...STAGE8_DEPLOY_AUDIT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §P1-fix — the DOWNLOAD CONTROL (see above). */
           P1FIX_DOWNLOAD_CONTROL_SCOPE.has(p) ||
           [...P1FIX_DOWNLOAD_CONTROL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
