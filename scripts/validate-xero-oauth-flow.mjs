@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+/**
+ * §STAGE 9 (2026-12-08) — THE XERO ONE-CLICK FLOW GATE.
+ *
+ * WHY THIS EXISTS. Adding the one-click Xero sign-in exposed FOUR defects that no existing gate
+ * could see, and each is pinned here so it cannot return:
+ *
+ *   1. THE TOKENS WERE STORED IN PLAINTEXT. `019_create_xero_tables.sql` documents
+ *      `xero_connections.access_token` / `.refresh_token` as "encrypted at rest" — but NOTHING
+ *      encrypted them; the OAuth flow wrote LIVE tokens into ordinary text columns. A comment that
+ *      promises encryption is worse than no comment, because it is believed.
+ *   2. THE SAME COLUMNS ARE `NOT NULL`, so a fix that writes `null` would fail at runtime.
+ *   3. There was NO `secret_ref` column for the encrypted value's reference (migration 041 adds it,
+ *      with a constraint that it must be a `vault:` reference).
+ *   4. The flow must request `offline_access`, or Xero issues NO refresh token and the user is forced
+ *      to re-login — which is exactly what the one-click flow exists to avoid.
+ *
+ * Every fact is read from the SOURCE, and every check FAILS LOUDLY if its source disappears
+ * (rule 10: a check that finds nothing is a failure, not a pass).
+ */
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PLATFORM = '/Users/tadii/Desktop/mercenta-frontend-v1';
+const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
+const readPlatform = (p) => readFileSync(resolve(PLATFORM, p), 'utf8');
+
+let failures = 0;
+let checks = 0;
+const test = (name, ok, detail) => {
+  checks++;
+  console.log(`${ok ? '✓' : '✗'} ${name}`);
+  if (!ok) {
+    failures++;
+    if (detail !== undefined) console.log(`      ${String(detail).slice(0, 400)}`);
+  }
+};
+
+const FN = 'supabase/functions/xero-token/index.ts';
+const MIG = 'supabase/migrations/041_xero_tokens_to_vault.sql';
+const TM = 'src/services/xero/tokenManager.ts';
+
+test('the xero-token function exists', existsSync(resolve(ROOT, FN)), FN);
+test('the vault migration exists (a missing file FAILS rather than passing vacuously)', existsSync(resolve(ROOT, MIG)), MIG);
+
+const fn = read(FN);
+
+/* ── 1. THE TOKENS GO TO THE VAULT, ENCRYPTED ─────────────────────────────── */
+test(
+  'xero-token writes the tokens through the Vault writer (encrypted at rest)',
+  /writeVaultSecret\(/.test(fn),
+  'expected a writeVaultSecret(...) call'
+);
+test(
+  'xero-token FAILS CLOSED when the Vault write fails (it does not pretend to have stored)',
+  /if\s*\(!stored\)/.test(fn) && /VAULT_WRITE_FAILED/.test(fn)
+);
+
+/* ── 2. NO LIVE TOKEN IS EVER PUT BACK INTO A PLAINTEXT COLUMN ───────────── */
+/* SCOPE MATTERS HERE: the tokens DO appear in the Vault PAYLOAD (`JSON.stringify({access_token:
+   data.access_token, …})`), which is correct — that is how they reach the encrypted store. The
+   defect is writing them into the `xero_connections` UPDATE, so this check reads THAT object
+   specifically rather than the whole file. (The first version of this gate matched the payload and
+   reported a false failure — a gate that fails on correct code is as bad as one that passes on
+   broken code.) */
+const connUpdate = fn.match(/\.from\('xero_connections'\)\s*\.update\(\{([\s\S]*?)\}\)/);
+const connBody = connUpdate ? connUpdate[1] : '';
+test(
+  'the xero_connections UPDATE object was found (otherwise this check proves nothing)',
+  connUpdate !== null
+);
+test(
+  'the xero_connections UPDATE never writes a LIVE token into a plaintext column',
+  connUpdate !== null && !/data\.(access|refresh)_token/.test(connBody),
+  connUpdate ? connBody.replace(/\s+/g, ' ').slice(0, 200) : 'no update object found'
+);
+test(
+  'xero-token CLEARS the plaintext columns (the NOT NULL columns use \'\', never null)',
+  /access_token:\s*''/.test(connBody) &&
+    /refresh_token:\s*''/.test(connBody) &&
+    !/access_token:\s*null/.test(connBody)
+);
+test(
+  'xero-token stores the row REFERENCE as a vault: reference',
+  /vaultSecretRef\(/.test(fn) && /secret_ref:/.test(fn)
+);
+
+/* ── 3. THE MIGRATION PROVIDES THE COLUMN AND THE vault: CONSTRAINT ───────── */
+const mig = read(MIG);
+test(
+  'migration 041 adds secret_ref',
+  /ADD COLUMN IF NOT EXISTS secret_ref/.test(mig)
+);
+test(
+  'migration 041 CONSTRAINS secret_ref to a `vault:` reference',
+  /CHECK\s*\(secret_ref IS NULL OR secret_ref LIKE 'vault:%'\)/.test(mig)
+);
+test(
+  'migration 041 CORRECTS the false "encrypted at rest" comments (the describer is repaired)',
+  /DEPRECATED and MUST stay empty/.test(mig) && /COMMENT ON COLUMN/.test(mig)
+);
+
+/* ── 4. offline_access IS REQUESTED, or no refresh token is ever issued ───── */
+const tm = readPlatform(TM);
+test(
+  'the authorization URL requests offline_access (otherwise no refresh token is issued)',
+  /buildAuthorizationUrl/.test(tm) && /offline_access/.test(tm)
+);
+test(
+  'the authorization URL carries a `state` parameter (CSRF protection)',
+  /state/.test(tm) && /response_type:\s*'code'/.test(tm)
+);
+
+/* ── 5. NO UNSIGNED TOKEN IS TRUSTED, IN THIS FLOW TOO ───────────────────── */
+test(
+  'xero-token VERIFIES the session signature itself (never a decode-only check)',
+  /verifyToken\(/.test(fn) && /MERCENTA_SESSION_SECRET/.test(fn) && !/operatorFromAuthorization/.test(fn)
+);
+test(
+  'xero-token refuses with a stated code when the session secret is unconfigured (fail-closed)',
+  /if\s*\(!sessionSecret\)/.test(fn) && /SESSION_SECRET_UNCONFIGURED/.test(fn)
+);
+
+console.log(`\nXERO_OAUTH_FLOW: ${failures === 0 ? 'PASS' : 'FAIL'} — ${checks} assertion(s), ${failures} failure(s)`);
+process.exit(failures === 0 ? 0 : 1);

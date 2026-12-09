@@ -35,6 +35,7 @@ import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
+import { credentialSecretName, vaultSecretRef, writeVaultSecret } from '../_shared/vault.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -140,13 +141,42 @@ serve(async (req: Request) => {
       expires_in: number;
     };
 
-    // Update xero_connections in Supabase when we have a partnerId
+    /* §Stage 9 (2026-12-08) — THE TOKENS ARE NOW STORED ENCRYPTED, NOT IN PLAINTEXT COLUMNS.
+     *
+     * THE DEFECT THIS FIXES: these tokens were written to `xero_connections.access_token` and
+     * `.refresh_token`, which are ordinary text columns — so a database read, a backup or a logged
+     * row exposed LIVE Xero credentials. They now go to Supabase Vault (encrypted at rest) through
+     * the SAME writer the Integrations wizard uses, and the row keeps only the `vault:<name>`
+     * REFERENCE. Nothing else about the refresh flow changes.
+     */
     if (body.partnerId && SUPABASE_URL && SUPABASE_SERVICE_KEY) {
-      const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
       const expiresAt = new Date(Date.now() + data.expires_in * 1000).toISOString();
+      const tokenName = credentialSecretName('xero', `tokens_${body.partnerId}`);
+      const stored = await writeVaultSecret(
+        tokenName,
+        JSON.stringify({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: expiresAt,
+        }),
+        'Xero access + refresh tokens (encrypted) — written by the Stage 9 OAuth flow.'
+      );
+      if (!stored) {
+        return new Response(
+          JSON.stringify({ error: 'VAULT_WRITE_FAILED — the tokens were NOT stored.' }),
+          { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+      /* Only the REFERENCE and the expiry are kept on the row. The plaintext columns are cleared
+         explicitly, so an existing row written before this fix cannot keep serving its old values. */
       await supabase.from('xero_connections').update({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
+        /* `''` and NOT `null`: both columns are `NOT NULL DEFAULT ''` in migration 019, so a null
+           would violate the constraint. The point is the same — no token is left on the row. */
+        access_token: '',
+        refresh_token: '',
+        secret_ref: vaultSecretRef(tokenName),
         token_expires_at: expiresAt,
         status: 'active',
       }).eq('partner_id', body.partnerId);

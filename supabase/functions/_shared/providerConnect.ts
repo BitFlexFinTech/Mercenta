@@ -330,26 +330,31 @@ export const PROVIDER_TESTS: Record<string, Record<string, ProviderTest>> = {
   /* ─────────────────────────────────────────────────────────────────────────
    * §Stage 9 (2026-12-08) — EASYPOST.
    *
-   * Shipping rates, labels and tracking. The harmless test is a READ-ONLY account
-   * read: it buys no label, creates no shipment and moves no parcel.
+   * Shipping rates, labels and tracking. The harmless test is a READ-ONLY account read: it buys no
+   * label, creates no shipment and moves no parcel.
    *
-   * PROBED 2026-12-08 — THE EXPECTED STATUS IS 403, NOT 401. EasyPost answers
-   * `403 {"error":{"code":"APIKEY.INACTIVE",…}}` for a bad key of ANY shape, and
-   * `401 {"error":{"code":"UNAUTHORIZED",…}}` only when no credential is presented
-   * at all. The comment on the Printful/Sentry entries above ("probed 401") is
-   * therefore NOT copied here, and the caller must treat ONLY a 2xx as success —
-   * a 403 is a genuine failure and is surfaced verbatim.
+   * §CORRECTED THE SAME DAY — THE ENDPOINT WAS WRONG, NOT THE KEY. The first version of this entry
+   * probed `GET /v2/users`, which EasyPost answers with
+   * `403 {"error":{"code":"MODE.UNAUTHORIZED","message":"This resource requires a production API Key
+   * to access."}}`. That endpoint is PRODUCTION-ONLY, so a perfectly valid TEST key can never
+   * succeed there — and a test key is exactly what the card invites. Measured against a real test
+   * key: `/v2/users` 403 MODE.UNAUTHORIZED, while `/v2/addresses`, `/v2/shipments` and `/v2/trackers`
+   * each answer `200 {"…":[],"has_more":false}`. `/v2/addresses` is used because it reads the
+   * account's address book and creates nothing.
    *
-   * AUTH SHAPE — EasyPost uses HTTP Basic with the KEY AS THE USERNAME AND AN EMPTY
-   * PASSWORD (`-u <key>:`), which is why this entry builds its header from the
-   * credential alone rather than from a two-field pair.
+   * AUTH SHAPE — HTTP Basic with the KEY AS THE USERNAME AND AN EMPTY PASSWORD (`-u <key>:`), which
+   * is why this entry builds its header from the credential alone rather than from a two-field pair.
+   *
+   * PROBED with a bad key of any shape: `403 APIKEY.INACTIVE`. `401 UNAUTHORIZED` is returned only
+   * when NO credential is presented at all — so ONLY a 2xx counts as verified.
    * ───────────────────────────────────────────────────────────────────────── */
   easypost: {
     '': {
-      url: 'https://api.easypost.com/v2/users',
+      url: 'https://api.easypost.com/v2/addresses',
       method: 'GET',
       headers: (credential) => basic(credential, ''),
-      harmless: 'Reads the account record. Buys no label, creates no shipment and ships nothing.',
+      harmless:
+        "Lists the account's addresses. Buys no label, creates no shipment and ships nothing.",
     },
   },
 

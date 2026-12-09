@@ -199,11 +199,13 @@ export const LIVE_TEST_ENDPOINTS: ReadonlyArray<{ integrationId: string; provide
      than being given an invented one. */
   { integrationId: 'printful', provider: '' },
   { integrationId: 'sentry', provider: '' },
-  /* §Stage 9 (2026-12-08) — EasyPost. The declared harmless test is a read-only GET
-     of the account record with HTTP Basic auth (the key as the username, an EMPTY
-     password). PROBED 2026-12-08: a bad key answers **403 `APIKEY.INACTIVE`** — NOT
-     401 — and 401 only when no credential is sent, so ONLY a 2xx counts as verified
-     and every other status is reported verbatim. */
+  /* §Stage 9 (2026-12-08) — EasyPost. The declared harmless test is a read-only GET of the account's
+     ADDRESS BOOK with HTTP Basic auth (the key as the username, an EMPTY password).
+     §CORRECTED THE SAME DAY: the first version used `/v2/users`, which EasyPost answers
+     `403 MODE.UNAUTHORIZED — "This resource requires a production API Key to access."`, so a valid
+     TEST key could never pass. `/v2/addresses` answers `200 {"addresses":[],"has_more":false}` with a
+     test key. A bad key answers `403 APIKEY.INACTIVE`; `401` only when no credential is sent — so
+     ONLY a 2xx counts as verified and every other status is reported verbatim. */
   { integrationId: 'easypost', provider: '' },
   /* §Stage Integrations-4 (2026-12-07) — the two Amazon cards: the live test is
      Login With Amazon's own token exchange. */

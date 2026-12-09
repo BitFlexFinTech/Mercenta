@@ -309,7 +309,11 @@ try {
         /* §Stage 0.3s (2026-12-06) — the footer-badge seed, declared in the e6 STAGE0_SCHEMA_SCOPE. */
         migFiles.sort().at(-1).startsWith('039_') ||
         /* §STAGE 1 (2026-12-07) — the application `phone` column, declared in the e6 STAGE0_SCHEMA_SCOPE. */
-        migFiles.sort().at(-1).startsWith('040_')));
+        migFiles.sort().at(-1).startsWith('040_') ||
+        /* §STAGE 9 (2026-12-08) — the Xero tokens-to-Vault migration (adds `secret_ref` and a
+           `vault:` constraint, and corrects the false "encrypted at rest" column comments),
+           declared in the e6 STAGE0_SCHEMA_SCOPE. */
+        migFiles.sort().at(-1).startsWith('041_')));
   /**
    * §P11 — REPOINTED (not weakened). OLD CONTRACT (recorded verbatim):
    *

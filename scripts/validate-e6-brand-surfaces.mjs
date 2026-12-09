@@ -958,6 +958,10 @@ const P1_ENVIRONMENT_SCOPE = new Set([
  * still refused.
  */
 const STAGE0_SCHEMA_SCOPE = new Set([
+  /* §STAGE 9 (2026-12-08) — XERO TOKENS MOVE OUT OF PLAINTEXT COLUMNS INTO VAULT. Adds `secret_ref`
+     plus a `vault:` constraint, and corrects migration 019's false "encrypted at rest" comments (the
+     columns were documented as encrypted while the OAuth flow wrote LIVE tokens into them). */
+  'supabase/migrations/041_xero_tokens_to_vault.sql',
   'supabase/migrations/031_create_domain_persistence_gaps.sql',
   /* §Stage 0.3b (2026-12-06) — the admin-overview persistence + its server-side read. */
   'supabase/migrations/032_create_platform_admin_state.sql',
@@ -3810,6 +3814,10 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
     'scripts/validate-no-browser-secrets.mjs',
     /* 2 — three Edge Functions that authenticated nobody */
     'supabase/functions/xero-webhook/index.ts',
+    /* §STAGE 9 (2026-12-08) — the Xero token store now writes ENCRYPTED to Vault instead of into
+       plaintext columns, and migration 019's false "encrypted at rest" comment is corrected. */
+    'supabase/functions/xero-token/index.ts',
+    'supabase/migrations/019_create_xero_tables.sql',
     'supabase/functions/instantly-reply-webhook/index.ts',
     'supabase/functions/xero-token/index.ts',
     'supabase/functions/_shared/rateLimit.ts',

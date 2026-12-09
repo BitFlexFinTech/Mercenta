@@ -453,7 +453,7 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
         secret: true,
       },
     ],
-    testCallDescription: 'Read the account record (buys no label, ships nothing)',
+    testCallDescription: "List the account's addresses (buys no label, ships nothing)",
   },
   /**
    * §Stage Integrations-2 (2026-12-07) — RAKAZO.

@@ -8,8 +8,13 @@ CREATE TABLE IF NOT EXISTS xero_connections (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   partner_id uuid NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
   xero_tenant_id text NOT NULL,
-  access_token text NOT NULL DEFAULT '',     -- encrypted at rest (app-level or PGSQL pgcrypto)
-  refresh_token text NOT NULL DEFAULT '',    -- encrypted at rest
+  access_token text NOT NULL DEFAULT '',     -- §CORRECTED 2026-12-08 (migration 041): this column
+                                             -- was documented as "encrypted at rest" but NOTHING
+                                             -- encrypted it — the OAuth flow wrote LIVE tokens here in
+                                             -- PLAINTEXT. The tokens now live in Supabase Vault and
+                                             -- this column must stay empty. See 041_xero_tokens_to_vault.sql.
+  refresh_token text NOT NULL DEFAULT '',    -- §CORRECTED 2026-12-08 (migration 041): same defect —
+                                             -- must stay empty; the real value is in Vault.
   token_expires_at timestamptz,
   last_synced_at timestamptz,
   last_reset_at timestamptz,                -- tracks the 28-day full-resync cycle
