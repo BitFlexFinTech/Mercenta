@@ -968,6 +968,13 @@ const STAGE0_SCHEMA_SCOPE = new Set([
      plus a `vault:` constraint, and corrects migration 019's false "encrypted at rest" comments (the
      columns were documented as encrypted while the OAuth flow wrote LIVE tokens into them). */
   'supabase/migrations/041_xero_tokens_to_vault.sql',
+  /* §Stage 0.4x (2026-12-10) — XERO IS MERCENTA'S OWN PLATFORM-LEVEL CONNECTION, NOT PER BRAND
+     (owner directive). Migration 043 makes `xero_connections.partner_id` and
+     `xero_sync_log.partner_id` NULLABLE with `DROP NOT NULL` — NEVER a `DROP COLUMN`, so no data is
+     destroyed and every existing row keeps working — and adds a partial unique index so at most ONE
+     platform row can exist. The ONE server-side owner of that scope is `_shared/xeroConnection.ts`. */
+  'supabase/migrations/043_xero_platform_connection.sql',
+  'supabase/functions/_shared/xeroConnection.ts',
   'supabase/migrations/031_create_domain_persistence_gaps.sql',
   /* §Stage 0.3b (2026-12-06) — the admin-overview persistence + its server-side read. */
   'supabase/migrations/032_create_platform_admin_state.sql',
@@ -3530,7 +3537,9 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /* §STAGE 9 (2026-12-08) — the Xero tokens-to-Vault migration (declared in STAGE0_SCHEMA_SCOPE). */
         migFiles.sort().at(-1).startsWith('041_') ||
         /* §STAGE 9 (2026-12-08) — the narrow `public` Vault wrappers (declared in STAGE0_SCHEMA_SCOPE). */
-        migFiles.sort().at(-1).startsWith('042_')) &&
+        migFiles.sort().at(-1).startsWith('042_') ||
+        /* §Stage 0.4x (2026-12-10) — the platform-level Xero connection (declared in STAGE0_SCHEMA_SCOPE). */
+        migFiles.sort().at(-1).startsWith('043_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));

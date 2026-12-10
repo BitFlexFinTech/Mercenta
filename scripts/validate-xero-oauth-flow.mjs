@@ -40,6 +40,8 @@ const test = (name, ok, detail) => {
 
 const FN = 'supabase/functions/xero-token/index.ts';
 const MIG = 'supabase/migrations/041_xero_tokens_to_vault.sql';
+/* §Stage 0.4x (2026-12-10) — the PLATFORM-LEVEL correction migration. */
+const PLAT_MIG = 'supabase/migrations/043_xero_platform_connection.sql';
 const TM = 'src/services/xero/tokenManager.ts';
 
 test('the xero-token function exists', existsSync(resolve(ROOT, FN)), FN);
@@ -171,9 +173,53 @@ test(
   'the button builds the authorize URL and exchanges through the session-bearing helper',
   /buildAuthorizationUrl\(/.test(panel) && /exchangeCodeForTokens\(/.test(panel)
 );
+/* ── §Stage 0.4x (2026-12-10) — XERO IS PLATFORM-LEVEL: NO BRAND IS REQUIRED. ────────────────────
+   This REPLACES the older assertion 'the button refuses when no brand is open …'. That assertion
+   described the per-brand model, which the owner has corrected: Xero is Mercenta's OWN company
+   accounting connection, set up once by the Super Admin. Per the removal-coherence rule the old
+   assertion is not deleted — it is REPOINTED so the opposite fact is now pinned. */
 test(
-  'the button refuses when no brand is open rather than writing a row that cannot exist',
-  /is a FOREIGN KEY/.test(panel) && /No brand is open/.test(panel)
+  'the connect button REQUIRES NO BRAND (Xero is platform-level, not per brand)',
+  /NO BRAND IS REQUIRED/.test(panel) &&
+    !/No brand is open/.test(panel) &&
+    !/activeBrandId/.test(panel),
+  'the live screen must no longer refuse for want of a brand'
+);
+test(
+  'the exchange sends NO partnerId (the function writes the PLATFORM row)',
+  !/exchangeCodeForTokens\([^)]*partnerId/.test(panel),
+  'a partnerId in the exchange call would re-create the per-brand model'
+);
+test(
+  'the platform migration makes partner_id NULLABLE and DROPS NO COLUMN (no data destroyed)',
+  existsSync(resolve(ROOT, PLAT_MIG)) &&
+    /ALTER COLUMN partner_id DROP NOT NULL/.test(read(PLAT_MIG)) &&
+    !/DROP COLUMN/i.test(read(PLAT_MIG)),
+  PLAT_MIG
+);
+test(
+  'AT MOST ONE platform Xero row can exist (partial unique index on a constant)',
+  /xero_connections_one_platform_row/.test(read(PLAT_MIG)),
+  'two competing company connections must be impossible'
+);
+test(
+  'the server reads the platform scope from ONE owner module',
+  existsSync(resolve(ROOT, 'supabase/functions/_shared/xeroConnection.ts')) &&
+    /PLATFORM_XERO_SCOPE/.test(read('supabase/functions/_shared/xeroConnection.ts')) &&
+    /readPlatformXeroTokens/.test(fn),
+  'supabase/functions/_shared/xeroConnection.ts'
+);
+test(
+  'AUTO-REFRESH IS SERVER-SIDE: no plaintext-column read remains and the function reads Vault',
+  !/readTokensFromDb/.test(tm) && /readPlatformXeroTokens/.test(fn),
+  'the emptied plaintext columns made the old refresh impossible'
+);
+test(
+  'every client-side Xero read targets the PLATFORM row (no per-brand filter remains)',
+  !/eq\('partner_id'/.test(tm) &&
+    !/eq\('partner_id'/.test(readPlatform('src/services/xero/xeroSync.ts')) &&
+    !/eq\('partner_id'/.test(readPlatform('src/components/admin/AccountingPanel.tsx')),
+  'a surviving .eq(partner_id) would read a row that no longer exists'
 );
 test(
   'the LIVE screen is the one wired to the built chunk (the dead panel is not imported anywhere)',

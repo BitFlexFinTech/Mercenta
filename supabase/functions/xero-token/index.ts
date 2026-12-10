@@ -36,6 +36,11 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 import { credentialSecretName, vaultSecretRef, writeVaultSecret } from '../_shared/vault.ts';
+import {
+  logPlatformXeroSync,
+  readPlatformXeroTokens,
+  writePlatformXeroTokens,
+} from '../_shared/xeroConnection.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -92,7 +97,9 @@ serve(async (req: Request) => {
 
   try {
     const body = await req.json() as {
-      partnerId: string;
+      /* §Stage 0.4x (2026-12-10) — OPTIONAL. Xero is a PLATFORM-LEVEL connection, so no brand is
+         required: an absent partnerId writes the platform row (partner_id NULL). */
+      partnerId?: string;
       refreshToken?: string;
       grantType: 'refresh_token' | 'authorization_code';
       code?: string;
@@ -110,8 +117,13 @@ serve(async (req: Request) => {
     params.set('client_id', XERO_CLIENT_ID);
     params.set('client_secret', XERO_CLIENT_SECRET);
 
-    if (body.grantType === 'refresh_token' && body.refreshToken) {
-      params.set('refresh_token', body.refreshToken);
+    /* §Stage 0.4x (2026-12-10) — SERVER-SIDE AUTO-REFRESH. A caller no longer needs to hold the
+       refresh token: when none is supplied, the platform connection's token is read from VAULT
+       through its stored `secret_ref`. This is what makes auto-refresh work again — the plaintext
+       columns have been empty by design since migration 041, so reading them returned nothing. */
+    const refreshToken = body.refreshToken || (await readPlatformXeroTokens())?.refresh_token || '';
+    if (body.grantType === 'refresh_token' && refreshToken) {
+      params.set('refresh_token', refreshToken);
     } else if (body.grantType === 'authorization_code' && body.code && body.redirectUri) {
       params.set('code', body.code);
       params.set('redirect_uri', body.redirectUri);
@@ -149,8 +161,26 @@ serve(async (req: Request) => {
      * the SAME writer the Integrations wizard uses, and the row keeps only the `vault:<name>`
      * REFERENCE. Nothing else about the refresh flow changes.
      */
-    if (body.partnerId && SUPABASE_URL && SUPABASE_SERVICE_KEY) {
-      const expiresAt = new Date(Date.now() + data.expires_in * 1000).toISOString();
+    const expiresAt = new Date(Date.now() + data.expires_in * 1000).toISOString();
+
+    /* §Stage 0.4x (2026-12-10) — PLATFORM SCOPE IS THE DEFAULT, AND IT NEEDS NO BRAND.
+       Xero is Mercenta's own company connection, so a caller that supplies NO partnerId writes the
+       PLATFORM row (partner_id NULL — migration 043). A partnerId is still honoured, so an existing
+       brand-scoped row keeps working unchanged. */
+    if (!body.partnerId) {
+      const stored = await writePlatformXeroTokens({
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiresAt,
+      });
+      if (!stored) {
+        return new Response(
+          JSON.stringify({ error: 'VAULT_WRITE_FAILED — the tokens were NOT stored.' }),
+          { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      await logPlatformXeroSync({ operation: 'token_refresh', success: true, apiCallsUsed: 1 });
+    } else if (body.partnerId && SUPABASE_URL && SUPABASE_SERVICE_KEY) {
       const tokenName = credentialSecretName('xero', `tokens_${body.partnerId}`);
       const stored = await writeVaultSecret(
         tokenName,
