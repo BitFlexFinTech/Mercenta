@@ -52,6 +52,10 @@ const OP_TO_CLIENT_PATH: Record<string, string> = {
   campaign: '/api/campaigns/generate',
   'research-brief': '/api/research/brief',
   outreach: '/api/outreach/generate',
+  /* §Stage 0.4z Batch 2 (2026-12-10) — the two DISCOVERY paths join the same seam. Both are
+     generation ops, so both fail closed (no OpenRouter call) exactly like the others. */
+  'discovery-scout': '/api/discovery/scout',
+  'discovery-lookup': '/api/discovery/lookup',
 };
 
 /** The one label every refusal carries, so a refusal can never be read as a live provider answer. */
