@@ -75,6 +75,16 @@ export interface ProviderTest {
   method: 'GET' | 'POST';
   headers: (credential: string, fields: Record<string, string>) => Record<string, string>;
   body?: (credential: string, fields: Record<string, string>) => unknown;
+  /**
+   * §Stage 9 (2026-12-09) — A FORM-ENCODED BODY, for providers that reject anything else.
+   *
+   * HMRC's token endpoint REQUIRES `application/x-www-form-urlencoded` and REFUSES credentials in
+   * the query string outright — measured: the same request with the parameters in the query returns
+   * `403 {"message":"Blocked due to sensitive data being incorrectly passed as a query parameter"}`,
+   * while the identical request with a form body returns **200**. `body` is JSON-encoded, so it
+   * cannot express that shape; this can, and it is the ONLY reason it exists.
+   */
+  formBody?: (credential: string, fields: Record<string, string>) => Record<string, string>;
   /** Why this call cannot change anything at the provider. */
   harmless: string;
 }
@@ -236,13 +246,37 @@ export const PROVIDER_TESTS: Record<string, Record<string, ProviderTest>> = {
       harmless: 'Lists the account profiles. Creates no transfer and moves no money.',
     },
   },
-  /** HMRC — probed 401. HMRC's own documented "hello world" read. */
+  /* §Stage 9 (2026-12-09) — REPOINTED TO THE VAT API'S OWN AUTH, AND HERE IS WHY.
+   *
+   * The declared test was `GET https://api.service.hmrc.gov.uk/hello/application` with a bearer
+   * token. Measured against the credentials the project holds, it answers
+   * `403 RESOURCE_FORBIDDEN — "The application is not subscribed to the API which it is attempting
+   * to invoke"`, so it could NEVER pass: Mercenta's HMRC app is subscribed to the VAT API, not to
+   * hello/application.
+   *
+   * It now proves what the Amazon card proves — that the stored credential is ACCEPTED — against the
+   * SANDBOX VAT API's own token endpoint, with the `read:vat` scope the app IS subscribed to.
+   * Read-only: it mints a short-lived token and files no return, submits nothing and reads no
+   * taxpayer record.
+   *
+   * THE PARAMETERS GO IN A FORM BODY, NOT THE QUERY STRING. Measured: the identical request with the
+   * parameters in the query answers
+   * `403 "Blocked due to sensitive data being incorrectly passed as a query parameter"`,
+   * while the form body answers **200**. That is the only reason `formBody` exists.
+   */
   hmrc: {
     '': {
-      url: 'https://api.service.hmrc.gov.uk/hello/application',
-      method: 'GET',
-      headers: bearer,
-      harmless: 'HMRC hello-world read: returns the application name. Files no return.',
+      url: 'https://test-api.service.hmrc.gov.uk/oauth/token',
+      method: 'POST',
+      headers: () => ({}),
+      formBody: (credential, fields) => ({
+        grant_type: 'client_credentials',
+        scope: 'read:vat',
+        client_id: credential.trim(),
+        client_secret: (fields.client_secret ?? fields.api_secret ?? '').trim(),
+      }),
+      harmless:
+        'Exchanges the app credentials for a short-lived read:vat token on the HMRC SANDBOX. Files no return and reads no taxpayer record.',
     },
   },
   /** Usertour — probed 401 against the HOSTED API. */
@@ -530,10 +564,21 @@ export async function handleProviderConnect(
   let res: ConnectTransportResponse;
   try {
     networkCalls += 1;
+    /* §Stage 9 — a FORM body wins over a JSON one, and sets its own Content-Type. HMRC refuses
+       credentials in a query string and accepts nothing but `x-www-form-urlencoded`. */
+    const form = test.formBody ? test.formBody(credential, fields) : null;
+    const requestHeaders = form
+      ? { ...test.headers(credential, fields), 'Content-Type': 'application/x-www-form-urlencoded' }
+      : test.headers(credential, fields);
+    const requestBody = form
+      ? new URLSearchParams(form).toString()
+      : test.body
+      ? JSON.stringify(test.body(credential, fields))
+      : undefined;
     res = await deps.transport(materialise(test.url, credential, fields), {
       method: test.method,
-      headers: test.headers(credential, fields),
-      ...(test.body ? { body: JSON.stringify(test.body(credential, fields)) } : {}),
+      headers: requestHeaders,
+      ...(requestBody !== undefined ? { body: requestBody } : {}),
     });
   } catch (err) {
     return {
