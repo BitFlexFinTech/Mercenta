@@ -18,17 +18,22 @@
 # IT IS NOT A DEPLOY SCRIPT. `scripts/deploy-demo.sh` is the only deploy path. This only reads.
 #
 # USAGE
-#   bash scripts/audit-deployed-files.sh demo /path/to/build
-#   bash scripts/audit-deployed-files.sh app  /path/to/build
+#   bash scripts/audit-deployed-files.sh demo     /path/to/build
+#   bash scripts/audit-deployed-files.sh app      /path/to/build
+#   bash scripts/audit-deployed-files.sh mercenta /path/to/build   (§GO-LIVE: the marketing site)
 #
 # OUTPUT: counts + the first 20 offenders, in /tmp/mrc-audit-<label>-wrong.txt
 set -uo pipefail
-LABEL="${1:-demo}"; SRCDIR="${2:?usage: audit-deployed-files.sh demo|app SRCDIR}"
+LABEL="${1:-demo}"; SRCDIR="${2:?usage: audit-deployed-files.sh demo|app|mercenta SRCDIR}"
 export LABEL
 case "$LABEL" in
-  demo) BASE=https://demo.mercenta.co.uk ;;
-  app)  BASE=https://app.mercenta.co.uk ;;
-  *) echo "bad label (demo|app)"; exit 2 ;;
+  demo)     BASE=https://demo.mercenta.co.uk ;;
+  app)      BASE=https://app.mercenta.co.uk ;;
+  # §GO-LIVE (2026-12-10) — the marketing site. Added because the owner approved the
+  # mercenta.co.uk go-live and its deploy must be audited with the SAME tool that audits the
+  # demo, rather than a one-off script in /tmp (which is the weakness STAGE 8 recorded).
+  mercenta) BASE=https://mercenta.co.uk ;;
+  *) echo "bad label (demo|app|mercenta)"; exit 2 ;;
 esac
 LOCAL_LIST="/tmp/mrc-audit-$LABEL-local.txt"
 WRONG="/tmp/mrc-audit-$LABEL-wrong.txt"

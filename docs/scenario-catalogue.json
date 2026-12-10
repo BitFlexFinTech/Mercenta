@@ -4297,6 +4297,36 @@
       "spec": "e2e/deployed-workspace-shell.spec.ts",
       "test": "rail + header + its own menu + content, with no console errors",
       "expects": "Against the actually-deployed bundle (not source, not a local build): the Core, BWS and Talent channels EACH render the ONE shared WorkspaceShell — the navigation rail (aside + Primary Sidebar Navigation), the header, that channel own menu item, and a non-empty content area — with no UNEXPECTED failed request and no console error. A refused platform read is named by URL, so a silent fall-back to seed data cannot pass unnoticed. Required by .clinerules/ui-phase-clickthrough-verification.md and by Stage 4 (one shared workspace shell)."
+    },
+    {
+      "id": "pf-deployed-marketing-site-live-and-gated-login",
+      "capability": "platform",
+      "journey": "the DEPLOYED marketing site — the partner Login control stays shut",
+      "actor": "public_visitor",
+      "type": "boundary",
+      "spec": "e2e/deployed-marketing-site.spec.ts",
+      "test": "the site is live and the partner Login control is GATED",
+      "expects": "Against the actually-deployed bundle (not source, not a local build): the site answers and renders its header controls; clicking Partner Login navigates NOWHERE, never reaches app.mercenta.co.uk, and shows no notice advertising the platform. Required by .clinerules/ui-phase-clickthrough-verification.md; PLATFORM_READY === false, so the doors stay shut on mercenta.co.uk."
+    },
+    {
+      "id": "oa-deployed-marketing-site-explore-uk-market-fit-open",
+      "capability": "onboarding_acquisition",
+      "journey": "the DEPLOYED marketing site — Explore UK Market Fit opens the public pre-audit",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/deployed-marketing-site.spec.ts",
+      "test": "Explore UK Market Fit is OPEN and renders the pre-audit surface",
+      "expects": "On the live site the hero CTA opens the on-site UK market-fit pre-audit and the pre-audit surface actually renders. The live default design (DesignE) renders that CTA as a plain button, so the spec asserts the control the deployed page really shows."
+    },
+    {
+      "id": "oa-deployed-marketing-site-partner-application-recorded",
+      "capability": "onboarding_acquisition",
+      "journey": "the DEPLOYED marketing site — a partner application is RECORDED, phone and all",
+      "actor": "public_visitor",
+      "type": "persistence",
+      "spec": "e2e/deployed-marketing-site.spec.ts",
+      "test": "Request Partner Access is OPEN and the marked test application is RECORDED",
+      "expects": "On the live site, Request Partner Access opens the on-site form and a clearly-marked test application (“ZZ TEST - DELETE ME”) reaches the form's own 'Application Received' state — which the store only reaches when the row was really accepted. The row (with its phone column, migration 040) is then read back from the applications table and deleted by exact id, leaving the count where it started. The submission gate refuses a form filled faster than a person can read it (APPLICATION_SPAM_POLICY.minFillMs), so the spec respects that declared dwell time."
     }
   ]
 }

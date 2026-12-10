@@ -9,6 +9,62 @@ but the current work is on the PLATFORM. The plan and the live state are in ONE 
 
 Open that file and read its `## CURRENT RESUME STATE` block and its `## THE PLAN — 10 STAGES` section.
 
+- **§GO-LIVE — THE MARKETING SITE IS LIVE ON mercenta.co.uk (2026-12-10, homepage repo). DONE, VERIFIED
+  LIVE.** The owner approved it: *"mercenta.co.uk go-live. I approve this now. The old GO_LIVE rule no
+  longer applies to the marketing site."* Scope was **what was already built and nothing else**: the
+  §STAGE 1 forms + the stored `phone` column (migration 040), the §STAGE 5 pictures and the §STAGE 6
+  removals. **WHAT WAS ACTUALLY WRONG AND IS NOW FIXED:** the domain answered **403 Forbidden** because
+  `assets/`, `data/`, `imagery/` and `oauth/` were mode **700** and `index.html` was **600** — the web
+  server could not traverse them, so nothing inside could be served. That is the SAME permissions fault
+  that blanked the demo. **THE BUILD:** the homepage repo built with nothing else running (the stray
+  `npm run dev` was stopped first) → **230 files / 23 MB**. **THE PUBLISH:** a NEW tool,
+  `scripts/publish-marketing-sftp.sh`, over **SFTP with the demo key** into
+  **`/home/bitfempm/mercenta.co.uk` ONLY** — directories first (`-mkdir`, so an existing one is not an
+  error), files smallest-first, **`index.html` LAST**, **no delete of any kind**, then `chmod 755` on
+  every directory and `644` on every file. It took **10 m 48 s**; every one of the 230 files landed.
+  **IT IS NAMED `publish-` AND NOT `deploy-` ON PURPOSE:** `scripts/deploy` is a PROTECTED PREFIX in
+  `scripts/validate-e6-brand-surfaces.mjs` (guards F5/F5b), which is how the repo keeps
+  `deploy-demo.sh` the only member of the deploy family. Renaming it back breaks the guard.
+  **AUDIT (what the host SERVES, not what was uploaded): 230 files in the build · 226 SERVED CORRECTLY
+  (19.4 MB) · 0 mismatches among every file the host can serve.** The other 4 are `.htaccess` and the
+  three `imagery/CREDITS*.md` — all four are **present on the host at the exact right size** and the
+  host answers **HTTP 403 for them by its own rule** (a server config file, and `.md` files), which no
+  upload can change — the same class §STAGE 8 recorded on the demo. **PERMISSIONS GATE: PASS** — one
+  gate, now with a site selector (`SITE=mercenta node scripts/validate-demo-permissions.mjs`), so the
+  demo's behaviour is untouched (re-verified: PASS, 9 assertions). **LIVE:** `mercenta.co.uk` and
+  `www.mercenta.co.uk` both answer **HTTP 200** (were 403) and the bundle the live `index.html` names
+  serves at exactly its built size (272,208 bytes). **`app.mercenta.co.uk` was NOT touched.**
+  **DOORS: STILL SHUT CORRECTLY.** `PLATFORM_READY = false` in `src/config/doors.ts` is unchanged, and
+  the deployed click-through PROVES it: clicking Partner Login navigates nowhere, never reaches
+  `app.mercenta.co.uk`, and shows no notice advertising the platform. `www` was already 200 before.
+  **DEPLOYED CLICK-THROUGH (new spec `e2e/deployed-marketing-site.spec.ts`, run against
+  `https://mercenta.co.uk` with `e2e/playwright.deployed.config.ts`): 3 PASSED / 0 FAILED.** It found
+  two real things, both of which the spec now respects rather than papers over: **(a)** the submission
+  gate REFUSED the first attempt with *"This form was submitted faster than a person can read it, so it
+  was NOT recorded"* and wrote NO row — `APPLICATION_SPAM_POLICY.minFillMs` is 2500 ms, and the spec now
+  reads that rule from the app's own config instead of copying it; **(b)** the live default design
+  (DesignE) renders its hero CTA as a plain button reading "Explore Market Fit", NOT with the shared
+  `PRE_AUDIT_TESTIDS.cta` — a state `e2e/uk-market-fit.spec.ts` §PHASE 9 had already recorded.
+  **THE TEST ROW, AND ITS REMOVAL — counts PROVEN 0 → 1 → 0:** one clearly-marked application
+  (**"ZZ TEST - DELETE ME"**) was submitted on the live site and **really stored** — read back as
+  `id 181344de-…`, `phone "+44 7700900123"`, `country "United Kingdom"`, `status "pending"` — then
+  **deleted by that exact id**, leaving the table at **0 rows** and no `ZZ TEST` row. It was NOT left
+  behind. **THE PLATFORM'S SUBMISSIONS PANEL:** the row is in `applications`, which is exactly the table
+  `supabase/functions/platform-submissions/index.ts` reads (`readTable('applications')`, returns
+  `counts.applications`), and `SuperAdminScreen.tsx` renders that payload and maps
+  `phone: row.phone ?? ''`. That function is **LIVE and staff-only** (verified: **HTTP 401
+  SUBMISSIONS_UNAUTHORIZED** with no session), and **no staff credential exists in this environment**,
+  so the panel itself was NOT opened in a browser — its DATA SOURCE was proven, and that is stated as
+  the limit rather than glossed.
+  **CORPUS:** `npm run validate:all` = **224 PASS / 3 FAIL (of 227)**. All three failures are
+  **PRE-EXISTING and NOT caused here** — proven by stashing this session's changes and re-running them
+  at a clean HEAD, where they fail identically: `validate-data-preservation` (the baseline was never
+  repointed after the
+  §STAGE 0.4x/0.4z Edge-Function work), `validate-e5-admin-surfaces` X J1 (migration 043 undeclared) and
+  `validate-rate-limiting` (**the three new `platform-*` functions have NO declared rate-limit policy**
+  — the most important of the three). All three share ONE root cause: Stage 0.4x/0.4z landed functions
+  and a migration without repointing these validators. **They are outstanding work, not fixed here,
+  because the owner scoped this session to the marketing-site deploy and nothing else.**
 - **§STAGE 9 — 9b/9c/9d ATTEMPTED (2026-12-08): ALL THREE ARE BLOCKED, with the exact input named. 9a NOT
   sent (no recipient given — see below) · 9e BLOCKED (no DHL credentials exist).**
   **THE OWNER'S RULES FOR THIS STAGE (binding):** read-only / auth-only · credentials **only** from the

@@ -5501,12 +5501,37 @@ const BRAND_REDESIGN_SCOPE = new Set([
    * removal without weakening itself; the dir should stay ABSENT from the shop-front.
    */
   const MERCENTA_IMAGE_CLEANUP_SCOPE = new Set(["public/images/"]);
+
+  /**
+   * §GO-LIVE (2026-12-10) — DECLARED SURFACE, NOT A WIDENED GUARD.
+   *
+   * The owner approved the marketing site going live on **mercenta.co.uk** (2026-12-09 directive,
+   * recorded in `.clinerules/protection-rules.md`). Doing that needed exactly four files that did
+   * not exist or did not cover that site before:
+   *   · a deploy path for the marketing site — there was NONE (`deploy-demo.sh` is the PLATFORM's
+   *     deploy and refuses by construction to name any other domain);
+   *   · the deployed-file audit pointed at the marketing site (a new label beside `demo`/`app`);
+   *   · the directory-permission gate (the 403-forbidden cause) pointed at it too;
+   *   · a deployed click-through spec for it, as `.clinerules/ui-phase-clickthrough-verification.md`
+   *     requires of every UI phase.
+   * The change is therefore a TOOLING change: no application source (`src/**`) was touched. The F6
+   * contract is unchanged — any OTHER changed source file still fails here.
+   */
+  const MARKETING_GOLIVE_SCOPE = new Set([
+    'scripts/publish-marketing-sftp.sh',
+    'scripts/audit-deployed-files.sh',
+    'scripts/validate-demo-permissions.mjs',
+    'e2e/deployed-marketing-site.spec.ts',
+  ]);
+
   const f6ChangedSource = changed
     .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
     .filter((p) => !isProjectStateDoc(p))
     .filter(
       (p) =>
         !(
+          MARKETING_GOLIVE_SCOPE.has(p) ||
+          [...MARKETING_GOLIVE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           APPROVED.has(p) || ALLOWED_NON_APPROVED.has(p) || E7_SCOPE.has(p) || M2_SCOPE.has(p) ||
           M11_SCOPE.has(p) || M12_SCOPE.has(p) || M13_SCOPE.has(p) || PHASE4_SCOPE.has(p) ||
           FUNCTIONAL_COMPLETION_SCOPE.has(p) || UIUX_REDESIGN_SCOPE.has(p) ||

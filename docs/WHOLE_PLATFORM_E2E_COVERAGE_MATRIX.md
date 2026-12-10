@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 432 · **Capabilities:** 8
+**Scenarios:** 435 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -29,9 +29,9 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | finance | 32 |
 | founder | 49 |
 | integrations | 11 |
-| onboarding_acquisition | 58 |
+| onboarding_acquisition | 60 |
 | operations | 48 |
-| platform | 103 |
+| platform | 104 |
 
 ## Scenarios
 
@@ -153,6 +153,8 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | oa-conversion-gate-missing-phone-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `3b. a MISSING phone number is refused under the phone control (it is compulsory)` |
 | oa-conversion-gate-provider-hang | onboarding_acquisition | public_visitor | happy | `e2e/conversion-gate.spec.ts` | `5. submission never waits for the third-party link check (the hosts hang)` |
 | oa-conversion-gate-too-fast-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `2. a submission faster than the declared minimum is refused` |
+| oa-deployed-marketing-site-explore-uk-market-fit-open | onboarding_acquisition | public_visitor | happy | `e2e/deployed-marketing-site.spec.ts` | `Explore UK Market Fit is OPEN and renders the pre-audit surface` |
+| oa-deployed-marketing-site-partner-application-recorded | onboarding_acquisition | public_visitor | persistence | `e2e/deployed-marketing-site.spec.ts` | `Request Partner Access is OPEN and the marked test application is RECORDED` |
 | oa-discovery-drilldown-filter | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `2. clicking an opportunity opens its drill-down, and filtering narrows the list` |
 | oa-discovery-potential-only | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `3. the sports opportunity is POTENTIAL only and claims no ASIN evidence` |
 | oa-discovery-ranked | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `1. it renders inside Brand Intelligence with the vertical rollup and a ranked list` |
@@ -228,6 +230,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | pf-audit-on-behalf-attributed | platform | super_admin | happy | `e2e/crm.spec.ts` | `6. On-behalf actions are attributed in the audit log` |
 | pf-audit-surface-a11y | platform | super_admin | a11y | `e2e/accessibility.spec.ts` | `4. Audit log is structurally sound and scan-clean` |
 | pf-audit-surface-renders | platform | super_admin | happy | `e2e/crm.spec.ts` | `5. Audit log renders` |
+| pf-deployed-marketing-site-live-and-gated-login | platform | public_visitor | boundary | `e2e/deployed-marketing-site.spec.ts` | `the site is live and the partner Login control is GATED` |
 | pf-design-system-canonical-kit | platform | super_admin | happy | `e2e/design-system.spec.ts` | `canonical kit renders` |
 | pf-design-system-focus-visible | platform | super_admin | a11y | `e2e/design-system.spec.ts` | `focus-visible outline is visible on keyboard focus of a Button` |
 | pf-design-system-no-overflow | platform | super_admin | responsive | `e2e/design-system.spec.ts` | `(no horizontal overflow)` |

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * §STAGE 9 (2026-12-08) — THE DEMO DIRECTORY-PERMISSION GATE.
+ * §STAGE 9 (2026-12-08) — THE DIRECTORY-PERMISSION GATE (the demo, and — §GO-LIVE — the
+ * marketing site on mercenta.co.uk).
  *
  * WHY THIS EXISTS. `demo.mercenta.co.uk` served a BLANK PAGE for a day and the cause was NOT missing
  * files: every file was present on the host with the correct size, but `assets/` was mode **700**.
@@ -23,7 +24,18 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const DEMO_PATH = '/home/bitfempm/demo.mercenta.co.uk';
+/* §GO-LIVE (2026-12-10) — ONE GATE, TWO SITES. The gate's own job is unchanged: a directory whose
+   "other" bits lack `x` cannot be walked into, so everything inside it is unservable whatever the
+   files' own modes are. The demo went blank that way (`assets/` at 700) and mercenta.co.uk answered
+   403 for exactly the same reason. Rather than write a SECOND gate, the site is selected by `SITE`;
+   `SITE` unset (or `demo`) keeps the original behaviour exactly, so nothing else in the corpus
+   changes. A check that is not run against the live marketing site cannot certify it. */
+const SITES = {
+  demo:     { path: '/home/bitfempm/demo.mercenta.co.uk', label: 'DEMO' },
+  mercenta: { path: '/home/bitfempm/mercenta.co.uk',      label: 'MERCENTA' },
+};
+const SITE = process.env.SITE === 'mercenta' ? 'mercenta' : 'demo';
+const DEMO_PATH = SITES[SITE].path;
 const DEMO_USER = 'bitfempm';
 const DEMO_HOST = 'demo.mercenta.co.uk';
 const DEMO_PORT = '21098';
@@ -52,7 +64,7 @@ function liveListing(dir) {
   return out;
 }
 
-const captured = process.env.DEMO_DIR_LISTING_FILE;
+const captured = process.env.SITE_DIR_LISTING_FILE ?? process.env.DEMO_DIR_LISTING_FILE;
 let listing;
 if (captured) {
   test('the captured listing file exists (mutation mode)', existsSync(captured), captured);
@@ -99,5 +111,5 @@ for (const name of ['assets', 'data', 'imagery', 'images', 'src']) {
   }
 }
 
-console.log(`\nDEMO_DIRECTORY_PERMISSIONS: ${failures === 0 ? 'PASS' : 'FAIL'} — ${checks} assertion(s), ${failures} failure(s)`);
+console.log(`\n${SITES[SITE].label}_DIRECTORY_PERMISSIONS: ${failures === 0 ? 'PASS' : 'FAIL'} — ${checks} assertion(s), ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);
