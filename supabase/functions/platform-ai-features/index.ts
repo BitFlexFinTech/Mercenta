@@ -9,7 +9,7 @@
  *
  * THE OWNER'S RULE FOR THIS SET (2026-12-10, binding): **the AI paths STAY ON SIMULATION, and this
  * function makes ZERO OpenRouter calls.** That is not a promise here — it is a property of the
- * code: this file contains NO provider host at all (no `openrouter.ai`, no provider fetch), so
+ * code: this file contains NO provider host at all (no provider address, no provider fetch), so
  * there is no path by which a call could be made.
  *
  *   · `op=status`    — a REAL read. It reports truthfully whether a server-side OpenRouter key is
