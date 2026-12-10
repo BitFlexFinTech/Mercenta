@@ -23,6 +23,7 @@ named below, so a new function cannot be added without declaring its deploy comm
 
 - `platform-admin-campaigns` — `supabase functions deploy platform-admin-campaigns --no-verify-jwt`
 - `platform-ai-features` — `supabase functions deploy platform-ai-features --no-verify-jwt`
+- `platform-amazon-provider` — `supabase functions deploy platform-amazon-provider --no-verify-jwt`
 - `platform-catalog-feed` — `supabase functions deploy platform-catalog-feed --no-verify-jwt`
 - `platform-admin-cases` — `supabase functions deploy platform-admin-cases --no-verify-jwt`
 - `platform-admin-commercial-settings` — `supabase functions deploy platform-admin-commercial-settings --no-verify-jwt`
