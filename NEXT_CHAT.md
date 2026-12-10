@@ -565,7 +565,7 @@ message is not believed.
     SendGrid are gone. **HONEST LIMIT:** no real provider key, so a SUCCESSFUL save is unverified —
     what is proved is that the call leaves Mercenta and the provider answers.
   - **NEXT: Integrations Phase 2** (the 6 missing cards), then Phases 3–6, then RESUME the original
-    plan — the remaining 17 `/api/*` paths, then Stage 0.4/0.5 deploy + verify.
+    plan — the remaining 8 `/api/*` paths (§Stage 0.4z ported 9 of 17 on 2026-12-10; see the platform PROJECT_STATUS.md §STAGE 0.4z block), then Stage 0.4/0.5 deploy + verify.
 
 
 - **§Stage 0.4w DONE (this commit): the SIGN-OUT endpoint + the Printful CDN image proxy.** (1) `POST
