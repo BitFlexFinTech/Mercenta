@@ -16,7 +16,29 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 
-/** Reach the console as Super Admin. */
+/**
+ * §CLICK-THROUGH CORRECTION (2026-12-10) — THE REAL SIDEBAR LANDMARK.
+ *
+ * MEASURED on the live site (Playwright probe against `https://demo.mercenta.co.uk`, after signing
+ * in as Super Admin): the admin console renders its navigation inside
+ * `nav[aria-label="Primary Sidebar Navigation"]`, and that nav DOES contain a button whose
+ * accessible name is exactly **"Logistics Hub"**, whose click reaches the client-side route
+ * `/admin/logistics`.
+ *
+ * WHY THIS WAS CHANGED AT SOURCE. An earlier record described "a nav button named 'Logistics Hub'
+ * that does not exist in the deployed shell". That record was a MISDIAGNOSIS with a real cause
+ * underneath it: on `page.goto('/')` this spec silently continued when the demo picker was not
+ * found, so when the demo host was serving a different build (the marketing site), no sign-in ever
+ * happened and the failure surfaced as "the Logistics Hub nav item must be reachable" — a message
+ * that blamed the nav item for a deploy problem. Two real defects are therefore fixed here:
+ *   1. the locator is now SCOPED to the real sidebar landmark (it can no longer match an unrelated
+ *      button elsewhere on the page); and
+ *   2. sign-in now ASSERTS that the console opened, so a wrong-build deploy is reported as a
+ *      wrong-build deploy and never as a missing nav item.
+ */
+const SIDEBAR_NAV_NAME = /Primary Sidebar Navigation/i;
+
+/** Reach the console as Super Admin — and PROVE the console actually opened. */
 async function signInAsSuperAdmin(page: Page): Promise<void> {
   await page.goto('/');
   await page.waitForLoadState('domcontentloaded');
@@ -26,14 +48,23 @@ async function signInAsSuperAdmin(page: Page): Promise<void> {
   const superAdminCard = page
     .getByRole('button', { name: /Super Admin — Unified Platform/i })
     .first();
-  if (await superAdminCard.isVisible({ timeout: 20000 }).catch(() => false)) {
-    await superAdminCard.click();
-    await page.waitForTimeout(2500);
-  }
+  await expect(
+    superAdminCard,
+    'The deployed entry must offer the "Super Admin — Unified Platform" demo card. If it is absent, the demo host is serving the WRONG build (for example the marketing site) — report THAT, rather than a missing nav item.'
+  ).toBeVisible({ timeout: 20000 });
+  await superAdminCard.click();
+  await page.waitForTimeout(2500);
+
+  /* The console's sidebar is the landmark every admin screen lives in. Assert it opened, so a
+     failed sign-in is reported as a failed sign-in and never as a missing nav item. */
+  await expect(
+    page.getByRole('navigation', { name: SIDEBAR_NAV_NAME }),
+    'Signing in as Super Admin must open the admin console (its sidebar navigation must be visible).'
+  ).toBeVisible({ timeout: 20000 });
 
   /* If the console's actor switcher is present, make certain of the role. */
   const actor = page.getByLabel('Switch demo role or brand');
-  if (await actor.isVisible({ timeout: 8000 }).catch(() => false)) {
+  if (await actor.isVisible({ timeout: 5000 }).catch(() => false)) {
     await actor.selectOption('admin:Super Admin').catch(() => {});
     await page.waitForTimeout(1200);
   }
@@ -282,10 +313,21 @@ test.describe('deployed: Integrations ROTATE is visible and functional', () => {
     await page.getByRole('heading', { name: /Overview/i }).first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
-    const logistics = page.getByRole('button', { name: /^Logistics Hub$/ }).first();
-    await expect(logistics, 'the Logistics Hub nav item must be reachable.').toBeVisible({ timeout: 15000 });
+    const nav = page.getByRole('navigation', { name: SIDEBAR_NAV_NAME });
+    const logistics = nav.getByRole('button', { name: 'Logistics Hub', exact: true }).first();
+    await expect(
+      logistics,
+      'the Logistics Hub nav item must be reachable INSIDE the console sidebar (nav[aria-label="Primary Sidebar Navigation"]).'
+    ).toBeVisible({ timeout: 15000 });
     await logistics.click();
     await page.waitForTimeout(9000);
+
+    /* PROVE THE SCREEN REALLY OPENED. A nav click that changes nothing has not reached the screen,
+       so the client-side route is asserted too — this is what makes "the screen is broken" fail. */
+    await expect(
+      page,
+      'clicking the sidebar\'s Logistics Hub item must reach the Logistics Hub route (/admin/logistics).'
+    ).toHaveURL(/\/admin\/logistics\b/, { timeout: 15000 });
 
     const stale = failed.filter((u) => /compliance_documents|commissions/.test(u));
     expect(
