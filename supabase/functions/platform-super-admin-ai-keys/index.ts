@@ -263,6 +263,31 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, aiMode: mode }, 200);
   }
 
+  /* ── action=test-key — THE AI KEY TEST (Super-Admin only, enforced above). ──────────────────────
+   * §Stage 0.4z AI RULE (2026-12-10). THE OWNER'S RULE: "no AI key tests that make an outbound
+   * request." This branch therefore makes NO provider request at all — it holds no provider address
+   * and no outbound call of any kind — and returns a TRUTHFUL simulated verification. A real key
+   * check only becomes possible once the owner sets AI Mode to Live AND the provider seam is wired.
+   *
+   * BEFORE THIS OP the client's `/api/super-admin/ai-keys/:id/test` path had no server behind it on
+   * the static host, so it answered the site's own HTML page. */
+  if (params.get('action') === 'test-key') {
+    const featureId = (params.get('featureId') ?? '').trim();
+    return json(
+      {
+        ok: true,
+        simulated: true,
+        featureId: featureId || null,
+        verification: {
+          message:
+            `Simulated key check for ${featureId || 'this feature'} — AI Mode is Simulation, so no ` +
+            'provider request was made and no key was sent anywhere. Flip to Live to verify a key for real.',
+        },
+      },
+      200
+    );
+  }
+
   return json(
     {
       ok: true,
