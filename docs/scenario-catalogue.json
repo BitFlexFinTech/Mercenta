@@ -4327,6 +4327,16 @@
       "spec": "e2e/deployed-marketing-site.spec.ts",
       "test": "Request Partner Access is OPEN and the marked test application is RECORDED",
       "expects": "On the live site, Request Partner Access opens the on-site form and a clearly-marked test application (“ZZ TEST - DELETE ME”) reaches the form's own 'Application Received' state — which the store only reaches when the row was really accepted. The row (with its phone column, migration 040) is then read back from the applications table and deleted by exact id, leaving the count where it started. The submission gate refuses a form filled faster than a person can read it (APPLICATION_SPAM_POLICY.minFillMs), so the spec respects that declared dwell time."
+    },
+    {
+      "id": "bm-deployed-partner-marks-strip-clickthrough",
+      "capability": "brands_marketing",
+      "journey": "the DEPLOYED marketing homepage — the Amazon partner-marks strip, at desktop AND mobile widths",
+      "actor": "public_visitor",
+      "type": "responsive",
+      "spec": "e2e/deployed-partner-marks.spec.ts",
+      "test": "the strip is WHITE",
+      "expects": "Against the actually-deployed bundle (not source, not a local build), at BOTH 1440 and 390 wide: the section numbered 05 (#who-we-work-with) is present and the white strip visible on its declared hook; both marks really LOAD (a broken image is what a source read cannot see) from /imagery/partners/, with the accessible names exactly \"Amazon Freight\" and \"Amazon Vendor Central\"; the strip is WHITE and spans the full viewport width; neither mark is UPSCALED above its own pixels; the strip adds NO text of its own (no caption — the Freight badge already reads \"we work with amazon freight\"); and no credit limit (the forbidden commercial detail) appears anywhere on the public page. Required by .clinerules/ui-phase-clickthrough-verification.md."
     }
   ]
 }

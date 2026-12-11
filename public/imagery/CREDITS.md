@@ -22,3 +22,26 @@ component needs changing.
 | `desk-laptop` | Desk, laptop with charts | 960x720 | CC0 / Public Domain | https://cdn.stocksnap.io/img-thumbs/960w/42H3JH8QI5.jpg |
 | `desk-tablet` | Desk, tablet showing a dashboard | 960x641 | CC0 / Public Domain | https://cdn.stocksnap.io/img-thumbs/960w/030TCBJQ8C.jpg |
 | `desk-phone` | Desk, phone and notebook | 960x640 | CC0 / Public Domain | https://cdn.stocksnap.io/img-thumbs/960w/QK8UF7C718.jpg |
+
+---
+
+## Partner marks — third-party trademarks, and NOT CC0
+
+The two Amazon marks in the homepage's "Who we work with" strip are the **supplier's own brand assets**,
+reproduced unaltered. They are **not** CC0 placeholder imagery, so they are recorded separately from the
+table above and must never be treated as replaceable-with-any-picture stock.
+
+They are shown because Mercenta Partners Ltd holds the relationship they depict — an **Amazon Freight
+approval** (the approval e-mail is addressed to **MERCENTA PARTNERS LTD**, dated **2026-12-11**, and the
+account signs in at `freight.amazon.co.uk`) and an **Amazon Vendor** relationship. Neither mark carries a
+caption we wrote, and no claim (certified / partner / authorised / endorsed) is added.
+
+| Name | Description | Original | Licence / basis | Source |
+|---|---|---|---|---|
+| `partners/amazon-freight-badge` | Amazon Freight badge — the badge itself reads "we work with amazon freight" | 1098x319 | Amazon brand asset, used unaltered with no added caption and no added claim; shown on the basis of Mercenta's own Amazon Freight approval (e-mail to MERCENTA PARTNERS LTD, 2026-12-11) | Supplied by the owner — `0. Company Documents/2. Branding/Partners & Network/amazon-freight-badge.png` (sha256 `2ae225636eda58cd4c9b91461cff8d756d49b6e07dfec4bc84dcee3e35b755a2`) |
+| `partners/amazon-vendor-central` | Amazon Vendor Central logo | 1003x230 | Amazon brand asset, used unaltered with no added caption and no added claim; shown on the basis of Mercenta's Amazon Vendor relationship | Supplied by the owner — `0. Company Documents/2. Branding/Partners & Network/amazon-vendor-central.png` (sha256 `24db4cf30b0fa56e4475002faabf622140442e20733bd22080b2e40d0b04542e`) |
+
+`scripts/validate-partner-marks.mjs` FAILS if either placed file stops matching the supplied file by
+SHA-256 (so nothing is redrawn, resized or substituted), if a caption or a claim is added, or if the
+credit limit — or any commercial detail — appears on the page.
+

@@ -148,19 +148,40 @@ const EXCLUDED = [
  * NARROW BY DESIGN:
  *   · only the channel-name family (amazon / vendor central / 1P-first-party /
  *     seller central) is relaxed, and only in these files;
- *   · the list is COUNTED against exactly four files below — a fifth file
+ *   · the list is COUNTED against exactly five files below — a sixth file
  *     FAILS the gate, so the allowance cannot widen without a reviewed change;
  *   · every other file is still scanned for the full family exactly as before,
  *     and the M12 red-line phrasings (never claim to sell to, bypass,
  *     guarantee or shortcut the channel) live in
  *     `src/lib/intelligence/amazonWording.ts` and its guard
  *     (`scripts/validate-wording-guard.mjs`), which apply to ALL files.
+ *
+ * ── §STEP A (2026-12-12) — REPOINTED, COUNTED 4 → 5, AND THE REVIEW IS RECORDED HERE ──
+ * A FIFTH file joins this allowance, and the reason is evidence, not convenience.
+ *
+ * WHY. The owner instructed that the two OFFICIAL Amazon marks — the Amazon Freight badge and the
+ * Amazon Vendor Central logo — be shown on the marketing homepage, in the "Who we work with" section.
+ * Mercenta Partners Ltd holds an Amazon Freight approval (the approval e-mail is addressed to
+ * MERCENTA PARTNERS LTD, dated 2026-12-11; the account signs in at freight.amazon.co.uk) and is an
+ * Amazon Vendor, so displaying the supplier's own artwork is truthful and owner-authorised. Those
+ * marks must be DATA-OWNED rather than hard-coded in the screen, and the section's single data owner
+ * is `src/content/mercenta.ts` — whose accessible names are, of necessity, the marks' real names
+ * ("Amazon Freight", "Amazon Vendor Central"). The homepage is ALSO the first recorded
+ * `CORPORATE_CHANNEL_CONTEXT_ROUTE` in `scripts/validate-public-claims.mjs`, so this is the same
+ * class of change as the 2026-12-03 corporate-site allowance above.
+ *
+ * WHAT THIS DOES *NOT* DO. It removes no check: only the channel-name family is relaxed for this one
+ * file, the count is ASSERTED below (a sixth file still FAILS), every other file is still scanned in
+ * full, and the M12 red-line phrasings remain enforced on all files. The marks carry no claim — no
+ * caption, and never the words certified / partner / authorised — and
+ * `scripts/validate-partner-marks.mjs` fails if an added claim or a caption appears.
  */
 const CHANNEL_NAME_ALLOWED_FILES = [
   'src/components/marketing/OnePvsThreeP.tsx',
   'src/components/marketing/PrivacyPolicy.tsx',
   'src/config/publicPages.ts',
   'src/config/positioning.ts',
+  'src/content/mercenta.ts', /* §STEP A (2026-12-12) — the two owner-authorised Amazon marks' names */
 ];
 const CHANNEL_NAME_LABELS = new Set([
   'amazon',
@@ -288,11 +309,11 @@ if (suppressionBlocks !== 1) {
   process.exit(1);
 }
 
-/* §CORPORATE SITE — the channel-name allowance is COUNTED: exactly the four
-   recorded corporate files. A fifth file is a reviewed decision, not an edit. */
-if (CHANNEL_NAME_ALLOWED_FILES.length !== 4) {
+/* §CORPORATE SITE — the channel-name allowance is COUNTED: exactly the recorded
+   corporate files. One more file is a reviewed decision, not an edit. */
+if (CHANNEL_NAME_ALLOWED_FILES.length !== 5) {
   console.error(
-    'WORDING_LINT_FAIL — CHANNEL_NAME_ALLOWED_FILES must be exactly the four recorded corporate files (OnePvsThreeP, PrivacyPolicy, publicPages, positioning).'
+    'WORDING_LINT_FAIL — CHANNEL_NAME_ALLOWED_FILES must be exactly the five recorded files (OnePvsThreeP, PrivacyPolicy, publicPages, positioning, content/mercenta — the §STEP A owner-authorised Amazon marks).'
   );
   process.exit(1);
 }

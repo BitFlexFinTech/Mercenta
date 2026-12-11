@@ -18,18 +18,65 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 
 | Field | Value |
 |---|---|
-| `LAST COMPLETED TASK` | **§P11(c)-HOMEPAGE (owner decision 2026-12-12): the step-3 shipping fixes are PORTED into this repo's app copy** — carrierPolicy/dhlAccounts/shippingCommercials/shippingAccountingBridge copied from the platform, the seed loop's hand-typed 5.5%/7% REMOVED (the ledger is generated through the ONE bridge), the stale `0.07` mark-up defaults repointed, `buildShippingMargin` removed and its callers repointed, the mirror gate regenerated and PASSING (2026-12-12) |
+| `LAST COMPLETED TASK` | **§STEP A (owner instruction, 2026-12-12): the two OFFICIAL Amazon marks are now shown on the marketing homepage** — a white, full-width strip in the "Who we work with" section (05), carrying the Amazon Freight badge and the Amazon Vendor Central logo, **unaltered** (byte-identical, SHA-256 pinned), **data-owned** (`src/content/mercenta.ts` → `PARTNER_MARKS`), with **no caption and no added claim**. The owed **Decisions Log** is created (`docs/DECISIONS_LOG.md`). New gate `scripts/validate-partner-marks.mjs` (31 assertions), proved able to fail. |
 | `CURRENT VERIFIED STATE` | **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** |
 | `CURRENT BRANCH` | `main` |
-| `LAST VERIFIED COMMIT` | `1196dc1` — §P11(c)-HOMEPAGE: the step-3 shipping fixes ported; the two copies now agree |
-| `GITHUB PUSH` | pushed to `origin/main` at `1196dc1` |
-| `DEMO DEPLOYMENT` | NOT DEPLOYED — this repo's public site is deployed separately from the platform; see the platform record |
-| `LIVE VERIFICATION` | NOT VERIFIED — no deploy was performed in this session |
+| `LAST VERIFIED COMMIT` | `5420d7e` — the §P11(c)-HOMEPAGE corpus-figure correction (the §STEP A commit hash is recorded in the follow-up commit) |
+| `GITHUB PUSH` | pushed to `origin/main` at `5420d7e` (the §STEP A push is recorded in the follow-up commit) |
+| `DEMO DEPLOYMENT` | NOT DEPLOYED yet — §STEP A's marketing-site deploy is the next action in this instruction |
+| `LIVE VERIFICATION` | NOT VERIFIED — the deployed click-through runs after the marketing deploy |
 | `OUTSTANDING BLOCKER` | none |
-| `NEXT TASK` | Set by the platform repo's `CURRENT RESUME STATE` |
-| `EXACT NEXT STARTING POINT` | `/Users/tadii/Desktop/mercenta-frontend-v1/PROJECT_STATUS.md` |
-| `PLAIN SUMMARY (OWNER-FACING)` | Every business number in the product now has one register that says what it is, why it exists and who decided it. Two numbers in the platform's own copy of the app could not be explained and are listed for you to decide. This folder's copy of the app had a 50% freight mark-up while your decision was 15% — that is now fixed, and a check in this folder fails if the two copies ever disagree again. |
-| `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: business-analyst, senior-software-architect, senior-software-engineer · WHY: the owner ordered a build-and-verify task spanning number definition, owner-file design and code implementation |
+| `NEXT TASK` | §STEP A step 7 — build, then `bash scripts/publish-marketing-sftp.sh`, then `bash scripts/audit-deployed-files.sh mercenta dist` to 0 mismatches, then the DEPLOYED click-through (`DEPLOYED_BASE_URL=https://mercenta.co.uk npx playwright test --config=e2e/playwright.deployed.config.ts deployed-partner-marks`). After that, STEP B, in order. |
+| `EXACT NEXT STARTING POINT` | `scripts/publish-marketing-sftp.sh` (the marketing deploy) · then `docs/DECISIONS_LOG.md` for STEP B1 |
+| `PLAIN SUMMARY (OWNER-FACING)` | Your two Amazon badges — the Freight badge and the Vendor Central logo — are now on the front page, on a white band inside the "Who we work with" area. They are the files you supplied, put on the page exactly as they are: nothing was redrawn or resized, no words were added beside them, and the words "certified", "partner" and "authorised" do not appear. Two things are now permanent rules: the credit limit must never be shown on any public page, and the marks must never be described as a certification or a partnership. A new check runs on every build and fails if the files change, if a caption or a claim is added, or if a credit limit appears. The site still needs to be sent to the live host, and that is the next thing this session does. |
+| `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: senior-software-engineer, ux-product-analyst · WHY: the owner ordered a bounded build-and-verify step spanning a public UI change (rendered-verification rules) and code with a proven gate |
+
+## §STEP A — THE TWO AMAZON MARKS ON THE MARKETING HOMEPAGE (owner instruction, 2026-12-12)
+
+**WHAT WAS ASKED.** Show two logos — the **Amazon Freight badge** and the **Amazon Vendor Central logo** —
+on a **white strip**, full width of the section, in the marketing homepage's Amazon-partnerships section,
+with "other items keeping their styling". Use both files exactly as supplied, unaltered; alt text
+"Amazon Freight" and "Amazon Vendor Central"; add no caption to the Freight badge (it already says "we work
+with"); never say certified, partner or authorised; never show the credit limit or any commercial detail.
+
+**WHERE THEY WERE FOUND (measured).** `0. Company Documents/2. Branding/Partners & Network/` —
+`amazon-freight-badge.png` (**1098x319**, sha256 `2ae225636eda58cd4c9b91461cff8d756d49b6e07dfec4bc84dcee3e35b755a2`)
+and `amazon-vendor-central.png` (**1003x230**, sha256 `24db4cf30b0fa56e4475002faabf622140442e20733bd22080b2e40d0b04542e`).
+Both were copied **unaltered** into `public/imagery/partners/` and the copies are byte-identical.
+
+**WHICH SECTION "5" IS (measured, not assumed).** The live homepage was rendered in Chromium and its
+sections listed in order. Section **5** is `#who-we-work-with` (the eyebrow reads **05**), heading
+"International brands across ten UK categories." — the section the owner's numbering names. Its OTHER
+items (the audiences list and the ten category cards) are **unchanged**; the strip is added below them.
+
+**THE "NO DUPLICATE" CHECK.** There was **no** Amazon Vendor Central logo anywhere in the homepage source
+(greped for `Vendor Central`, the file names and the section name — zero hits), so nothing was replaced and
+no duplicate exists.
+
+**WHAT CHANGED (files).**
+- `src/content/mercenta.ts` — the section's data owner gains `PARTNER_MARKS` (the two marks, their
+  accessible names and the supplied files' own pixel sizes). The screen maps over it.
+- `src/components/marketing/home/DesignE.tsx` — the white, full-bleed strip, rendered FROM `PARTNER_MARKS`.
+- `scripts/lint-wording.mjs` — **REPOINTED, COUNTED 4 → 5** (recorded inline with the review): the section's
+  data owner joins the channel-name allowance, because the marks' real accessible names necessarily contain
+  the channel's name. The count is still asserted, so a sixth file still FAILS.
+- `scripts/validate-partner-marks.mjs` — **NEW** gate (owner-read, SHA-256-pinned, no-claim, no-caption).
+- `public/imagery/partners/*.png` — the two unaltered files.
+- `public/imagery/CREDITS.md` — a "Partner marks" credit section (NOT CC0; the basis for each mark).
+- `docs/DECISIONS_LOG.md` — **NEW** (the owner's decisions, dated, with reason and what they superseded).
+- `e2e/deployed-partner-marks.spec.ts` — **NEW** click-through spec (desktop 1440 + mobile 390).
+
+**THE TWO PERMANENT CONSTRAINTS RECORDED.** (1) **The credit limit must NEVER appear on any public page**,
+nor any other commercial detail. (2) The marks are shown; Mercenta is **never** described as "certified",
+"partner" or "authorised" by Amazon.
+
+**EVIDENCE.** Approval: an **Amazon Freight approval e-mail addressed to MERCENTA PARTNERS LTD, dated
+2026-12-11**, with account sign-in at `freight.amazon.co.uk` (the owner's own record); Mercenta is an
+Amazon Vendor. Files: SHA-256 above. Gate: `validate-partner-marks` — 31 assertions PASS, and proved able
+to fail (a claim caption added → 3 failures; the allowance count changed → 1 failure; both restored
+byte-identical: DesignE `e3e2dba5…`, lint-wording `5d78f4a8…`). Browser: the click-through on the built
+bundle passed 2/2 locally (desktop 1440, mobile 390); the DEPLOYED run is recorded after the deploy.
+
 
 ## §P11(c) — THIS REPO'S COPY HAS NOW TAKEN THE STEP-3 FIXES (owner decision 2026-12-12)
 

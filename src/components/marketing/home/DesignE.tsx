@@ -15,7 +15,7 @@ import { img } from "@/components/lovable/images";
    BYTE-IDENTICAL second copy of `src/content/mercenta.ts` (verified with `diff -q`: identical), imported by
    this file while the tracker imported the other — one fact with two owners, which is how the two would
    eventually disagree. The duplicate was deleted and this import now points at the single owner. */
-import { AUDIENCES, CATEGORIES, INFRASTRUCTURE, REASONS, STEPS } from "@/content/mercenta";
+import { AUDIENCES, CATEGORIES, INFRASTRUCTURE, PARTNER_MARKS, REASONS, STEPS } from "@/content/mercenta";
 import { cn } from "@/utils/cn";
 import { HomeImage } from "./HomeImage";
 import { IMAGERY_E } from "@/config/homepageImagery";
@@ -551,6 +551,45 @@ export function DesignE({ content, onPrimary, onOpenPortal }: DesignEProps) {
               </div>
             ))}
           </div>
+        </div>
+        {/*
+          §STEP A — THE PARTNER MARKS STRIP (owner instruction, 2026-12-12).
+
+          WHAT IT IS. A WHITE, FULL-WIDTH strip at the foot of the "Who we work with" section (05)
+          carrying the two OFFICIAL Amazon marks — the Amazon Freight badge and the Amazon Vendor
+          Central logo — reproduced from `PARTNER_MARKS`, the section's single data owner, so the
+          strip cannot say anything that list does not. Every other item in this section (the
+          audiences list and the ten category cards) is UNCHANGED: the strip is an addition below
+          the existing content and the rest of the section's layout is untouched.
+
+          WHY IT IS WHITE AND FULL WIDTH. The section sits on Design E's dark canvas; the owner asked
+          for a white strip, full width of the section, so the two marks (both drawn for light
+          backgrounds) appear on the fill they were designed for. It breaks OUT of the `max-w-7xl`
+          column deliberately, which is what makes it full-bleed.
+
+          NO CLAIM IS ADDED. The Freight badge already reads "we work with amazon freight", so it
+          carries no caption; the words certified / partner / authorised are never added, and the
+          credit limit and every commercial detail are never shown here.
+          `scripts/validate-partner-marks.mjs` fails if a caption or a claim appears.
+        */}
+        <div data-testid="partner-marks" className="w-full bg-white">
+          <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-16 gap-y-8 px-6 py-10 md:py-12">
+            {PARTNER_MARKS.map((mark) => (
+              <li key={mark.id} className="flex items-center justify-center">
+                {/* Never upscaled: `width`/`height` are the supplied file's OWN pixels, and the
+                    display height stays far below them at every breakpoint. */}
+                <img
+                  src={mark.src}
+                  alt={mark.alt}
+                  width={mark.width}
+                  height={mark.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-10 w-auto max-w-[220px] object-contain md:h-14 md:max-w-[280px]"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

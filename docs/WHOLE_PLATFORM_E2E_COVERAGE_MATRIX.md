@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 435 · **Capabilities:** 8
+**Scenarios:** 436 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -24,7 +24,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 
 | Capability | Scenarios |
 |---|---|
-| brands_marketing | 3 |
+| brands_marketing | 4 |
 | commerce_logistics | 128 |
 | finance | 32 |
 | founder | 49 |
@@ -37,6 +37,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 
 | id | capability | actor | type | spec | proved by (test) |
 |---|---|---|---|---|---|
+| bm-deployed-partner-marks-strip-clickthrough | brands_marketing | public_visitor | responsive | `e2e/deployed-partner-marks.spec.ts` | `the strip is WHITE` |
 | co-admin-approvals-rows | commerce_logistics | mercenta_admin | happy | `e2e/compliance-gate.spec.ts` | `4. Admin Compliance Approvals renders doc rows` |
 | co-admin-compliance-page | platform | mercenta_admin | happy | `e2e/legal-agreements.spec.ts` | `3. Admin Compliance page renders` |
 | co-agreements-admin-crm-tab | platform | mercenta_admin | happy | `e2e/legal-agreements.spec.ts` | `2. Admin CRM shows agreement section tab` |

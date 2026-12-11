@@ -157,6 +157,56 @@ export const AUDIENCES = [
   "Institutional investors and funders",
 ];
 
+/**
+ * §STEP A — THE PARTNER MARKS SHOWN IN THE "WHO WE WORK WITH" SECTION (owner instruction, 2026-12-12).
+ *
+ * WHY THEY EXIST. Mercenta Partners Ltd holds an Amazon Freight approval — the approval e-mail is
+ * addressed to **MERCENTA PARTNERS LTD**, dated **2026-12-11**, and the account signs in at
+ * `freight.amazon.co.uk` — and is an Amazon Vendor. The owner instructed that the two OFFICIAL marks
+ * be shown, unaltered, on a WHITE STRIP inside the "Who we work with" section (the section numbered 05).
+ *
+ * THE MARKS ARE THE SUPPLIER'S OWN ARTWORK, reproduced exactly as supplied. Byte-identical copies live
+ * in `public/imagery/partners/` — the source files are
+ * `0. Company Documents/2. Branding/Partners & Network/amazon-freight-badge.png` (1098x319) and
+ * `…/amazon-vendor-central.png` (1003x230), and `scripts/validate-partner-marks.mjs` fails if the two
+ * copies stop matching them by SHA-256, so nothing can be drawn, redrawn, resized or substituted.
+ *
+ * WHAT IS DELIBERATELY ABSENT. The Freight badge already reads "we work with amazon freight", so it
+ * carries NO added caption. The words "certified", "partner" and "authorised" are never added by us,
+ * and the credit limit and every other commercial detail are NEVER shown on a public page — this list
+ * holds nothing but the two files, their accessible names and their own pixel sizes.
+ *
+ * ONE OWNER. This is the section's single data owner; the screen maps over it, so the strip cannot say
+ * anything this list does not.
+ */
+export const PARTNER_MARKS: {
+  id: string;
+  /** The accessible name, exactly as the owner specified. */
+  alt: string;
+  src: string;
+  /**
+   * The supplied file's OWN pixel size, declared so the browser reserves the right box and the mark is
+   * never upscaled. Both are far larger than the strip's display height, so neither is stretched.
+   */
+  width: number;
+  height: number;
+}[] = [
+  {
+    id: "amazon-freight-badge",
+    alt: "Amazon Freight",
+    src: "/imagery/partners/amazon-freight-badge.png",
+    width: 1098,
+    height: 319,
+  },
+  {
+    id: "amazon-vendor-central",
+    alt: "Amazon Vendor Central",
+    src: "/imagery/partners/amazon-vendor-central.png",
+    width: 1003,
+    height: 230,
+  },
+];
+
 export const TRACKER = {
   reference: "MCT-2418",
   cargo: "Consumer goods",
