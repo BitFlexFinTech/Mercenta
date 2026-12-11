@@ -3494,6 +3494,27 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
   'package.json',
 ]);
 
+/**
+ * §P9-UNBLOCK (2026-12-11) — THE SEEDED DEMO SHIPPING ROWS CARRY A MERCENTA IDENTITY.
+ *
+ * WHY A DECLARATION IS NEEDED. Migrations 033 (the seeded DHL bookings/pickups) and 016 (the
+ * seeded shipments) were written before the owner's white-label rule and still held the
+ * carrier's own waybill prefix and product name. `supabase/` is a PROTECTED prefix, editing an
+ * APPLIED migration is a hard stop, and the platform's own `platform-dhl-shipments` function
+ * returns the stored payload VERBATIM to a brand — so the correction is a NEW migration
+ * (`044_seed_mercenta_shipping_identity.sql`) that updates the seeded rows ONLY, guarded on the
+ * old value so a re-run is a no-op and no other row can be touched.
+ *
+ * This is the documented, reviewable act `.clinerules/defect-remediation.md` requires for a
+ * protected path — NOT a weakening: F5/F5b still refuse every undeclared protected path, F4 still
+ * refuses an undeclared new migration, and the new gate `scripts/validate-seeded-demo-rows.mjs`
+ * fails if a carrier prefix or product name returns to any seeded row.
+ */
+const SHIPPING_SEED_WHITELABEL_SCOPE = new Set([
+  'supabase/migrations/044_seed_mercenta_shipping_identity.sql',
+  'scripts/validate-seeded-demo-rows.mjs',
+]);
+
   const migDir = fileURLToPath(new URL('../supabase/migrations/', import.meta.url));
   const migFiles = readdirSync(migDir).filter((f) => /^0\d\d_/.test(f));
   // §Phase M13 — REPOINTED. This pinned "026 remains the newest; 26 total", which
@@ -3539,9 +3560,13 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         /* §STAGE 9 (2026-12-08) — the narrow `public` Vault wrappers (declared in STAGE0_SCHEMA_SCOPE). */
         migFiles.sort().at(-1).startsWith('042_') ||
         /* §Stage 0.4x (2026-12-10) — the platform-level Xero connection (declared in STAGE0_SCHEMA_SCOPE). */
-        migFiles.sort().at(-1).startsWith('043_')) &&
+        migFiles.sort().at(-1).startsWith('043_') ||
+        /* §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity
+           (declared in SHIPPING_SEED_WHITELABEL_SCOPE; 033 and 016 are APPLIED and were never edited). */
+        migFiles.sort().at(-1).startsWith('044_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
+        SHIPPING_SEED_WHITELABEL_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
 
   /**
@@ -4287,7 +4312,10 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         [...PHASE_B_AUTH_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §PHASE C4 (2026-10-13) — the operational type scale (see the declaration above). First protected-path check (F5). */
         PHASE_C4_TYPOGRAPHY_SCOPE.has(p) ||
-        [...PHASE_C4_TYPOGRAPHY_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
+        [...PHASE_C4_TYPOGRAPHY_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity (see the declaration above). First protected-path check (F5). */
+        SHIPPING_SEED_WHITELABEL_SCOPE.has(p) ||
+        [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
   test('F5b the ONLY protected-area files allowed to move are the declared ones',
     changed
       .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
@@ -4452,7 +4480,10 @@ const PUBLIC_MESSAGING_SCOPE = new Set([
         [...BATCH7_CLEANUP_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §PHASE B — same declaration, second protected-path check (F5b). */
         PHASE_B_AUTH_SCOPE.has(p) ||
-        [...PHASE_B_AUTH_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
+        [...PHASE_B_AUTH_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity (see the declaration above). Second protected-path check (F5b). */
+        SHIPPING_SEED_WHITELABEL_SCOPE.has(p) ||
+        [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
 /**
  * §UI/UX Wave 2 (2026-09-18) — the UI/UX redesign wave scope, declared here in
  * the same naming/allowing mechanism as E7_SCOPE / PHASE4_SCOPE /
@@ -5878,7 +5909,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           [...TRACKER_NO_SURFACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §STAGE 1 (2026-12-07) — the two on-site features + the stored application (see above). */
           STAGE1_PUBLIC_FEATURES_SCOPE.has(p) ||
-          [...STAGE1_PUBLIC_FEATURES_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...STAGE1_PUBLIC_FEATURES_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity (see the declaration above). */
+          SHIPPING_SEED_WHITELABEL_SCOPE.has(p) ||
+          [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(
