@@ -31,6 +31,34 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 | `PLAIN SUMMARY (OWNER-FACING)` | Every business number in the product now has one register that says what it is, why it exists and who decided it. Two numbers in the platform's own copy of the app could not be explained and are listed for you to decide. This folder's copy of the app had a 50% freight mark-up while your decision was 15% — that is now fixed, and a check in this folder fails if the two copies ever disagree again. |
 | `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: business-analyst, senior-software-architect, senior-software-engineer · WHY: the owner ordered a build-and-verify task spanning number definition, owner-file design and code implementation |
 
+## §P11(c) — WHAT THIS REPO'S COPY COULD AND COULD NOT TAKE (2026-12-12)
+
+**The platform's P11 step 3 (money postings through the ONE shipping accounting bridge) is
+PLATFORM-ONLY, and this repo's copy could not take it — this is a MEASURED finding, not a choice.**
+
+`git`-measured: this repo's `src/` copy does **not** contain `src/lib/finance/shippingAccountingBridge.ts`
+(§P8, the ONE bridge), `src/config/carrierPolicy.ts` (§P0, the carrier policy owner) or
+`src/config/dhlAccounts.ts`. The copy predates those layers, so there is nothing here for a ledger
+row to be posted through. Porting step 3 would mean first porting §P0 and §P8 into this copy —
+which is the **duplicate-copy decision the owner has recorded as "revisit after the platform is
+complete"**, not something to do silently inside an unrelated step.
+
+**WHAT THIS MEANS, PLAINLY.** The platform now derives the demo shipping margin, the commission
+total and the commission count from the ONE bridge. This repo's copy still computes a demo
+shipping margin from two hand-typed rates (5.5% carrier cost, 7% brand billed) inside
+`src/data/demoStore.ts`. Those two figures are no longer registered as numbers (they were removed
+from the register when the platform deleted them), so the mirror gate below **cannot see them** —
+that is a known hole in the mirror, and it is stated here rather than hidden. It disappears when
+the duplicate copy is either re-synced from the platform or removed.
+
+**ONE REAL DEFECT WAS FIXED HERE.** `src/lib/shipping/shippingCalculator.ts` in this copy still
+fell back to `DEFAULT_MARKUP_PERCENTAGE = 0.07` — the retired 7% — while the owner's decision D2
+(2026-12-10) had set the ONE declared mark-up to 15%. The fallback now reads
+`SHIPPING_COMMISSION_FRACTION` from `src/config/shippingCommercial.ts`, the same owner file the
+platform reads, so this copy can no longer disagree about the default freight mark-up.
+
+
+
 ## THE DECISION RECORDED (owner instruction, 2026-12-12)
 
 **The duplicate copy of the app in this repo is KEPT FOR NOW, and revisiting it is recorded

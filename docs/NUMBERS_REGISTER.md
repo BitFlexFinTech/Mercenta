@@ -31,11 +31,11 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 
 ## Summary
 
-- Total registered numbers: **39**
-- EXPLAINED: **17**
+- Total registered numbers: **37**
+- EXPLAINED: **21**
 - DEMO DATA (labelled): **16**
-- UNEXPLAINED (owner decision required): **6**
-- Declared surfaces checked by the gate: **12**
+- UNEXPLAINED (owner decision required): **0**
+- Declared surfaces checked by the gate: **13**
 
 ## Index
 
@@ -66,20 +66,18 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 | 23 | `partnerApplication.rateWindow` | 3, 60000 | attempts / milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
 | 24 | `partnerApplication.duplicateWindowMs` | 60000 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
 | 25 | `partnerApplication.fieldLimits` | 2, 120, 80, 6, 15, 1, 1000000, 200, 400, 1200 | characters / digits / count | EXPLAINED | `src/config/partnerApplication.ts` | none |
-| 26 | `shippingCalculator.palletlineRateCard` | 38, 500, 0.12, 15 | GBP per pallet / kg / GBP per kg / GBP | DEMO_DATA | `src/lib/shipping/shippingCalculator.ts` | none |
-| 27 | `shippingCalculator.dhlVolumeFactors` | 250, 1.2 | GBP per CBM / multiplier | DEMO_DATA | `src/lib/shipping/shippingCalculator.ts` | none |
-| 28 | `dhl.commissionFlatFeeGbp` | 8.5 | GBP | UNEXPLAINED | `server/dhlApiProxy.ts` | super_admin |
-| 29 | `dhl.totalCommissionRevenueGbp` | 412.8 | GBP | UNEXPLAINED | `server/dhlApiProxy.ts` | none |
-| 30 | `dhl.shipmentsCommissionedSeed` | 2 | count | UNEXPLAINED | `server/dhlApiProxy.ts` | none |
-| 31 | `demoStore.seedCarrierCostRate` | 0.055 | fraction | UNEXPLAINED | `src/data/demoStore.ts` | none |
-| 32 | `demoStore.seedBrandBilledRate` | 0.07 | fraction | UNEXPLAINED | `src/data/demoStore.ts` | none |
-| 33 | `costSummary.shippingMarginDerivation` | 0 | GBP (derived) | UNEXPLAINED | `src/lib/costs/costSummary.ts` | none |
-| 34 | `shippingCalculator.dhlRateCard` | 12.5, 1.85 | GBP base / GBP per kg | DEMO_DATA | `src/lib/shipping/shippingCalculator.ts` | none |
-| 35 | `shippingCalculator.cartonsPerPallet` | 8 | count | DEMO_DATA | `src/lib/shipping/shippingCalculator.ts` | none |
-| 36 | `po.ackNotificationHours` | 12, 6, 2 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
-| 37 | `partnerApplication.perLinkTimeoutMs` | 10000 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
-| 38 | `operatingCosts.toolUsageBudgets` | 15, 10, 40 | GBP per month | DEMO_DATA | `src/config/operatingCosts.ts` | none |
-| 39 | `operatingCosts.costModelInputs` | 35, 120, 0.02 | percent / GBP / GBP | DEMO_DATA | `src/config/operatingCosts.ts` | none |
+| 26 | `shippingCommercials.palletlineRateCard` | 38, 500, 0.12, 15 | GBP per pallet / kg / GBP per kg / GBP | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
+| 27 | `shippingCommercials.dhlVolumeFactors` | 250, 1.2 | GBP per CBM / multiplier | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
+| 28 | `dhl.commissionFlatFeeGbp` | 0 | GBP | EXPLAINED | `server/dhlApiProxy.ts` | super_admin |
+| 29 | `dhl.commissionTotalsDerived` | 0 | GBP and count (both DERIVED) | EXPLAINED | `server/dhlApiProxy.ts` | none |
+| 30 | `demoStore.shippingLedgerDerived` | 0 | GBP (all DERIVED) | EXPLAINED | `src/data/demoStore.ts` | none |
+| 31 | `costSummary.shippingMarginDerivation` | 0 | GBP (derived) | EXPLAINED | `src/lib/costs/costSummary.ts` | none |
+| 32 | `shippingCommercials.dhlRateCard` | 12.5, 1.85 | GBP base / GBP per kg | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
+| 33 | `shippingCommercials.cartonsPerPallet` | 8 | count | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
+| 34 | `po.ackNotificationHours` | 12, 6, 2 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
+| 35 | `partnerApplication.perLinkTimeoutMs` | 10000 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
+| 36 | `operatingCosts.toolUsageBudgets` | 15, 10, 40 | GBP per month | DEMO_DATA | `src/config/operatingCosts.ts` | none |
+| 37 | `operatingCosts.costModelInputs` | 35, 120, 0.02 | percent / GBP / GBP | DEMO_DATA | `src/config/operatingCosts.ts` | none |
 
 ## Every number, explained
 
@@ -436,28 +434,28 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 26. shippingCalculator.palletlineRateCard
+### 26. shippingCommercials.palletlineRateCard
 
 - **Value:** 38, 500, 0.12, 15 (GBP per pallet / kg / GBP per kg / GBP)
 - **Status:** DEMO_DATA
 - **What it means:** The simulated Palletline IPCP palletised-freight rate card: 38.00 GBP per pallet, plus 0.12 GBP per kg above 500 kg per pallet, plus a 15.00 GBP booking fee.
 - **Why it exists:** Palletline is the UK-domestic carrier. No real Palletline rate card has been supplied, so these are SIMULATED rates used to price a UK-domestic shipment in the demo.
 - **Who decided it, and when:** Simulated rate card in src/lib/shipping/shippingCalculator.ts (mockPalletlineRate). No owner decision records these figures - they are simulation and must be labelled as such wherever a price is shown.
-- **Owner file:** `src/lib/shipping/shippingCalculator.ts`
+- **Owner file:** `src/lib/shipping/shippingCommercials.ts`
 - **Owner symbol:** `mockPalletlineRate`
 - **Read by:** computeShippingEstimate · the shipment wizard · server/dhlApiProxy.ts
 - **Displayed at:** Shipment wizard - the UK-domestic estimate (must be labelled simulated)
 - **Editable:** by `none` — Not editable. Replaced by the real Palletline rate card when the owner supplies it.
 - **Repos:** platform, homepage
 
-### 27. shippingCalculator.dhlVolumeFactors
+### 27. shippingCommercials.dhlVolumeFactors
 
 - **Value:** 250, 1.2 (GBP per CBM / multiplier)
 - **Status:** DEMO_DATA
 - **What it means:** The volumetric element of the simulated DHL rate: 250 GBP per cubic metre, reduced by 1.2 times the total weight in kg (never below zero).
 - **Why it exists:** Carriers price bulky-but-light consignments by volume as well as weight. These are SIMULATED factors, not a published DHL tariff.
 - **Who decided it, and when:** Simulated calculation in src/lib/shipping/shippingCalculator.ts. No owner decision records these figures.
-- **Owner file:** `src/lib/shipping/shippingCalculator.ts`
+- **Owner file:** `src/lib/shipping/shippingCommercials.ts`
 - **Owner symbol:** `mockDhlRate`
 - **Read by:** computeShippingEstimate
 - **Displayed at:** Shipment wizard - inside the simulated estimate
@@ -466,81 +464,53 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 
 ### 28. dhl.commissionFlatFeeGbp
 
-- **Value:** 8.5 (GBP)
-- **Status:** UNEXPLAINED
-- **What it means:** A flat fee per commissioned shipment in the server's commission configuration. The configuration supports percentage and flat modes; this is the flat fee.
-- **Why it exists:** UNEXPLAINED. No comment, decision, document or commit explains why the flat fee is 8.50, and the active mode is percentage so it is currently inert. It is listed rather than given an invented reason.
-- **Who decided it, and when:** UNEXPLAINED - no evidence found in the repository, PROJECT_STATUS.md, .clinerules, docs/ or any recorded owner decision.
+- **Value:** 0 (GBP)
+- **Status:** EXPLAINED
+- **What it means:** A flat fee per commissioned shipment in the server's commission configuration. The configuration supports percentage, flat and percentage-plus-flat modes; this is the flat fee.
+- **Why it exists:** 0 GBP, and that IS the decision: no flat fee has been approved, so none is charged. The value was 8.50 until 2026-12-12, when the owner removed it because NO record anywhere in the project - the code, PROJECT_STATUS.md, .clinerules, docs/ or the commit history - showed it to be a real fee.
+- **Who decided it, and when:** Owner decision 2026-12-12: remove the 8.50 flat fee, which had no recorded basis. The field stays editable (0-500) for the day a real fee is agreed.
 - **Owner file:** `server/dhlApiProxy.ts`
 - **Owner symbol:** `commissionConfig.flatFeeGbp`
-- **Read by:** server/dhlApiProxy.ts (the ledger route)
+- **Read by:** server/dhlApiProxy.ts (the commission route)
 - **Displayed at:** Super Admin - carrier commission configuration
 - **Editable:** by `super_admin` — Editable via the commission config endpoint, clamped 0-500.
 - **Repos:** platform
 
-### 29. dhl.totalCommissionRevenueGbp
+### 29. dhl.commissionTotalsDerived
 
-- **Value:** 412.8 (GBP)
-- **Status:** UNEXPLAINED
-- **What it means:** A total commission-revenue figure returned by the server's commission configuration. It is presented as Mercenta's commission revenue.
-- **Why it exists:** UNEXPLAINED. It is a hardcoded literal with no owner, no formula and no source: it is not derived from the shipments, from the commission rate, or from any ledger. It is the clearest case of a number that looks like money and cannot be explained.
-- **Who decided it, and when:** UNEXPLAINED - no evidence found anywhere, and it is not derivable from any other registered number.
+- **Value:** 0 (GBP and count (both DERIVED))
+- **Status:** EXPLAINED
+- **What it means:** The commission-revenue total and the shipments-commissioned count shown in the Super Admin carrier commission panel.
+- **Why it exists:** They are OUTPUTS, not inputs: the server computes them in getCommissionConfig() as the SUM of the booked shipments' mercentaCommissionGbp and the COUNT of the booked shipments that carry a commission. They were the seeded literals 412.8 and 2 until 2026-12-12, when the owner replaced them with an engine calculation over the real ledger.
+- **Who decided it, and when:** Owner decision 2026-12-12: replace the seeded literals 412.8 and 2 by an engine calculation. There is nothing left to decide about the value itself.
 - **Owner file:** `server/dhlApiProxy.ts`
-- **Owner symbol:** `commissionConfig.totalCommissionRevenueGbp`
-- **Read by:** the server ledger route
+- **Owner symbol:** `getCommissionConfig`
+- **Read by:** the server commission route · the Super Admin carrier commission panel
 - **Displayed at:** Super Admin - carrier commission configuration
-- **Editable:** by `none` — Not editable - it is a hardcoded literal.
+- **Editable:** by `none` — Not editable - it is computed from the ledger.
 - **Repos:** platform
 
-### 30. dhl.shipmentsCommissionedSeed
+### 30. demoStore.shippingLedgerDerived
 
-- **Value:** 2 (count)
-- **Status:** UNEXPLAINED
-- **What it means:** The seeded count of shipments 'commissioned' in the server's commission configuration.
-- **Why it exists:** UNEXPLAINED. No evidence explains why the seed count is 2, and it does not correspond to a measured shipment count. It is a seed value with no recorded basis.
-- **Who decided it, and when:** UNEXPLAINED - no evidence found.
-- **Owner file:** `server/dhlApiProxy.ts`
-- **Owner symbol:** `commissionConfig.shipmentsCommissioned`
-- **Read by:** the server ledger route
-- **Displayed at:** Super Admin - carrier commission configuration
-- **Editable:** by `none` — Not editable - a seeded literal (it increments when a shipment is commissioned).
-- **Repos:** platform
-
-### 31. demoStore.seedCarrierCostRate
-
-- **Value:** 0.055 (fraction)
-- **Status:** UNEXPLAINED
-- **What it means:** A hardcoded 5.5 percent rate used by the demo seed loop to invent a carrier cost for each seeded shipment (5.5 percent of the shipment's value).
-- **Why it exists:** UNEXPLAINED. This rate is not Mercenta's carrier cost, not the Freight Rate (15 percent) and not derived from any rate card. It is arithmetic in a seed loop that produces fake money - the exact case the owner's instruction names. It must be replaced by the shipping calculator plus the accounting bridge.
-- **Who decided it, and when:** UNEXPLAINED - no evidence found. It contradicts the declared Freight Rate owner, so it is a second author for a money figure.
+- **Value:** 0 (GBP (all DERIVED))
+- **Status:** EXPLAINED
+- **What it means:** The demo shipping-margin ledger: one row per seeded consignment, carrying what Mercenta pays the carrier, what the brand is billed, and the margin.
+- **Why it exists:** Every figure is DERIVED: the consignment is priced by the ONE owner of the shipping arithmetic from its PO's own declared goods (weight and cartons from the demo products' declared weight, dimensions and case packs), and the row is built from the accounting bridge's own postings. Until 2026-12-12 the loop invented the money with two hand-typed rates, 5.5 percent and 7 percent of the consignment value - and 7 percent contradicted the owner's own decision D2 (15 percent).
+- **Who decided it, and when:** Owner decision 2026-12-12: remove the 5.5 percent and 7 percent rates and generate the ledger by passing sample consignments through the accounting bridge.
 - **Owner file:** `src/data/demoStore.ts`
 - **Owner symbol:** `demoShipments.forEach (seed loop)`
-- **Read by:** demoShippingMargins (the demo shipping-margin ledger)
-- **Displayed at:** Demo shipping-margin ledger and the revenue-by-stream summary
-- **Editable:** by `none` — Not editable - a literal in a seed loop. Scheduled for replacement by the accounting bridge (P11 step 3).
+- **Read by:** demoShippingMargins (the demo shipping-margin ledger) · src/lib/costs/costSummary.ts (the revenue-by-stream summary)
+- **Displayed at:** Demo shipping-margin ledger · Admin revenue-by-stream summary
+- **Editable:** by `none` — Not editable - every figure is computed.
 - **Repos:** platform, homepage
 
-### 32. demoStore.seedBrandBilledRate
-
-- **Value:** 0.07 (fraction)
-- **Status:** UNEXPLAINED
-- **What it means:** A hardcoded 7 percent rate used by the demo seed loop to invent the amount billed to the brand for each seeded shipment (7 percent of the shipment's value).
-- **Why it exists:** UNEXPLAINED, and it CONTRADICTS the owner's own decision: the Freight Rate was set to 15 percent (D2, 2026-12-10), yet the demo ledger still bills at 7 percent. Two different numbers describe the same money. It must be replaced by the shipping calculator plus the accounting bridge.
-- **Who decided it, and when:** UNEXPLAINED - no evidence found. Superseded in intent by the owner's D2 decision (15 percent, one owner).
-- **Owner file:** `src/data/demoStore.ts`
-- **Owner symbol:** `demoShipments.forEach (seed loop)`
-- **Read by:** demoShippingMargins (the demo shipping-margin ledger)
-- **Displayed at:** Demo shipping-margin ledger and the revenue-by-stream summary
-- **Editable:** by `none` — Not editable - a literal in a seed loop. Scheduled for replacement by the accounting bridge (P11 step 3).
-- **Repos:** platform, homepage
-
-### 33. costSummary.shippingMarginDerivation
+### 31. costSummary.shippingMarginDerivation
 
 - **Value:** 0 (GBP (derived))
-- **Status:** UNEXPLAINED
-- **What it means:** The revenue-by-stream summary computes shipping revenue as 'brandBilledPrice minus carrierCostPrice' summed over the shipping-margin ledger.
-- **Why it exists:** The arithmetic itself is the shipping calculator's job (buildShippingMargin). Re-deriving it here is a second author for a money figure, so this entry records the derivation and flags it for repointing to the accounting bridge (P11 step 3).
-- **Who decided it, and when:** UNEXPLAINED - no decision records why this summary re-derives the margin instead of reading the bridge. Recorded as a duplicate-author finding; the owner's P11 step 3 instruction orders it repointed to the bridge.
+- **Status:** EXPLAINED
+- **What it means:** The revenue-by-stream summary reports shipping revenue as the SUM of the ledger rows' mercentaMarginGbp, which is copied from the accounting bridge's own revenue posting when the row is written.
+- **Why it exists:** It READS the figure from the accounting bridge (src/lib/finance/shippingAccountingBridge.ts) rather than re-deriving it. The arithmetic is the shipping owner's job and the postings are the bridge's, so a re-derivation here would be a second author for the same money figure.
+- **Who decided it, and when:** Owner decision 2026-12-12 (P11 step 3): repoint the summary to the accounting bridge. The old contract - 'brandBilledPrice minus carrierCostPrice', computed here - is recorded in the code as a REPOINTED comment.
 - **Owner file:** `src/lib/costs/costSummary.ts`
 - **Owner symbol:** `revenueByStream`
 - **Read by:** the admin operating-cost / revenue dashboard
@@ -548,35 +518,35 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - it is a derivation, not a rate.
 - **Repos:** platform, homepage
 
-### 34. shippingCalculator.dhlRateCard
+### 32. shippingCommercials.dhlRateCard
 
 - **Value:** 12.5, 1.85 (GBP base / GBP per kg)
 - **Status:** DEMO_DATA
 - **What it means:** The simulated DHL Express rate: a 12.50 GBP base per consignment plus 1.85 GBP per kg.
 - **Why it exists:** DHL is the international/primary parcel carrier. No real DHL rate card has been supplied, so these are SIMULATED rates used to price a shipment in the demo. They are the carrier cost BEFORE the Freight Rate mark-up.
 - **Who decided it, and when:** Simulated rate card in src/lib/shipping/shippingCalculator.ts (mockDhlRate). No owner decision records these figures - they are simulation and must be labelled as such wherever a price is shown.
-- **Owner file:** `src/lib/shipping/shippingCalculator.ts`
+- **Owner file:** `src/lib/shipping/shippingCommercials.ts`
 - **Owner symbol:** `mockDhlRate`
 - **Read by:** computeShippingEstimate · the shipment wizard · server/dhlApiProxy.ts
 - **Displayed at:** Shipment wizard - the DHL estimate (must be labelled simulated)
 - **Editable:** by `none` — Not editable. Replaced by the real DHL rate card when the owner supplies it.
 - **Repos:** platform, homepage
 
-### 35. shippingCalculator.cartonsPerPallet
+### 33. shippingCommercials.cartonsPerPallet
 
 - **Value:** 8 (count)
 - **Status:** DEMO_DATA
 - **What it means:** How many cartons make up one pallet when a palletised consignment declares no pallet count.
 - **Why it exists:** A pallet count is needed to price palletised freight; when none is declared the cartons are converted to pallets at 8 cartons per pallet.
 - **Who decided it, and when:** Declared in src/lib/shipping/shippingCalculator.ts (computeShippingEstimate). No owner decision records the figure - it is a simulation packing rule, not a contracted pallet profile.
-- **Owner file:** `src/lib/shipping/shippingCalculator.ts`
-- **Owner symbol:** `computeShippingEstimate`
+- **Owner file:** `src/lib/shipping/shippingCommercials.ts`
+- **Owner symbol:** `CARTONS_PER_PALLET`
 - **Read by:** computeShippingEstimate · the shipment wizard
 - **Displayed at:** Shipment wizard - the derived pallet count
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 36. po.ackNotificationHours
+### 34. po.ackNotificationHours
 
 - **Value:** 12, 6, 2 (hours)
 - **Status:** EXPLAINED
@@ -590,7 +560,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 37. partnerApplication.perLinkTimeoutMs
+### 35. partnerApplication.perLinkTimeoutMs
 
 - **Value:** 10000 (milliseconds)
 - **Status:** EXPLAINED
@@ -604,7 +574,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 38. operatingCosts.toolUsageBudgets
+### 36. operatingCosts.toolUsageBudgets
 
 - **Value:** 15, 10, 40 (GBP per month)
 - **Status:** DEMO_DATA
@@ -618,7 +588,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 39. operatingCosts.costModelInputs
+### 37. operatingCosts.costModelInputs
 
 - **Value:** 35, 120, 0.02 (percent / GBP / GBP)
 - **Status:** DEMO_DATA
@@ -665,9 +635,14 @@ The reason is required: an unexplained exclusion is not permitted.
 
 **`src/lib/shipping/shippingCalculator.ts`**
 
-- `0` — The floor of the volume factor (never below zero) and a zero default.
-- `100` — The percent-to-fraction divisor and the percentage conversion.
-- `1` — The minimum carton/pallet count floor.
+- `100` — The round-to-pence multiplier in the markup arithmetic.
+- `0` — The zero returned when a carrier's override is not a percentage (no markup of this kind applies).
+
+**`src/lib/shipping/shippingCommercials.ts`**
+
+- `100` — The round-to-pence multiplier (round2).
+- `1` — The minimum pallet-count floor.
+- `0` — A zero default and the floor of a discount/volume factor (never below zero).
 
 **`src/config/purchaseOrders.ts`**
 
@@ -686,8 +661,6 @@ The reason is required: an unexplained exclusion is not permitted.
 
 **`src/data/demoStore.ts`**
 
-- `100` — The rounding multiplier in the seed loop's round-to-pence arithmetic.
-- `2` — The two decimal places of the round-to-pence arithmetic.
 - `1` — The index offset (i + 1) used only to spread the seeded creation dates over past days.
 
 **`src/lib/costs/costSummary.ts`**
@@ -705,7 +678,8 @@ The reason is required: an unexplained exclusion is not permitted.
 - `src/config/partnerApplication.ts` (whole) — The partner-application field limits and spam thresholds.
 - `src/config/operatingCosts.ts` (whole) — The AI spend ceilings the runtime refuses to exceed.
 - `src/config/deductions.ts` (whole) — Mercenta's own deduction dispute window and backorder restock target.
-- `src/lib/shipping/shippingCalculator.ts` (whole) — The simulated carrier rate cards and volumetric factors.
-- `src/data/demoStore.ts` (block) — The demo shipping-margin seed loop, which computes its own money arithmetic.
-- `server/dhlApiProxy.ts` (block) — The server commission configuration, including a hardcoded revenue total.
-- `src/lib/costs/costSummary.ts` (whole) — The revenue-by-stream summary, which re-derives the shipping margin.
+- `src/lib/shipping/shippingCalculator.ts` (whole) — The markup override lookup and the shipping estimate. The rate cards moved to shippingCommercials.ts (P11 step 3).
+- `src/lib/shipping/shippingCommercials.ts` (whole) — The pure shipping arithmetic and the simulated rate cards (P11 step 3). It imports no demo data, so the demo ledger seed can call it without an import cycle.
+- `src/data/demoStore.ts` (block) — The demo shipping-margin seed loop, which is priced by the ONE owner of the shipping arithmetic and posted through the ONE accounting bridge.
+- `server/dhlApiProxy.ts` (block) — The server commission settings. The revenue total and the shipment count are no longer literals here - they are computed from the ledger.
+- `src/lib/costs/costSummary.ts` (whole) — The revenue-by-stream summary, which reads the margin from the bridge.

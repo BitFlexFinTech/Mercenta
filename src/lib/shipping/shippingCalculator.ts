@@ -49,12 +49,26 @@ function mockPalletlineRate(palletCount: number, totalWeightKg: number): number 
 
 /* ── Default markup config ────────────────────────────────────────── */
 
-const DEFAULT_MARKUP_PERCENTAGE = 0.07; // 7% default mark-up from carrier cost
+/**
+ * §P0 REPOINT (2026-12-12) — THE HARDCODED 7% DEFAULT IS GONE FROM THIS COPY TOO.
+ *
+ * This repo's copy of the app still fell back to `0.07` — the rate the owner's
+ * decision D2 (2026-12-10) had already retired in favour of the ONE declared
+ * mark-up (15%). The fallback is now the ONE declared owner
+ * (`SHIPPING_COMMISSION_FRACTION`, owned by `src/config/shippingCommercial.ts`),
+ * read from that file directly because it imports no `@/` alias — so the copy and
+ * the platform can no longer disagree about the default freight mark-up.
+ *
+ * The admin-editable `CarrierMarkupConfig` list in demoStore remains an OPERATOR
+ * OVERRIDE on top of that number; it is not an independent source of the default.
+ */
+import { SHIPPING_COMMISSION_FRACTION } from '@/config/shippingCommercial';
 
 /**
  * Get active markup rate for a given carrier.
  * Reads from the admin-configurable CarrierMarkupConfig list in demoStore.
- * Falls back to per-carrier config, then global default, then hardcoded 7%.
+ * Falls back to per-carrier config, then the global override, then the ONE
+ * declared owner (never a hardcoded rate).
  */
 export function getMarkupRate(carrier: CarrierId): number {
   // Try carrier-specific config first
@@ -67,7 +81,7 @@ export function getMarkupRate(carrier: CarrierId): number {
   if (globalConfig) {
     return globalConfig.markupType === 'percentage' ? globalConfig.markupValue : 0;
   }
-  return DEFAULT_MARKUP_PERCENTAGE;
+  return SHIPPING_COMMISSION_FRACTION;
 }
 
 /* ── Main calculator ──────────────────────────────────────────────── */
