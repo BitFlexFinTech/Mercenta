@@ -288,6 +288,8 @@ Admin may correct PO mappings, routing, commercial model, calculations, complian
 
 Canonical in `src/config/shipping.ts` (`SHIPPING_COMMERCIAL_TERMS`). Demo illustration: carrier list £100 → 40% negotiated discount → £60 Mercenta carrier cost → £90 brand charge → £30 gross shipping margin. **Carrier cost and brand charge are BOTH retained and never overwritten into each other.** There is **no universal 90% mark-up rule** — everything is configurable (list rate, negotiated discount, actual cost, brand charge, VAT, fees, handling, surcharge, margin).
 
+> **§REPOINTED (2026-12-12) — HISTORICAL RECORD.** The £90 brand charge and £30 gross shipping margin quoted in the paragraph above were computed from a **50% mark-up**, which the owner's decision **D2 (2026-12-10)** replaced with a **15% Freight Rate**. At 15% the same illustration is a **£69 brand charge** and a **£9 gross shipping margin**, and the rate is owned by `src/config/shippingCommercial.ts` and recorded in the platform's `numbers-register.json` (entry `shipping.freightRatePct`). The sentence above is kept as the record of what was believed at the time; it is NOT a statement about the current terms.
+
 ---
 
 ## 5. Amazon Vendor Central Model

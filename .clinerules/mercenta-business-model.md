@@ -112,7 +112,8 @@ and reporting stay unambiguous.
 
 Canonical in `src/config/shipping.ts` (`SHIPPING_COMMERCIAL_TERMS`). Demo
 illustration: carrier list £100 → 40% negotiated discount → £60 Mercenta carrier
-cost → £90 brand charge → £30 gross shipping margin. Carrier cost and brand
+cost → £69 brand charge → £9 gross shipping margin (the brand charge DERIVED from
+the declared Freight Rate, 15% — owner decision D2, 2026-12-10). Carrier cost and brand
 charge are BOTH retained and never overwritten into each other. There is **no
 universal 90% mark-up rule** — everything is configurable (list rate, negotiated
 discount, actual cost, brand charge, VAT, fees, handling, surcharge, margin).

@@ -183,8 +183,17 @@ export const DEMO_MODEL_B_BRAND_B = computeBuyResellModel({
 
 /**
  * §12/§25 shipping illustration, DERIVED from the canonical commercial terms:
- * carrier list £100 → 40% negotiated discount → £60 carrier cost → 50% mark-up
- * → £90 brand charge → £30 gross shipping margin.
+ * carrier list £100 → 40% negotiated discount → £60 carrier cost → the declared
+ * Freight Rate mark-up → brand charge → gross shipping margin.
+ *
+ * §NUMBERS REGISTER (2026-12-12) — REPOINTED. This comment used to state the figures
+ * "50% mark-up → £90 brand charge → £30 gross shipping margin", which were computed from
+ * a 50% mark-up that the owner's decision D2 (2026-12-10) replaced with 15%. The figures
+ * are NOT retyped here any more: they are whatever `computeShippingCommercials` returns
+ * from the ONE owner (`src/config/shippingCommercial.ts`), and the register
+ * (`numbers-register.json`, entry `shipping.freightRatePct`) records the rate and the
+ * decision behind it. At the declared 15% the illustration is £69 brand charge and £9
+ * gross margin.
  */
 export function demoShippingCommercialExample() {
   return computeShippingCommercials({

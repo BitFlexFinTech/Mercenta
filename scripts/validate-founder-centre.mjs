@@ -62,8 +62,20 @@ try {
   test('the quoted Model B figures are DERIVED (gross spread ≠ net margin)',
     f.modelB.grossSpread === '£2,500' && f.modelB.netMargin === '£2,270' &&
       f.modelB.costs === '£230' && f.modelB.grossSpread !== f.modelB.netMargin);
+  /**
+   * §NUMBERS REGISTER (2026-12-12) — REPOINTED, NOT WEAKENED. This used to pin the literal '£30',
+   * computed from a 50% freight mark-up that the owner's decision D2 (2026-12-10) replaced with
+   * 15%. It now DERIVES the expected string from the canonical example, so the quoted figure and
+   * the arithmetic behind it can never disagree again.
+   */
+  const shipCanonical = fin.demoShippingCommercialExample();
+  const gbp0 = (n) =>
+    `£${n.toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
   test('the quoted shipping figures are DERIVED from the canonical terms',
-    f.shipping.margin === '£30' && fin.demoShippingCommercialExample().grossShippingMargin === 30);
+    f.shipping.margin === gbp0(shipCanonical.grossShippingMargin) &&
+      shipCanonical.grossShippingMargin ===
+        Math.round((shipCanonical.brandAmountCharged - shipCanonical.carrierInvoiceCost) * 100) / 100,
+    `${f.shipping.margin} vs ${gbp0(shipCanonical.grossShippingMargin)}`);
 
   /* ── honesty: nothing claims an existing partnership or approval ────── */
 

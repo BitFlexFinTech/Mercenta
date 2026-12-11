@@ -23,6 +23,11 @@ import type { CarrierId, ShippingLane } from '@/types';
 import { ASN_BEFORE_RECEIPT_STATES, type AsnBeforeReceiptState } from '@/types';
 /** The UK marketplace id's ONE canonical home (§P12 reads it, never retypes it). */
 import { UK_MARKETPLACE_ID } from '@/lib/spapi/transform';
+/**
+ * §P11(c)/§P11(d)-HOMEPAGE (2026-12-12) — the shipping commercial terms' ONE owner in this
+ * repo lives in `./shippingCommercial` and is RE-EXPORTED below. Declared here (as an
+ * import) so no literal can be retyped, and so the owner file matches the platform's.
+ */
 
 /** Canonical Mercenta carrier accounts — the ONLY carriers Mercenta can select. */
 export const MERCENTA_CARRIER_ACCOUNTS: readonly CarrierId[] = ['dhl', 'palletline'] as const;
@@ -93,36 +98,29 @@ export const UK_DOMESTIC_NATION_ALIASES: readonly string[] = [
 /**
  * §12 — shipping commercial model. All values are configurable placeholders.
  *
- * DHL negotiated discount = 40% (illustrative); the carrier list cost is
- * discounted to the ACTUAL carrier invoice cost. Mercenta charges the brand a
- * mark-up on the discounted cost and keeps the margin. Carrier cost and the
- * brand charge are BOTH recorded — never overwritten into each other.
+ * §P11(c)/§P11(d)-HOMEPAGE (2026-12-12) — REPOINTED, AND TWO REAL DRIFTS FIXED.
+ *
+ * The terms used to be declared inline HERE, and this repo's copy had drifted from the
+ * owner's decisions in two ways:
+ *   · `markUpPct` was still the literal `{ dhl: 0.5, palletline: 0.5 }` — a 50% freight
+ *     mark-up — while the owner's decision D2 (2026-12-10: "default 15%, relabelled
+ *     Freight Rate, one owner for the number") had set it to 15%. The same money had two
+ *     authors and this copy held the wrong one.
+ *   · `vatRate` retyped the VAT owner's rate as the literal `0.2`, a second author for a
+ *     rate `src/config/vat.ts` already owns.
+ *
+ * The declaration now lives in `./shippingCommercial` — the SAME owner file the platform
+ * uses, which is what lets `scripts/validate-numbers-register.mjs` see it and fail if the
+ * two copies ever disagree again — and is RE-EXPORTED below, so every existing reader of
+ * `@/config/shipping` is unchanged.
+ *
+ * DHL negotiated discount = 40% (illustrative); the carrier list cost is discounted to
+ * the ACTUAL carrier invoice cost. Mercenta charges the brand a mark-up on the discounted
+ * cost and keeps the margin. Carrier cost and the brand charge are BOTH recorded — never
+ * overwritten into each other.
  */
-export const SHIPPING_COMMERCIAL_TERMS = {
-  /** Placeholder flag — true until finance signs the real terms off. */
-  placeholder: true,
-  /** Negotiated discount off the carrier list cost, by carrier (fraction). */
-  negotiatedDiscountPct: {
-    dhl: 0.4, // illustrative — NOT the customer mark-up
-    palletline: 0.25,
-  } as Record<CarrierId, number>,
-  /** Mercenta mark-up applied to the discounted carrier cost (fraction). */
-  markUpPct: {
-    dhl: 0.5,
-    palletline: 0.5,
-  } as Record<CarrierId, number>,
-  /** Fixed handling fee per shipment (GBP). Placeholder. */
-  handlingFeeGbp: 0,
-  /** Fuel/surcharge fraction of the discounted cost. Placeholder. */
-  surchargePct: 0,
-  /**
-   * VAT treatment for shipping. Placeholder — the accounting treatment is NOT
-   * finalised, so this is configurable rather than silently assumed.
-   */
-  vatTreatment: 'standard' as 'standard' | 'zero_rated' | 'exempt' | 'not_applicable',
-  /** Standard UK VAT rate (fraction). Placeholder. */
-  vatRate: 0.2,
-} as const;
+import { SHIPPING_COMMERCIAL_TERMS } from './shippingCommercial';
+export { SHIPPING_COMMERCIAL_TERMS };
 
 /**
  * §WAVE 3 — DECLARED LANE CAPABILITY PER MERCENTA CARRIER ACCOUNT.

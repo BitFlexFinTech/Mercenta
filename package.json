@@ -50,6 +50,8 @@
     "validate:conversion-gate": "node scripts/validate-conversion-gate.mjs",
     "validate:work-layer": "node scripts/validate-work-layer.mjs",
     "validate:all": "bash scripts/validate-all.sh",
+    "validate:numbers-register": "node scripts/validate-numbers-register.mjs",
+    "generate:numbers-register": "node scripts/generate-numbers-register.mjs",
     "catalogue:e2e": "node scripts/e2e-catalogue.mjs --doc",
     "test:e2e": "playwright test",
     "verify:live": "node scripts/verify-live-demo.mjs && node scripts/verify-live-canonical-tables.mjs",

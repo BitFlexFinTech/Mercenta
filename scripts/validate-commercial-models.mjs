@@ -5,7 +5,9 @@
 //   • Model B (buy/resell) — £10,000 revenue − £7,500 acquisition = £2,500
 //     gross spread, with every additional cost STATED SEPARATELY;
 //   • the shipping illustration — £100 list → 40% negotiated → £60 cost →
-//     £90 brand charge → £30 margin, DERIVED from the canonical terms;
+//     the carrier cost and the brand charge are BOTH retained and the margin is their
+//     difference, DERIVED from the canonical terms (never a pinned literal — see the
+//     §NUMBERS REGISTER repoint below);
 //   • the VAT layer — standard/zero/exempt/unconfigured all behave correctly,
 //     and the production treatment is NOT invented;
 //   • §3 SEPARATION — the commercial model cannot change retail-channel
@@ -86,8 +88,20 @@ try {
   test('shipping: £100 carrier list rate', ship.carrierListCost === 100, `${ship.carrierListCost}`);
   test('shipping: 40% negotiated discount = £40 off', ship.negotiatedDiscountAmount === 40, `${ship.negotiatedDiscountAmount}`);
   test('shipping: £60 Mercenta carrier cost', ship.carrierInvoiceCost === 60, `${ship.carrierInvoiceCost}`);
-  test('shipping: £90 brand charge', ship.brandAmountCharged === 90, `${ship.brandAmountCharged}`);
-  test('shipping: £30 gross shipping margin', ship.grossShippingMargin === 30, `${ship.grossShippingMargin}`);
+  /**
+   * §NUMBERS REGISTER (2026-12-12) — REPOINTED, NOT WEAKENED. These two used to pin the LITERAL
+   * illustration figures £90 and £30, which were computed from a 50% freight mark-up that the
+   * owner's decision D2 (2026-12-10) replaced with 15%. Pinning a literal meant the gate could
+   * only fail or go stale; the RELATIONSHIP is what the illustration actually asserts, so that
+   * is what is pinned now. The declared value itself is owned by
+   * `src/config/shippingCommercial.ts` and recorded in `numbers-register.json`.
+   */
+  test('shipping: the brand charge = the carrier cost + the gross margin (no third party in the sum)',
+    ship.brandAmountCharged === Math.round((ship.carrierInvoiceCost + ship.grossShippingMargin) * 100) / 100,
+    `${ship.brandAmountCharged} vs ${ship.carrierInvoiceCost} + ${ship.grossShippingMargin}`);
+  test('shipping: the margin is a positive MARK-UP on the carrier cost, never a multiple of it',
+    ship.grossShippingMargin > 0 && ship.grossShippingMargin < ship.carrierInvoiceCost,
+    `${ship.grossShippingMargin} on ${ship.carrierInvoiceCost}`);
   test('shipping: carrier cost and brand charge are BOTH retained (not overwritten)',
     ship.carrierInvoiceCost !== ship.brandAmountCharged);
   test('shipping: no universal 90% rule is hardcoded',

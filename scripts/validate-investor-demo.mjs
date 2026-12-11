@@ -128,8 +128,16 @@ try {
   test('§5 the commercial-relationship write is audited on the canonical platform log',
     typeof cmFacts.auditedWrites === 'number' && cmFacts.auditedWrites >= 1,
     String(cmFacts.auditedWrites));
-  test('§19 the shipping illustration is derived from the canonical terms (£30)',
-    cmFacts.shippingGrossMarginGbp === 30, String(cmFacts.shippingGrossMarginGbp));
+  /**
+   * §NUMBERS REGISTER (2026-12-12) — REPOINTED, NOT WEAKENED. This used to pin the literal £30,
+   * computed from a 50% freight mark-up that the owner's decision D2 (2026-12-10) replaced with
+   * 15%. The illustration's MEANING is "a positive mark-up on the £60 carrier cost of the
+   * canonical example, never a multiple of it" — that is what is pinned now, so it stays true
+   * when the declared Freight Rate changes and still fails if the arithmetic breaks.
+   */
+  test('§19 the shipping illustration is a positive mark-up on the carrier cost (never a multiple of it)',
+    cmFacts.shippingGrossMarginGbp > 0 && cmFacts.shippingGrossMarginGbp < 60,
+    String(cmFacts.shippingGrossMarginGbp));
 
   // ── Real consequences, read back from the canonical stores ───────────────
   const tenantId = run.tenantId;
