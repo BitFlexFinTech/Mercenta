@@ -33,6 +33,8 @@ import {
 } from '../_shared/dhlCalc.ts';
 /** §P5 (2026-12-11) — resolve the opaque rateId a brand selected to the internal service code. */
 import { serviceCodeForRateId } from '../_shared/shippingChannels.ts';
+/** §P6 (2026-12-11) — Mercenta's customs identity + the ONE Incoterms rule. */
+import { CUSTOMS_IDENTITY, DEFAULT_INCOTERMS } from '../_shared/customsIdentity.ts';
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -101,6 +103,12 @@ interface BookingParams {
   serviceCode?: string;
   /** §P5 — the OPAQUE rate the brand selected. Resolved to the internal service code. */
   rateId?: string;
+  /** §P6 — the PO's own id, carried on the booking alongside its number. */
+  poId?: string;
+  /** §P6 — the goods description, pre-filled from the PO's product title. */
+  productTitle?: string;
+  /** §P6 — the HS code, when the caller has one; null means "not yet classified". */
+  hsCode?: string;
   includeInsurance?: boolean;
   packageSpec?: Record<string, number>;
   pickupDate?: string;
@@ -141,7 +149,18 @@ function buildBooking(params: BookingParams, commission: CommissionConfig) {
   const record = {
     waybillNumber,
     asnDocumentRef,
+    /* §P6 — THE PO GATE: a booking ALWAYS carries the PO's id and number. */
+    poId: params.poId ?? '',
     poNumber: fullCalc.poNumber,
+    /* §P6 — the customs declaration is PRE-FILLED, never retyped by the brand. */
+    customs: {
+      hsCode: params.hsCode ?? null,
+      description: params.productTitle || 'Mercenta consignment',
+      declaredValueGbp: params.declaredValueGbp,
+      originCountryCode: params.originAddress.countryCode,
+      incoterms: DEFAULT_INCOTERMS,
+      importerOfRecord: { ...CUSTOMS_IDENTITY },
+    },
     destinationType: destType,
     brandId: params.brandId,
     brandName: params.brandName,
@@ -215,7 +234,11 @@ function sanitizeForViewer(s: Record<string, any>, viewerTier: string) {
   const clean = {
     waybillNumber: s.waybillNumber,
     asnDocumentRef: s.asnDocumentRef,
+    /* §P6 — the PO gate and the pre-filled customs declaration must REACH the viewer.
+       This whitelist STRIPPED them, exactly as the platform's did. */
+    poId: s.poId,
     poNumber: s.poNumber,
+    customs: s.customs,
     destinationType: s.destinationType,
     brandId: s.brandId,
     brandName: s.brandName,
@@ -512,6 +535,7 @@ Deno.serve(async (req: Request) => {
         originAddress,
         serviceCode: body?.serviceCode,
         rateId: body?.rateId,
+        hsCode: body?.hsCode,
         includeInsurance: body?.includeInsurance,
         packageSpec: body?.packageSpec,
         pickupDate: body?.pickupDate,
@@ -574,6 +598,9 @@ Deno.serve(async (req: Request) => {
       originAddress,
       serviceCode: body?.serviceCode,
       rateId: body?.rateId,
+      poId: po.id,
+      productTitle: po.productTitle,
+      hsCode: body?.hsCode,
       includeInsurance: body?.includeInsurance,
       packageSpec: body?.packageSpec,
       pickupDate: body?.pickupDate,
