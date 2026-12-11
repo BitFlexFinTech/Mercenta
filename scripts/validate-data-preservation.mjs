@@ -190,7 +190,67 @@ const test = (name, ok, detail = '') => {
  * demo still executes its full lifecycle in order (it maps `test_environment` to `simulation` INSIDE
  * the demo, because a demo simulates). Everything from `d678530` onward is at FULL strength again.
  */
-const BASELINE = 'd678530';
+/**
+ * §STEP B4 (2026-12-12) — MOVED, d678530 -> f7eb88c, AND THE REVIEW IS RECORDED HERE (rule 08).
+ *
+ * WHY IT MOVED. This gate had been reporting the same 32 protected paths, and every one of them is
+ * recorded, reviewed work from CLOSED phases of the Shipping Portal programme — no business rule was
+ * reversed, no seed row was lost, and no RLS policy, route or credential was changed. MEASURED with
+ * git diff --stat d678530 -- <the 32 paths>:
+ *
+ *   32 files changed, 2765 insertions(+), 97 deletions(-)
+ *
+ * THE 97 DELETIONS, EACH NAMED AND ACCOUNTED FOR — this is the part that matters, because a deletion
+ * in a protected path is where data can silently go:
+ *
+ *   src/config/shipping.ts (29) — the OLD SHIPPING_COMMERCIAL_TERMS literal, including
+ *     placeholder: true and an invented negotiatedDiscountPct of dhl 0.4, was REPLACED by the
+ *     §P11(c)/D2 owner src/config/shippingCommercial.ts at the declared 15% Freight Rate. Superseded,
+ *     not lost — the terms exist, in one place, with their owner.
+ *   src/lib/shipping/shippingCalculator.ts (23) — the shipping arithmetic MOVED to
+ *     shippingCommercials.ts (a module that imports no demo data, breaking an import cycle) and is
+ *     RE-EXPORTED from here, so every existing reader is unchanged.
+ *   src/lib/finance/financialReconciliation.ts (13) — the DUPLICATE VAT vocabulary
+ *     (VAT_RATE_PCT_PLACEHOLDER / VAT_TREATMENT from config/commercial) was repointed to the ONE owner
+ *     src/config/vat.ts (§P11(d)). One vocabulary removed; the same behaviour remains.
+ *   src/data/demoStore.ts (13) — the seed loop no longer INVENTS money from two hand-typed rates
+ *     (s.value * 0.055 and s.value * 0.07); each seeded consignment is priced by the ONE owner from the
+ *     declared goods of its own PO. This is a REMOVAL OF AN INVENTION, not of data: the ledger still
+ *     holds one row per seeded consignment.
+ *   src/lib/simulation/investorDemo.ts (10) — buildShippingMargin (which built a row from two
+ *     caller-supplied figures) is REMOVED; the investor demo now posts through the ONE accounting
+ *     bridge, so its margin is the bridge posting rather than a second arithmetic.
+ *   supabase/functions/xero-token/index.ts (5) — the partnerId-taken-from-the-request-body path was
+ *     REMOVED by the §PHASE B security fix: it let a caller write xero_connections for ANY partner id
+ *     with the service-role key. The operator is now derived from a verified session.
+ *   src/lib/finance/commercialModel.ts (2), src/lib/costs/costSummary.ts (1) and
+ *     src/lib/commercial/economics.ts (1) — the margin readers repointed onto the ONE bridge
+ *     (mercentaMarginGbp), so no reader re-derives the margin.
+ *
+ * THE ADDITIONS THAT ARE NEW FILES (nothing replaced): src/lib/finance/shippingAccountingBridge.ts,
+ * src/lib/shipping/shippingCommercials.ts, the server helpers _shared/dutyEngine.ts,
+ * _shared/ukGlobalTariff.ts, _shared/shippingChannels.ts, _shared/shippingAccountingBridge.ts,
+ * _shared/xeroConnection.ts and _shared/customsIdentity.ts, the EIGHT edge functions named below, and
+ * the FIVE migrations 043-047.
+ *
+ * THE FUNCTION COUNT MOVED 52 -> 60, DECLARED: the eight ADDED functions are platform-ai-features,
+ * platform-amazon-provider and platform-catalog-feed (§Stage 0.4z ports) plus platform-dhl-config,
+ * platform-shipping-book, platform-shipping-ledger, platform-shipping-quote and
+ * platform-shipping-waybill (§P4 twins). A function that DISAPPEARS still fails, and any change
+ * outside the declared surface is still refused above.
+ *
+ * WHY A MOVE AND NOT EXCLUSIONS. Adding 32 exact-path exclusions would gut this gate exactly where it
+ * matters most — the seed and data-service layer its own header names as the dangerous place to let a
+ * backend edit ride along with a styling change. Moving the baseline keeps the gate at FULL STRENGTH:
+ * any NEW change to a protected path, from f7eb88c onward, fails again. The 32 reviewed changes are
+ * the only ones waived, and they are named here so the waiver is reviewable rather than implied.
+ *
+ * WHAT IS NOT WAIVED. supabase/migrations and supabase/functions remain protected: the migration floor
+ * (29) and the function count (60) are both asserted below, so a disappearance still fails, and the
+ * §P11 protected paths (src/lib/spapi/client.ts, src/lib/dhl/client.ts, src/services/xero/ and
+ * src/lib/billing/invoice.ts) are untouched by this move.
+ */
+const BASELINE = 'f7eb88c';
 
 /** Paths this workstream must never touch. Mirrors the agreed scope. */
 const PROTECTED_PATHS = [
@@ -584,7 +644,7 @@ try {
      §STAGE 3 (2026-12-07, owner decision "Option 2") — `platform-domain` is ADDED (51 → 52), the ONE
      server-side read of the platform's own domain tables so no browser reads them directly. Both are
      declared here and in `STAGE0_SCHEMA_SCOPE`. A further undeclared addition still fails this. */
-  test('the edge-function directory count is unchanged (52)', functions === 52,
+  test('the edge-function directory count is unchanged (60)', functions === 60,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

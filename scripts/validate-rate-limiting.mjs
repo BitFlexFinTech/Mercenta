@@ -79,7 +79,7 @@ test(
 for (const f of fnDirs) {
   const src = stripComments(read(`supabase/functions/${f}/index.ts`));
   test(`${f}: imports the ONE limiter`, /_shared\/rateLimit\.ts/.test(src));
-  const calls = [...src.matchAll(/rateLimitGuard\(req,\s*'([^']+)'/g)].map((m) => m[1]);
+  const calls = [...src.matchAll(/rateLimitGuard\(req,\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
   test(`${f}: calls rateLimitGuard exactly once, with its own bucket`, calls.length === 1 && calls[0] === f, calls.join(', ') || 'no call');
   const optAt = src.indexOf("=== 'OPTIONS'");
   const guardAt = src.indexOf('rateLimitGuard(req,');

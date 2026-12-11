@@ -148,6 +148,18 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   /* §STAGE 3 (2026-12-07, owner decision "Option 2") — the ONE server-side read of the platform's
      OWN domain tables, so no browser reads them directly. */
   'platform-domain',
+  /* §STEP B4 (2026-12-12) — the EIGHT functions the gate discovered with no declared bucket.
+     Five are the §P4 shipping twins, whose guard call uses DOUBLE quotes — which the gate could
+     not read until its pattern was fixed to accept both quote styles. Three are the §Stage 0.4z
+     ports. A bucket here is what makes the policy below apply to them instead of the DEFAULT. */
+  'platform-shipping-quote',
+  'platform-shipping-book',
+  'platform-shipping-ledger',
+  'platform-shipping-waybill',
+  'platform-dhl-config',
+  'platform-ai-features',
+  'platform-amazon-provider',
+  'platform-catalog-feed',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -250,6 +262,17 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   // (generous); `daily-digest` is a once-a-morning cron trigger (tight).
   'health-check': { limit: 120, windowMs: 60_000 },
   'daily-digest': { limit: 12, windowMs: 60_000 },
+  /* §STEP B4 (2026-12-12) — the eight functions that had NO declared policy and fell back to the
+     DEFAULT 60/min. Budgets follow the existing convention: a read-heavy calculation gets the read
+     budget; a WRITE gets the tight budget; a Super-Admin config read sits in between. */
+  'platform-shipping-quote': { limit: 120, windowMs: 60_000 },
+  'platform-shipping-book': { limit: 30, windowMs: 60_000 },
+  'platform-shipping-ledger': { limit: 120, windowMs: 60_000 },
+  'platform-shipping-waybill': { limit: 120, windowMs: 60_000 },
+  'platform-dhl-config': { limit: 60, windowMs: 60_000 },
+  'platform-ai-features': { limit: 60, windowMs: 60_000 },
+  'platform-amazon-provider': { limit: 120, windowMs: 60_000 },
+  'platform-catalog-feed': { limit: 120, windowMs: 60_000 },
 };
 
 /** Memory cap for the in-isolate store — bounded, swept by window (never a timer). */
