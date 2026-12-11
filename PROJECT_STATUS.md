@@ -58,9 +58,9 @@ present here, copied from the platform.
 
 **EVIDENCE:** this repo's `npm run typecheck` is clean (4 projects, 0 errors) and the numbers-register
 **mirror gate PASSES** (3 checks, 0 FAIL; 32 registered numbers checked against this repo's own copy).
-The full corpus is **225 PASS / 5 FAIL (of 230)** — the 5 are the **4 pre-existing P12 failures**
+The full corpus is **226 PASS / 4 FAIL (of 230)** — the 4 are exactly the **pre-existing P12 failures**
 (`validate-data-preservation`, `validate-e5-admin-surfaces`, `validate-e6-brand-surfaces`,
-`validate-rate-limiting`) plus nothing new.
+`validate-rate-limiting`). **The port introduced zero new failures.**
 
 **THE DUPLICATE-COPY DECISION STILL STANDS SEPARATELY.** This repo still carries a whole copy of the
 app, so every shared change must be made twice and the two can still drift. Whether to reduce the copy
