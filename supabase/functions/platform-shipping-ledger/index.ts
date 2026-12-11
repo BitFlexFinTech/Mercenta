@@ -16,6 +16,11 @@
  */
 import { rateLimitGuard } from "../_shared/rateLimit.ts";
 import { verifyToken, bearerOf } from "../_shared/sessionAuth.ts";
+/* §P8 (2026-12-11) — the THREE postings and their reconciliation come from the ONE
+   bridge. This function used to return accountingJournalRef "PENDING_ACCOUNTING_BRIDGE",
+   a placeholder naming a bridge nobody had built. */
+import { buildShippingAccountingBridge } from "../_shared/shippingAccountingBridge.ts";
+import { UK_STANDARD_VAT_RATE_PCT } from "../_shared/ukGlobalTariff.ts";
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -61,16 +66,33 @@ Deno.serve(async (req: Request) => {
     const rows = (await readRes.json()) as Array<{ payload?: Record<string, any> }>;
     const ledger = rows.map((r) => {
       const s = (r.payload ?? {}) as Record<string, any>;
+      const carrierCostGbp = Number(s.carrierBaseFreightGbp ?? 0);
+      const brandChargeGbp = Number(s.totalCustomerShippingGbp ?? 0);
+      const marginGbp = Number((brandChargeGbp - carrierCostGbp).toFixed(2));
+      const bridge = buildShippingAccountingBridge({
+        shipmentRef: String(s.waybillNumber ?? ""),
+        poNumber: s.poNumber ?? null,
+        brandId: String(s.brandId ?? ""),
+        brandName: String(s.brandName ?? ""),
+        carrierId: "dhl",
+        carrierCostGbp,
+        brandChargeGbp,
+        brandChargeVatGbp: Number((brandChargeGbp * (UK_STANDARD_VAT_RATE_PCT / 100)).toFixed(2)),
+        marginGbp,
+        revenueNote:
+          "The margin includes the labelled fuel surcharge and transit cover charged to the brand, not only the freight mark-up.",
+      });
       return {
         poNumber: s.poNumber ?? null,
         brandId: s.brandId ?? null,
         brandName: s.brandName ?? null,
-        carrierCostGbp: s.carrierBaseFreightGbp ?? null,
-        mercentaMarginGbp: s.mercentaCommissionGbp ?? null,
-        brandBilledGbp: s.totalCustomerShippingGbp ?? null,
+        carrierCostGbp,
+        mercentaMarginGbp: marginGbp,
+        brandBilledGbp: brandChargeGbp,
         brandSettlementStatus: s.brandSettlementStatus ?? "Pending Payment to Mercenta",
         carrierPaymentStatus: s.carrierPaymentStatus ?? "Unpaid Carrier Bill",
-        accountingJournalRef: s.accountingJournalRef ?? "PENDING_ACCOUNTING_BRIDGE",
+        accountingJournalRef: bridge.bridgeRef,
+        bridge,
         waybillNumber: s.waybillNumber ?? null,
       };
     });
