@@ -122,27 +122,22 @@ export function computeShippingEstimate(input: ShippingEstimateInput): ShippingE
 }
 
 /**
- * Record a shipping margin ledger entry from an actual shipment.
- * This is called when a shipment is created so the margin between carrier
- * cost and brand-billed price is tracked.
+ * §P11(c)-HOMEPAGE (2026-12-12) — `buildShippingMargin` is REMOVED.
+ *
+ * REPOINTED (the old contract, recorded): it built a ledger row from two figures its
+ * CALLER supplied (`carrierCostPrice`, `brandBilledPrice`), so the ledger and the
+ * accounting bridge could state different money for the same consignment. The ONE
+ * builder is now `shippingMarginFromCarrierListCost` in
+ * `src/lib/shipping/shippingCommercials.ts`, which prices the consignment from the
+ * declared Freight Rate and takes the row from the bridge's own postings.
  */
-export function buildShippingMargin(
-  shipmentId: string,
-  brandId: string,
-  carrier: string,
-  carrierCostPrice: number,
-  brandBilledPrice: number,
-): ShippingMargin {
-  return {
-    id: `sm-${shipmentId}`,
-    shipmentId,
-    brandId,
-    carrier,
-    carrierCostPrice,
-    brandBilledPrice,
-    createdAt: new Date().toISOString(),
-  };
-}
+/* §P11(c)-HOMEPAGE — the moved arithmetic is RE-EXPORTED, so every existing reader
+   (e.g. `calc.shippingMarginFromCarrierListCost` in investorDemo) is unchanged. */
+export {
+  shippingMarginFromCarrierListCost,
+  carrierListCost,
+  laneForCarrier,
+} from './shippingCommercials';
 
 /* ── §12 Canonical shipping commercial model ──────────────────────────── */
 

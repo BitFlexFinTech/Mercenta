@@ -93,7 +93,7 @@ export function providerCostRows(ai: AiUsageSummary): ProviderCostRow[] {
 export function revenueByStream(): { id: RevenueStreamId; label: string; gbp: number; source: string }[] {
   const commission = round2(demoPurchaseOrders.reduce((s, po) => s + (po.commissionAmount ?? 0), 0));
   const shipping = round2(
-    demoShippingMargins.reduce((s, m) => s + (m.brandBilledPrice - m.carrierCostPrice), 0)
+    demoShippingMargins.reduce((s, m) => s + m.mercentaMarginGbp, 0)
   );
   return [
     { id: 'subscription', label: REVENUE_STREAM_LABELS.subscription, gbp: 0, source: 'not priced — founder approval required' },

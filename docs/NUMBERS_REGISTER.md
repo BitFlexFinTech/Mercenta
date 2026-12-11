@@ -602,6 +602,18 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable. Each requires explicit founder approval before it may inform pricing.
 - **Repos:** platform, homepage
 
+## Relationships between numbers — and the one place two quantities must not be confused
+
+### A brand's PAYOUT is not the purchase order's VALUE — they are two different quantities
+
+A retail-channel purchase order (a PO: the channel's order for goods) has a NET VALUE — what the goods are worth. That single quantity is called poValue, and it is declared once, in src/config/purchaseOrderValue.ts (PO_VALUE_FIELD_NAME). A brand's PAYOUT is a DIFFERENT quantity: it is what Mercenta actually pays the brand, which is the PO's net value LESS the deductions the commercial relationship allows — carrier/freight borne by the brand, payment fees, any other agreed fee, the agreed commission or retention, and any deductions or chargebacks. The two must NEVER be equated, and each must be named for what it is.
+
+- **The relationship:** brand payout = PO net value (poValue) − (freight/carrier borne by the brand + payment fees + other agreed fees + agreed commission or retention + deductions/chargebacks). Under Model A (commission/agent) the payout is the PO value less Mercenta's commission; under Model B (buy/resell) it is the agreed acquisition share, again less the permitted deductions.
+- **Why it matters:** The platform briefly used PO value and brand payout as if they were one number — a client screen fed the PO's net value into a field named partnerPayoutValueGbp, and another fed the brand's payout into the consignment's declared GOODS value. Both are false statements about money: a customs declaration states the goods' value, and a payout states what the brand receives. A brand reading its payout would have seen the gross goods value instead.
+- **Who decided it, and when:** Owner decision 2026-12-12: 'partnerPayoutValueGbp (what the brand is paid) and poValue (the PO's net value) are two different quantities. Keep them separate, name each clearly, document the relationship, and fix the place where the client equates them.'
+- **Documented in:** `docs/GLOSSARY.md` · `src/config/purchaseOrderValue.ts` · `src/lib/finance/commercialModel.ts (the model arithmetic)` · `src/lib/finance/financialReconciliation.ts (computeBrandNetShare, the brand's net share)`
+- **Equatings fixed at source:** src/next/screens/brand/BrandPurchaseOrdersView.tsx — fed PurchaseOrder.poValue into the DHL wizard's payout-named field (renamed to poValue, the goods value it is) · src/next/screens/dhl/DhlMyDhlPortal.tsx — fed the server's partnerPayoutValueGbp into the consignment's declared GOODS value (the field is now OMITTED; the wizard estimates rather than stating a payout as a goods value)
+
 ## Numbers deliberately NOT registered (with the reason)
 
 Each of these is a number in a declared surface that carries no business meaning.

@@ -1364,16 +1364,26 @@ export async function runInvestorDemo(
       throw new Error('the margin fraction looks like the retired hardcoded 90% rule');
     }
 
-    // (d) THE UPFRONT BRAND CHARGE lands on the existing shipping-margin ledger.
-    const margin = recordShippingMargin(
-      calc.buildShippingMargin(
-        shipment.id,
-        tenant,
-        shipment.carrier,
-        commercials.carrierInvoiceCost,
-        commercials.brandAmountCharged
-      )
-    );
+    // (d) §P11(c)-HOMEPAGE (2026-12-12) — THE UPFRONT BRAND CHARGE lands on the
+    //     shipping-margin ledger THROUGH THE ONE ACCOUNTING BRIDGE.
+    //     REPOINTED (the old contract, recorded): this used to call
+    //     `calc.buildShippingMargin(...)`, which built the row from two figures its
+    //     CALLER supplied, so the ledger and the bridge were independent statements
+    //     about the same consignment. The row is now built from the bridge's own
+    //     postings.
+    const ledgerRow = calc.shippingMarginFromCarrierListCost({
+      shipmentId: shipment.id,
+      brandId: tenant,
+      brandName: tenant,
+      carrier: shipmentCarrier,
+      lane: intlLane,
+      poNumber: shipment.poNumber,
+      carrierListCost: estimate.baseCarrierCost,
+    });
+    if (!ledgerRow) {
+      throw new Error('the accounting bridge refused the consignment, so no ledger row was produced');
+    }
+    const margin = recordShippingMargin(ledgerRow.margin);
     if (margin.brandBilledPrice !== commercials.brandAmountCharged) {
       throw new Error('the recorded brand charge does not match the canonical commercial model');
     }
