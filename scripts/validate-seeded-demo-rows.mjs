@@ -1,33 +1,42 @@
 #!/usr/bin/env node
 /**
- * §P9-UNBLOCK (2026-12-11) — GATE: NO SEEDED DEMO SHIPPING ROW CARRIES A CARRIER IDENTITY.
+ * §CORRECTION (2026-12-12) — GATE: THE SEEDED DEMO SHIPPING ROWS NAME THE CARRIER, AND
+ * CARRY NO COMMERCIAL BACK END.
  *
- * WHY THIS EXISTS. The owner's carrier model is that the CARRIER BILLS MERCENTA and MERCENTA
- * BILLS THE BRAND, so a brand must never see a carrier name, waybill prefix, product code or
- * product name. Two SEEDED DEMO rows broke that and were plainly visible: the deployed
- * `platform-dhl-shipments` Edge Function returns the stored `platform_admin_state` payload
- * VERBATIM to a brand session, so the seeded bookings showed `waybillNumber: 'DHL-884102941'`
- * and `serviceName: 'DHL Express Worldwide (Priority)'` on the demo. Migration
- * `044_seed_mercenta_shipping_identity.sql` corrects them (033 and 016 are APPLIED history and
- * were never edited).
+ * WHY THIS EXISTS, AND WHY IT REVERSED. The owner corrected the concealment rule:
+ *
+ *   "Brands SHOULD see which carrier is shipping their goods (carrier name, service name,
+ *    tracking number, waybill). What brands must NEVER see is the commercial back end:
+ *    Mercenta's carrier account numbers and billing group (238152931, 1005267648), the
+ *    raw carrier cost, negotiated rates, discounts, the commission percentage or margin,
+ *    EasyPost and its IDs (ca_, shp_, rate_, label URLs), and carrier credit terms such as
+ *    'DHL Express Credit Account' or Net-30. The brand sees Mercenta's final Freight Rate
+ *    under a Mercenta billing reference."
+ *
+ * So this gate now checks BOTH halves, and the first half is the opposite of what it
+ * checked before: the seeded rows must NAME the carrier (they are the rows a brand reads
+ * through `platform-dhl-shipments`, which returns the stored payload VERBATIM), and they
+ * must carry no back-end value. Migration `045_restore_carrier_shipping_identity.sql`
+ * restores the carrier identity that `044` had removed, in exactly the rows 044 changed;
+ * 033 and 016 are APPLIED history and were never edited.
  *
  * WHAT IT PROVES — and why it is not a text grep.
- * A migration file is a HISTORICAL record: 033 legitimately still CONTAINS the old carrier
- * value, because it is the record of what was applied then. What matters is the state a
- * database ENDS UP in after every migration has run, so this gate evaluates the seed statements
- * IN FILENAME ORDER and keeps, for each seeded row, the values written by the LAST migration
- * that mentions it ("last writer wins" — exactly what the database does). Checking the raw text
- * would produce a permanent false failure on 033; checking only the newest file would miss a
- * carrier value introduced anywhere else. Both errors are avoided.
+ * A migration file is a HISTORICAL record: 033 legitimately still CONTAINS the Mercenta
+ * value it wrote, because it is the record of what was applied then. What matters is the
+ * state a database ENDS UP in after every migration has run, so this gate evaluates the
+ * seed statements IN FILENAME ORDER and keeps, for each seeded row, the values written by
+ * the LAST migration that mentions it ("last writer wins" — exactly what the database
+ * does). Checking the raw text would produce a permanent false failure on the seed;
+ * checking only the newest file would miss a back-end value introduced anywhere else.
  *
- * THE SCOPE, STATED PLAINLY. It inspects the fields a viewer can receive: the stored payload of
- * the seeded `dhlShipments` / `dhlPickups` rows, and the `tracking` value of the seeded
- * `shipments` rows. It deliberately does NOT test a row's internal `id` (`'DHL-884102941'`):
- * every reader selects `payload`, so the id is never returned to any viewer, and changing a
- * primary-key value is a data-shape change the owner did not ask for.
+ * THE SCOPE, STATED PLAINLY. It inspects the fields a viewer can receive: the stored
+ * payload of the seeded `dhlShipments` / `dhlPickups` rows, and the `tracking` value of the
+ * seeded `shipments` rows. It deliberately does NOT test a row's internal `id`
+ * (`'DHL-884102941'`): every reader selects `payload`, so the id is never returned to any
+ * viewer, and changing a primary-key value is a data-shape change the owner did not ask for.
  *
- * A CHECK THAT FINDS NOTHING IS A FAILURE (rule 10 §5): if the seed rows cannot be found, this
- * gate FAILS rather than reporting a comfortable green.
+ * A CHECK THAT FINDS NOTHING IS A FAILURE (rule 10 §5): if the seed rows cannot be found,
+ * this gate FAILS rather than reporting a comfortable green.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -39,16 +48,7 @@ let failures = 0;
 const fail = (m) => { failures++; console.log('  \u2717 ' + m); };
 const pass = (m) => console.log('  \u2713 ' + m);
 
-/* The carrier tokens that must never reach a brand. Kept as WORDS so an unrelated substring
-   (for example a brand name containing "ups") cannot trip the check. */
-const CARRIER_WORDS = [/\bDHL\b/, /\bMyDHL\b/, /\bFedEx\b/, /\bFDX\b/, /\bPalletline\b/, /\bUPS\b/, /\bTNT\b/];
-/* A carrier waybill/tracking PREFIX (what the owner's item is about). */
-const CARRIER_PREFIX = /^(DHL|FDX|BAK|PAL|AMZ|UPS|TNT)-/i;
-const MERCENTA_MARK = /^MER-|^Mercenta\b/;
-
-const hasCarrier = (s) => CARRIER_WORDS.some((re) => re.test(s)) || CARRIER_PREFIX.test(s);
-
-console.log('SEEDED DEMO SHIPPING ROWS — no carrier identity survives the migrations\n');
+console.log('SEEDED DEMO SHIPPING ROWS — carrier identity present, no commercial back end\n');
 
 const files = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
 if (files.length === 0) {
@@ -70,6 +70,24 @@ const IDENTITY_PATTERNS = [
   /'serviceName',\s*'([^']*)'/g,
 ];
 
+/* Every statement that WRITES a seeded shipping row, kept whole, so the back-end scan in
+   section 3 can read the ENTIRE payload. §CORRECTION (2026-12-12): the first version of
+   this gate scanned only the extracted identity fields, so a planted `accountNumber` inside
+   the same jsonb payload was invisible and the gate still reported PASS. Measuring the whole
+   statement is what makes section 3 mean what it says. */
+const seedStatements = [];
+
+/**
+ * A SQL COMMENT IS NOT STORED DATA. A migration legitimately NAMES the account numbers while
+ * explaining the rule (this very file's sibling does), so comments are removed before the
+ * back-end scan — otherwise the rule text would fail the rule.
+ */
+function stripSqlComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/--[^\n]*/g, ' ');
+}
+
 for (const file of files) {
   const sql = readFileSync(join(MIGRATIONS_DIR, file), 'utf8');
   for (const stmt of sql.split(';')) {  /* statement boundaries; $json$ payloads carry no ';' */
@@ -90,6 +108,7 @@ for (const file of files) {
           while ((m = re.exec(stmt)) !== null) values.push(m[1]);
         }
         if (values.length) note(collection + ':' + idm[1], file, values);
+        seedStatements.push({ key: collection + ':' + idm[1], file, text: stripSqlComments(stmt) });
       }
     }
 
@@ -102,16 +121,17 @@ for (const file of files) {
         const tuple = close === -1 ? stmt.slice(u.index) : stmt.slice(u.index, close + 1);
         const t = tuple.match(/'(?:DHL|FDX|BAK|PAL|AMZ|UPS|TNT|MER)-[A-Z0-9-]+'/);
         if (t) note('shipments:' + u[1], file, [t[0].replace(/'/g, '')]);
+        seedStatements.push({ key: 'shipments:' + u[1], file, text: stripSqlComments(stmt) });
       }
     }
     if (/UPDATE\s+shipments/i.test(stmt)) {
       const uuid = stmt.match(/id\s*=\s*'(d0000000-0000-0000-0000-00000000000[0-9a-f])'/i);
       const set = stmt.match(/SET\s+tracking\s*=\s*'([^']+)'/i);
       if (uuid && set) note('shipments:' + uuid[1], file, [set[1]]);
+      if (uuid) seedStatements.push({ key: 'shipments:' + uuid[1], file, text: stripSqlComments(stmt) });
     }
   }
 }
-
 
 /* ── 1. THE SEED ROWS MUST BE FOUND ─────────────────────────────────────────── */
 const bookingRows = [...rows.keys()].filter((k) => /^dhl(Shipments|Pickups):/.test(k));
@@ -125,27 +145,92 @@ if (shipmentRows.length < 7) {
 } else pass(shipmentRows.length + ' seeded shipments rows resolved');
 console.log('');
 
-/* ── 2. THE LAST WRITER OF EVERY ROW LEAVES NO CARRIER IDENTITY ─────────────── */
-console.log('2. THE LAST MIGRATION TO WRITE EACH ROW LEAVES NO CARRIER IDENTITY');
-const offenders = [];
+/* ── 2. THE CARRIER IDENTITY IS PRESENT (the owner's correction, 2026-12-12) ───
+   A brand SHOULD see which carrier is shipping its goods. The LAST migration to write a
+   row therefore has to leave the carrier's own waybill prefix and (for a booking) the
+   carrier's own service name. Every seeded `shipments` row also carries a `carrier`
+   column, so the tracking prefix has to agree with it. */
+console.log('2. THE CARRIER IDENTITY IS PRESENT IN THE SEEDED ROWS');
+const CARRIER_PREFIX = /^(DHL|FDX|BAK|PAL|AMZ|UPS|TNT)-/i;
+const CARRIER_WORD = /\b(?:DHL|FedEx|Palletline|UPS|TNT)\b/i;
+const bookingMissing = [];
+const shipMissing = [];
 for (const [key, { file, values }] of rows) {
-  const bad = values.filter((v) => hasCarrier(v));
-  if (bad.length) offenders.push(key + ' (last written by ' + file + ') → ' + bad.join(', '));
+  if (/^shipments:/.test(key)) {
+    if (!values.some((v) => CARRIER_PREFIX.test(v))) shipMissing.push(key + ' (last written by ' + file + ') → ' + values.join(', '));
+    continue;
+  }
+  if (!values.some((v) => CARRIER_PREFIX.test(v))) { bookingMissing.push(key + ' (last written by ' + file + ') → no carrier waybill prefix'); continue; }
+  /* A dhlShipments row must also name the carrier's SERVICE. The pickup row carries only
+     a waybill, so it is exempt by KIND, not by exception. */
+  if (/^dhlShipments:/.test(key) && !values.some((v) => CARRIER_WORD.test(v))) {
+    bookingMissing.push(key + ' (last written by ' + file + ') → no carrier service name');
+  }
 }
-if (offenders.length) {
-  fail(offenders.length + ' seeded row(s) still carry a carrier identity after every migration: ' + offenders.slice(0, 4).join(' | '));
-} else pass('no seeded shipping row carries a carrier prefix, word, code or product name');
+if (bookingMissing.length) fail(bookingMissing.length + ' seeded booking row(s) do not name the carrier: ' + bookingMissing.slice(0, 4).join(' | '));
+else pass('every seeded booking row names the carrier (waybill prefix, plus the service name where it is a booking)');
+if (shipMissing.length) fail(shipMissing.length + ' seeded shipment row(s) carry no carrier tracking prefix: ' + shipMissing.slice(0, 4).join(' | '));
+else pass('every seeded shipment tracking number carries its carrier prefix');
+/* The Mercenta reference must NOT be used as a carrier waybill. */
+const mercentaWaybills = [...rows.entries()].filter(([k, v]) => /^dhl/.test(k) && v.values.some((x) => /^MER-/.test(x)));
+if (mercentaWaybills.length) {
+  fail(mercentaWaybills.length + ' seeded booking row(s) still use the Mercenta reference (MER-) as a carrier waybill — MER- is a BILLING reference, not a waybill');
+} else pass('no seeded booking uses the Mercenta billing reference as a carrier waybill');
+console.log('');
+/*TAIL*/
+/* ── 3. NO COMMERCIAL BACK END SURVIVES INTO A SEEDED ROW ─────────────────────
+   The half that must never regress: the carrier account numbers, the billing group,
+   EasyPost and its ids, carrier credit terms, the raw carrier cost and the shipping
+   commission/margin are the ONE thing a brand must never be able to read. */
+console.log('3. NO COMMERCIAL BACK END SURVIVES INTO A SEEDED ROW');
+const BACK_END = [
+  ['CARRIER-ACCOUNT', /\b238152931\b/g],
+  ['BILLING-GROUP', /\b1005267648\b/g],
+  ['EASYPOST', /\beasypost\b/gi],
+  ['EASYPOST-ID', /\b(?:ca|shp|rate)_[A-Za-z0-9]/g],
+  ['CARRIER-CREDIT', /\b(?:DHL|FedEx|Palletline|UPS|carrier)\b[^\n]{0,32}\bcredit account\b|\bNet[ -]?30\b/gi],
+  ['RAW-COST-OR-COMMISSION', /\b(?:carrierCostGbp|carrierBaseFreightGbp|rawCarrierBase|carrierInvoiceCost|carrierCostPrice|mercentaCommissionGbp|commissionRatePct|SHIPPING_COMMISSION_PCT)\b/g],
+];
+const backEndHits = [];
+/* §CORRECTION (2026-12-12) — MODEL THE REMOVAL. A back-end value written by an early seed and
+   then DELETED by a later migration is no longer exposed; without this the gate would report a
+   leak the database no longer has (migration 046 strips exactly these keys from the seeded
+   bookings). "A later migration removes this key" is read from its own SQL, never assumed. */
+const removals = [];
+for (const file of files) {
+  const sql = stripSqlComments(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
+  /* A REMOVAL is `payload - 'key'`, and keys CHAIN: `payload - 'a' - 'b'`. Reading only the
+     first would let the second key look un-removed (it did, on the first run of this scan). */
+  let at = sql.indexOf('payload');
+  while (at !== -1) {
+    for (const m of sql.slice(at, at + 160).matchAll(/-\s*'([A-Za-z0-9_]+)'/g)) removals.push({ key: m[1], file });
+    at = sql.indexOf('payload', at + 1);
+  }
+}
+let strippedLater = 0;
+/* Scan the WHOLE statement text (comments already stripped), not only the extracted identity
+   fields: a back-end value can sit in the same jsonb payload beside the waybill and would
+   otherwise be invisible — exactly the hole that let a planted account number pass. */
+for (const { key, file, text } of seedStatements) {
+  for (const [id, re] of BACK_END) {
+    /* EVERY match, not just the first: a statement can carry several back-end keys and a
+       single `match()` would let the second one hide behind the first. */
+    for (const m of text.matchAll(re)) {
+      if (removals.some((r) => r.key === m[0] && r.file > file)) { strippedLater++; continue; }
+      backEndHits.push(key + ' → ' + id + ' (' + m[0] + ') in ' + file);
+    }
+  }
+}
+if (backEndHits.length) fail(backEndHits.length + ' seeded row statement(s) carry a commercial back-end value: ' + backEndHits.slice(0, 4).join(' | '));
+else pass('no seeded row statement carries a carrier account number, billing group, EasyPost id, carrier credit term, raw cost or shipping commission');
+if (strippedLater > 0) pass(strippedLater + ' back-end key(s) written by an early seed are REMOVED by a later migration (measured, not assumed)');
+if (seedStatements.length === 0) fail('no seeded row statement was measured — a check that finds nothing is a FAILURE');
 console.log('');
 
-/* ── 3. THE MERCENTA IDENTITY IS PRESENT (the fix cannot be silently reverted) ─ */
-console.log('3. THE MERCENTA IDENTITY IS PRESENT IN THE SEEDED ROWS');
-const mercentaRows = [...rows.entries()].filter(([, v]) => v.values.some((x) => MERCENTA_MARK.test(x)));
-if (mercentaRows.length < 10) {
-  fail('only ' + mercentaRows.length + ' of ' + rows.size + ' seeded rows carry a Mercenta identity — the correction is missing or partial');
-} else pass(mercentaRows.length + ' of ' + rows.size + ' seeded rows carry a Mercenta waybill/channel identity');
-
-/* A correcting migration MUST be the LAST writer, and newer than the seed it corrects —
-   otherwise the demo would silently fall back to the carrier value. */
+/* ── 4. THE CARRIER-IDENTITY CORRECTION IS THE LAST WRITER ────────────────────
+   If a LATER migration went back to the Mercenta identity, the deployed demo would
+   silently contradict the owner's instruction, so the ordering is asserted. */
+console.log('4. THE CARRIER-IDENTITY CORRECTION IS THE LAST WRITER');
 const writerOrder = [...new Set([...rows.values()].map((v) => v.file))].sort();
 const lastWriter = writerOrder[writerOrder.length - 1] ?? '';
 const firstSeed = files.filter((f) => /seed/i.test(f))[0] ?? '';
@@ -155,8 +240,8 @@ else if (!(lastWriter > firstSeed)) {
 } else pass('the correction is the last writer: ' + lastWriter + ', newer than the seed ' + firstSeed);
 console.log('');
 
-/* ── 4. THE CHECK IS MEASURED, NOT ASSERTED ─────────────────────────────────── */
-console.log('4. THE CHECK IS MEASURED, NOT ASSERTED');
+/* ── 5. THE CHECK IS MEASURED, NOT ASSERTED ─────────────────────────────────── */
+console.log('5. THE CHECK IS MEASURED, NOT ASSERTED');
 const measured = [...rows.values()].reduce((n, v) => n + v.values.length, 0);
 if (measured < 14) fail('only ' + measured + ' seeded identity values were read — the parser has stopped matching the migrations');
 else pass(measured + ' seeded identity values were read and tested');
