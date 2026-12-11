@@ -316,7 +316,11 @@ try {
         migFiles.sort().at(-1).startsWith('041_') ||
         /* §STAGE 9 (2026-12-08) — the narrow `public` Vault wrappers that replaced the PostgREST
            `.schema('vault')` calls which always failed with PGRST106. Declared in STAGE0_SCHEMA_SCOPE. */
-        migFiles.sort().at(-1).startsWith('042_')));
+        migFiles.sort().at(-1).startsWith('042_') ||
+        /* §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database:
+           `047_add_purchase_order_value.sql`, declared in `validate-e6-brand-surfaces`
+           → `P11A_PO_VALUE_MIGRATION_SCOPE`. 043–046 are APPLIED and were never edited. */
+        migFiles.sort().at(-1).startsWith('047_')));
   /**
    * §P11 — REPOINTED (not weakened). OLD CONTRACT (recorded verbatim):
    *

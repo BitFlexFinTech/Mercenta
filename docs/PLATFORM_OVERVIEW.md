@@ -58,6 +58,15 @@ retail-channel PO → goods received → the channel pays MERCENTA → Mercenta 
 ```
 
 - **The channel pays Mercenta**, never the brand directly. *(`MERCENTA_BUSINESS_MODEL.md` §8.)*
+- **A purchase order's VALUE and a brand's PAYOUT are TWO DIFFERENT quantities, named separately
+  everywhere.** The PO's value is what the goods are worth — `poValue` in code, `po_value` in the
+  database, the ONE name, declared in `src/config/purchaseOrderValue.ts` (`PO_VALUE_FIELD_NAME`). The
+  payout is what Mercenta actually pays the brand: the PO's value **less** the deductions the
+  commercial relationship allows (carrier/freight borne by the brand, payment fees, other agreed fees,
+  the agreed commission or retention, and any deductions or chargebacks). The relationship is declared
+  once in the numbers register (`numbers-register.json` → `relationships` → `poValue.vs.partnerPayout`),
+  and the homepage gate `scripts/validate-po-value-migration.mjs` FAILS if either quantity is ever
+  stated as the other — or if a retired alias of the PO value is used as an identifier again.
 - **There are exactly two commercial models**, chosen at onboarding and stored per brand:
   - **Model A — commission / agent-style.** Mercenta keeps an agreed commission; the rest is the brand's
     economic amount. *Worked illustration: £10,000 PO at 20% ⇒ £2,000 Mercenta commission, £8,000 brand

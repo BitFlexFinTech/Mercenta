@@ -3515,6 +3515,30 @@ const SHIPPING_SEED_WHITELABEL_SCOPE = new Set([
   'scripts/validate-seeded-demo-rows.mjs',
 ]);
 
+/**
+ * §P11(a) — THE PURCHASE ORDER'S VALUE GETS ONE NAME IN THE DATABASE (2026-12-12) — declared surface.
+ *
+ * The owner's P11 step 4 order was: "PO totals — two stores and three field names, to ONE store and
+ * ONE field name, with a no-data-loss migration." The migration that lands the ONE name in the
+ * database belongs in THIS repo's `supabase/migrations/` — the platform's own record MEASURED that
+ * `purchase_orders` (migration 004) has NO total or value column at all, so the change is ADDITIVE
+ * (`ADD COLUMN IF NOT EXISTS po_value NUMERIC`) and NOTHING is dropped, renamed or rewritten.
+ *
+ * The column is the snake_case of the ONE field name the code declares
+ * (`PO_VALUE_FIELD_NAME = 'poValue'`), NOT the snake_case of a retired alias: naming it after the
+ * retired alias would give one quantity two names again, which is the defect the step exists to
+ * remove.
+ *
+ * This is the documented, reviewable act `.clinerules/defect-remediation.md` requires for a
+ * protected path — NOT a weakening: F5/F5b still refuse every undeclared protected path, F6 still
+ * refuses an undeclared source file, and F4's invariant is kept (the newest migration MUST be
+ * declared here). The prefix `supabase/migrations/` is NOT widened, and neither is `scripts/`.
+ */
+const P11A_PO_VALUE_MIGRATION_SCOPE = new Set([
+  'supabase/migrations/047_add_purchase_order_value.sql',
+  'scripts/validate-po-value-migration.mjs',
+]);
+
   const migDir = fileURLToPath(new URL('../supabase/migrations/', import.meta.url));
   const migFiles = readdirSync(migDir).filter((f) => /^0\d\d_/.test(f));
   // §Phase M13 — REPOINTED. This pinned "026 remains the newest; 26 total", which
@@ -3563,10 +3587,14 @@ const SHIPPING_SEED_WHITELABEL_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('043_') ||
         /* §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity
            (declared in SHIPPING_SEED_WHITELABEL_SCOPE; 033 and 016 are APPLIED and were never edited). */
-        migFiles.sort().at(-1).startsWith('044_')) &&
+        migFiles.sort().at(-1).startsWith('044_') ||
+        /* §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database
+           (declared in P11A_PO_VALUE_MIGRATION_SCOPE; 045 and 046 are APPLIED and were never edited). */
+        migFiles.sort().at(-1).startsWith('047_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         SHIPPING_SEED_WHITELABEL_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
+        P11A_PO_VALUE_MIGRATION_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
 
   /**
@@ -4315,7 +4343,10 @@ const SHIPPING_SEED_WHITELABEL_SCOPE = new Set([
         [...PHASE_C4_TYPOGRAPHY_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity (see the declaration above). First protected-path check (F5). */
         SHIPPING_SEED_WHITELABEL_SCOPE.has(p) ||
-        [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
+        [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). First protected-path check (F5). */
+        P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
+        [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
   test('F5b the ONLY protected-area files allowed to move are the declared ones',
     changed
       .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
@@ -4483,7 +4514,10 @@ const SHIPPING_SEED_WHITELABEL_SCOPE = new Set([
         [...PHASE_B_AUTH_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity (see the declaration above). Second protected-path check (F5b). */
         SHIPPING_SEED_WHITELABEL_SCOPE.has(p) ||
-        [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
+        [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). Second protected-path check (F5b). */
+        P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
+        [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
 /**
  * §UI/UX Wave 2 (2026-09-18) — the UI/UX redesign wave scope, declared here in
  * the same naming/allowing mechanism as E7_SCOPE / PHASE4_SCOPE /
@@ -5912,7 +5946,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           [...STAGE1_PUBLIC_FEATURES_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity (see the declaration above). */
           SHIPPING_SEED_WHITELABEL_SCOPE.has(p) ||
-          [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). */
+          P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
+          [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(

@@ -18,18 +18,79 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 
 | Field | Value |
 |---|---|
-| `LAST COMPLETED TASK` | **§STEP A + STEP B1 (owner instruction, 2026-12-12).** §STEP A: the two OFFICIAL Amazon marks are shown on the marketing homepage — a white, full-width strip in the "Who we work with" section (05), **unaltered** (byte-identical, SHA-256 pinned), **data-owned** (`src/content/mercenta.ts` → `PARTNER_MARKS`), with **no caption and no added claim**; new gate `scripts/validate-partner-marks.mjs` (31 assertions, proved able to fail); deployed to `mercenta.co.uk` and verified live. STEP B1: **the two owed documents are written** — `docs/PLATFORM_OVERVIEW.md` and `docs/DECISIONS_LOG.md` — and copied into the platform repo so **both** review ZIPs carry them. |
-| `CURRENT VERIFIED STATE` | **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED** — the live leg being THIS repo's own live host, the marketing site `mercenta.co.uk` (the platform's `demo.mercenta.co.uk` is a DIFFERENT site and this repo's work never touches it). |
+| `LAST COMPLETED TASK` | **§STEP A + STEP B1 + STEP B2 (owner instruction, 2026-12-12).** §STEP A: the two OFFICIAL Amazon marks are shown on the marketing homepage — a white, full-width strip in the "Who we work with" section (05), **unaltered** (byte-identical, SHA-256 pinned), **data-owned** (`src/content/mercenta.ts` → `PARTNER_MARKS`), with **no caption and no added claim**; new gate `scripts/validate-partner-marks.mjs` (31 assertions, proved able to fail); deployed to `mercenta.co.uk` and verified live. STEP B1: **the two owed documents are written** — `docs/PLATFORM_OVERVIEW.md` and `docs/DECISIONS_LOG.md` — and copied into the platform repo so **both** review ZIPs carry them. **STEP B2: the P11 no-data-loss migration is written** — `supabase/migrations/047_add_purchase_order_value.sql`, ADDITIVE ONLY (`ADD COLUMN IF NOT EXISTS po_value NUMERIC`, no drop/rename/truncate), the column named from the ONE owner (`PO_VALUE_FIELD_NAME = 'poValue'` → `po_value`), with a documented backfill source; new gate `scripts/validate-po-value-migration.mjs` (29 assertions, proved able to fail four ways) and the surface DECLARED in `scripts/validate-e6-brand-surfaces.mjs` — which **repaired F4**, so this repo's failing validators are now **three**, not four. |
+| `CURRENT VERIFIED STATE` | **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** §STEP A's deployed leg still holds: the marketing site on `mercenta.co.uk` is the build of `9978440`, unchanged. §STEP B2 changed **no application source** (`src/**` is untouched), so the deployed bundle still equals the source. **NOT COMPLETE** because the new migration is written and gated but **NOT yet applied to the database** — see `OUTSTANDING BLOCKER`. |
 | `CURRENT BRANCH` | `main` |
-| `LAST VERIFIED COMMIT` | `9978440` — §STEP A (the two Amazon marks); **this is the build that was deployed**. The close-out commit `dffa7ec` follows it and touches ONLY `scripts/audit-deployed-files.sh`, `e2e/deployed-partner-marks.spec.ts` and this file — **no file that is part of the deployed bundle** — so the deployment still equals the source. Any further commit on this same line is bookkeeping (state text) only. |
-| `GITHUB PUSH` | pushed to `origin/main`: `5420d7e` → `9978440` → `dffa7ec` (all three pushed). |
+| `LAST VERIFIED COMMIT` | §STEP A's deployed build is still **`9978440`** (the two Amazon marks) and it remains the build on `mercenta.co.uk`. §STEP B2's own commit hash is recorded in the follow-up commit that closes this step (the project's convention — the hash cannot exist before the commit). §STEP B2 touches **no file that is part of the deployed bundle** (`src/**` untouched). |
+| `GITHUB PUSH` | `origin/main` was at `dffa7ec` before §STEP B2; §STEP B2's commit is pushed to `origin/main` as part of closing this step. |
 | `DEMO DEPLOYMENT` | **DEPLOYED to the MARKETING site (`mercenta.co.uk`) from the build of `9978440`** — 232 files over SFTP with the key, `sftp exit=0`, every directory 755 and every file 644, `index.html` uploaded LAST, NO delete of any file. One deploy at a time; nothing else was deployed with it. |
 | `LIVE VERIFICATION` | **VERIFIED on `https://mercenta.co.uk`** — the DEPLOYED click-through passed **2/2** (desktop 1440 + mobile 390); the deployed-file audit reported **0 wrong or missing** (228 served correctly; 4 present but 403 by design: `.htaccess` + three `imagery/CREDITS*.md`); `imagery/partners/amazon-freight-badge.png` is served **HTTP 200, 28645 bytes = the source file's size**, and the live bundle is `assets/index-a4TouA0_.js` (the new build). |
-| `OUTSTANDING BLOCKER` | none |
-| `NEXT TASK` | **STEP B2** — the P11 homepage no-data-loss migration (a **new** migration only; never edit an already-applied one) and confirming that **PO value and the brand payout remain two separately named quantities** everywhere. Then B3 (Super-Admin-editable rates, with validation limits and an audit log), B4 (P12 platform close-out + the four failing homepage validators), B5 (Batch 5), B6 (Batch 6 — read-only AI audit, free models only, awaiting the owner's approval). |
-| `EXACT NEXT STARTING POINT` | `numbers-register.json` + the platform's `docs/NUMBERS_REGISTER.md` (the two separately named quantities), then `supabase/migrations/` for the new homepage no-data-loss migration |
-| `PLAIN SUMMARY (OWNER-FACING)` | Your two Amazon badges are on the front page and are **LIVE on mercenta.co.uk**: the files you supplied, shown exactly as they are, with no words added beside them and none of "certified", "partner" or "authorised" anywhere. Two rules are now permanent and checked on every build: the credit limit must never be shown on any public page, and the marks must never be called a certification or a partnership. The whole site was sent to the live host in one upload and then read back file by file — nothing is missing and nothing is out of date. The two documents you were owed are now written: a plain description of every workspace and of where the money goes between a brand, Mercenta, a carrier and HMRC, and a dated list of every decision you have given with its reason and what it replaced. Next: the homepage data migration, then the rest of your instruction. |
-| `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: senior-software-engineer, ux-product-analyst · WHY: the owner ordered a bounded build-and-verify step spanning a public UI change (rendered-verification rules) and code with a proven gate |
+| `OUTSTANDING BLOCKER` | **The new migration is NOT applied to the database — owner authority needed.** The project's apply route is `supabase db push`, which applies EVERY pending migration; measured with `supabase migration list`, the remote project `jcjevaepsweoeiawfurr` has **no record of 041, 042 and 043** (the Xero/Vault migrations whose activation is separately gated), so a push would apply those too — a production change this step did not authorise. Nothing reads or writes `po_value` yet (measured: zero references tree-wide), so no behaviour is broken. **Exact next action:** the owner confirms whether 041–043 should be applied, then `supabase db push` applies 041–043 **and** 047 in one authorised step. |
+| `NEXT TASK` | **STEP B3** — Super-Admin-editable rates, with validation limits and an audit log. Then B4 (P12 platform close-out + the **three** remaining failing homepage validators — `validate-data-preservation`, `validate-e5-admin-surfaces`, `validate-rate-limiting`; `validate-e6-brand-surfaces` was REPAIRED in B2), B5 (Batch 5), B6 (Batch 6 — read-only AI audit, free models only, awaiting the owner's approval). |
+| `EXACT NEXT STARTING POINT` | The rate owners named in `numbers-register.json` + the platform's `docs/NUMBERS_REGISTER.md` (every rate that governs money), then the Super-Admin surface that must edit them |
+| `PLAIN SUMMARY (OWNER-FACING)` | Your two Amazon badges are still live on mercenta.co.uk and nothing on the site has changed. The next item on your list is now written in the files: an instruction for the database that adds ONE clearly-named column — the purchase order's own value in pounds — to the purchase-orders table. It only ever ADDS. It deletes nothing, renames nothing, and cannot fail on the rows that already exist, so no data can be lost. The name is taken from the code's own single name for that number (the code calls it "poValue", so the database column is "po_value") and never from the old, retired name — because giving one number two names is the very fault this work removes. A new automatic check (29 checks, and I proved it fails when it should, four different ways) refuses any future version that renames it, deletes anything, or adds a payout column to a purchase order, and it proves the brand's payout is a different number that stays separate everywhere. That check also mended one of this project's four failing checks, so three remain. ONE THING IS NOT DONE: the change is written but not yet sent to the live database, because the only sending route would also send three older Xero-related changes you have not yet said to switch on — so I stopped and asked instead of doing that quietly. Next: the rates you can edit yourself in Super Admin, with limits and a record of who changed what. |
+| `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: senior-software-engineer (loaded), senior-software-architect · WHY: the owner's recorded next step is a bounded data-shape change — a database migration, its gate, and the ONE-name boundary between the purchase order's value and the brand's payout |
+
+## §STEP B2 — THE P11 NO-DATA-LOSS MIGRATION (owner instruction, 2026-12-12)
+
+**WHAT WAS ASKED.** The owner's directive (recorded in `docs/DECISIONS_LOG.md`, 2026-12-12) names
+"the P11 homepage migration". The platform's own MEASURED record says exactly what that is: the
+P11(a) no-data-loss migration belongs in THIS repo's `supabase/migrations/`, because
+`purchase_orders` (migration 004) has **NO total column at all**, so the change is ADDITIVE. The
+homepage's own resume state adds the second half: *"confirming that PO value and the brand payout
+remain two separately named quantities everywhere"*.
+
+**THE DEFECT THIS REMOVES.** One money figure — a purchase order's value in GBP — was declared under
+THREE field names across two stores (`PurchaseOrder.poValue`, `Commission.poValue`,
+`PaymentReconciliation.fact.poValueGbp`, `UnifiedPoItem.partnerPayoutValueGbp`), so one number had
+four homes and could be stated differently in each.
+
+**WHAT WAS BUILT.**
+- `supabase/migrations/047_add_purchase_order_value.sql` — **NEW**. ADDITIVE ONLY:
+  `ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS po_value NUMERIC;`, a `COMMENT ON COLUMN`
+  recording what the number IS and what it is NOT, and a **GUARDED** non-negative CHECK (a `DO` block
+  that swallows `duplicate_object`, so a re-run is a no-op). NOTHING is dropped, renamed, truncated
+  or rewritten, and no existing row is modified.
+- `scripts/validate-po-value-migration.mjs` — **NEW gate**, 29 assertions, discovered by `validate:all`.
+- `scripts/validate-e6-brand-surfaces.mjs` — the surface **DECLARED** (`P11A_PO_VALUE_MIGRATION_SCOPE`,
+  wired into F4, F5, F5b and F6). The prefix `supabase/migrations/` is NOT widened.
+
+**THE COLUMN NAME — AND A STALE DESCRIBER REPAIRED.** The platform's `PROJECT_STATUS.md` wrote the
+column as `po_value_gbp` (**three** places). That is the snake_case of `poValueGbp`, a RETIRED alias,
+so using it would give one quantity two names again — the defect itself. The ONE field name is
+`poValue` (`src/config/purchaseOrderValue.ts → PO_VALUE_FIELD_NAME`), so the column is `po_value`.
+All three stale statements are corrected in the platform's `PROJECT_STATUS.md` in this same change.
+
+**THE BACKFILL — AND WHY THERE IS NONE FROM THE DATABASE SIDE.** The ONE derivation is
+`purchaseOrderValueGbp(lines)` = Σ (quantity × unitPrice). The DB's own `purchase_order_lines`
+(migration 005) stores `ordered_qty` but **NO unit price**, and `products` stores `ex_works_cost` —
+the brand's **COST**, a different figure. So the DB holds no price to derive from and this migration
+invents none: existing rows keep `po_value` NULL, which is truthful (a missing total is not a zero
+total).
+
+**TESTED.**
+- `node scripts/validate-po-value-migration.mjs` → **PASS (29 assertions)**.
+- PROVED ABLE TO FAIL **FOUR** TIMES, every file restored byte-identical:
+  1. the retired alias planted as the column name → **FAIL (3)**; restored to sha256 `77480ed8…`.
+  2. a `DROP COLUMN` appended → **FAIL (2)**; restored to `77480ed8…`.
+  3. a payout column added to `purchase_orders` → **FAIL (1)**; restored to `77480ed8…`.
+  4. the gate pointed at the wrong newest migration → **FAIL (3)**; gate restored to `b4a59b4e…`.
+- `node scripts/validate-e6-brand-surfaces.mjs` → **PASS (all assertions)** — F4 was FAILING before
+  this change and now passes; the declaration was proved **not** to be a weakening by adding an
+  UNDECLARED migration (`048_undeclared_probe.sql`) → **FAIL (4)**, then removing it → **PASS**.
+
+**THE FOUR FAILING VALIDATORS ARE NOW THREE.** Before this step: `validate-data-preservation`,
+`validate-e5-admin-surfaces`, `validate-e6-brand-surfaces`, `validate-rate-limiting`. F4's own
+contract ("the newest migration MUST be DECLARED") is satisfied by 047, so
+`validate-e6-brand-surfaces` PASSES. The remaining three are STEP B4.
+
+**WHAT IS NOT DONE — AND IT IS STATED, NOT GLOSSED.** The migration is written, gated and declared,
+but **NOT applied to the database**. `supabase migration list` (measured, this session) shows the
+remote project `jcjevaepsweoeiawfurr` has **no record of 041, 042 and 043** — the Xero/Vault
+migrations — so the project's apply route (`supabase db push`, which applies every pending
+migration) would apply those three as well. That is a production change this step did not authorise,
+so it is **BLOCKED on the owner's authority**, with the exact next action recorded in the resume
+state. Nothing reads or writes `po_value` yet (zero references tree-wide), so no behaviour is broken.
 
 ## §STEP A — THE TWO AMAZON MARKS ON THE MARKETING HOMEPAGE (owner instruction, 2026-12-12)
 
