@@ -50,6 +50,20 @@ const RATE_TO_SERVICE: Record<string, 'P' | 'Y' | 'K'> = {
   'MR-EXP-7D3E28': 'K',
 };
 
+/**
+ * §CORRECTION (2026-12-12) — THE CARRIER NAME A BRAND NOW SEES ON A RATE.
+ *
+ * The owner corrected the concealment rule: a brand SHOULD see which carrier is
+ * shipping its goods (carrier name, service name, tracking number, waybill). Only the
+ * commercial back end stays hidden.
+ *
+ * DRIFT IS A DEFECT. The platform owns this label in `src/config/carrierPolicy.ts`
+ * (the `dhl` entry's `label`). A Deno function cannot import that repo, so the SAME
+ * string is mirrored here, and the platform's `scripts/validate-white-label-rates.mjs`
+ * FAILS if the two disagree — the mirror cannot silently diverge.
+ */
+export const RATE_CARRIER_NAME = 'DHL Express';
+
 /** Resolve the OPAQUE `rateId` a brand selected back to the INTERNAL service code. */
 export function serviceCodeForRateId(rateId: string | undefined): 'P' | 'Y' | 'K' {
   return RATE_TO_SERVICE[rateId ?? ''] ?? 'P';

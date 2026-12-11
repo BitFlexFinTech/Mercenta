@@ -9,7 +9,7 @@
  * against it (Stage 0.3o reference-parity check).
  */
 /** §P5 (2026-12-11) — the white-label rate identity (mirror of the platform's owner). */
-import { channelsWithService } from './shippingChannels.ts';
+import { channelsWithService, RATE_CARRIER_NAME } from './shippingChannels.ts';
 /** §P7 (2026-12-11) — the duty engine twin: the duty is LOOKED UP, never invented. */
 import { computeLandedCost } from './dutyEngine.ts';
 
@@ -177,6 +177,11 @@ export function calculateRatesAndLandedCost(params: CalcParams, commissionConfig
         rateId: ch.rateId,
         channelCode: ch.channelCode,
         channelName: ch.channelName,
+        /* §CORRECTION (2026-12-12) — the twin names the carrier and the service too.
+           The mirror is FIXED, not mirrored: the platform's owner was changed first and
+           this follows it. The internal product code stays server-only. */
+        carrierName: RATE_CARRIER_NAME,
+        serviceName: svc.name,
         transitDays: tDays,
         estimatedDeliveryDate: new Date(Date.now() + tDays * 86_400_000).toISOString().slice(0, 10),
         totalShippingGbp: totalSvc,
