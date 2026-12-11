@@ -18,11 +18,11 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 
 | Field | Value |
 |---|---|
-| `LAST COMPLETED TASK` | The Numbers Register: one owner file (`numbers-register.json` in the platform repo) + a generated `docs/NUMBERS_REGISTER.md` in both repos + a gate in each repo, and the homepage copy's 50% freight mark-up drift fixed at source (2026-12-12) |
+| `LAST COMPLETED TASK` | **§P11(c)-HOMEPAGE (owner decision 2026-12-12): the step-3 shipping fixes are PORTED into this repo's app copy** — carrierPolicy/dhlAccounts/shippingCommercials/shippingAccountingBridge copied from the platform, the seed loop's hand-typed 5.5%/7% REMOVED (the ledger is generated through the ONE bridge), the stale `0.07` mark-up defaults repointed, `buildShippingMargin` removed and its callers repointed, the mirror gate regenerated and PASSING (2026-12-12) |
 | `CURRENT VERIFIED STATE` | **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** |
 | `CURRENT BRANCH` | `main` |
-| `LAST VERIFIED COMMIT` | `b2e1795` — §NUMBERS REGISTER (homepage half): the copy's 50% freight mark-up fixed, the mirror gate added, three validators repointed |
-| `GITHUB PUSH` | pushed to `origin/main` at `b2e1795` |
+| `LAST VERIFIED COMMIT` | `1196dc1` — §P11(c)-HOMEPAGE: the step-3 shipping fixes ported; the two copies now agree |
+| `GITHUB PUSH` | pushed to `origin/main` at `1196dc1` |
 | `DEMO DEPLOYMENT` | NOT DEPLOYED — this repo's public site is deployed separately from the platform; see the platform record |
 | `LIVE VERIFICATION` | NOT VERIFIED — no deploy was performed in this session |
 | `OUTSTANDING BLOCKER` | none |
@@ -31,25 +31,56 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 | `PLAIN SUMMARY (OWNER-FACING)` | Every business number in the product now has one register that says what it is, why it exists and who decided it. Two numbers in the platform's own copy of the app could not be explained and are listed for you to decide. This folder's copy of the app had a 50% freight mark-up while your decision was 15% — that is now fixed, and a check in this folder fails if the two copies ever disagree again. |
 | `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: business-analyst, senior-software-architect, senior-software-engineer · WHY: the owner ordered a build-and-verify task spanning number definition, owner-file design and code implementation |
 
-## §P11(c) — WHAT THIS REPO'S COPY COULD AND COULD NOT TAKE (2026-12-12)
+## §P11(c) — THIS REPO'S COPY HAS NOW TAKEN THE STEP-3 FIXES (owner decision 2026-12-12)
 
-**The platform's P11 step 3 (money postings through the ONE shipping accounting bridge) is
-PLATFORM-ONLY, and this repo's copy could not take it — this is a MEASURED finding, not a choice.**
+**SUPERSEDED — READ THIS FIRST.** This section used to say the platform's P11 step 3 was
+"PLATFORM-ONLY" and that this repo's copy "could not take it". **The owner decided otherwise on
+2026-12-12: port the step-3 fixes into this folder's app copy NOW, so the two copies agree.** That
+port is DONE (commit `1196dc1`). The old text is kept below as history only.
 
-`git`-measured: this repo's `src/` copy does **not** contain `src/lib/finance/shippingAccountingBridge.ts`
-(§P8, the ONE bridge), `src/config/carrierPolicy.ts` (§P0, the carrier policy owner) or
-`src/config/dhlAccounts.ts`. The copy predates those layers, so there is nothing here for a ledger
-row to be posted through. Porting step 3 would mean first porting §P0 and §P8 into this copy —
-which is the **duplicate-copy decision the owner has recorded as "revisit after the platform is
-complete"**, not something to do silently inside an unrelated step.
+**WHAT WAS PORTED (measured, from the platform — the source of the ONE owner):**
+`src/config/carrierPolicy.ts`, `src/config/dhlAccounts.ts`,
+`src/lib/shipping/shippingCommercials.ts` and `src/lib/finance/shippingAccountingBridge.ts` are now
+present here, copied from the platform.
 
-**WHAT THIS MEANS, PLAINLY.** The platform now derives the demo shipping margin, the commission
-total and the commission count from the ONE bridge. This repo's copy still computes a demo
-shipping margin from two hand-typed rates (5.5% carrier cost, 7% brand billed) inside
-`src/data/demoStore.ts`. Those two figures are no longer registered as numbers (they were removed
-from the register when the platform deleted them), so the mirror gate below **cannot see them** —
-that is a known hole in the mirror, and it is stated here rather than hidden. It disappears when
-the duplicate copy is either re-synced from the platform or removed.
+**WHAT WAS REWIRED HERE:**
+- `src/data/demoStore.ts` — the seed loop **no longer invents its money** from two hand-typed rates
+  (`value * 0.055`, `value * 0.07`; the 7% contradicted the owner's decision D2 at 15%). Each seeded
+  consignment is priced by the ONE owner from its PO's own declared goods, and the row comes from the
+  bridge's postings. The stale `0.07` mark-up defaults now read `SHIPPING_COMMISSION_FRACTION`.
+- `src/data/demoData.ts` — gains `freightInputForPo` (derived from the products' declared
+  weight/dimensions/case packs).
+- `src/types.ts` — `ShippingMargin` gains `mercentaMarginGbp` (the margin AS POSTED BY THE BRIDGE).
+- `src/lib/costs/costSummary.ts` — reads `m.mercentaMarginGbp` instead of re-deriving the margin.
+- `src/lib/shipping/shippingCalculator.ts` — `buildShippingMargin` REMOVED; the moved arithmetic is
+  RE-EXPORTED so every existing reader is unchanged.
+- `src/lib/simulation/investorDemo.ts` — the ledger row is built by the bridge.
+
+**EVIDENCE:** this repo's `npm run typecheck` is clean (4 projects, 0 errors) and the numbers-register
+**mirror gate PASSES** (3 checks, 0 FAIL; 32 registered numbers checked against this repo's own copy).
+The full corpus is **225 PASS / 5 FAIL (of 230)** — the 5 are the **4 pre-existing P12 failures**
+(`validate-data-preservation`, `validate-e5-admin-surfaces`, `validate-e6-brand-surfaces`,
+`validate-rate-limiting`) plus nothing new.
+
+**THE DUPLICATE-COPY DECISION STILL STANDS SEPARATELY.** This repo still carries a whole copy of the
+app, so every shared change must be made twice and the two can still drift. Whether to reduce the copy
+to the public-site modules it actually uses, or keep it whole, remains the owner's decision.
+
+---
+
+### HISTORY (superseded 2026-12-12 — kept so the change is reviewable)
+
+**The platform's P11 step 3 (money postings through the ONE shipping accounting bridge) was, at the
+time, PLATFORM-ONLY — a MEASURED finding, not a choice.**
+
+`git`-measured at the time: this repo's `src/` copy did **not** contain
+`src/lib/finance/shippingAccountingBridge.ts` (§P8, the ONE bridge), `src/config/carrierPolicy.ts`
+(§P0, the carrier policy owner) or `src/config/dhlAccounts.ts`. The copy predated those layers, so
+there was nothing here for a ledger row to be posted through.
+
+**WHAT THAT MEANT, PLAINLY (true until 2026-12-12).** This repo's copy computed a demo shipping
+margin from two hand-typed rates (5.5% carrier cost, 7% brand billed) inside `src/data/demoStore.ts`,
+unseen by the mirror gate. **That is now fixed** — see the top of this section.
 
 **ONE REAL DEFECT WAS FIXED HERE.** `src/lib/shipping/shippingCalculator.ts` in this copy still
 fell back to `DEFAULT_MARKUP_PERCENTAGE = 0.07` — the retired 7% — while the owner's decision D2
