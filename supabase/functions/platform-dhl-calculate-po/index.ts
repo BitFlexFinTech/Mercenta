@@ -175,6 +175,10 @@ Deno.serve(async (req: Request) => {
         serviceCode: body?.serviceCode as string | undefined,
         includeInsurance: body?.includeInsurance as boolean | undefined,
         packageSpec: body?.packageSpec as Record<string, number> | undefined,
+        /* §P7 — the commodity code, when the caller knows it. Absent means the duty is
+           honestly reported as unclassified rather than filled in with a default. */
+        hsCode: typeof body?.hsCode === 'string' ? body.hsCode : undefined,
+        preferenceClaimed: typeof body?.preferenceClaimed === 'string' ? body.preferenceClaimed : undefined,
         viewerTier: tier,
       },
       cfg
@@ -208,6 +212,9 @@ Deno.serve(async (req: Request) => {
       serviceCode: body?.serviceCode as string | undefined,
       includeInsurance: body?.includeInsurance as boolean | undefined,
       packageSpec: body?.packageSpec as Record<string, number> | undefined,
+      /* §P7 — the commodity code, when the caller knows it (see the note above). */
+      hsCode: typeof body?.hsCode === 'string' ? body.hsCode : undefined,
+      preferenceClaimed: typeof body?.preferenceClaimed === 'string' ? body.preferenceClaimed : undefined,
       viewerTier: tier,
     },
     cfg

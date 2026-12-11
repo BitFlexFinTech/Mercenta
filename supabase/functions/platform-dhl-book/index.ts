@@ -109,6 +109,8 @@ interface BookingParams {
   productTitle?: string;
   /** §P6 — the HS code, when the caller has one; null means "not yet classified". */
   hsCode?: string;
+  /** §P7 — a preferential scheme the caller believes it can claim, if any. */
+  preferenceClaimed?: string;
   includeInsurance?: boolean;
   packageSpec?: Record<string, number>;
   pickupDate?: string;
@@ -134,6 +136,10 @@ function buildBooking(params: BookingParams, commission: CommissionConfig) {
       serviceCode,
       includeInsurance: params.includeInsurance,
       packageSpec: params.packageSpec,
+      /* §P7 — the commodity code, when the booking carries one. Absent means the duty
+         is honestly reported as unclassified rather than filled in with a default. */
+      hsCode: params.hsCode ?? undefined,
+      preferenceClaimed: params.preferenceClaimed ?? undefined,
       viewerTier: 'super_admin',
     },
     commission

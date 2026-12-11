@@ -10,6 +10,8 @@
  */
 /** §P5 (2026-12-11) — the white-label rate identity (mirror of the platform's owner). */
 import { channelsWithService } from './shippingChannels.ts';
+/** §P7 (2026-12-11) — the duty engine twin: the duty is LOOKED UP, never invented. */
+import { computeLandedCost } from './dutyEngine.ts';
 
 export const WEPREP_STORAGE_DESTINATION = {
   label: 'WePrep UK Storage Hub',
@@ -86,6 +88,10 @@ export interface CalcParams {
   serviceCode?: string;
   includeInsurance?: boolean;
   packageSpec?: Record<string, number>;
+  /* §P7 (2026-12-11) — the goods' commodity code is an INPUT to the duty, never a
+     hidden constant. Without it the duty is honestly reported as unclassified. */
+  hsCode?: string | null;
+  preferenceClaimed?: string | null;
   viewerTier: string;
 }
 
@@ -128,10 +134,23 @@ export function calculateRatesAndLandedCost(params: CalcParams, commissionConfig
     (shippingAndHandlingGbp + fuelSurchargeGbp + transitCoverGbp).toFixed(2)
   );
 
-  const estimatedDutyGbp = isCrossBorder ? Number((params.declaredValueGbp * 0.045).toFixed(2)) : 0;
-  const estimatedVatGbp = isCrossBorder
-    ? Number(((params.declaredValueGbp + estimatedDutyGbp) * 0.2).toFixed(2))
-    : 0;
+  /* §P7 (2026-12-11) — REPOINTED: THE DUTY IS LOOKED UP, NEVER INVENTED.
+     This block used to compute `declaredValueGbp * 0.045` — a flat 4.5% with no
+     commodity code and no source — and a bare 0.2 VAT, both DEPLOYED and live.
+     It now composes the landed cost through the ONE twin engine, which resolves
+     the rate from the UK Global Tariff by commodity code and REFUSES to state a
+     duty when the goods are not classified to a single rate. The VAT rate is read
+     from its declared owner. Postponed VAT accounting: Mercenta is Importer of
+     Record under DDP, so the import VAT is a real cost line with NO cash at the
+     border. */
+  const landed = computeLandedCost({
+    goodsValueGbp: params.declaredValueGbp,
+    freightGbp: totalShippingGbp,
+    hsCode: params.hsCode ?? null,
+    preferenceClaimed: params.preferenceClaimed ?? null,
+  });
+  const estimatedDutyGbp = landed.dutyGbp ?? 0;
+  const estimatedVatGbp = landed.importVatGbp ?? 0;
   const totalLandedCostGbp = Number(
     (totalShippingGbp + estimatedDutyGbp + estimatedVatGbp).toFixed(2)
   );
@@ -194,6 +213,18 @@ export function calculateRatesAndLandedCost(params: CalcParams, commissionConfig
       estimatedDutyGbp,
       estimatedVatGbp,
       totalLandedCostGbp,
+      /* §P7 — the duty's provenance, so no surface shows a bare duty figure, and the
+         postponed-VAT facts, so a real cost is never confused with cash due. */
+      dutyState: isCrossBorder ? landed.dutyState : 'not_applicable',
+      dutyBasis: isCrossBorder
+        ? landed.dutyBasis
+        : 'No import duty — this consignment is collected and delivered within the UK, so it is not an import.',
+      dutySource: isCrossBorder ? landed.dutySource : 'Not applicable — no import into the UK.',
+      dutyRequiresReview: isCrossBorder ? landed.requiresReview : false,
+      dutyReviewReasons: isCrossBorder ? landed.reviewReasons : [],
+      vatAccounting: 'postponed',
+      importVatDueAtBorderGbp: isCrossBorder ? landed.importVatDueAtBorderGbp : 0,
+      importVatPostponedGbp: isCrossBorder ? landed.importVatPostponedGbp : 0,
     },
     /** §P5 — the brand-facing rate list: white-labelled, cheapest first, one Best Rate. */
     rates,
