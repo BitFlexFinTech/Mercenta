@@ -31,11 +31,11 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 
 ## Summary
 
-- Total registered numbers: **37**
-- EXPLAINED: **21**
-- DEMO DATA (labelled): **16**
-- UNEXPLAINED (owner decision required): **0**
-- Declared surfaces checked by the gate: **13**
+- Total registered numbers: **40**
+- EXPLAINED: **22**
+- DEMO DATA (labelled): **17**
+- UNEXPLAINED (owner decision required): **1**
+- Declared surfaces checked by the gate: **14**
 
 ## Index
 
@@ -45,39 +45,42 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 | 2 | `shipping.negotiatedDiscountPct.dhl` | 0.4 | fraction | DEMO_DATA | `src/config/shippingCommercial.ts` | none |
 | 3 | `shipping.negotiatedDiscountPct.fedex` | 0.4 | fraction | DEMO_DATA | `src/config/shippingCommercial.ts` | none |
 | 4 | `shipping.negotiatedDiscountPct.palletline` | 0.25 | fraction | DEMO_DATA | `src/config/shippingCommercial.ts` | none |
-| 5 | `shipping.handlingFeeGbp` | 0 | GBP | DEMO_DATA | `src/config/shippingCommercial.ts` | none |
-| 6 | `shipping.surchargePct` | 0 | fraction | DEMO_DATA | `src/config/shippingCommercial.ts` | none |
-| 7 | `shipping.unitsPerCarton` | 6 | count | EXPLAINED | `src/config/shippingCommercial.ts` | none |
-| 8 | `shipping.defaultCartonDimensionsCm` | 40, 30, 28 | cm | EXPLAINED | `src/config/shippingCommercial.ts` | user |
-| 9 | `vat.standardRatePct` | 20 | percent | EXPLAINED | `src/config/vat.ts` | none |
-| 10 | `commercial.brandCommissionRatePct` | 12 | percent | DEMO_DATA | `src/config/commercial.ts` | none |
-| 11 | `commercial.monthlyFeeGbp` | 250 | GBP | DEMO_DATA | `src/config/commercial.ts` | none |
-| 12 | `commercial.commissionAutoApproveThresholdGbp` | 10000 | GBP | DEMO_DATA | `src/config/commercial.ts` | none |
-| 13 | `commercialModel.demoCommissionRatePct` | 20 | percent | DEMO_DATA | `src/config/commercialModel.ts` | none |
-| 14 | `commercialModel.demoAcquisitionSharePct` | 75 | percent | DEMO_DATA | `src/config/commercialModel.ts` | none |
-| 15 | `po.acknowledgementHours` | 24 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
-| 16 | `po.ackUpdateWindowHours` | 48 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
-| 17 | `po.ackOnBehalfWindowHours` | 2 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
-| 18 | `po.ackVerificationWindowMinutes` | 30 | minutes | EXPLAINED | `src/config/purchaseOrders.ts` | none |
-| 19 | `deductions.disputeWindowDays` | 14 | days | EXPLAINED | `src/config/deductions.ts` | none |
-| 20 | `deductions.backorderRestockTargetDays` | 30 | days | EXPLAINED | `src/config/deductions.ts` | none |
-| 21 | `ai.spendCeilings` | 2, 25, 0.8 | GBP per day / GBP per month / fraction | EXPLAINED | `src/config/operatingCosts.ts` | none |
-| 22 | `partnerApplication.minFillMs` | 2500 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
-| 23 | `partnerApplication.rateWindow` | 3, 60000 | attempts / milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
-| 24 | `partnerApplication.duplicateWindowMs` | 60000 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
-| 25 | `partnerApplication.fieldLimits` | 2, 120, 80, 6, 15, 1, 1000000, 200, 400, 1200 | characters / digits / count | EXPLAINED | `src/config/partnerApplication.ts` | none |
-| 26 | `shippingCommercials.palletlineRateCard` | 38, 500, 0.12, 15 | GBP per pallet / kg / GBP per kg / GBP | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
-| 27 | `shippingCommercials.dhlVolumeFactors` | 250, 1.2 | GBP per CBM / multiplier | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
-| 28 | `dhl.commissionFlatFeeGbp` | 0 | GBP | EXPLAINED | `server/dhlApiProxy.ts` | super_admin |
-| 29 | `dhl.commissionTotalsDerived` | 0 | GBP and count (both DERIVED) | EXPLAINED | `server/dhlApiProxy.ts` | none |
-| 30 | `demoStore.shippingLedgerDerived` | 0 | GBP (all DERIVED) | EXPLAINED | `src/data/demoStore.ts` | none |
-| 31 | `costSummary.shippingMarginDerivation` | 0 | GBP (derived) | EXPLAINED | `src/lib/costs/costSummary.ts` | none |
-| 32 | `shippingCommercials.dhlRateCard` | 12.5, 1.85 | GBP base / GBP per kg | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
-| 33 | `shippingCommercials.cartonsPerPallet` | 8 | count | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
-| 34 | `po.ackNotificationHours` | 12, 6, 2 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
-| 35 | `partnerApplication.perLinkTimeoutMs` | 10000 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
-| 36 | `operatingCosts.toolUsageBudgets` | 15, 10, 40 | GBP per month | DEMO_DATA | `src/config/operatingCosts.ts` | none |
-| 37 | `operatingCosts.costModelInputs` | 35, 120, 0.02 | percent / GBP / GBP | DEMO_DATA | `src/config/operatingCosts.ts` | none |
+| 5 | `shipping.negotiatedDiscountPct.amazon_freight` | 0 | fraction | DEMO_DATA | `src/config/shippingCommercial.ts` | none |
+| 6 | `shipping.handlingFeeGbp` | 0 | GBP | DEMO_DATA | `src/config/shippingCommercial.ts` | none |
+| 7 | `shipping.surchargePct` | 0 | fraction | DEMO_DATA | `src/config/shippingCommercial.ts` | none |
+| 8 | `shipping.unitsPerCarton` | 6 | count | EXPLAINED | `src/config/shippingCommercial.ts` | none |
+| 9 | `shipping.defaultCartonDimensionsCm` | 40, 30, 28 | cm | EXPLAINED | `src/config/shippingCommercial.ts` | user |
+| 10 | `vat.standardRatePct` | 20 | percent | EXPLAINED | `src/config/vat.ts` | none |
+| 11 | `commercial.brandCommissionRatePct` | 12 | percent | DEMO_DATA | `src/config/commercial.ts` | none |
+| 12 | `commercial.monthlyFeeGbp` | 250 | GBP | DEMO_DATA | `src/config/commercial.ts` | none |
+| 13 | `commercial.commissionAutoApproveThresholdGbp` | 10000 | GBP | DEMO_DATA | `src/config/commercial.ts` | none |
+| 14 | `commercialModel.demoCommissionRatePct` | 20 | percent | DEMO_DATA | `src/config/commercialModel.ts` | none |
+| 15 | `commercialModel.demoAcquisitionSharePct` | 75 | percent | DEMO_DATA | `src/config/commercialModel.ts` | none |
+| 16 | `po.acknowledgementHours` | 24 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
+| 17 | `po.ackUpdateWindowHours` | 48 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
+| 18 | `po.ackOnBehalfWindowHours` | 2 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
+| 19 | `po.ackVerificationWindowMinutes` | 30 | minutes | EXPLAINED | `src/config/purchaseOrders.ts` | none |
+| 20 | `deductions.disputeWindowDays` | 14 | days | EXPLAINED | `src/config/deductions.ts` | none |
+| 21 | `deductions.backorderRestockTargetDays` | 30 | days | EXPLAINED | `src/config/deductions.ts` | none |
+| 22 | `ai.spendCeilings` | 2, 25, 0.8 | GBP per day / GBP per month / fraction | EXPLAINED | `src/config/operatingCosts.ts` | none |
+| 23 | `partnerApplication.minFillMs` | 2500 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
+| 24 | `partnerApplication.rateWindow` | 3, 60000 | attempts / milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
+| 25 | `partnerApplication.duplicateWindowMs` | 60000 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
+| 26 | `partnerApplication.fieldLimits` | 2, 120, 80, 6, 15, 1, 1000000, 200, 400, 1200 | characters / digits / count | EXPLAINED | `src/config/partnerApplication.ts` | none |
+| 27 | `shippingCommercials.palletlineRateCard` | 38, 500, 0.12, 15 | GBP per pallet / kg / GBP per kg / GBP | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
+| 28 | `shippingCommercials.dhlVolumeFactors` | 250, 1.2 | GBP per CBM / multiplier | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
+| 29 | `dhl.commissionFlatFeeGbp` | 0 | GBP | EXPLAINED | `server/dhlApiProxy.ts` | super_admin |
+| 30 | `dhl.commissionTotalsDerived` | 0 | GBP and count (both DERIVED) | EXPLAINED | `server/dhlApiProxy.ts` | none |
+| 31 | `demoStore.shippingLedgerDerived` | 0 | GBP (all DERIVED) | EXPLAINED | `src/data/demoStore.ts` | none |
+| 32 | `costSummary.shippingMarginDerivation` | 0 | GBP (derived) | EXPLAINED | `src/lib/costs/costSummary.ts` | none |
+| 33 | `shippingCommercials.dhlRateCard` | 12.5, 1.85 | GBP base / GBP per kg | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
+| 34 | `shippingCommercials.cartonsPerPallet` | 8 | count | DEMO_DATA | `src/lib/shipping/shippingCommercials.ts` | none |
+| 35 | `po.ackNotificationHours` | 12, 6, 2 | hours | EXPLAINED | `src/config/purchaseOrders.ts` | none |
+| 36 | `partnerApplication.perLinkTimeoutMs` | 10000 | milliseconds | EXPLAINED | `src/config/partnerApplication.ts` | none |
+| 37 | `operatingCosts.toolUsageBudgets` | 15, 10, 40 | GBP per month | DEMO_DATA | `src/config/operatingCosts.ts` | none |
+| 38 | `operatingCosts.costModelInputs` | 35, 120, 0.02 | percent / GBP / GBP | DEMO_DATA | `src/config/operatingCosts.ts` | none |
+| 39 | `amazonFreight.creditApproachFraction` | 0.8 | fraction | UNEXPLAINED | `src/config/amazonFreight.ts` | none |
+| 40 | `amazonFreight.creditLimitGbp` | 2000 | GBP | EXPLAINED | `src/config/amazonFreight.ts` | none |
 
 ## Every number, explained
 
@@ -138,7 +141,21 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable. Replaced when the owner supplies the real contract value.
 - **Repos:** platform, homepage
 
-### 5. shipping.handlingFeeGbp
+### 5. shipping.negotiatedDiscountPct.amazon_freight
+
+- **Value:** 0 (fraction)
+- **Status:** DEMO_DATA
+- **What it means:** The discount off Amazon Freight's list rate. It is 0 because NO contract has been signed with Amazon Freight yet, so no discount is agreed — this is the honest value, not a placeholder standing in for a known figure.
+- **Why it exists:** Amazon Freight approved Mercenta's account (credit approval, 2026-12-11) but no commercial contract exists, so no discount can be claimed. The key was MISSING entirely until 2026-12-12, and a cast on the terms object hid that: `negotiatedDiscountPct[carrier]` would have been `undefined` and any arithmetic on it NaN. The cast is removed and this entry records the honest zero.
+- **Who decided it, and when:** Owner instruction 2026-12-12 (add Amazon Freight to the carrier policy); the figure is 0 by ABSENCE of a contract, and must be replaced by the signed value.
+- **Owner file:** `src/config/shippingCommercial.ts`
+- **Owner symbol:** `SHIPPING_COMMERCIAL_TERMS`
+- **Read by:** src/lib/shipping/shippingCommercials.ts (computeShippingCommercials)
+- **Displayed at:** Staff/demo breakdown only - never brand-facing
+- **Editable:** by `none` — Not editable. Replaced by the signed Amazon Freight contract value when it is supplied.
+- **Repos:** platform
+
+### 6. shipping.handlingFeeGbp
 
 - **Value:** 0 (GBP)
 - **Status:** DEMO_DATA
@@ -152,7 +169,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 6. shipping.surchargePct
+### 7. shipping.surchargePct
 
 - **Value:** 0 (fraction)
 - **Status:** DEMO_DATA
@@ -166,7 +183,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 7. shipping.unitsPerCarton
+### 8. shipping.unitsPerCarton
 
 - **Value:** 6 (count)
 - **Status:** EXPLAINED
@@ -181,7 +198,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Repos:** platform
 - **Homepage repo:** The homepage repo's copy of the app does not carry a carton profile at all, so this number is not present there. The mirror gate reports it as not-present rather than checking it.
 
-### 8. shipping.defaultCartonDimensionsCm
+### 9. shipping.defaultCartonDimensionsCm
 
 - **Value:** 40, 30, 28 (cm)
 - **Status:** EXPLAINED
@@ -196,7 +213,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Repos:** platform
 - **Homepage repo:** The homepage repo's copy of the app does not carry a carton profile at all, so this number is not present there. The mirror gate reports it as not-present rather than checking it.
 
-### 9. vat.standardRatePct
+### 10. vat.standardRatePct
 
 - **Value:** 20 (percent)
 - **Status:** EXPLAINED
@@ -210,7 +227,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - statutory. Changing it would change a statutory fact.
 - **Repos:** platform, homepage
 
-### 10. commercial.brandCommissionRatePct
+### 11. commercial.brandCommissionRatePct
 
 - **Value:** 12 (percent)
 - **Status:** DEMO_DATA
@@ -224,7 +241,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable. Becomes the real rate when the owner signs off commercial terms.
 - **Repos:** platform, homepage
 
-### 11. commercial.monthlyFeeGbp
+### 12. commercial.monthlyFeeGbp
 
 - **Value:** 250 (GBP)
 - **Status:** DEMO_DATA
@@ -238,7 +255,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable. Awaiting the owner's pricing decision.
 - **Repos:** platform, homepage
 
-### 12. commercial.commissionAutoApproveThresholdGbp
+### 13. commercial.commissionAutoApproveThresholdGbp
 
 - **Value:** 10000 (GBP)
 - **Status:** DEMO_DATA
@@ -252,7 +269,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 13. commercialModel.demoCommissionRatePct
+### 14. commercialModel.demoCommissionRatePct
 
 - **Value:** 20 (percent)
 - **Status:** DEMO_DATA
@@ -266,7 +283,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - it is a labelled demo illustration.
 - **Repos:** platform, homepage
 
-### 14. commercialModel.demoAcquisitionSharePct
+### 15. commercialModel.demoAcquisitionSharePct
 
 - **Value:** 75 (percent)
 - **Status:** DEMO_DATA
@@ -280,7 +297,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - it is a labelled demo illustration.
 - **Repos:** platform, homepage
 
-### 15. po.acknowledgementHours
+### 16. po.acknowledgementHours
 
 - **Value:** 24 (hours)
 - **Status:** EXPLAINED
@@ -294,7 +311,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - it is the channel's own window.
 - **Repos:** platform, homepage
 
-### 16. po.ackUpdateWindowHours
+### 17. po.ackUpdateWindowHours
 
 - **Value:** 48 (hours)
 - **Status:** EXPLAINED
@@ -308,7 +325,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - it is the channel's own window.
 - **Repos:** platform, homepage
 
-### 17. po.ackOnBehalfWindowHours
+### 18. po.ackOnBehalfWindowHours
 
 - **Value:** 2 (hours)
 - **Status:** EXPLAINED
@@ -322,7 +339,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 18. po.ackVerificationWindowMinutes
+### 19. po.ackVerificationWindowMinutes
 
 - **Value:** 30 (minutes)
 - **Status:** EXPLAINED
@@ -336,7 +353,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - it is the channel's own window.
 - **Repos:** platform, homepage
 
-### 19. deductions.disputeWindowDays
+### 20. deductions.disputeWindowDays
 
 - **Value:** 14 (days)
 - **Status:** EXPLAINED
@@ -350,7 +367,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 20. deductions.backorderRestockTargetDays
+### 21. deductions.backorderRestockTargetDays
 
 - **Value:** 30 (days)
 - **Status:** EXPLAINED
@@ -364,7 +381,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 21. ai.spendCeilings
+### 22. ai.spendCeilings
 
 - **Value:** 2, 25, 0.8 (GBP per day / GBP per month / fraction)
 - **Status:** EXPLAINED
@@ -378,7 +395,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable in the UI.
 - **Repos:** platform, homepage
 
-### 22. partnerApplication.minFillMs
+### 23. partnerApplication.minFillMs
 
 - **Value:** 2500 (milliseconds)
 - **Status:** EXPLAINED
@@ -392,7 +409,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 23. partnerApplication.rateWindow
+### 24. partnerApplication.rateWindow
 
 - **Value:** 3, 60000 (attempts / milliseconds)
 - **Status:** EXPLAINED
@@ -406,7 +423,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 24. partnerApplication.duplicateWindowMs
+### 25. partnerApplication.duplicateWindowMs
 
 - **Value:** 60000 (milliseconds)
 - **Status:** EXPLAINED
@@ -420,7 +437,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 25. partnerApplication.fieldLimits
+### 26. partnerApplication.fieldLimits
 
 - **Value:** 2, 120, 80, 6, 15, 1, 1000000, 200, 400, 1200 (characters / digits / count)
 - **Status:** EXPLAINED
@@ -434,7 +451,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 26. shippingCommercials.palletlineRateCard
+### 27. shippingCommercials.palletlineRateCard
 
 - **Value:** 38, 500, 0.12, 15 (GBP per pallet / kg / GBP per kg / GBP)
 - **Status:** DEMO_DATA
@@ -448,7 +465,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable. Replaced by the real Palletline rate card when the owner supplies it.
 - **Repos:** platform, homepage
 
-### 27. shippingCommercials.dhlVolumeFactors
+### 28. shippingCommercials.dhlVolumeFactors
 
 - **Value:** 250, 1.2 (GBP per CBM / multiplier)
 - **Status:** DEMO_DATA
@@ -462,7 +479,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 28. dhl.commissionFlatFeeGbp
+### 29. dhl.commissionFlatFeeGbp
 
 - **Value:** 0 (GBP)
 - **Status:** EXPLAINED
@@ -476,7 +493,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `super_admin` — Editable via the commission config endpoint, clamped 0-500.
 - **Repos:** platform
 
-### 29. dhl.commissionTotalsDerived
+### 30. dhl.commissionTotalsDerived
 
 - **Value:** 0 (GBP and count (both DERIVED))
 - **Status:** EXPLAINED
@@ -490,7 +507,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - it is computed from the ledger.
 - **Repos:** platform
 
-### 30. demoStore.shippingLedgerDerived
+### 31. demoStore.shippingLedgerDerived
 
 - **Value:** 0 (GBP (all DERIVED))
 - **Status:** EXPLAINED
@@ -504,7 +521,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - every figure is computed.
 - **Repos:** platform, homepage
 
-### 31. costSummary.shippingMarginDerivation
+### 32. costSummary.shippingMarginDerivation
 
 - **Value:** 0 (GBP (derived))
 - **Status:** EXPLAINED
@@ -518,7 +535,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable - it is a derivation, not a rate.
 - **Repos:** platform, homepage
 
-### 32. shippingCommercials.dhlRateCard
+### 33. shippingCommercials.dhlRateCard
 
 - **Value:** 12.5, 1.85 (GBP base / GBP per kg)
 - **Status:** DEMO_DATA
@@ -532,7 +549,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable. Replaced by the real DHL rate card when the owner supplies it.
 - **Repos:** platform, homepage
 
-### 33. shippingCommercials.cartonsPerPallet
+### 34. shippingCommercials.cartonsPerPallet
 
 - **Value:** 8 (count)
 - **Status:** DEMO_DATA
@@ -546,7 +563,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 34. po.ackNotificationHours
+### 35. po.ackNotificationHours
 
 - **Value:** 12, 6, 2 (hours)
 - **Status:** EXPLAINED
@@ -560,7 +577,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 35. partnerApplication.perLinkTimeoutMs
+### 36. partnerApplication.perLinkTimeoutMs
 
 - **Value:** 10000 (milliseconds)
 - **Status:** EXPLAINED
@@ -574,7 +591,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 36. operatingCosts.toolUsageBudgets
+### 37. operatingCosts.toolUsageBudgets
 
 - **Value:** 15, 10, 40 (GBP per month)
 - **Status:** DEMO_DATA
@@ -588,7 +605,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Editable:** by `none` — Not editable.
 - **Repos:** platform, homepage
 
-### 37. operatingCosts.costModelInputs
+### 38. operatingCosts.costModelInputs
 
 - **Value:** 35, 120, 0.02 (percent / GBP / GBP)
 - **Status:** DEMO_DATA
@@ -601,6 +618,34 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Displayed at:** Admin operating-cost dashboard - labelled as unconfirmed assumptions
 - **Editable:** by `none` — Not editable. Each requires explicit founder approval before it may inform pricing.
 - **Repos:** platform, homepage
+
+### 39. amazonFreight.creditApproachFraction
+
+- **Value:** 0.8 (fraction)
+- **Status:** UNEXPLAINED
+- **What it means:** The fraction of the approved Amazon Freight credit limit (£2,000.00, registered as amazonFreight.creditLimitGbp) at which committed bookings raise a warning to a Super Admin.
+- **Why it exists:** UNEXPLAINED. The owner asked (2026-12-12) for 'a warning when committed bookings approach it' but did not state the percentage, and no project record states one either. 0.8 is a deliberate placeholder chosen only so the mechanism is complete and testable. It is NEVER presented as an agreed term.
+- **Who decided it, and when:** UNEXPLAINED — the owner must confirm the percentage. Until then the value is a placeholder and the warning states that it is.
+- **Owner file:** `src/config/amazonFreight.ts`
+- **Owner symbol:** `AMAZON_FREIGHT_CREDIT_APPROACH_FRACTION`
+- **Read by:** src/config/amazonFreight.ts (amazonFreightCreditPosition)
+- **Displayed at:** Super Admin - the Amazon Freight credit position (internal only, never brand-facing)
+- **Editable:** by `none` — Not editable in the UI. It is a declared placeholder awaiting the owner's figure; changing it is a code change with a review.
+- **Repos:** platform
+
+### 40. amazonFreight.creditLimitGbp
+
+- **Value:** 2000 (GBP)
+- **Status:** EXPLAINED
+- **What it means:** The approved Amazon Freight credit limit — a Mercenta INTERNAL figure, Super Admin only, which must NEVER appear on any public or brand-facing surface. It is the ceiling on what Mercenta may owe Amazon Freight at one time before settling.
+- **Why it exists:** Amazon Freight approved the Mercenta account for credit on 2026-12-11, and the approval e-mail (addressed to MERCENTA PARTNERS LTD) states an approved limit of GBP 2,000.00. No project record held the figure until the owner supplied it from that approval on 2026-12-12 — it was deliberately left unknown rather than guessed, because an invented limit would be indistinguishable from a real one and would gate a real business action.
+- **Who decided it, and when:** Amazon Freight (the credit approval of 2026-12-11); supplied to the platform by the owner on 2026-12-12 from that approval e-mail.
+- **Owner file:** `src/config/amazonFreight.ts`
+- **Owner symbol:** `AMAZON_FREIGHT_CREDIT_LIMIT_GBP`
+- **Read by:** src/config/amazonFreight.ts (amazonFreightCreditPosition)
+- **Displayed at:** Super Admin - the Amazon Freight credit position (internal only, never brand-facing)
+- **Editable:** by `none` — Not editable in the UI. It is the approved figure from the carrier: changing it is a code change with a review, and the safety gate re-checks that the new value appears on no public or brand-facing surface.
+- **Repos:** platform
 
 ## Relationships between numbers — and the one place two quantities must not be confused
 
@@ -625,6 +670,11 @@ The reason is required: an unexplained exclusion is not permitted.
 - `1` — The minimum carton count (Math.max(1, ...)) - a floor, not a business rate - AND the Freight Rate's upper bound expressed as a fraction (1.0 = 100%).
 - `0` — The lower bound of the environment override's permitted range, AND the Freight Rate's lower bound (0%).
 - `0.01` — The step a Super Admin may enter on the Freight Rate, in percent - a validation detail, not a rate. It is the step the register's shipping.freightRatePct entry declares and the LIVE Super-Admin surface offers.
+
+**`src/config/amazonFreight.ts`**
+
+- `0` — The lower bound of a committed-money guard (a negative or non-finite figure is treated as 0) - a validation floor, not a business rate.
+- `1` — The used-fraction used when the limit is zero, so the division cannot produce Infinity - a guard, not a business rate.
 
 **`src/config/vat.ts`**
 
@@ -681,9 +731,17 @@ The reason is required: an unexplained exclusion is not permitted.
 - `0` — Zero-valued revenue streams that are explicitly labelled 'not priced' / 'no spend recorded yet'.
 - `100` — The round-to-pence multiplier.
 
+## Numbers we do NOT yet know — and who must supply them
+
+These are business numbers the platform needs but does not hold. They are recorded HERE,
+as pending, rather than invented: a guessed figure would be indistinguishable from a real
+one. Until one is supplied, the code reports that it is unknown and NEVER reports the
+comfortable answer.
+
 ## The declared surfaces the gate checks
 
 - `src/config/shippingCommercial.ts` (whole) — The one owner of the shipping commercial numbers.
+- `src/config/amazonFreight.ts` (whole) — The single owner of the Amazon Freight structure: the approved credit limit, the credit-approach threshold, the service-type rules and the access state.
 - `src/config/vat.ts` (whole) — The one owner of the VAT rate and posture.
 - `src/config/commercial.ts` (whole) — The brand commission rate, monthly fee and auto-approval threshold.
 - `src/config/commercialModel.ts` (whole) — The demo Model A commission rate and Model B acquisition share.
