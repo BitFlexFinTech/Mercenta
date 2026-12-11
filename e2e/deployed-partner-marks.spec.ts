@@ -54,11 +54,17 @@ async function assertStrip(page: Page, viewportWidth: number, label: string) {
     await expect
       .poll(
         async () => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0),
-        /* 30s, not 20s: this runs against SHARED hosting, and a cold first request for the
-           three marks was measured taking ~20s immediately after a 232-file deploy. A timeout
-           that is tighter than the host's real worst case is a flaky test, and a flaky test is
-           worse than none — it trains the reader to ignore a failure. */
-        { message: `${label}: mark ${i + 1} really decoded (a broken image is not "done")`, timeout: 30_000 }
+        /* 45s, not 30s. MEASURED (2026-12-12): on this SHARED host a single mark normally arrives in
+           2–4s (`curl` measured 1.98s / 4.20s / 2.44s), but the FIRST cold request after a long idle
+           took ~20s, and when `scripts/audit-deployed-files.sh` (232 HTTP fetches) is run AT THE SAME
+           TIME the host throttles and a mark can exceed 30s — which is how this check failed once and
+           then passed twice when re-run alone. Two rules follow, and both are recorded here because
+           the failure is otherwise indistinguishable from a real defect: (1) NEVER run the deployed
+           audit and the deployed click-through concurrently — they compete for the same shared host;
+           (2) the tolerance must cover the host's measured worst case, because a timeout tighter than
+           the host's real behaviour is a flaky test, and a flaky test trains the reader to ignore a
+           failure. */
+        { message: `${label}: mark ${i + 1} really decoded (a broken image is not "done")`, timeout: 45_000 }
       )
       .toBe(true);
     const loaded = await img.evaluate((el: HTMLImageElement) => ({
