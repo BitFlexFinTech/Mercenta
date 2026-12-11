@@ -3539,6 +3539,24 @@ const P11A_PO_VALUE_MIGRATION_SCOPE = new Set([
   'scripts/validate-po-value-migration.mjs',
 ]);
 
+/**
+ * §STEP B3 (2026-12-12) — THE RESUME STATE MUST NOT NAME A FINISHED TASK AS NEXT — declared surface.
+ *
+ * The owner says `continue`; the assistant does the `NEXT TASK` in `PROJECT_STATUS.md`. On
+ * 2026-12-12 that field still said "STEP B3 — Super-Admin-editable rates" although the platform had
+ * BUILT B3 the same day, so a whole session was spent proving finished work was finished. The fix is
+ * a gate (`scripts/validate-owner-steps.mjs`) that reads the machine-readable `§OWNER DIRECTIVE STEPS`
+ * table in `PROJECT_STATUS.md` and the `NEXT TASK` field beside it, and FAILS when they disagree or
+ * when a step marked DONE is presented as the task.
+ *
+ * This is the documented, reviewable act the scope guard requires for a new file — NOT a weakening:
+ * F6 still refuses any OTHER undeclared source file, and `PROJECT_STATUS.md` is already excluded as
+ * project-state documentation.
+ */
+const OWNER_STEPS_GATE_SCOPE = new Set([
+  'scripts/validate-owner-steps.mjs',
+]);
+
   const migDir = fileURLToPath(new URL('../supabase/migrations/', import.meta.url));
   const migFiles = readdirSync(migDir).filter((f) => /^0\d\d_/.test(f));
   // §Phase M13 — REPOINTED. This pinned "026 remains the newest; 26 total", which
@@ -5949,7 +5967,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). */
           P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
-          [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §STEP B3 (2026-12-12) — the resume-state gate (see the declaration above). */
+          OWNER_STEPS_GATE_SCOPE.has(p) ||
+          [...OWNER_STEPS_GATE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(

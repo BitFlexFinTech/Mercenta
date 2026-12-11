@@ -621,9 +621,10 @@ The reason is required: an unexplained exclusion is not permitted.
 
 **`src/config/shippingCommercial.ts`**
 
-- `100` — The percent-to-fraction divisor and the 0-100 percent bounds of the environment override.
-- `1` — The minimum carton count (Math.max(1, ...)) - a floor, not a business rate.
-- `0` — The lower bound of the environment override's permitted range.
+- `100` — The percent-to-fraction divisor, the 0-100 percent bounds of the environment override, and the percent conversion of the Freight Rate's permitted range (FREIGHT_RATE_LIMITS).
+- `1` — The minimum carton count (Math.max(1, ...)) - a floor, not a business rate - AND the Freight Rate's upper bound expressed as a fraction (1.0 = 100%).
+- `0` — The lower bound of the environment override's permitted range, AND the Freight Rate's lower bound (0%).
+- `0.01` — The step a Super Admin may enter on the Freight Rate, in percent - a validation detail, not a rate. It is the step the register's shipping.freightRatePct entry declares and the LIVE Super-Admin surface offers.
 
 **`src/config/vat.ts`**
 
