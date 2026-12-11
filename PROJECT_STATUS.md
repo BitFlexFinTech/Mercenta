@@ -21,6 +21,8 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 | `LAST COMPLETED TASK` | The Numbers Register: one owner file (`numbers-register.json` in the platform repo) + a generated `docs/NUMBERS_REGISTER.md` in both repos + a gate in each repo, and the homepage copy's 50% freight mark-up drift fixed at source (2026-12-12) |
 | `CURRENT VERIFIED STATE` | **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** |
 | `CURRENT BRANCH` | `main` |
+| `LAST VERIFIED COMMIT` | `b2e1795` — §NUMBERS REGISTER (homepage half): the copy's 50% freight mark-up fixed, the mirror gate added, three validators repointed |
+| `GITHUB PUSH` | pushed to `origin/main` at `b2e1795` |
 | `DEMO DEPLOYMENT` | NOT DEPLOYED — this repo's public site is deployed separately from the platform; see the platform record |
 | `LIVE VERIFICATION` | NOT VERIFIED — no deploy was performed in this session |
 | `OUTSTANDING BLOCKER` | none |
