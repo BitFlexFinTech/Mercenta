@@ -5,6 +5,14 @@
  */
 import type { CommercialModelSelection } from '@/config/commercialModel';
 /**
+ * §P11(d) (2026-12-12) — THE VAT TREATMENT VOCABULARY HAS ONE OWNER:
+ * `src/config/vat.ts`. It is IMPORTED (the same pattern as the commercial-model
+ * union above), never re-declared, so the two spellings that had drifted apart
+ * (`'standard'` in the VAT owner versus `'standard_20'` here and in
+ * `src/config/commercial.ts`) cannot come back.
+ */
+import type { VatTreatment } from '@/config/vat';
+/**
  * §P13 — the acknowledgement-timeliness union is owned by
  * `src/config/purchaseOrders.ts` (beside the rule it describes) and imported
  * here so `AckHistoryEntry` cannot drift from it. Type-only, so no runtime cycle
@@ -882,19 +890,22 @@ export interface CommercePayment {
 /* ── §M6 — Payment reconciliation, payout eligibility, payout lifecycle ───── */
 
 /**
- * The VAT treatment applied to the money flow.
+ * §P11(d) (2026-12-12) — THE VAT TREATMENT UNION IS RE-EXPORTED, NOT RE-DECLARED.
  *
- * §ACCOUNTING RULE — this is an EXTERNAL business/accounting decision. The
- * repository does not invent one: until the treatment is configured,
- * `configuration_required` is carried through every financial record so nothing
- * downstream can present a production tax result that was never decided.
+ * It used to be declared here AND in `src/config/commercial.ts`, both spelling the rated
+ * treatment `'standard_20'` — a name that bakes a RATE into a vocabulary, so the moment the
+ * standard rate changed the name became a false statement — while the VAT owner
+ * (`src/config/vat.ts`) spelled the same treatment `'standard'`. Nothing stored
+ * `'standard_20'`, so the drift was invisible until `resolveVatTreatment()` was compared
+ * against it. The union now comes from the ONE owner and is re-exported for the records
+ * below, so `@/types` and `@/config/vat` can never disagree.
+ *
+ * §ACCOUNTING RULE — the treatment is an EXTERNAL business/accounting decision. The
+ * repository does not invent one: until it is configured, `configuration_required` is
+ * carried through every financial record so nothing downstream can present a
+ * production tax result that was never decided.
  */
-export type VatTreatment =
-  | 'configuration_required'
-  | 'standard_20'
-  | 'zero_rated'
-  | 'exempt'
-  | 'reverse_charge';
+export type { VatTreatment };
 
 /** The canonical state of a received payment's reconciliation. */
 export type PaymentReconciliationState = 'pending' | 'reconciled' | 'exception';

@@ -138,11 +138,16 @@ PO → invoice → payment → reconciliation → Xero → payout proposal
 
 ## VAT
 
-- Canonical layer: `src/config/vat.ts`. Net / VAT / gross are always returned
-  together so a gross figure can never be shown without its VAT.
-- **The production treatment is NOT invented** — `src/config/commercial.ts`
-  ships `VAT_TREATMENT_CONFIGURED = false`, so no production tax figure is
-  computed until the business decides.
+- Canonical layer: `src/config/vat.ts` — **the ONE VAT-posture owner since §P11(d)
+  (2026-12-12)**: the rate, the treatment vocabulary, `PRODUCTION_VAT_TREATMENT`,
+  `PRODUCTION_VAT_TREATMENT_CONFIGURED`, `resolveVatPosture()`,
+  `productionVatAmountFor()` and `outputVatPermitted()`. Net / VAT / gross are always
+  returned together so a gross figure can never be shown without its VAT.
+- **The production treatment is NOT invented** — `src/config/vat.ts` ships
+  `PRODUCTION_VAT_TREATMENT_CONFIGURED = false`, so no production tax figure is
+  computed until the business decides. `src/config/commercial.ts` no longer declares a
+  VAT posture at all (it held a second vocabulary, a second flag and a second rate name
+  that had already drifted); `src/types.ts` re-exports the ONE vocabulary.
 - The DEMO uses the standard UK rate (20%) as a **labelled illustration**
   (`DEMO_VAT_ILLUSTRATION`) so real arithmetic is visible. Do not present it as a
   production tax determination, and do not claim every product is standard-rated.

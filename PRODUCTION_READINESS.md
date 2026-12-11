@@ -311,7 +311,7 @@ session stale (P9–P13 were already done); the stale sentence is corrected here
   first-class path and cannot bypass the document requirement.**
 - **NEW §M6 (credential/configuration required):**
   - **VAT treatment is NOT configured.** `src/config/commercial.ts` →
-    `VAT_TREATMENT = 'configuration_required'`, `VAT_TREATMENT_CONFIGURED = false`.
+    `PRODUCTION_VAT_TREATMENT = 'configuration_required'`, `PRODUCTION_VAT_TREATMENT_CONFIGURED = false` (both in `src/config/vat.ts`, the ONE VAT-posture owner since §P11(d) 2026-12-12).
     Until the business/accounting decision is taken and entered there, every
     reconciliation records `vatConfigured: false` and **no tax amount is computed
     or presented**. This is deliberate — the platform does not invent a tax result.

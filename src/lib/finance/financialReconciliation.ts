@@ -40,11 +40,11 @@ import {
   listCommissionsForPayout,
   recordCommerceAudit,
 } from '@/data/demoStore';
-import {
-  VAT_RATE_PCT_PLACEHOLDER,
-  VAT_TREATMENT,
-  VAT_TREATMENT_CONFIGURED,
-} from '@/config/commercial';
+/* §P11(d) (2026-12-12) — THE VAT POSTURE HAS ONE OWNER, SO THIS MODULE DELEGATES.
+   It used to re-read `VAT_TREATMENT` / `VAT_TREATMENT_CONFIGURED` from
+   `@/config/commercial` and compare the treatment against a SECOND vocabulary
+   (`'standard_20'`). Both are gone: the owner is `src/config/vat.ts`. */
+import { productionVatAmountFor, resolveVatPosture } from '@/config/vat';
 import {
   computeBrandNetShare,
   FINANCED_FULFILMENT_FEE_PLACEHOLDER_GBP,
@@ -76,13 +76,17 @@ export interface VatResolution {
   ratePct?: number;
 }
 
+/**
+ * §P11(d) (2026-12-12) — DELEGATED, NOT RE-DERIVED. The posture is resolved ONCE, in
+ * `src/config/vat.ts → resolveVatPosture()`, so the reconciliation cannot disagree with
+ * the VAT layer about whether a treatment has been decided.
+ */
 export function resolveVatTreatment(): VatResolution {
-  if (!VAT_TREATMENT_CONFIGURED) return { treatment: 'configuration_required', configured: false };
-  const rated = VAT_TREATMENT === 'standard_20';
+  const posture = resolveVatPosture();
   return {
-    treatment: VAT_TREATMENT,
-    configured: true,
-    ...(rated ? { ratePct: VAT_RATE_PCT_PLACEHOLDER } : {}),
+    treatment: posture.treatment,
+    configured: posture.configured,
+    ...(posture.ratePct !== undefined ? { ratePct: posture.ratePct } : {}),
   };
 }
 
@@ -92,9 +96,7 @@ export function resolveVatTreatment(): VatResolution {
  * not guess a production tax figure.
  */
 export function vatAmountFor(amountGbp: number): number | undefined {
-  const vat = resolveVatTreatment();
-  if (!vat.configured || vat.ratePct === undefined) return undefined;
-  return round2((amountGbp * vat.ratePct) / 100);
+  return productionVatAmountFor(amountGbp);
 }
 
 /* ── Read models (single source of truth for every surface) ──────────────── */

@@ -17,27 +17,18 @@ export const MONTHLY_FEE_PLACEHOLDER_GBP = 250; // flat GBP
 export const COMMISSION_AUTO_APPROVE_THRESHOLD_PLACEHOLDER_GBP = 10_000;
 
 /**
- * §M6 — VAT TREATMENT IS AN EXTERNAL BUSINESS/ACCOUNTING DECISION.
+ * §P11(d) (2026-12-12) — THE VAT POSTURE IS NOT DECLARED HERE ANY MORE.
  *
- * The platform must be able to EXPRESS the final treatment cleanly, but it must
- * never invent one. Until this decision is taken and configured here, every
- * financial record carries `configuration_required` and no VAT amount is
- * computed or presented as a production figure.
+ * This file used to declare its OWN treatment vocabulary (`ConfiguredVatTreatment`,
+ * spelling the rated treatment `'standard_20'`), its OWN configured flag
+ * (`VAT_TREATMENT_CONFIGURED`) and its OWN name for the rate
+ * (`VAT_RATE_PCT_PLACEHOLDER`, a bare `20`) — three second authors for facts the VAT owner
+ * holds, and they had already DRIFTED from it (`'standard_20'` here versus `'standard'` in
+ * `src/config/vat.ts`).
  *
- * To configure it: set `VAT_TREATMENT` to the agreed treatment and flip
- * `VAT_TREATMENT_CONFIGURED` to true (and, if the treatment implies a rate,
- * `VAT_RATE_PCT`). The canonical money flow reads this ONE source, so the
- * reconciliation, the payout and the accounting representation all agree.
+ * THE ONE OWNER IS `src/config/vat.ts`: `PRODUCTION_VAT_TREATMENT`,
+ * `PRODUCTION_VAT_TREATMENT_CONFIGURED`, `resolveVatPosture()`,
+ * `productionVatAmountFor()` and `outputVatPermitted()`. Nothing in this file describes a
+ * VAT posture any more, so the two can never disagree again.
  */
-export type ConfiguredVatTreatment =
-  | 'configuration_required'
-  | 'standard_20'
-  | 'zero_rated'
-  | 'exempt'
-  | 'reverse_charge';
-
-export const VAT_TREATMENT: ConfiguredVatTreatment = 'configuration_required';
-export const VAT_TREATMENT_CONFIGURED = false;
-/** Only meaningful once a treatment is configured and it is a rated one. */
-export const VAT_RATE_PCT_PLACEHOLDER = 20;
 

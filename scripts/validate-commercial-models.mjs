@@ -119,8 +119,17 @@ try {
     vat.DEMO_VAT_ILLUSTRATION.label.toLowerCase().includes('illustrative') &&
       vat.DEMO_VAT_ILLUSTRATION.disclaimer.toLowerCase().includes('not configured'));
   test('VAT: the PRODUCTION treatment is still not invented',
-    read('src/config/commercial.ts').includes('VAT_TREATMENT_CONFIGURED = false') &&
-      read('src/config/commercial.ts').includes("'configuration_required'"));
+    /* §P11(d) (2026-12-12) — REPOINTED, NOT WEAKENED. This used to read the SECOND author
+       (`src/config/commercial.ts` → `VAT_TREATMENT_CONFIGURED`). The posture has ONE owner
+       now, so the check reads the owner and asserts the SAME guarantee, plus the
+       rate-baked vocabulary staying gone. The second half asserts a DEFINITION is absent —
+       the §Phase comments that QUOTE the old names are the required record of the change,
+       not a live declaration. */
+    read('src/config/vat.ts').includes('PRODUCTION_VAT_TREATMENT_CONFIGURED = false') &&
+      read('src/config/vat.ts').includes("'configuration_required'") &&
+      !/export const VAT_TREATMENT_CONFIGURED/.test(read('src/config/commercial.ts')) &&
+      !/export type ConfiguredVatTreatment/.test(read('src/config/commercial.ts')) &&
+      !/\|\s*'standard_20'/.test(read('src/types.ts')));
   test('VAT: the rate is not hardcoded outside the canonical layer',
     !read('src/lib/finance/commercialModel.ts').includes('0.2') &&
       read('src/lib/finance/commercialModel.ts').includes('@/config/vat'));

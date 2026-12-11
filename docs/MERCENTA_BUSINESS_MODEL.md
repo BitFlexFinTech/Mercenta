@@ -207,10 +207,11 @@ reconciled → audited
   Every refusal records a **blocked** payout plus an audit row; the one
   settlement path (`api.settleBrandPayout`) enforces it and never downgrades a
   settled payout.
-- **VAT is configuration, not a conclusion.** `src/config/commercial.ts` ships
-  `VAT_TREATMENT = 'configuration_required'` with `VAT_TREATMENT_CONFIGURED =
-  false`; until that decision is taken no tax amount is computed and every
-  record says so.
+- **VAT is configuration, not a conclusion.** `src/config/vat.ts` — the ONE
+  VAT-posture owner since §P11(d) (2026-12-12) — ships
+  `PRODUCTION_VAT_TREATMENT = 'configuration_required'` with
+  `PRODUCTION_VAT_TREATMENT_CONFIGURED = false`; until that decision is taken no tax
+  amount is computed and every record says so.
 
 ## 3.2 The two commercial models (canonical §3)
 
@@ -288,8 +289,9 @@ per-item treatment.
 
 Two facts that must never be collapsed:
 
-- **Production treatment is NOT invented.** `src/config/commercial.ts` ships
-  `VAT_TREATMENT_CONFIGURED = false`, so no production tax figure is computed
+- **Production treatment is NOT invented.** `src/config/vat.ts` (the ONE VAT-posture
+  owner since §P11(d), 2026-12-12) ships `PRODUCTION_VAT_TREATMENT_CONFIGURED = false`,
+  so no production tax figure is computed
   until the business takes the decision — every record says
   `configuration_required`.
 - **The demo uses the standard UK rate (20%) as a labelled illustration**

@@ -48,7 +48,8 @@ export interface CapitalFacilityTerms {
 
 /**
  * §PHASE 6 — whether Mercenta's REAL facility terms have been decided. Mirrors
- * `src/config/commercial.ts → VAT_TREATMENT_CONFIGURED`: while this is `false`,
+ * `src/config/vat.ts → PRODUCTION_VAT_TREATMENT_CONFIGURED` (the ONE VAT-posture owner;
+ * §P11(d) moved it there from `src/config/commercial.ts`): while this is `false`,
  * any capital figure on screen is a labelled illustration and NOT a production
  * determination.
  */

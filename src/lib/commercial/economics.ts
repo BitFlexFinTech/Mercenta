@@ -13,7 +13,8 @@
  *   - a missing input produces an EXPLICIT `missingInputs` entry and a null
  *     result — never a zero, never a guess;
  *   - NO VAT is computed: the production treatment is undecided
- *     (`src/config/commercial.ts → VAT_TREATMENT_CONFIGURED = false`), so this
+ *     (`src/config/vat.ts → PRODUCTION_VAT_TREATMENT_CONFIGURED = false`, the ONE
+ *     VAT-posture owner since §P11(d)), so this
  *     module declares `vatApplied: false` rather than inventing a tax figure;
  *   - the pack arithmetic is validated against the DECLARED rule
  *     (`PACK_MATHS_RULE`), so "6 units/case × 4 cases/carton = 24" is provable.
