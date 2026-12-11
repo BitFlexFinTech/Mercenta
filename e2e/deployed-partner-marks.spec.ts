@@ -54,7 +54,11 @@ async function assertStrip(page: Page, viewportWidth: number, label: string) {
     await expect
       .poll(
         async () => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0),
-        { message: `${label}: mark ${i + 1} really decoded (a broken image is not "done")`, timeout: 20_000 }
+        /* 30s, not 20s: this runs against SHARED hosting, and a cold first request for the
+           three marks was measured taking ~20s immediately after a 232-file deploy. A timeout
+           that is tighter than the host's real worst case is a flaky test, and a flaky test is
+           worse than none — it trains the reader to ignore a failure. */
+        { message: `${label}: mark ${i + 1} really decoded (a broken image is not "done")`, timeout: 30_000 }
       )
       .toBe(true);
     const loaded = await img.evaluate((el: HTMLImageElement) => ({

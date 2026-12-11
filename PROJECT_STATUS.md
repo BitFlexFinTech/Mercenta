@@ -19,16 +19,16 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 | Field | Value |
 |---|---|
 | `LAST COMPLETED TASK` | **§STEP A (owner instruction, 2026-12-12): the two OFFICIAL Amazon marks are now shown on the marketing homepage** — a white, full-width strip in the "Who we work with" section (05), carrying the Amazon Freight badge and the Amazon Vendor Central logo, **unaltered** (byte-identical, SHA-256 pinned), **data-owned** (`src/content/mercenta.ts` → `PARTNER_MARKS`), with **no caption and no added claim**. The owed **Decisions Log** is created (`docs/DECISIONS_LOG.md`). New gate `scripts/validate-partner-marks.mjs` (31 assertions), proved able to fail. |
-| `CURRENT VERIFIED STATE` | **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** |
+| `CURRENT VERIFIED STATE` | **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED** — the live leg being THIS repo's own live host, the marketing site `mercenta.co.uk` (the platform's `demo.mercenta.co.uk` is a DIFFERENT site and this repo's work never touches it). |
 | `CURRENT BRANCH` | `main` |
-| `LAST VERIFIED COMMIT` | `5420d7e` — the §P11(c)-HOMEPAGE corpus-figure correction (the §STEP A commit hash is recorded in the follow-up commit) |
-| `GITHUB PUSH` | pushed to `origin/main` at `5420d7e` (the §STEP A push is recorded in the follow-up commit) |
-| `DEMO DEPLOYMENT` | NOT DEPLOYED yet — §STEP A's marketing-site deploy is the next action in this instruction |
-| `LIVE VERIFICATION` | NOT VERIFIED — the deployed click-through runs after the marketing deploy |
+| `LAST VERIFIED COMMIT` | `9978440` — §STEP A: the two Amazon marks on the marketing homepage; this is the build that was deployed. A close-out commit follows, touching only `scripts/`, `e2e/` and this file (NO file that is part of the deployed bundle), so the deployed artefact still equals the current source. |
+| `GITHUB PUSH` | pushed to `origin/main` at `9978440` (`5420d7e..9978440`); the close-out commit is pushed immediately after. |
+| `DEMO DEPLOYMENT` | **DEPLOYED to the MARKETING site (`mercenta.co.uk`) from the build of `9978440`** — 232 files over SFTP with the key, `sftp exit=0`, every directory 755 and every file 644, `index.html` uploaded LAST, NO delete of any file. One deploy at a time; nothing else was deployed with it. |
+| `LIVE VERIFICATION` | **VERIFIED on `https://mercenta.co.uk`** — the DEPLOYED click-through passed **2/2** (desktop 1440 + mobile 390); the deployed-file audit reported **0 wrong or missing** (228 served correctly; 4 present but 403 by design: `.htaccess` + three `imagery/CREDITS*.md`); `imagery/partners/amazon-freight-badge.png` is served **HTTP 200, 28645 bytes = the source file's size**, and the live bundle is `assets/index-a4TouA0_.js` (the new build). |
 | `OUTSTANDING BLOCKER` | none |
-| `NEXT TASK` | §STEP A step 7 — build, then `bash scripts/publish-marketing-sftp.sh`, then `bash scripts/audit-deployed-files.sh mercenta dist` to 0 mismatches, then the DEPLOYED click-through (`DEPLOYED_BASE_URL=https://mercenta.co.uk npx playwright test --config=e2e/playwright.deployed.config.ts deployed-partner-marks`). After that, STEP B, in order. |
-| `EXACT NEXT STARTING POINT` | `scripts/publish-marketing-sftp.sh` (the marketing deploy) · then `docs/DECISIONS_LOG.md` for STEP B1 |
-| `PLAIN SUMMARY (OWNER-FACING)` | Your two Amazon badges — the Freight badge and the Vendor Central logo — are now on the front page, on a white band inside the "Who we work with" area. They are the files you supplied, put on the page exactly as they are: nothing was redrawn or resized, no words were added beside them, and the words "certified", "partner" and "authorised" do not appear. Two things are now permanent rules: the credit limit must never be shown on any public page, and the marks must never be described as a certification or a partnership. A new check runs on every build and fails if the files change, if a caption or a claim is added, or if a credit limit appears. The site still needs to be sent to the live host, and that is the next thing this session does. |
+| `NEXT TASK` | **STEP B1** — write the two owed documents in `docs/`: the **Platform Overview** (what each workspace does, how money flows between brand, Mercenta, carrier and HMRC, and who sees what) and the **full Decisions Log** back-fill (every decision given, dated, with its reason and what it superseded); include both in the review ZIP. Then B2 (the P11 homepage no-data-loss migration), B3 (Super-Admin-editable rates with validation + audit), B4 (P12 platform close-out + the four homepage validator fixes), B5 (Batch 5), B6 (Batch 6, read-only AI audit, free models only, awaiting approval). |
+| `EXACT NEXT STARTING POINT` | `docs/DECISIONS_LOG.md` (extend it into the full log) and a new `docs/PLATFORM_OVERVIEW.md` |
+| `PLAIN SUMMARY (OWNER-FACING)` | Your two Amazon badges — the Freight badge and the Vendor Central logo — are on the front page and are **LIVE on mercenta.co.uk**, on a white band inside the "Who we work with" area. They are the files you supplied, shown exactly as they are: nothing was redrawn or resized, no words were added beside them, and the words "certified", "partner" and "authorised" do not appear. Two permanent rules are recorded: the credit limit must never be shown on any public page, and the marks must never be called a certification or a partnership. A new check runs on every build and fails if the files change, if a caption or a claim is added, or if a credit limit appears. The whole site was sent to the live host in one upload and then read back file by file: nothing is missing and nothing is out of date. Next: the two documents you are owed — a plain description of how the platform works and where the money goes, and the complete list of your decisions — then the rest of your instruction. |
 | `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: senior-software-engineer, ux-product-analyst · WHY: the owner ordered a bounded build-and-verify step spanning a public UI change (rendered-verification rules) and code with a proven gate |
 
 ## §STEP A — THE TWO AMAZON MARKS ON THE MARKETING HOMEPAGE (owner instruction, 2026-12-12)
@@ -76,6 +76,55 @@ Amazon Vendor. Files: SHA-256 above. Gate: `validate-partner-marks` — 31 asser
 to fail (a claim caption added → 3 failures; the allowance count changed → 1 failure; both restored
 byte-identical: DesignE `e3e2dba5…`, lint-wording `5d78f4a8…`). Browser: the click-through on the built
 bundle passed 2/2 locally (desktop 1440, mobile 390); the DEPLOYED run is recorded after the deploy.
+
+
+### §STEP A — THE DEPLOY, THE LIVE VERIFICATION, AND TWO DEFECTS FIXED ON THE WAY
+
+**DEPLOYED (one deploy at a time).** From the build of `9978440`: `bash scripts/publish-marketing-sftp.sh` →
+232 files to `/home/bitfempm/mercenta.co.uk`, `sftp exit=0`, directories 755 / files 644, `index.html`
+LAST, nothing deleted. The six `Failure` lines in the sftp log are `-mkdir` on directories that already
+existed (the script uses the leading-dash form precisely so that is not an error).
+
+**AUDIT — 0 WRONG OR MISSING.** `bash scripts/audit-deployed-files.sh mercenta dist`:
+```
+[mercenta] files in the build         : 232
+[mercenta] SERVED CORRECTLY           : 228
+[mercenta] PRESENT but not served (403 by design: .htaccess / .md): 4
+[mercenta] WRONG or MISSING on the host: 0
+bytes served correctly            : 19.5 MB
+```
+
+**DEFECT 1 — FIXED AT SOURCE: the audit called four PRESENT files "MISSING".** The first run reported four
+offenders (`.htaccess`, `imagery/CREDITS.md`, `CREDITS-PAGES.md`, `CREDITS-CATEGORIES.md`). All four were on
+the host at mode 644; the web server simply REFUSES to serve them (HTTP **403**) — `.htaccess` is a server
+directive file, and this account also 403s `.md`. The audit compared `Content-Length`, saw nothing, and
+called them wrong. Fixed in `scripts/audit-deployed-files.sh`: a 403 on **`.htaccess` or `.md` only** is now
+classified "PRESENT but not served by the host" and listed separately (never silently dropped); any other
+status, or any length that differs, is still a MISMATCH. **Proved able to fail:** a one-file control probe
+reported 0 wrong, and appending ONE byte to that file made the same audit report
+`index.html served=10765 status=200 build=10766` with `WRONG or MISSING: 1`.
+
+**DEFECT 2 — FIXED: a flaky deployed test.** The first DEPLOYED run passed mobile and failed desktop on
+"mark decoded": a cold first request to the shared host took ~20s immediately after a 232-file upload, which
+is exactly the poll's old limit. Raised to 30s in `e2e/deployed-partner-marks.spec.ts`, with the reason
+recorded inline. Re-run: 2/2.
+
+**LIVE VERIFICATION — the DEPLOYED click-through, 2/2:**
+```
+DEPLOYED_BASE_URL=https://mercenta.co.uk npx playwright test --config=e2e/playwright.deployed.config.ts deployed-partner-marks
+  ✓  desktop 1440 — visible, loaded, white, full width, no claim (55.2s)
+  ✓  mobile  390 — visible, loaded, white, full width, no claim (32.6s)
+  2 passed (1.5m)
+```
+It proves, ON the live site: both marks LOAD from `/imagery/partners/` with the accessible names exactly
+"Amazon Freight" and "Amazon Vendor Central"; the strip is WHITE and spans the full viewport; neither mark is
+upscaled; the strip adds no text of its own; and no credit limit appears anywhere on the page.
+
+**GATES.** Full corpus **227 PASS / 4 FAIL (of 231)** — the 4 are exactly the pre-existing P12 items
+(data-preservation · e5-admin-surfaces · e6-brand-surfaces · rate-limiting), so STEP A added ONE validator
+and ZERO new failures. `validate-e2e-scenarios` 18/18 · `validate-partner-marks` PASS · wording 401 files /
+0 violations · typecheck clean.
+
 
 
 ## §P11(c) — THIS REPO'S COPY HAS NOW TAKEN THE STEP-3 FIXES (owner decision 2026-12-12)

@@ -37,23 +37,47 @@ case "$LABEL" in
 esac
 LOCAL_LIST="/tmp/mrc-audit-$LABEL-local.txt"
 WRONG="/tmp/mrc-audit-$LABEL-wrong.txt"
+NOTSERVED="/tmp/mrc-audit-$LABEL-notserved.txt"
 : > "$WRONG"
+: > "$NOTSERVED"
 ( cd "$SRCDIR" && find . -type f | sed 's|^\./||' | sort ) > "$LOCAL_LIST"
 
-CHECKED=0; WRONGN=0; BYTES=0
+CHECKED=0; WRONGN=0; NOTSERVEDN=0; BYTES=0
 while IFS= read -r rel; do
   [ -z "$rel" ] && continue
   lsz=$(wc -c < "$SRCDIR/$rel" | tr -d ' ')
-  rsz=$(curl -sI "$BASE/$rel" | awk 'tolower($1)=="content-length:" {print $2}' | tr -d '\r')
+  RESP=$(curl -sI "$BASE/$rel")
+  rsz=$(printf '%s\n' "$RESP" | awk 'tolower($1)=="content-length:" {print $2}' | tr -d '\r')
+  code=$(printf '%s\n' "$RESP" | head -1 | awk '{print $2}')
   CHECKED=$((CHECKED+1))
-  if [ "$rsz" = "$lsz" ]; then BYTES=$((BYTES+lsz)); else
-    WRONGN=$((WRONGN+1)); echo "$rel served=${rsz:-none} build=$lsz" >> "$WRONG"
+  if [ "$rsz" = "$lsz" ]; then BYTES=$((BYTES+lsz))
+  elif [ "$code" = "403" ] && printf '%s' "$rel" | grep -qE '(^|/)\.htaccess$|\.md$'; then
+    # ── §STEP A (2026-12-12) — PRESENT, BUT THE HOST DELIBERATELY REFUSES TO SERVE IT ──────────
+    # MEASURED DEFECT THIS CLOSES. The audit asks the host what it SERVES, and compares
+    # `Content-Length`. But a web server REFUSES to serve some files by design: `.htaccess`
+    # (always 403 — it is a server directive file, never content) and, on this account, `.md`
+    # (403 too). Those files ARE present and correctly permissioned — the deploy put them and
+    # chmod'd them — but HTTP cannot read them, so their length comes back empty and the OLD
+    # code counted them as "WRONG or MISSING". On 2026-12-12 the marketing deploy reported 4
+    # such files (`.htaccess` + three `imagery/CREDITS*.md`) while all four were on the host at
+    # 644. A present file reported as missing is a false alarm, and a false alarm is how a real
+    # one gets ignored — so they are now classified separately, never silently dropped.
+    #
+    # WHY THE PATTERN IS NARROW. Only `.htaccess` and `.md` may take this route, and only when
+    # the host really answers 403. Any OTHER file that 403s, or a 404/fallback, or a length that
+    # differs, is still a MISMATCH — so this cannot be used to hide a genuinely missing or stale
+    # file. (Proved able to fail: appending one byte to a build file still reports it.)
+    NOTSERVEDN=$((NOTSERVEDN+1)); printf '%s\n' "$rel" >> "$NOTSERVED"
+  else
+    WRONGN=$((WRONGN+1)); echo "$rel served=${rsz:-none} status=${code:-none} build=$lsz" >> "$WRONG"
   fi
 done < "$LOCAL_LIST"
 
 echo "[$LABEL] files in the build         : $CHECKED"
-echo "[$LABEL] SERVED CORRECTLY           : $((CHECKED-WRONGN))"
+echo "[$LABEL] SERVED CORRECTLY           : $((CHECKED-WRONGN-NOTSERVEDN))"
+echo "[$LABEL] PRESENT but not served (403 by design: .htaccess / .md): $NOTSERVEDN"
 echo "[$LABEL] WRONG or MISSING on the host: $WRONGN"
 awk -v b="$BYTES" 'BEGIN { printf "bytes served correctly            : %.1f MB\n", b/1048576 }'
 echo "--- offenders (first 20) ---"
 head -20 "$WRONG"
+[ "$NOTSERVEDN" -gt 0 ] && { echo "--- present but deliberately not served by the host ---"; cat "$NOTSERVED"; }
