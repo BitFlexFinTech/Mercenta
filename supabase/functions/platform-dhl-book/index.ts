@@ -31,6 +31,8 @@ import {
   SERVICE_META,
   type CommissionConfig,
 } from '../_shared/dhlCalc.ts';
+/** §P5 (2026-12-11) — resolve the opaque rateId a brand selected to the internal service code. */
+import { serviceCodeForRateId } from '../_shared/shippingChannels.ts';
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -97,6 +99,8 @@ interface BookingParams {
   destinationType?: string;
   originAddress: { city?: string; countryCode?: string; [k: string]: unknown };
   serviceCode?: string;
+  /** §P5 — the OPAQUE rate the brand selected. Resolved to the internal service code. */
+  rateId?: string;
   includeInsurance?: boolean;
   packageSpec?: Record<string, number>;
   pickupDate?: string;
@@ -104,7 +108,8 @@ interface BookingParams {
 
 function buildBooking(params: BookingParams, commission: CommissionConfig) {
   const destType = params.destinationType ?? 'amazon_fc';
-  const serviceCode = params.serviceCode ?? 'P';
+  /* §P5 — a BRAND selects an opaque `rateId`; the internal service code is resolved HERE. */
+  const serviceCode = params.rateId ? serviceCodeForRateId(params.rateId) : (params.serviceCode ?? 'P');
   const service = SERVICE_META[serviceCode] ?? SERVICE_META.P;
 
   const fullCalc = calculateRatesAndLandedCost(
@@ -506,6 +511,7 @@ Deno.serve(async (req: Request) => {
         destinationType: 'weprep_storage',
         originAddress,
         serviceCode: body?.serviceCode,
+        rateId: body?.rateId,
         includeInsurance: body?.includeInsurance,
         packageSpec: body?.packageSpec,
         pickupDate: body?.pickupDate,
@@ -567,6 +573,7 @@ Deno.serve(async (req: Request) => {
       destinationType,
       originAddress,
       serviceCode: body?.serviceCode,
+      rateId: body?.rateId,
       includeInsurance: body?.includeInsurance,
       packageSpec: body?.packageSpec,
       pickupDate: body?.pickupDate,
