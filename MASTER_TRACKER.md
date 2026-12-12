@@ -20,7 +20,7 @@
 > Every report ends with this same table (status · exact next action · blocker · owner).
 > Read by `scripts/validate-continue-protocol.mjs`.
 
-NEXT STEP: **R7 — the deeper ONBOARD_READINESS report** (your item 4, "report-first"): can a brand log in, onboard and be managed on `app` today? Mark every item REAL / MOCKED / PARTIAL / BROKEN / DISCONNECTED with evidence, test on `demo`, observe `app` read-only, give a YES/NO verdict and the shortest fix list with times (`MASTER_TRACKER.md`; `ONBOARD_READINESS.md` is the earlier, now partly superseded, version).
+NEXT STEP: **R8 — the bare basics, one milestone at a time, starting with fix #1 of the readiness report: ONE 8-step onboarding flow that SAVES to the live tables (and remove the 6-step leftover).** The readiness verdict is **NO**; the nine fixes and their times are in `ONBOARD_READINESS.md`, and each milestone is tested on `demo` and deployed to `app` only on your approval.
 
 | # | Task | Status | Exact next action | Blocker | Owner |
 |---|---|---|---|---|---|
@@ -30,7 +30,7 @@ NEXT STEP: **R7 — the deeper ONBOARD_READINESS report** (your item 4, "report-
 | R4 | **Emails EM-B2** — panels wired to the RECORDED submission + the ONE layout + six templates | **IN PROGRESS — the panels half is NEXT; the templates half is BLOCKED** | (1) wire the panels to the recorded submission; (2) the templates: resolve the dependency conflict (below) OR build them in plain React with inline styles | **the app's dependency tree cannot install ANY new package** — the root pins `esbuild@^0.25` while the installed `vite@8` wants `^0.27 \|\| ^0.28`, so `npm i <anything>` fails with ERESOLVE | Cline + owner (decision) |
 | R5 | **Emails EM-B3** — the safety gate (demo allowlist proved able to fail, environment links, expiry, send log, duplicate prevention, failure handling) | **NOT STARTED** | build after EM-B2 | none | Cline |
 | R6 | **Emails EM-B4** — render every email into `docs/`, show the previews | **NOT STARTED** | build after EM-B3; then **STOP for the owner's approval** | owner's approval before wiring any trigger | owner + Cline |
-| R7 | **ONBOARD_READINESS report (new, deeper)** — can a brand log in, onboard and be managed on app today? REAL/MOCKED/PARTIAL/BROKEN/DISCONNECTED per item + a YES/NO verdict | **NOT STARTED** | produce the report; test on demo, observe app read-only | none (report only) | Cline |
+| R7 | **ONBOARD_READINESS report (new, deeper)** — can a brand log in, onboard and be managed on app today? REAL/MOCKED/PARTIAL/BROKEN/DISCONNECTED per item + a YES/NO verdict | **DONE (report only) — VERDICT: NO** | none | none | Cline |
 | R8 | **The bare basics (M1–M5)** — whatever R7 shows is missing; one milestone at a time | **NOT STARTED** | after R7; tested on demo, deployed to app only on approval | owner approves each milestone's deploy | owner + Cline |
 | R9 | **Feature switches** — per-feature on/off in Super Admin, live mode only, server-enforced, audited | **NOT STARTED** | one `src/config/featureSwitches.ts` owner + persist + filter + server gate | none | Cline |
 | R10 | **Stage 0.4 — the demo/live row marker** | **IN PROGRESS (A1 prepared, NOT applied)** | show the owner the 36-table list + the cost/risk comparison; then A2 → A5 | **owner's confirmation before applying anything** | owner + Cline |

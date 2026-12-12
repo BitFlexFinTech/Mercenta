@@ -42,7 +42,21 @@ import { extname, join, normalize } from 'node:path';
 import { createServer as createViteServer } from 'vite';
 
 const ROOT = process.cwd();
-const PORT = 4321;
+/**
+ * §FIXED 2026-12-12 — THE PORT IS NO LONGER FIXED AT 4321.
+ *
+ * It was hardcoded, so TWO validation runs at the same time collided with
+ * `Error: listen EADDRINUSE: address already in use :::4321` and this gate failed for a reason that had
+ * nothing to do with a claim — observed while two corpora were running concurrently, and mis-read at
+ * first as a "flaky gate". The server now binds port `0`, so the OS assigns a free port.
+ *
+ * WHAT IS STILL TRUE, AND MUST NOT BE OVERSTATED (measured, not assumed): two runs must STILL not
+ * overlap, because this gate and the corpus share ONE build output directory (`dist/`). Running two at
+ * once produced `Build failed … ENOTEMPTY` in the second run. **So: never run two validation corpora at
+ * the same time** — the same discipline the project already applies to the deployed audit and the
+ * deployed click-through. Making the build per-run is the remaining fix.
+ */
+const PORT = 0;
 const TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -262,7 +276,8 @@ try {
     res.end(readFileSync(spaEntry));
   });
   await new Promise((resolve) => server.listen(PORT, resolve));
-  const base = `http://localhost:${PORT}`;
+  /* §FIXED 2026-12-12 — read the port the OS actually assigned (PORT is 0), so two runs cannot collide. */
+  const base = `http://localhost:${server.address().port}`;
 
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch();

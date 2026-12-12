@@ -555,6 +555,18 @@ const PROJECT_STATE_DOCS = [
    * surface here is the documented, reviewable act the remediation rule requires.
    */
   'MASTER_TRACKER.md',
+  /**
+   * §ONBOARD READINESS v2 (2026-12-12) — DECLARED, NOT WEAKENED, exactly as `MASTER_TRACKER.md` above.
+   *
+   * `ONBOARD_READINESS.md` is the owner-requested readiness REPORT ("can a brand log in, onboard and be
+   * managed on `app` today?"), rewritten at the owner's instruction into the deeper v2; the earlier
+   * version is kept verbatim as `docs/ONBOARD_READINESS_v1_2026-12-12.md` rather than deleted. Both are
+   * project-state DOCUMENTATION — the same category this list already excludes by name — and neither
+   * changes application source. The F6 contract is UNCHANGED: a changed SOURCE file that sits in no
+   * declared set is still REFUSED.
+   */
+  'ONBOARD_READINESS.md',
+  'docs/ONBOARD_READINESS_v1_2026-12-12.md',
 ];
 /**
  * §SSOT — REPOINTED (2026-09-27). F6's contract is UNCHANGED: a changed SOURCE file that sits in NO
@@ -3591,6 +3603,20 @@ const OWNER_STEPS_GATE_SCOPE = new Set([
   'scripts/validate-owner-steps.mjs',
 ]);
 
+/**
+ * §ONBOARD READINESS v2 (2026-12-12) — declared surface for the readiness REPORT.
+ *
+ * `ONBOARD_READINESS.md` was rewritten at the owner's instruction into the deeper v2, and the earlier
+ * version is kept verbatim as `docs/ONBOARD_READINESS_v1_2026-12-12.md` rather than deleted (rule 10 §3 —
+ * a superseded document is kept, with its supersession stated, not silently removed). Both are
+ * project-state DOCUMENTATION and change NO application source. Declared in all three scope guards, the
+ * documented act the remediation rule requires — an undeclared SOURCE file is still refused.
+ */
+const ONBOARD_READINESS_DOC_SCOPE = new Set([
+  'ONBOARD_READINESS.md',
+  'docs/ONBOARD_READINESS_v1_2026-12-12.md',
+]);
+
   const migDir = fileURLToPath(new URL('../supabase/migrations/', import.meta.url));
   const migFiles = readdirSync(migDir).filter((f) => /^0\d\d_/.test(f));
   // §Phase M13 — REPOINTED. This pinned "026 remains the newest; 26 total", which
@@ -5653,7 +5679,15 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'e2e/deployed-marketing-site.spec.ts',
   ]);
 
-  const f6ChangedSource = changed
+  /* §ONBOARD READINESS v2 (2026-12-12) — A RENAME IS TWO PATHS, NOT ONE STRING.
+     A `git status` rename arrives as the single entry `old -> new`, which no path declaration can ever
+     match — so a legitimately declared MOVE failed F6 as an "unapproved source change" (observed: the
+     readiness report moved to `docs/`). Rename entries are now expanded into their two paths and judged
+     separately. The contract is UNCHANGED and slightly STRONGER: BOTH sides of a move must be declared. */
+  const changedExpanded = changed.flatMap((p) =>
+    p.includes(' -> ') ? p.split(' -> ').map((s) => s.trim()) : [p]
+  );
+  const f6ChangedSource = changedExpanded
     .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
     .filter((p) => !isProjectStateDoc(p))
     .filter(
@@ -6019,7 +6053,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §STEP B3 (2026-12-12) — the resume-state gate (see the declaration above). */
           OWNER_STEPS_GATE_SCOPE.has(p) ||
-          [...OWNER_STEPS_GATE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...OWNER_STEPS_GATE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §ONBOARD READINESS v2 (2026-12-12) — the readiness report + its kept v1 (see the declaration above). */
+          ONBOARD_READINESS_DOC_SCOPE.has(p) ||
+          [...ONBOARD_READINESS_DOC_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(
