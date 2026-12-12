@@ -191,19 +191,46 @@ work, COMPLETE additionally requires deployment of the verified commit and live 
     **mercenta.co.uk ONLY**, over **SFTP with the demo key**, writing inside **`/home/bitfempm/mercenta.co.uk`** and
     nowhere else. Every directory must be `755` and every file `644` (the folder was found at `700`/`600`, which is
     why the domain answered **403 Forbidden**).
-  - **MUST STAY UNCHANGED:** **`app.mercenta.co.uk` is still NOT to be deployed** (the platform stays off that host),
-    and the marketing site's **Login button stays GATED** — `PLATFORM_READY` in `src/config/doors.ts` stays `false`,
-    so Login / Explore Market Fit / Request Partner Access remain inert on the production shop-front. Opening those
-    doors is a SEPARATE, documented decision.
+  - **§OWNER DECISION 2026-12-12 — `app.mercenta.co.uk` MAY BE DEPLOYED, ONE APPROVED MILESTONE AT A
+    TIME, RESTRICTED TO APPROVED ACCOUNTS ONLY.** The owner's instruction: the platform may go to `app`
+    one milestone at a time, and **only approved accounts may use it**. So:
+    - **each milestone needs the owner's explicit approval before its deploy** (one deploy at a time);
+    - **access is restricted to approved accounts.** An account exists **only because Mercenta created
+      it** — there is **no self-signup anywhere in the app** (verified by search: no `signUp` /
+      `createAccount` path exists), and a BRAND sign-in is refused unless the account carries
+      `app_metadata.tenant_id`;
+    - **the server-enforced "approved accounts only" gate is still OWED** — V1 Stage 1, **NOT
+      STARTED**. Until it exists the protection is "a stranger cannot create an account", not a formal
+      allowlist. **That gap is recorded, not hidden.**
+    - the standing safeguards are unchanged: **one deploy at a time**, verify the live site afterwards,
+      never print or commit a secret.
+  - **~~MUST STAY UNCHANGED: `app.mercenta.co.uk` is still NOT to be deployed (the platform stays off
+    that host), and the marketing site's Login button stays GATED — `PLATFORM_READY` in
+    `src/config/doors.ts` stays `false`, so Login / Explore Market Fit / Request Partner Access remain
+    inert on the production shop-front.~~** — **SUPERSEDED 2026-12-12.** The "not to be deployed" half is
+    superseded by the owner decision above. The "Login stays GATED" half was already superseded the same
+    day by **§STAGE 1.3**, which set `PLATFORM_READY = true` (the Partner Login button now navigates to
+    `app.mercenta.co.uk`), proved on the deployed bundle by `e2e/deployed-partner-login.spec.ts` and
+    pinned by `scripts/validate-doors-gate.mjs` (DG4 asserts TRUE).
+  - **~~Never deploy the PLATFORM to app.mercenta.co.uk until §PHASE A5 protection is in place AND the
+    platform is genuinely ready (decision D2 — the doors fail shut).~~** — **SUPERSEDED 2026-12-12** by
+    the owner decision above (milestone-by-milestone, approved accounts only). The `GO_LIVE.md` playbook
+    still governs a full platform go-live.
   - **`~~Never deploy to mercenta.co.uk (the shop-front's live domain) until the GO_LIVE.md playbook is executed~~`**
-    — **SUPERSEDED for the marketing site only, 2026-12-09.** It remains the rule for the PLATFORM and for
-    `app.mercenta.co.uk`. The `GO_LIVE.md` playbook still governs any PLATFORM go-live.
+    — **SUPERSEDED for the marketing site only, 2026-12-09.** **§REPOINTED 2026-12-12:** the "it remains the
+    rule for the PLATFORM and for `app.mercenta.co.uk`" half is superseded by the owner decision above (the
+    platform may go to `app`, one approved milestone at a time, approved accounts only). The `GO_LIVE.md`
+    playbook still governs a full platform go-live.
   - The standing safeguards are unchanged: **one deploy at a time**, never two concurrently; verify the live site
     afterwards; never print or commit a secret.
-- **Never deploy the PLATFORM to app.mercenta.co.uk until §PHASE A5 protection is in place AND the platform is
-  genuinely ready** (decision D2 — the doors fail shut). While it is not ready, the shop-front's Login / Explore
-  Market Fit / Request Partner Access controls are INERT on mercenta.co.uk (the §DOORS gate, `src/config/doors.ts`,
-  `PLATFORM_READY=false`).
+- **§OWNER DECISION 2026-12-12 — the PLATFORM MAY BE DEPLOYED to `app.mercenta.co.uk`, ONE APPROVED
+  MILESTONE AT A TIME, RESTRICTED TO APPROVED ACCOUNTS ONLY** (full conditions in the bullet above).
+  **SUPERSEDED, kept verbatim:** *"Never deploy the PLATFORM to app.mercenta.co.uk until §PHASE A5 protection
+  is in place AND the platform is genuinely ready (decision D2 — the doors fail shut). While it is not ready,
+  the shop-front's Login / Explore Market Fit / Request Partner Access controls are INERT on mercenta.co.uk
+  (the §DOORS gate, `src/config/doors.ts`, `PLATFORM_READY=false`)."* — note the `PLATFORM_READY=false` half
+  was ALREADY superseded when it was written: **§STAGE 1.3 set it `true` on 2026-12-12** (DG4 asserts TRUE;
+  `e2e/deployed-partner-login.spec.ts` proves it on the deployed bundle).
 - A deployment is NOT complete until the live site has been opened and the deployed change verified
   (`operating-model.md` §5). Never invent or print a credential; if the demo-host credential is genuinely
   unavailable, that is a real hard stop — report it rather than implying a deploy happened.

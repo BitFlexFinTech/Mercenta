@@ -13,7 +13,90 @@
 > **Companion documents:** `docs/PLATFORM_TRUTH_REPORT.md` (what works / what does not / what is fake),
 > and (to follow) the Step-2 audits in `docs/`.
 
-## The two repositories
+## REMAINING — every open task, in priority order (THE SINGLE SOURCE OF TRUTH)
+
+> **§THE CONTINUE PROTOCOL** (`.clinerules/continue-protocol.md`, owner instruction 2026-12-12). This
+> table is THE list. A task is **NEVER dropped**: it leaves only when it is **DONE, with evidence**.
+> Every report ends with this same table (status · exact next action · blocker · owner).
+> Read by `scripts/validate-continue-protocol.mjs`.
+
+NEXT STEP: **R4 (EM-B2) — wire the admin panels to the RECORDED submission (so every application carries its real address), then build the ONE layout and the six templates** (`MASTER_TRACKER.md` §EMAILS; `docs/EMAIL_AUDIT_AND_PLAN.md`).
+
+| # | Task | Status | Exact next action | Blocker | Owner |
+|---|---|---|---|---|---|
+| R1 | **§CONTINUE PROTOCOL** — the rule + its gate | **DONE** | none | none | Cline |
+| R2 | **app.mercenta.co.uk decision** — milestone-by-milestone, approved accounts only | **DONE (rule recorded)** | each milestone needs the owner's approval before its deploy | owner approves each milestone | owner + Cline |
+| R3 | **Emails — redeploy `send-email` to Supabase** | **DONE — VERIFIED LIVE (2026-12-12)** | none | none | Cline |
+| R4 | **Emails EM-B2** — panels wired to the RECORDED submission + the ONE layout + six templates | **IN PROGRESS — the panels half is NEXT; the templates half is BLOCKED** | (1) wire the panels to the recorded submission; (2) the templates: resolve the dependency conflict (below) OR build them in plain React with inline styles | **the app's dependency tree cannot install ANY new package** — the root pins `esbuild@^0.25` while the installed `vite@8` wants `^0.27 \|\| ^0.28`, so `npm i <anything>` fails with ERESOLVE | Cline + owner (decision) |
+| R5 | **Emails EM-B3** — the safety gate (demo allowlist proved able to fail, environment links, expiry, send log, duplicate prevention, failure handling) | **NOT STARTED** | build after EM-B2 | none | Cline |
+| R6 | **Emails EM-B4** — render every email into `docs/`, show the previews | **NOT STARTED** | build after EM-B3; then **STOP for the owner's approval** | owner's approval before wiring any trigger | owner + Cline |
+| R7 | **ONBOARD_READINESS report (new, deeper)** — can a brand log in, onboard and be managed on app today? REAL/MOCKED/PARTIAL/BROKEN/DISCONNECTED per item + a YES/NO verdict | **NOT STARTED** | produce the report; test on demo, observe app read-only | none (report only) | Cline |
+| R8 | **The bare basics (M1–M5)** — whatever R7 shows is missing; one milestone at a time | **NOT STARTED** | after R7; tested on demo, deployed to app only on approval | owner approves each milestone's deploy | owner + Cline |
+| R9 | **Feature switches** — per-feature on/off in Super Admin, live mode only, server-enforced, audited | **NOT STARTED** | one `src/config/featureSwitches.ts` owner + persist + filter + server gate | none | Cline |
+| R10 | **Stage 0.4 — the demo/live row marker** | **IN PROGRESS (A1 prepared, NOT applied)** | show the owner the 36-table list + the cost/risk comparison; then A2 → A5 | **owner's confirmation before applying anything** | owner + Cline |
+| R11 | **Customer.io judged against Resend** — Flex vs Premium vs the alternatives, official sources | **NOT STARTED** | produce the report | none (report only) | Cline |
+| R12 | **WhatsApp preview** | **DONE — VERIFIED LIVE** | none | none | Cline |
+| R13 | **Predo + Magic Spoon as prospect brands** (public information only, no contact) | **NOT STARTED** | verify each from its own site; label "prospect", never "partner" | none | Cline |
+| R14 | **STEP B5** — the `/api/*` remainder + the Xero platform-level fix | **NOT STARTED** | `npm run validate:api-port` measures 0 unported; confirm the Xero fix | none | Cline |
+| R15 | **STEP B6** — the read-only free-model AI audit | **BLOCKED** | the audit | **owner's approval** | owner |
+
+| R16 | **The Shipping Portal** (DHL booking, EasyPost end-to-end, AF-1/AF-2, the four EasyPost verifications) | **PARTIAL** | DHL booking waits on DHL; AF-1/AF-2 are roadmap items | DHL error **8008** (account `238152931`); Amazon Freight API access `pending` | DHL + Cline |
+| R17 | **Amazon SP-API live read** — the port is done; the live credential is not wired into the read path | **PARTIAL** | wire the live credentials into the read path | none technical | Cline |
+| R18 | **EasyPost** — the four end-to-end verifications | **NOT STARTED** | run them | none | Cline |
+| R19 | **HMRC** — sandbox works; production filing gated OFF | **PARTIAL** | filing preparation when the owner decides | **owner's decision (D3)** | owner |
+| R20 | **Xero** — connection/token store/refresh/encryption | **DONE** (that half) | the platform-level fix is R14 | none | Cline |
+| R21 | **PO totals — the second store** (§P11(a)) | **IN PROGRESS** | migrate the remaining screen fields; resolve the second store | the second store is a **product decision** | owner + Cline |
+| R22 | **The duplicate app copy in the homepage repo** | **DEFERRED** | reduce, or keep | **owner's decision** | owner |
+| R23 | **BWS staff console** (fold into Core?) | **RECORDED** | the owner decides | **owner's decision** | owner |
+| R24 | **Open branches** — classified, nothing merged or deleted | **RECORDED** | merge/delete after approval | **owner's approval** | owner |
+| R25 | **Talent Commerce + Chase & Status** | **NOT STARTED** | audit only, then plan | none | Cline |
+| R26 | **Prodigi migration** (replace Printful) | **NOT STARTED** | trace every Printful path; map the 18 capabilities | none | Cline |
+| R27 | **Mercenta Liftoff** audit (Clauses 4.3/5.2) | **NOT STARTED** | audit; list conflicting figures for the owner | none | Cline |
+| R28 | **Homepage rewrite** — audit only, last | **NOT STARTED** | audit + plan | none | Cline |
+| R29 | **Performance** (~2.8 MB main bundle, TTFB, cache headers) | **NOT STARTED** | measure; recommend | none | Cline |
+| R30 | **Hosting** — evaluate openship.io / add a CDN | **NOT STARTED** | research; recommend keep/migrate/hybrid | none | Cline |
+| R31 | **Open-source libraries** (SP-API + EasyPost/DHL/Xero/HMRC clients) | **NOT STARTED** | assess licence, maintenance, coverage; adopt/adapt/skip | none | Cline |
+| R32 | **FedEx adapter** | **PENDING (dormant)** | activates when a key is entered | credential | owner |
+| R33 | **The `app.mercenta.co.uk` is-live discrepancy** | **DONE (decided)** — superseded by R2 | none | none | owner |
+
+**DONE, WITH EVIDENCE (kept so nothing looks open):** the continue protocol (R1) · the app-host
+decision recorded (R2) · the WhatsApp preview (R12, live) · §EMAILS EM-1/EM-2/EM-4 (the audit, the
+proposed set, the tooling decision) · §EMAILS **EM-B1** (D1/D2/D3 fixed at source + the gate) ·
+§STAGE 0.4 **A1** (prepared, not applied) · the V1 decisions D-1…D-15 · §STAGE 0 (records + tracker) ·
+§STAGE 1.3 (the Partner Login button, live) · the P11 accounting items · the numbers register ·
+migrations 041–043 + 047 · the two owed documents (B1) · the Amazon logos · the two failing homepage
+validators · §STEP B2/B3/B4.
+
+<!-- @@TRACKER-REMAINING-END@@ -->
+
+
+## §APP HOST — THE 2026-12-12 DECISION, AND WHO CAN GET IN TODAY
+
+**THE DECISION (owner, 2026-12-12):** `app.mercenta.co.uk` **MAY be deployed, one approved milestone at
+a time, restricted to approved accounts only.** Recorded in `.clinerules/protection-rules.md` (the old
+"not to be deployed" text is kept there verbatim as SUPERSEDED).
+
+**WHAT IS TRUE OF `app` RIGHT NOW — MEASURED (2026-12-12):**
+
+- **`app.mercenta.co.uk` is LIVE**, answering **HTTP 200** and serving the platform: its `index.html`
+  names `assets/index-DI7Aj9I-.js`, **last modified 2026-12-07**. The demo serves a **different** build
+  (`assets/index-A2ZhC9NH.js`), so **`app` is running an older build than the demo**. (The platform's own
+  record had already noted this: *"that host still serves an earlier build"*.)
+- **A STRANGER (no account) sees the platform's sign-in screen and nothing else.** They reach it from
+  `mercenta.co.uk` → **Partner Login** (which navigates to `app.mercenta.co.uk`), and they **cannot get
+  in**: there is **no self-signup anywhere in the app** (verified by search — no `signUp` /
+  `createAccount` path exists), so an account exists **only because Mercenta created it**. They cannot
+  see any brand's data.
+- **WHO CAN LOG IN TODAY:** anyone holding an account **Mercenta created** — email + password against
+  Supabase Auth. A **BRAND** sign-in is refused unless the account carries `app_metadata.tenant_id`, and
+  the API is tenant-scoped server-side. The recorded test login is `tadii@mercenta.co.uk` / Test Brand A
+  (D-13).
+- **THE OWED PROTECTION, RECORDED NOT HIDDEN:** there is **no server-enforced "approved accounts only"
+  gate** yet (V1 Stage 1, **NOT STARTED**). Today's protection is *"a stranger cannot create an account"*
+  — not a formal allowlist. That gap is why the owner's decision says "restricted to approved accounts
+  only": **building that gate is what makes the decision's condition true.**
+
+
 
 | Short name | Folder | Saved copy of it | What it is |
 |---|---|---|---|
@@ -152,6 +235,26 @@ submission + the ONE layout and the six templates in React Email · **EM-B3** th
 allowlist, environment links, expiry, send log, duplicate prevention, failure handling) · **EM-B4**
 render every email's HTML into `docs/`, show it, and **STOP for the owner's approval before wiring any
 trigger**.
+
+**§EM-R3 — THE `send-email` REDEPLOY: DONE AND VERIFIED LIVE (2026-12-12).** Deployed with
+`supabase functions deploy send-email --project-ref jcjevaepsweoeiawfurr` **WITHOUT `--no-verify-jwt`** —
+correct, because the function **does not verify the caller itself** (it resolves a Vault secret
+reference; it contains no `sessionAuth` / `operatorFromAuthorization`), so the **gateway check is the only
+thing authenticating it** — exactly as `supabase/functions/DEPLOY.md` declares and
+`scripts/validate-platform-function-deploys.mjs` requires. **VERIFIED LIVE, read-only, and NOTHING WAS
+SENT:** an unknown provider answers **HTTP 400** — `"Unknown provider \"nonsense\" — allowed: resend,
+postmark, sendgrid"`; and `provider:"resend"` with a `mock:` secret reference answers **HTTP 200**
+`{ok:true, mode:"mock", simulated:true, messageId:"mock:msg-00001"}` — the simulated path makes **zero
+network calls**. So the ONE deployed send path now supports the provider we actually hold.
+
+**§EM-B2 BLOCKER (measured, 2026-12-12).** `npm i @react-email/components` (and `@react-email/render`)
+FAILS with **ERESOLVE**: the root project pins `esbuild@^0.25.0` (installed 0.25.12) while the installed
+`vite@8.4.1` declares `peerOptional esbuild@^0.27.0 || ^0.28.0`. **This is PRE-EXISTING — no package of
+ANY kind can be added to this tree**; the app's build, typecheck and corpus are unaffected. Forcing it
+with `--legacy-peer-deps` would put an inconsistent dependency tree under a LIVE app, so it was **NOT**
+done. The two honest routes: **(a)** align the toolchain versions (a deliberate, tested change) and then
+install React Email; or **(b)** build the templates in plain React with inline styles (no new dependency)
+and adopt React Email later without a rewrite. **The owner decides — see NEEDS FROM YOU.**
 
 **WHAT IS ALREADY TRUE (owner-supplied facts):** Resend works and the **mercenta.co.uk domain is
 verified**; a real test email reached **mercentapartners@gmail.com**.
