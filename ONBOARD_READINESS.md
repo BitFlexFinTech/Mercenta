@@ -43,7 +43,7 @@ exists, nothing reaches it) · **DOES NOT EXIST**.
 | # | The owner asked about | The platform's own name / owner file | Status | Evidence (measured) |
 |---|---|---|---|---|
 | 1 | **Partner Login** | `Partner Login` — `src/config/doors.ts` (`PLATFORM_READY`), `Home.tsx` | **REAL** | `PLATFORM_READY = true`; the click runs `window.location.assign(PLATFORM_ORIGIN)`; the deployed click-through PASSES (10.0s); `validate-doors-gate` DG4 pins TRUE |
-| 2 | **The 8-step onboarding** | no `ONBOARDING_STEPS` owner exists; the only wizard is `src/components/brand/OnboardingWizard.tsx` (**6 steps**) | **BROKEN / DOES NOT EXIST** | a grep for `8-step` / `ONBOARDING_STEPS` returns **nothing**; the 6-step wizard is **mounted by nothing**; the on-site `PartnerApplicationForm.tsx` has **no step model**. D-1 says the **8-step** flow is correct and the 6-step wizard is a leftover to remove |
+| 2 | **The 8-step onboarding** | the ONE flow: `src/next/screens/brand/BrandOnboardingView.tsx` (**8 steps**) + its persistence owner `src/data/api.ts → saveBrandOnboardingDraft` | **REAL (platform) — the answers SAVE** | **§R8-M1 (2026-12-12)** wired the save and the reload onto the brand's canonical onboarding record; **§R8-M2 (2026-12-12)** **REMOVED** the leftover 6-step wizard (`src/components/brand/OnboardingWizard.tsx`), so the platform has **ONE** 8-step flow; `validate-onboarding-8step` pins it with an **absence guard** (proved able to fail). The **homepage's separate duplicate copy** of the 6-step wizard still exists and is **R22** (the owner's deferred decision on the duplicate app copy) |
 | 3 | **CRM** | `src/components/admin/BrandCRM.tsx` + `BrandCrmDepth.tsx` (the TWO hand-built CRMs) | **PARTIAL** | both files exist; D-5 records that **EspoCRM** replaces them (PENDING HOST), so they are placeholders for the real CRM |
 | 4 | **Products and SKUs** | `src/next/screens/brand/BrandCatalogScreen.tsx` + `BrandCatalogView.tsx` (live) | **PARTIAL** | the live screens exist and read through `@/data/queries`; on `app` the live tables are **empty**, so a brand sees nothing |
 | 5 | **Images** | only the READ proxy `platform-cdn-img` | **DOES NOT EXIST (upload)** | a grep for `uploadImage` / `storage.from` across `src/lib` returns **nothing** — there is **no way to upload an image**; the "upload SKUs and images" requirement is unmet |
@@ -62,7 +62,7 @@ exists, nothing reaches it) · **DOES NOT EXIST**.
 
 | # | Fix | Why it blocks a first brand | Rough effort |
 |---|---|---|---|
-| 1 | **ONE onboarding flow — the 8-step — that SAVES to the live tables** (and remove the 6-step leftover) | without it a brand's answers and its brand record are not kept, so every screen stays empty | **3–5 days** |
+| 1 | ~~**ONE onboarding flow — the 8-step — that SAVES to the live tables** (and remove the 6-step leftover)~~ — **DONE on the platform (2026-12-12): §R8-M1 (the answers save) + §R8-M2 (the 6-step leftover removed)** | without it a brand's answers and its brand record are not kept, so every screen stays empty | **DONE** |
 | 2 | **Image upload** (the read proxy exists; the write path does not) | "upload SKUs and images" cannot be done at all today | **1–2 days** |
 | 3 | **The deal room** | it does not exist, and it is part of the bare-basics loop | **2–3 days** |
 | 4 | **The brand account link / invite** (so a brand is actually given a way in) | an approved account still needs Mercenta to create it and hand over a password | **2–3 days** |
@@ -88,8 +88,10 @@ exists, nothing reaches it) · **DOES NOT EXIST**.
 
 1. **A test brand account on `demo`** (email + password, approved) — it unblocks every browser-driven
    check in this report and in R8.
-2. **Confirmation that the 8-step flow is the one to keep** (D-1 says yes) — I will then remove the 6-step
-   wizard as the leftover it is.
+2. ~~**Confirmation that the 8-step flow is the one to keep** (D-1 says yes) — I will then remove the 6-step
+   wizard as the leftover it is.~~ **DONE (2026-12-12).** D-1 confirmed the 8-step flow; **§R8-M1** made it save
+   and **§R8-M2** removed the platform's 6-step leftover. The **homepage's separate duplicate copy** of that
+   wizard remains and is **R22** (the owner's deferred decision on the duplicate app copy).
 3. **The first-brand switch set** — which of the brand screens a first brand should see.
 4. **A decision on Magic Spoon and Predo** — D-12 recorded them as Core prospects, but **nothing exists in
    the code**; either they are built (R13) or the decision is withdrawn.

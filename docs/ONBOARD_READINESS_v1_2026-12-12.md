@@ -1,3 +1,10 @@
+> **§SUPERSEDED / §REPOINTED 2026-12-12 (R8-M2).** This is the **v1** readiness report. It is superseded by
+> `ONBOARD_READINESS.md` (v2). Two of its findings are now CLOSED: the platform's onboarding answers **save**
+> (**§R8-M1**, 2026-12-12) and the platform's leftover **6-step** wizard
+> (`src/components/brand/OnboardingWizard.tsx`) was **REMOVED** (**§R8-M2**, 2026-12-12). Statements below that
+> describe the 6-step wizard as the onboarding are HISTORICAL records of this document's own date.
+
+
 # ONBOARD_READINESS.md — can we put a real brand on app.mercenta.co.uk today?
 
 > **Discovery-and-test report only.** Nothing was built, fixed, deployed, migrated, installed or changed.
