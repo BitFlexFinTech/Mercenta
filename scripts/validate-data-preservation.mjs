@@ -451,6 +451,12 @@ const PROTECTED_EXCLUDES = [
    */
   ':(exclude)supabase/functions/platform-cdn-img',
   /**
+   * §R8-M3 (2026-12-12) — the `platform-media` image UPLOAD write path (Supabase Storage, bucket
+   * `brand-media`). The platform had NO way to upload an image before this: the only image path was
+   * the READ proxy above. EXACT path, never a folder.
+   */
+  ':(exclude)supabase/functions/platform-media',
+  /**
    * §Stage 0.4x (2026-12-06) — the Super-Admin AI-keys READ function, plus the pure registry module it
    * shares (`_shared/aiRegistry.ts`, copied VERBATIM from the platform's own `server/aiRegistry.ts`, so
    * the masking rule is identical). EXACT paths, never a folder.
@@ -711,7 +717,11 @@ try {
      §STAGE 3 (2026-12-07, owner decision "Option 2") — `platform-domain` is ADDED (51 → 52), the ONE
      server-side read of the platform's own domain tables so no browser reads them directly. Both are
      declared here and in `STAGE0_SCHEMA_SCOPE`. A further undeclared addition still fails this. */
-  test('the edge-function directory count is unchanged (60)', functions === 60,
+  /* §R8-M3 (2026-12-12) — `platform-media` is ADDED (60 → 61): the image UPLOAD write path
+     (Supabase Storage, bucket `brand-media`). Before it the platform had NO upload path at all — the
+     only image route was the READ proxy `platform-cdn-img`. Declared here and in the exact-path list
+     above. A further undeclared addition still fails this. */
+  test('the edge-function directory count is unchanged (61)', functions === 61,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

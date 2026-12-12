@@ -38,6 +38,7 @@ named below, so a new function cannot be added without declaring its deploy comm
 - `platform-auth-session` — `supabase functions deploy platform-auth-session --no-verify-jwt`
 - `platform-cdn-img` — `supabase functions deploy platform-cdn-img --no-verify-jwt`
 - `platform-collection-addresses` — `supabase functions deploy platform-collection-addresses --no-verify-jwt`
+- `platform-media` — `supabase functions deploy platform-media --no-verify-jwt`
 - `platform-shipping-book` — `supabase functions deploy platform-shipping-book --no-verify-jwt`
 - `platform-shipping-ledger` — `supabase functions deploy platform-shipping-ledger --no-verify-jwt`
 - `platform-shipping-quote` — `supabase functions deploy platform-shipping-quote --no-verify-jwt`
