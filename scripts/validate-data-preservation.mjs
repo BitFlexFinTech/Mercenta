@@ -598,12 +598,34 @@ if (baselineOk) {
      */
     'supabase/functions/integration-secrets-status/index.ts',
   ];
+
+  /**
+   * §STAGE 0.4-A1 (2026-12-12) — NAMED WAIVER for the demo/live ROW MODE MARKER.
+   *
+   * The owner chose Option A (2026-12-12): `demo.mercenta.co.uk` and `app.mercenta.co.uk` are ONE
+   * build on ONE Supabase project, so a demonstration write can land in the rows the live site reads
+   * (`docs/TENANT_SECURITY_AUDIT.md` §1.2). The fix is a `mode` marker on the state tables, and the
+   * migration that adds it must live in `supabase/migrations/` — a protected path — so it is NAMED
+   * here, reviewable rather than implied.
+   *
+   * MEASURED before waiving: the file is PREPARATION ONLY (it says so in its own header and is NOT
+   * applied by this batch), it is ADDITIVE (36 × `ADD COLUMN IF NOT EXISTS mode … NOT NULL DEFAULT
+   * 'demo'` plus a guarded CHECK and an index), and it contains NO destructive statement — proved by
+   * `scripts/validate-row-mode.mjs`, which scans it for `DROP COLUMN`, `DROP TABLE`, `DELETE FROM`,
+   * `TRUNCATE`, `DROP POLICY` and `ALTER COLUMN … TYPE`, and which also DISCOVERS every table the
+   * migrations create so a table cannot silently escape the separation.
+   *
+   * Every OTHER protected path still fails, and every existing assertion is unchanged.
+   */
+  const STAGE04_ROW_MODE_WAIVER = [
+    'supabase/migrations/048_add_row_mode.sql',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };

@@ -3552,6 +3552,28 @@ const P11A_PO_VALUE_MIGRATION_SCOPE = new Set([
 ]);
 
 /**
+ * §STAGE 0.4-A1 (2026-12-12) — THE ROW MODE MARKER (demo vs live) — declared surface.
+ *
+ * The owner's decision (2026-12-12, Option A): `demo.mercenta.co.uk` and `app.mercenta.co.uk` are ONE
+ * build on ONE Supabase project, so a demonstration write can land in the rows the live site reads
+ * (`docs/TENANT_SECURITY_AUDIT.md` §1.2). The fix is a `mode` marker on the state tables — chosen over
+ * a second Supabase project, whose measured cost basis is recorded in that audit's §1.2.
+ *
+ * The migration lives in THIS repo's `supabase/migrations/` (the single owner of the database
+ * definitions) and is PREPARATION ONLY — it is NOT applied by this batch, and it says so in its own
+ * header. It is ADDITIVE: `ADD COLUMN IF NOT EXISTS` plus a guarded CHECK, nothing dropped, renamed
+ * or deleted.
+ *
+ * This is the documented, reviewable act `.clinerules/defect-remediation.md` requires for a protected
+ * path — NOT a weakening: F5/F5b still refuse every undeclared protected path, F6 still refuses an
+ * undeclared source file, and F4's invariant is kept (the newest migration MUST be declared here).
+ */
+const STAGE04_ROW_MODE_SCOPE = new Set([
+  'supabase/migrations/048_add_row_mode.sql',
+  'scripts/validate-row-mode.mjs',
+]);
+
+/**
  * §STEP B3 (2026-12-12) — THE RESUME STATE MUST NOT NAME A FINISHED TASK AS NEXT — declared surface.
  *
  * The owner says `continue`; the assistant does the `NEXT TASK` in `PROJECT_STATUS.md`. On
@@ -3620,11 +3642,17 @@ const OWNER_STEPS_GATE_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('044_') ||
         /* §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database
            (declared in P11A_PO_VALUE_MIGRATION_SCOPE; 045 and 046 are APPLIED and were never edited). */
-        migFiles.sort().at(-1).startsWith('047_')) &&
+        /* §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database
+           (declared in P11A_PO_VALUE_MIGRATION_SCOPE; 045 and 046 are APPLIED and were never edited). */
+        migFiles.sort().at(-1).startsWith('047_') ||
+        /* §STAGE 0.4-A1 (2026-12-12) — the row mode marker, PREPARATION ONLY and not applied
+           (declared in STAGE04_ROW_MODE_SCOPE; the migration is additive and destroys nothing). */
+        migFiles.sort().at(-1).startsWith('048_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         SHIPPING_SEED_WHITELABEL_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         P11A_PO_VALUE_MIGRATION_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
+        STAGE04_ROW_MODE_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
 
   /**
@@ -4376,7 +4404,10 @@ const OWNER_STEPS_GATE_SCOPE = new Set([
         [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). First protected-path check (F5). */
         P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
-        [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
+        [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §STAGE 0.4-A1 (2026-12-12) — the row mode marker (see the declaration above). First protected-path check (F5). */
+        STAGE04_ROW_MODE_SCOPE.has(p) ||
+        [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
   test('F5b the ONLY protected-area files allowed to move are the declared ones',
     changed
       .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
@@ -4547,7 +4578,10 @@ const OWNER_STEPS_GATE_SCOPE = new Set([
         [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). Second protected-path check (F5b). */
         P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
-        [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
+        [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §STAGE 0.4-A1 (2026-12-12) — the row mode marker (see the declaration above). Second protected-path check (F5b). */
+        STAGE04_ROW_MODE_SCOPE.has(p) ||
+        [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
 /**
  * §UI/UX Wave 2 (2026-09-18) — the UI/UX redesign wave scope, declared here in
  * the same naming/allowing mechanism as E7_SCOPE / PHASE4_SCOPE /
@@ -5980,6 +6014,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). */
           P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
           [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §STAGE 0.4-A1 (2026-12-12) — the row mode marker (see the declaration above). */
+          STAGE04_ROW_MODE_SCOPE.has(p) ||
+          [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §STEP B3 (2026-12-12) — the resume-state gate (see the declaration above). */
           OWNER_STEPS_GATE_SCOPE.has(p) ||
           [...OWNER_STEPS_GATE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))

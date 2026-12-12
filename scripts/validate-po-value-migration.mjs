@@ -116,10 +116,16 @@ try {
 
   const migFiles = exists(MIG_DIR) ? readdirSync(MIG_DIR).filter((f) => /^0\d\d_/.test(f)).sort() : [];
   const newest = migFiles.at(-1) || '';
-  test('the newest migration is 047_add_purchase_order_value.sql',
-    newest === '047_add_purchase_order_value.sql', newest || '(none)');
+  /* §STAGE 0.4-A1 (2026-12-12) — REPOINTED, NOT WEAKENED. This used to require the PO-value
+     migration to be the NEWEST file, which was true only until 048 (`048_add_row_mode.sql`, the
+     demo/live row-mode marker, PREPARATION ONLY) was added. The assertion keeps its force and is
+     STRONGER: the gate now reads 047 BY NAME, so a later migration can neither hide a change to it
+     nor make this check vacuous. `newest` is still measured and reported for context. */
+  const PO_VALUE_MIGRATION = '047_add_purchase_order_value.sql';
+  test('the PO-value migration 047_add_purchase_order_value.sql exists (newest is ' + (newest || 'none') + ')',
+    migFiles.includes(PO_VALUE_MIGRATION), newest || '(none)');
 
-  const migPath = path.join(MIG_DIR, newest);
+  const migPath = path.join(MIG_DIR, PO_VALUE_MIGRATION);
   const migExists = exists(migPath);
   test('the migration file can be read (a read of nothing is a FAILURE)', migExists, migPath);
   const sql = migExists ? stripSqlComments(read(migPath)) : '';

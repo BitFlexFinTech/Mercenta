@@ -320,7 +320,11 @@ try {
         /* §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database:
            `047_add_purchase_order_value.sql`, declared in `validate-e6-brand-surfaces`
            → `P11A_PO_VALUE_MIGRATION_SCOPE`. 043–046 are APPLIED and were never edited. */
-        migFiles.sort().at(-1).startsWith('047_')));
+        migFiles.sort().at(-1).startsWith('047_') ||
+        /* §STAGE 0.4-A1 (2026-12-12) — the demo/live ROW MODE MARKER:
+           `048_add_row_mode.sql`, declared in `validate-e6-brand-surfaces` → `STAGE04_ROW_MODE_SCOPE`
+           and waived by name in `validate-data-preservation`. PREPARATION ONLY — not applied. */
+        migFiles.sort().at(-1).startsWith('048_')));
   /**
    * §P11 — REPOINTED (not weakened). OLD CONTRACT (recorded verbatim):
    *
