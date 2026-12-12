@@ -109,8 +109,31 @@ Every decision below is the owner's, recorded so no future session re-opens it. 
 
 ## §EMAILS — THE NEW TOP-PRIORITY WORKSTREAM (owner instruction, 2026-12-12) — **AUDIT DONE, NOTHING WIRED**
 
-**STATUS: IN PROGRESS — the audit and the proposal are owed; NO email is wired to a trigger, and no
+**STATUS: EM-1 (the audit) and EM-2 (the proposed set) are DONE, and EM-4 (the tooling decision) is
+DECIDED from official sources — all three in `docs/EMAIL_AUDIT_AND_PLAN.md`. EM-3 (the templates),
+EM-5 (the safety gate) and EM-6 (the previews) are NOT built; NO email is wired to a trigger and no
 preview exists yet.** The owner's instruction is recorded here in full so nothing is dropped.
+
+**THE AUDIT FOUND EIGHT REAL DEFECTS (D1–D8), ALL STILL OPEN.** The worst two: the approve / reject /
+more-info emails are sent to a **made-up `{companyName}@example.com` address** — a reserved domain that
+can never receive mail — although the applicant's **real** address is already on the record; and the
+"log in" links point at **`mercenta.co.uk`** (the public marketing site), not the platform. Also:
+**four email seams name three providers, only Resend can actually send, and the working Resend sender
+has ZERO callers**; there is no HTML, no design, no footer, no plain-text version, no send log, no
+duplicate prevention, no demo allowlist, and the *application received* and *new application notice*
+emails do not exist at all.
+
+**THE TOOLING DECISION (EM-4, verified 2026-12-12):** **React Email FITS — MIT licence, maintained by
+Resend (20,106 stars, 2,706 commits), React + TypeScript (our stack), HTML **and** plain text from one
+source — recommend ADOPT**; and **Supabase Auth CAN send its own emails (activation, reset) through
+Resend with our template**, by custom SMTP or by Supabase's own *Send Email Hook* (whose documentation
+names "use React or a different email templating engine" as its reason to exist).
+
+**THE BUILD IS BATCHED — do not start a batch before the previous is verified:** **EM-B1** fix D1/D2/D3
+at source (the real recipient; every link from the ONE host owner; ONE send path) · **EM-B2** the ONE
+layout + the six templates in React Email · **EM-B3** the safety gate (demo allowlist, environment
+links, expiry, send log, duplicate prevention, failure handling) · **EM-B4** render every email's HTML
+into `docs/`, show it, and **STOP for the owner's approval before wiring any trigger**.
 
 **WHAT IS ALREADY TRUE (owner-supplied facts):** Resend works and the **mercenta.co.uk domain is
 verified**; a real test email reached **mercentapartners@gmail.com**.
