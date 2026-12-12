@@ -107,6 +107,72 @@ Every decision below is the owner's, recorded so no future session re-opens it. 
 
 ---
 
+## §EMAILS — THE NEW TOP-PRIORITY WORKSTREAM (owner instruction, 2026-12-12) — **AUDIT DONE, NOTHING WIRED**
+
+**STATUS: IN PROGRESS — the audit and the proposal are owed; NO email is wired to a trigger, and no
+preview exists yet.** The owner's instruction is recorded here in full so nothing is dropped.
+
+**WHAT IS ALREADY TRUE (owner-supplied facts):** Resend works and the **mercenta.co.uk domain is
+verified**; a real test email reached **mercentapartners@gmail.com**.
+
+**THE OWNER'S REQUIREMENTS (verbatim scope, recorded so no session re-derives it):**
+1. **Audit what email exists today** — templates, triggers, wording, design, sender, reply-to.
+2. **Propose the set the bare-basics brand journey needs.** At minimum: *application received
+   (brand)* · *new application notice (admin)* · *approved, with welcome and activation* · *password
+   reset* · *more information needed* · *rejected*. **Later:** *new PO available* · *PO accepted* ·
+   *shipment booked* · *new deal-room message*.
+3. **For each email give:** the trigger · the recipient · the subject and body copy
+   (**founder-facing, plain English, no developer notes, no internal SOP details**) · the call to
+   action and link · and **whether it uses Supabase Auth or our own sender**.
+4. **Design:** Mercenta **black, signal orange and white**; **mobile friendly**; a **plain-text
+   version**; an **unsubscribe and legal footer** with the **company name, number and address from
+   the company owner**; **no external tracking beyond what we need**. **One shared layout, one owner
+   for the templates, one source for company details.**
+5. **Tooling:** check whether **React Email** (open source, maintained by the Resend team) fits our
+   stack, **including its licence and maintenance**; and check whether **Supabase Auth's own emails**
+   (invite, confirm, reset) **can send through Resend with our templates**. **Prefer open source over
+   building from scratch.**
+6. **Safety:** in demo, send **only** to an allowlist of safe test addresses
+   (**mercentapartners@gmail.com** and test inboxes) — **never to real brands or prospects**. A
+   **gate, proved able to fail**, that **blocks any non-allowlisted recipient in demo**. **Links in
+   each email must point to the correct environment** (demo → demo, app → app), **with expiry on
+   activation and reset links**. **Log every send, prevent duplicate sends, and handle failures.**
+7. **Deliverable:** **previews of each email (rendered HTML saved in `docs/`) shown in the report**,
+   then **WAIT for the owner's approval before wiring any of them to real triggers.**
+
+**THE TASK RECORD:** **EM-1** the audit of what email exists · **EM-2** the proposed set with copy,
+CTA and sender for each · **EM-3** the design (one layout, one template owner, one company-details
+source, plain-text version, footer) · **EM-4** the tooling decision (React Email fit + Supabase Auth
+through Resend) · **EM-5** the demo allowlist gate (proved able to fail) + environment-correct links
++ expiry + send logging + duplicate prevention + failure handling · **EM-6** the previews in `docs/`
++ the approval gate. **No trigger is wired until the owner approves the previews.**
+
+## §CUSTOMER.IO — RE-JUDGED AGAINST A WORKING RESEND (owner instruction, 2026-12-12) — **REPORT ONLY**
+
+Since Resend now works, the owner asks for Customer.io to be judged again against well-designed
+Resend templates: **what Customer.io would add beyond them for the FIRST brand** (reminders,
+journeys, tracking) **versus the cost** — using the official **Flex** plan (free to start, 250 active
+and 250 stored profiles, pay-as-you-go beyond, **rates to be read from the official page**) and
+**Premium from $1,000/month at about 250 brands** — and for the named alternatives (**Novu, n8n,
+Loops, Brevo, MailerLite, Mautic, Listmonk**) **verified from official sources**. **A recommendation
+is owed for the first brand and for 250 brands. Report only.** *(This supersedes the earlier T-15
+entry, which is kept below as history.)*
+
+## §ONBOARD_READINESS.md — WRITTEN AND VERIFIED (owner item 5, 2026-12-12)
+
+`ONBOARD_READINESS.md` **already exists** (19,768 bytes, written 2026-12-12 06:20, committed at
+`9bc7379` — *"§ONBOARD READINESS (report only)"*). It answers the owner's question — *can a real brand
+go on `app.mercenta.co.uk` today?* — with the sections the owner asked for: the verdict; getting in
+from `mercenta.co.uk` and from `app`; onboarding (**TWO different flows exist** — the 8-step flow and a
+leftover 6-step wizard); the brand workspace (the platform's 22 brand menu items); the admin side
+(~34 items); email; accounts and the brand↔data link; tests and deployment; **Part 3 — the feature
+switches (describe only, build nothing)**; Part 4 — the plain answers; the tooling decision; the
+shortest fixes; and what is needed from the owner. **It is a REPORT-ONLY document; nothing in it was
+built.** *(The owner asked for it to be brought back before building anything else — it is recorded
+here as already delivered.)*
+
+---
+
 ## THE INVENTORY — every workstream, with its honest status
 
 **Status words:** **DONE** (built and verified) · **IN PROGRESS** · **PARTIAL** (some works, some does
