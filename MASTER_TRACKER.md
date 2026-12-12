@@ -129,11 +129,29 @@ source — recommend ADOPT**; and **Supabase Auth CAN send its own emails (activ
 Resend with our template**, by custom SMTP or by Supabase's own *Send Email Hook* (whose documentation
 names "use React or a different email templating engine" as its reason to exist).
 
-**THE BUILD IS BATCHED — do not start a batch before the previous is verified:** **EM-B1** fix D1/D2/D3
-at source (the real recipient; every link from the ONE host owner; ONE send path) · **EM-B2** the ONE
-layout + the six templates in React Email · **EM-B3** the safety gate (demo allowlist, environment
-links, expiry, send log, duplicate prevention, failure handling) · **EM-B4** render every email's HTML
-into `docs/`, show it, and **STOP for the owner's approval before wiring any trigger**.
+**THE BUILD IS BATCHED — do not start a batch before the previous is verified:** **EM-B1 ✅ DONE
+(2026-12-12) — D1, D2 and D3 FIXED AT SOURCE, WITH A GATE.** *D1:* the fabricated
+`{companyName}@example.com` recipient is gone from all three files (platform `ApplicationsPanel` +
+`SuperAdminScreen`, homepage `ApplicationsPanel`); the address is read from the RECORD by one
+documented helper and, **when the record carries none, the send is REFUSED rather than invented** —
+honest limit: **the admin panels still read the DEMO store, whose type declares no `email`, so no
+address is available there yet; wiring them to the RECORDED submission is EM-B2.** *D2:* both "log in"
+links now read the ONE host owner (`activeHost.ts → resolvePlatformOrigin()` in the platform;
+`doors.ts → PLATFORM_ORIGIN` in the homepage copy) — the marketing-site link is gone. *D3:*
+`supabase/functions/send-email` now ALLOWS **resend** and DEFAULTS to it, posts to `api.resend.com`,
+and captures Resend's `{ id }`; **a second defect found in the same function is fixed too** — its
+Postmark branch sent `From: body.subject` (the SUBJECT as the sender), so a Postmark send could never
+have worked. *THE GATE:* NEW `scripts/validate-email-send-path.mjs` (**19 assertions**, both repos,
+comments blanked before scanning so the REPOINTED notes that quote the old literals do not fail their
+own gate) — **proved able to fail** (a fabricated recipient put back → FAIL *"defect D1"* → restored
+byte-identical, sha256 `67a00bc0ea5b015edbff7593bb86929f9c0d6ec4dd16601a39627b84664d03ed`). Three gates
+were REPOINTED, not weakened (`validate-edge-functions` now requires resend AND the default;
+`validate-data-preservation` gained the NAMED `EM_B1_EMAIL_SCOPE` waiver). **Platform 43/43 ·
+homepage typecheck 0 errors · both corpora PASS.** · **EM-B2** wire the panels to the RECORDED
+submission + the ONE layout and the six templates in React Email · **EM-B3** the safety gate (demo
+allowlist, environment links, expiry, send log, duplicate prevention, failure handling) · **EM-B4**
+render every email's HTML into `docs/`, show it, and **STOP for the owner's approval before wiring any
+trigger**.
 
 **WHAT IS ALREADY TRUE (owner-supplied facts):** Resend works and the **mercenta.co.uk domain is
 verified**; a real test email reached **mercentapartners@gmail.com**.

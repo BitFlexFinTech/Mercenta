@@ -11,7 +11,16 @@
  *
  * This owner holds COPY only. The transport is `mail.ts` (mock-first): nothing
  * here sends anything. Guarded by `scripts/validate-email-templates.mjs`.
+ *
+ * §EM-B1 (2026-12-12) — DEFECT D2 FIXED AT SOURCE (this is the homepage COPY of the owner).
+ * Both "Log in at" links used to be the HARDCODED literal `https://mercenta.co.uk` — the PUBLIC
+ * MARKETING SITE, which cannot log anyone in. The link is now the platform origin declared by
+ * the ONE doors owner (`src/config/doors.ts → PLATFORM_ORIGIN`). In the PLATFORM repo the same
+ * fix reads `src/config/activeHost.ts → resolvePlatformOrigin()`, so each copy uses its own host
+ * owner and neither hardcodes a hostname.
  */
+import { PLATFORM_ORIGIN } from '@/config/doors';
+
 export interface EmailTemplate {
   subject: string;
   text: string;
@@ -21,7 +30,7 @@ export interface EmailTemplate {
 export function welcomeEmailTemplate(contactName: string): EmailTemplate {
   return {
     subject: 'Welcome to Mercenta Partners',
-    text: `Hi ${contactName},\n\nYour brand account is ready. Log in at: https://mercenta.co.uk`,
+    text: `Hi ${contactName},\n\nYour brand account is ready. Sign in at: ${PLATFORM_ORIGIN}`,
   };
 }
 
@@ -29,7 +38,7 @@ export function welcomeEmailTemplate(contactName: string): EmailTemplate {
 export function applicationApprovedTemplate(companyName: string): EmailTemplate {
   return {
     subject: 'Your Mercenta Partners application has been approved',
-    text: `Dear ${companyName},\n\nYour application has been approved! Log in at: https://mercenta.co.uk`,
+    text: `Dear ${companyName},\n\nYour application has been approved! Sign in at: ${PLATFORM_ORIGIN}`,
   };
 }
 

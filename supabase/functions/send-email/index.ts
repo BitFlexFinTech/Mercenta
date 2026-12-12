@@ -1,5 +1,5 @@
 /**
- * §Canonical model §22 — SEND EMAIL Edge Function (Postmark / SendGrid).
+ * §Canonical model §22 — SEND EMAIL Edge Function (Resend · Postmark · SendGrid).
  *
  * The live twin of `src/lib/mail/mail.ts → createRealMailClient`. The provider
  * API key is resolved SERVER-side from Supabase Vault through the secret
@@ -16,15 +16,27 @@
  *   4. IDEMPOTENCY — an optional key prevents a retry storm duplicating a send.
  *   5. AUDIT — every outcome writes an audit row.
  *
+ * §EM-B1 (2026-12-12) — DEFECT D3 FIXED AT SOURCE, AND A SECOND DEFECT FOUND HERE.
+ *   · D3 — this function allowed ONLY Postmark and SendGrid, while the configured credential is
+ *     **Resend** (`server/mailSend.ts` and `.env.example` both use RESEND_*), so the ONE deployed
+ *     send path could never use the provider we actually hold. **Resend is now allowed AND is the
+ *     DEFAULT provider.**
+ *   · The Postmark branch sent `From: body.subject` — the SUBJECT was used as the sender address,
+ *     so a Postmark send could never have worked. It now sends the real from-address.
+ *
  * Deploy: supabase functions deploy send-email
  *   supabase secrets set VAULT_SERVICE_ROLE_KEY=... (or rely on the built-in key)
  */
 
-const ALLOWED_PROVIDERS = ['postmark', 'sendgrid'];
+const ALLOWED_PROVIDERS = ['resend', 'postmark', 'sendgrid'];
 const PROVIDER_ENDPOINTS: Record<string, string> = {
+  resend: 'https://api.resend.com/emails',
   postmark: 'https://api.postmarkapp.com/email',
   sendgrid: 'https://api.sendgrid.com/v3/mail/send',
 };
+
+/** The sender address the platform sends from (the verified mercenta.co.uk domain). */
+const FROM_ADDRESS = 'no-reply@mercenta.co.uk';
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
@@ -105,7 +117,10 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'Invalid JSON body' }, 400);
   }
 
-  const provider = (body.provider ?? 'postmark').toLowerCase();
+  /* §EM-B1 (2026-12-12) — the DEFAULT provider is RESEND: it is the credential the platform
+     actually holds (RESEND_API_KEY / RESEND_FROM_EMAIL). It used to default to Postmark, which
+     is not configured anywhere. */
+  const provider = (body.provider ?? 'resend').toLowerCase();
 
   // ── (3) VALIDATION ──────────────────────────────────────────────────────
   if (!ALLOWED_PROVIDERS.includes(provider)) {
@@ -157,14 +172,21 @@ Deno.serve(async (req: Request) => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     let payload: Record<string, unknown>;
 
-    if (provider === 'postmark') {
+    if (provider === 'resend') {
+      /* Resend: Bearer auth, a flat JSON body, and `{ id }` in the response. */
+      headers.Authorization = `Bearer ${token}`;
+      payload = { from: FROM_ADDRESS, to, subject: body.subject, text: body.text };
+    } else if (provider === 'postmark') {
       headers['X-Postmark-Server-Token'] = token;
-      payload = { From: body.subject, To: to, Subject: body.subject, TextBody: body.text };
+      /* §EM-B1 — REPOINTED: this used to read `From: body.subject`, so the SUBJECT was sent as
+         the sender address and a Postmark send could never have worked. The real from-address is
+         used now (see the file header). */
+      payload = { From: FROM_ADDRESS, To: to, Subject: body.subject, TextBody: body.text };
     } else {
       headers.Authorization = `Bearer ${token}`;
       payload = {
         personalizations: [{ to: [{ email: to }] }],
-        from: { email: 'no-reply@mercenta.co.uk' },
+        from: { email: FROM_ADDRESS },
         subject: body.subject,
         content: [{ type: 'text/plain', value: body.text }],
       };
@@ -187,8 +209,10 @@ Deno.serve(async (req: Request) => {
     // the provider's own identity for the message.
     let messageId = res.headers.get('X-Message-Id') ?? '';
     try {
-      const parsed = (await res.json()) as { MessageID?: string; messageId?: string };
-      messageId = parsed.MessageID ?? parsed.messageId ?? messageId;
+      /* Resend answers `{ id }`; Postmark `{ MessageID }`; SendGrid a header. All three shapes
+         are captured so the caller always gets the provider's own identity for the message. */
+      const parsed = (await res.json()) as { MessageID?: string; messageId?: string; id?: string };
+      messageId = parsed.MessageID ?? parsed.messageId ?? parsed.id ?? messageId;
     } catch {
       /* SendGrid returns 202 with no body — the header id stands. */
     }

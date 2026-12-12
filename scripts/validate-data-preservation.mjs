@@ -620,12 +620,38 @@ if (baselineOk) {
   const STAGE04_ROW_MODE_WAIVER = [
     'supabase/migrations/048_add_row_mode.sql',
   ];
+
+  /**
+   * §EM-B1 (2026-12-12) — NAMED WAIVER for the EMAIL SEND PATH fixes.
+   *
+   * The owner's email audit (`docs/EMAIL_AUDIT_AND_PLAN.md`) found that the platform's email could
+   * not work, and the fixes touch two protected paths. Each is NAMED here, reviewable rather than
+   * implied:
+   *
+   *   src/lib/mail/templates.ts
+   *     · D2 — the two "log in" links were the HARDCODED literal `https://mercenta.co.uk` (the PUBLIC
+   *       MARKETING SITE, which cannot log anyone in). The owner now reads its own ONE host owner.
+   *   supabase/functions/send-email/index.ts
+   *     · D3 — the function allowed ONLY Postmark and SendGrid while the configured credential is
+   *       Resend, so the ONE deployed send path had no usable provider; Resend is now allowed and is
+   *       the DEFAULT. Also fixed in the same function: the Postmark branch sent `From: body.subject`,
+   *       so the SUBJECT was used as the sender address.
+   *
+   * MEASURED before waiving: no data path, no credential, no RLS policy and no migration is touched;
+   * the copy is unchanged except for the link, and the function keeps its fail-closed 503 and its
+   * unmistakable simulation. Every OTHER protected path still fails, and every existing assertion is
+   * unchanged.
+   */
+  const EM_B1_EMAIL_SCOPE = [
+    'src/lib/mail/templates.ts',
+    'supabase/functions/send-email/index.ts',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };

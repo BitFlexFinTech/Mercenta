@@ -157,8 +157,14 @@ const mailSource = read('src/lib/mail/mail.ts');
 test('email: mock mode returns an unmistakable id matching the client convention',
   email.includes("startsWith('mock:')") && email.includes('mock:msg-') &&
     mailSource.includes('mock:msg-'));
-test('email: validates provider allowlist (postmark/sendgrid)',
-  email.includes("['postmark', 'sendgrid']") && email.includes('Unknown provider'));
+/* §EM-B1 (2026-12-12) — REPOINTED, NOT WEAKENED (rule 08/10). This pinned the OLD allowlist
+   `['postmark', 'sendgrid']`, which could never send anything: the configured credential is
+   **RESEND**, so the ONE deployed send path had no usable provider. The assertion now requires
+   RESEND to be allowed AND to be the DEFAULT — strictly stronger than before, because it also pins
+   which provider is used when the caller names none. */
+test('email: validates provider allowlist and DEFAULTS to resend (the credential we hold)',
+  email.includes("'resend'") && email.includes('Unknown provider') &&
+    /body\.provider\s*\?\?\s*'resend'/.test(email));
 test('email: 503 with clear message instead of throwing when Vault unwired',
   email.includes('503') && !email.includes('throw new Error'));
 test('email: captures messageId from both providers',
