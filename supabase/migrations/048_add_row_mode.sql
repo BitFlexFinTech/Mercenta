@@ -1,9 +1,15 @@
 -- §STAGE 0.4-A1 — THE ROW MODE MARKER (demo vs live). PREPARATION ONLY: NOT APPLIED.
 --
--- ⚠ THIS FILE IS PREPARED, NOT EXECUTED. It must NOT be applied until batches 0.4-A2 (stamp every
--- write), 0.4-A3 (filter every read) and 0.4-A4 (the gate) have landed — see `MASTER_TRACKER.md`
--- §STAGE 0. Applying it early would mark new rows `demo` on the live site (see the DEFAULT below)
--- and hide them from the live reads A3 will add.
+-- ⚠ THIS FILE IS PREPARED, NOT EXECUTED — **PREPARATION ONLY / NOT APPLIED**. THE SAFE ORDER
+-- (MEASURED 2026-12-12; the batch plan 0.4-A1 … 0.4-A5 lives in `MASTER_TRACKER.md` §STAGE 0):
+--   1. APPLY this marker FIRST. It is additive: every existing row becomes `demo`, and NO code reads
+--      the column yet, so nothing changes behaviourally.
+--   2. THEN deploy the stamping code (0.4-A2). A write that names `mode` FAILS with a missing-column
+--      error (PostgREST `PGRST204`) when the marker has NOT been applied — so the marker MUST be
+--      applied BEFORE that code is deployed, or EVERY platform write breaks.
+--   3. THEN deploy the read filter (0.4-A3) — never before the stamping: a live row written while
+--      unstamped would be marked `demo` and hidden from the live reads.
+--   4. THEN the gate (0.4-A4); 0.4-A5 records the apply, its read-back and the proof nothing was lost.
 --
 -- WHY THIS EXISTS (owner decision, 2026-12-12 — Option A). `demo.mercenta.co.uk` and
 -- `app.mercenta.co.uk` are ONE build served from ONE Supabase project (`jcjevaepsweoeiawfurr`), so
