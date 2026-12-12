@@ -4299,14 +4299,24 @@
       "expects": "Against the actually-deployed bundle (not source, not a local build): the Core, BWS and Talent channels EACH render the ONE shared WorkspaceShell — the navigation rail (aside + Primary Sidebar Navigation), the header, that channel own menu item, and a non-empty content area — with no UNEXPECTED failed request and no console error. A refused platform read is named by URL, so a silent fall-back to seed data cannot pass unnoticed. Required by .clinerules/ui-phase-clickthrough-verification.md and by Stage 4 (one shared workspace shell)."
     },
     {
-      "id": "pf-deployed-marketing-site-live-and-gated-login",
+      "id": "pf-deployed-marketing-site-live-header-controls",
       "capability": "platform",
-      "journey": "the DEPLOYED marketing site — the partner Login control stays shut",
+      "journey": "the DEPLOYED marketing site — live, with its header controls present",
       "actor": "public_visitor",
-      "type": "boundary",
+      "type": "happy",
       "spec": "e2e/deployed-marketing-site.spec.ts",
-      "test": "the site is live and the partner Login control is GATED",
-      "expects": "Against the actually-deployed bundle (not source, not a local build): the site answers and renders its header controls; clicking Partner Login navigates NOWHERE, never reaches app.mercenta.co.uk, and shows no notice advertising the platform. Required by .clinerules/ui-phase-clickthrough-verification.md; PLATFORM_READY === false, so the doors stay shut on mercenta.co.uk."
+      "test": "the site is live and its header controls are present",
+      "expects": "Against the actually-deployed bundle (not source, not a local build): the site answers and renders its two header controls (Partner Login, Request Partner Access) with their declared labels, and shows no notice advertising the platform addresses. §REPOINTED 2026-12-12: this scenario used to assert the partner Login control was GATED (PLATFORM_READY === false, a click navigated nowhere) — §STAGE 1.3 opened that door, so the gated claim became a FALSE statement about the shipped product and was removed rather than left to fail. The OPEN door is owned by the next scenario (pf-deployed-partner-login-open-door). Required by .clinerules/ui-phase-clickthrough-verification.md."
+    },
+    {
+      "id": "pf-deployed-partner-login-open-door",
+      "capability": "platform",
+      "journey": "the DEPLOYED marketing site — the Partner Login button opens the platform sign-in",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/deployed-partner-login.spec.ts",
+      "test": "the deployed Partner Login button opens the platform sign-in (not inert)",
+      "expects": "Against the actually-deployed bundle (not source, not a local build): the header Partner Login button is visible and clicking it NAVIGATES to app.mercenta.co.uk, whose root shows the sign-in view when signed out. §DOORS OPEN (owner decision 2026-12-12): the button used to be deliberately inert; a stranger who reaches the sign-in screen still cannot get in without account details, so opening the door is safe. The NEGATIVE is the point — an inert click WAS the old defect. Required by .clinerules/ui-phase-clickthrough-verification.md."
     },
     {
       "id": "oa-deployed-marketing-site-explore-uk-market-fit-open",

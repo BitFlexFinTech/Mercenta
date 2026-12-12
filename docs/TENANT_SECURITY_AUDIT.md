@@ -75,13 +75,18 @@ it, not because the system prevents it.
 
 ### 1.6 The marketing Login gate, and keeping the app restricted
 
-**VERIFIED (per the records).** The public site's Login / Explore / Request-access controls are
-**inert** while `PLATFORM_READY = false` (`src/config/doors.ts`), so an unapproved visitor cannot enter
-from the marketing site. **Switching it on** means flipping that flag **and** ensuring the platform
-admits only approved accounts.
-**RECOMMENDATION.** Today the platform admits anyone with a Supabase account; there is **no formal
-"approved accounts only" gate**. Before switching Login on, add one (a server-enforced allowlist of
-approved `tenant_id`s / emails).
+**§REPOINTED 2026-12-12 (rule 08/10) — THE DOOR IS NOW OPEN.** This section used to say the public
+site's Login control was **inert** while `PLATFORM_READY = false`. **That changed on 2026-12-12:**
+`PLATFORM_READY = true` (`src/config/doors.ts`), so the public **Partner Login** button now navigates to
+`app.mercenta.co.uk`, whose root shows the sign-in view when signed out — proved live by
+`e2e/deployed-partner-login.spec.ts` and pinned by `scripts/validate-doors-gate.mjs` (DG4). The two
+on-site features (Explore UK Market Fit, Request Partner Access) were already open.
+**WHAT KEEPS PEOPLE OUT NOW:** there is no self-sign-up anywhere, and a brand sign-in is refused unless
+the account carries an `app_metadata.tenant_id`.
+**RECOMMENDATION — STILL OPEN.** There is **no formal "approved accounts only" gate**: an account
+Mercenta did not intend to admit would still be admitted if it existed. The V1 stage ladder records this
+as **Stage 1 — the approved-accounts gate** (a server-enforced allowlist of approved `tenant_id`s /
+emails), the item that follows the demo/live write separation (Stage 0.4).
 
 ## PART 2 — TENANT ISOLATION (2C)
 

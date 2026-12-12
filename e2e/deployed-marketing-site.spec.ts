@@ -13,12 +13,16 @@
  *   1. VISIBLE      — the header controls and the hero CTA are present, found by their declared
  *                     test ids (`PRE_AUDIT_TESTIDS`, `src/config/ukMarketFit.ts`), not by CSS.
  *   2. FUNCTIONAL   — each control does what its name says when clicked.
- *   3. CORRECT STATE— (a) the partner **Login** control is GATED: `PLATFORM_READY === false` means
- *                     clicking it navigates NOWHERE and shows nothing (the §DOORS contract, pinned
- *                     by `scripts/validate-doors-gate.mjs`); it must never reach the platform and
- *                     must never advertise `demo.mercenta.co.uk`. (b) The two §STAGE 1 on-site
- *                     features ARE open. (c) A submitted application reaches the form's own
- *                     "Application Received" state — the store records it and never fakes success.
+ *   3. CORRECT STATE— (a) the header controls are present and carry their declared labels.
+ *                     §REPOINTED 2026-12-12 — this used to assert the partner **Login** control was
+ *                     GATED (`PLATFORM_READY === false`, clicking navigated NOWHERE). §STAGE 1.3
+ *                     (owner decision 2026-12-12) OPENED that door, so the gated assertion became a
+ *                     FALSE statement about the shipped product and is removed, not left to fail. The
+ *                     OPEN door is now proved by `e2e/deployed-partner-login.spec.ts` — ONE owner for
+ *                     that behaviour. The public page must still never ADVERTISE the platform
+ *                     addresses. (b) The two §STAGE 1 on-site features ARE open. (c) A submitted
+ *                     application reaches the form's own "Application Received" state — the store
+ *                     records it and never fakes success.
  *
  * THE TEST ROW IS DELIBERATELY MARKED, AND IS DELETED AFTERWARDS. This spec creates exactly ONE
  * row, named `TEST_APPLICATION_NAME`, so the operator can delete that exact row by name and show
@@ -36,7 +40,7 @@ import { APPLICATION_SPAM_POLICY } from '../src/config/partnerApplication';
 export const TEST_APPLICATION_NAME = 'ZZ TEST - DELETE ME';
 
 test.describe('mercenta.co.uk — the deployed marketing site', () => {
-  test('1. the site is live and the partner Login control is GATED (PLATFORM_READY = false)', async ({ page }) => {
+  test('1. the site is live and its header controls are present', async ({ page }) => {
     await page.goto('/');
 
     // ── VISIBLE: the two header controls, by their declared test ids ──────────────────────────
@@ -47,13 +51,13 @@ test.describe('mercenta.co.uk — the deployed marketing site', () => {
     await expect(request, 'the Request Partner Access control is on the live page').toBeVisible();
     await expect(request).toContainText(/Request Partner Access/i);
 
-    // ── FUNCTIONAL + CORRECT STATE: Login is GATED, so clicking it does NOTHING ──────────────
-    const before = page.url();
-    await login.click();
-    await page.waitForTimeout(1500);
-    expect(page.url(), 'a gated Login click must not navigate anywhere').toBe(before);
-    expect(page.url()).not.toContain('app.mercenta.co.uk');
-    // …and it must not advertise the platform either (§REPOINTED 2026-12-05: an inert control is silent).
+    // ── §REPOINTED 2026-12-12 — THE OLD "GATED LOGIN" ASSERTIONS ARE GONE, NOT WEAKENED. ─────
+    // This test used to prove the Login control was GATED: clicking it navigated nowhere and never
+    // reached app.mercenta.co.uk (PLATFORM_READY === false). §STAGE 1.3 (owner decision 2026-12-12)
+    // OPENED that door, so those two assertions became FALSE statements about the shipped product.
+    // The OPEN-door behaviour is now owned by `e2e/deployed-partner-login.spec.ts`, which clicks the
+    // button and proves it reaches app.mercenta.co.uk — one owner for that behaviour, not two.
+    // The surviving guard from the old contract: the public page must never ADVERTISE the platform.
     await expect(page.getByText(/opens soon/i)).toHaveCount(0);
     await expect(page.getByText(/demo\.mercenta\.co\.uk/i)).toHaveCount(0);
   });

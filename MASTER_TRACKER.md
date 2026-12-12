@@ -35,7 +35,7 @@ verified end to end today.** What exists is traced and tested in `docs/PLATFORM_
 
 ## V1 — CONFIRMED DECISIONS (owner, 2026-12-12)
 
-Every decision below is the owner's, recorded so no future session re-opens it. Full plan: `docs/V1_PLAN.md`.
+Every decision below is the owner's, recorded so no future session re-opens it. **The plan is THIS file** — the 15 decisions below, plus the feature-status table further down, whose **Stage** column IS the stage ladder — **together with `docs/INCREMENTAL_IMPLEMENTATION_PLAN.md`** (the M1–M5 milestone plan, which the stage ladder maps onto). **§REPOINTED 2026-12-12:** this line used to say *"Full plan: `docs/V1_PLAN.md`"*, but **no such file exists in either repository** — it pointed at a file that was never written to disk, so a reader following it found nothing. It is repointed to the two files that DO hold the plan, rather than duplicated into a third.
 
 | # | Decision | Value |
 |---|---|---|
@@ -101,7 +101,7 @@ Every decision below is the owner's, recorded so no future session re-opens it. 
   read `og:image=…/og-mercenta.png`, `width 1200`, `height 630`, and the deployed-file audit is
   **PASS: 233 files in the build, 0 wrong or missing.** Note for WhatsApp/Facebook: their **preview
   caches** may show the old (empty) card until the link is re-scraped.
-- **0.4 demo/live separation:** NOT STARTED (next).
+- **0.4 demo/live separation:** **the READ half is BUILT AND GATED; the WRITE half is NOT STARTED — and it is the next item.** *Read half (done):* the address decides the data mode — `src/config/activeHost.ts → environmentModeForHost()` (the ONE owner of "which address am I on?"), consumed by `src/config/environment.ts` (the ONE data-mode switch); a repository seed is REFUSED in live (`seedFallback` returns an empty list), and an unconfigured provider is UNAVAILABLE in live (`environmentDefaultMode`). Gates: `validate-demo-live-separation`, `validate-active-host`, `validate-demo-dataset`. *Write half (NOT done — `docs/TENANT_SECURITY_AUDIT.md` §1.2):* demo and app share **one** database, so a **demo write can land in data the live site reads**. The audit's minimum-change fix is a **`mode` marker (`'demo' | 'live'`) on the state tables with every read filtered by the current address's mode**; the alternative is a **second Supabase project** for demo (cleaner, but a second set of credentials and a second bill). **A DECISION IS NEEDED before it is built — this is the owner's call.**
 
 **What this stage did NOT change:** no demo data, no application logic, no deploy.
 

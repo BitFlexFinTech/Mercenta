@@ -66,8 +66,11 @@ export const PLATFORM_READY = true;
  * Neither needs the platform at app.mercenta.co.uk, so neither should wait for it. The
  * owner's Stage 1 un-gates BOTH on mercenta.co.uk.
  *
- * LOGIN IS DELIBERATELY STILL GATED. It is the ONE control that leaves this store (it points
- * at the platform), so it keeps the original §DOORS rule until the platform is live.
+ * §REPOINTED 2026-12-12 (rule 08) — LOGIN IS NO LONGER GATED. This block used to read "LOGIN IS
+ * DELIBERATELY STILL GATED … it keeps the original §DOORS rule until the platform is live." That
+ * became a FALSE statement the moment §DOORS OPEN was applied above (`PLATFORM_READY = true`): the
+ * owner directed that the Partner Login button must WORK, so it now leaves this store for the
+ * platform's sign-in screen. The two on-site features below are still the ones that never leave.
  *
  * Pinned by scripts/validate-doors-gate.mjs (DG12/DG13).
  */

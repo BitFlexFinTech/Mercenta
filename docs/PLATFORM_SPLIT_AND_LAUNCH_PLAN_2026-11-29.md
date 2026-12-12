@@ -341,6 +341,13 @@ the demo. The ONE owner is `src/config/doors.ts` (`PLATFORM_ORIGIN`, `SHOPFRONT_
 mutation-proved able to fail: `PLATFORM_READY=true` → FAIL, restored byte-identical sha256 `c1ce2feb…`).
 **This REFINES D3:** "Request Partner Access keeps working while the platform is shut" is superseded — the
 owner's 2026-12-01 instruction is that the button stays inert on mercenta.co.uk until the platform is ready.
+**§REPOINTED 2026-12-12 (rule 08/10) — THE DOORS ARE NOW OPEN.** This paragraph records the 2026-12-01
+position and is NO LONGER current. The owner's 2026-12-12 decision flipped `PLATFORM_READY` to **`true`**, so
+the public **Partner Login** button now navigates to `app.mercenta.co.uk` (its root shows the sign-in view
+when signed out); `DG4` in `scripts/validate-doors-gate.mjs` was repointed from FALSE to TRUE in the same
+change and is **mutation-proved able to fail**, so a silent flip BACK to `false` still FAILS. The two on-site
+features (Explore UK Market Fit, Request Partner Access) were already open (§STAGE 1). Proved live by
+`e2e/deployed-partner-login.spec.ts`.
 
 **§REPOINTED 2026-12-05 (owner instruction) — THE GATE IS SILENT; THE PUBLIC SITE NEVER ADVERTISES THE BACKEND.**
 This paragraph used to read "they show a dismissible notice instead of navigating", and the gate rendered a
