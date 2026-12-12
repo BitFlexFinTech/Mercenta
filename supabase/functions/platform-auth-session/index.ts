@@ -60,6 +60,71 @@ async function hmacKey(secret: string): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', digest, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 }
 
+/**
+ * §A1 (2026-12-12) — THE CALLER MUST PROVE WHO THEY ARE, AND MAY NEVER CLAIM MORE THAN THEY ARE.
+ *
+ * THE DEFECT THIS CLOSES (found and PROVEN read-only on 2026-12-12). This function minted a session
+ * from the REQUEST BODY: it took `role` and `tenantId` as parameters, checked only that the role and
+ * vertical were known names, and was deployed with `--no-verify-jwt`. So a call with **no credential at
+ * all** returned a valid **Super Admin** platform token, and that token READ staff-only data — the
+ * tenant list with payouts, vendor codes and portal e-mails. The sign-in screen was a convention, not a
+ * control, and the same back-end serves `demo.mercenta.co.uk` AND `app.mercenta.co.uk`.
+ *
+ * THE RULES NOW (fail-closed):
+ *   1. A verified Supabase access token is REQUIRED. It is verified against Supabase Auth itself
+ *      (`GET /auth/v1/user`), which is authoritative — the payload is never merely decoded.
+ *   2. The identity (role, tenant) is DERIVED FROM THE VERIFIED ACCOUNT (`app_metadata`), never taken
+ *      from the body.
+ *   3. A request may ask for the SAME role or a LESSER one — never a greater one. So a Super Admin can
+ *      still look at the platform as a brand (the demo needs that), but a brand can never become staff.
+ *   4. A brand session's tenant must be the account's OWN tenant. Staff may act across tenants.
+ */
+const ROLE_RANK: Record<string, number> = { brand: 1, agency_admin: 2, admin_staff: 3, super_admin: 4 };
+
+/** The account's own role, as `app_metadata.role` stores it, mapped to the platform's session role. */
+function sessionRoleFromMetadata(raw: unknown): string | null {
+  const v = String(raw ?? '').trim().toLowerCase();
+  if (!v) return null;
+  if (v === 'super_admin' || v === 'super admin' || v === 'superadmin') return 'Super Admin';
+  if (v === 'mercenta_admin' || v === 'mercenta admin' || v === 'admin_staff' || v === 'staff') return 'Mercenta Admin';
+  if (v === 'agency_admin' || v === 'agency admin') return 'Agency Admin';
+  if (v === 'brand' || v === 'brand_partner' || v === 'brand partner') return 'Brand Partner';
+  return null;
+}
+
+interface VerifiedIdentity {
+  role: string;
+  rank: number;
+  tenantId: string | null;
+}
+
+/**
+ * Verify the presented access token with Supabase Auth and return the account's OWN identity.
+ * Returns null for a missing, malformed or rejected token — the caller then REFUSES (never defaults).
+ */
+async function verifiedIdentity(
+  url: string,
+  serviceKey: string,
+  authorization: string | null
+): Promise<VerifiedIdentity | null> {
+  const token = (authorization ?? '').replace(/^bearer\s+/i, '').trim();
+  if (!token) return null;
+  try {
+    const res = await fetch(`${url}/auth/v1/user`, {
+      headers: { apikey: serviceKey, Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    const user = (await res.json()) as { app_metadata?: { role?: unknown; tenant_id?: unknown } };
+    const meta = user.app_metadata ?? {};
+    const role = sessionRoleFromMetadata(meta.role);
+    if (!role) return null;
+    const tenantId = typeof meta.tenant_id === 'string' && meta.tenant_id.trim() ? meta.tenant_id.trim() : null;
+    return { role, rank: ROLE_RANK[tierForRole(role)] ?? 0, tenantId };
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
   const limited = rateLimitGuard(req, 'platform-auth-session', corsHeaders());
@@ -111,13 +176,41 @@ Deno.serve(async (req: Request) => {
     /* empty body */
   }
 
-  const role = typeof body.role === 'string' && VALID_ROLES.has(body.role) ? body.role : null;
+  /* ── §A1 — THE CALLER MUST PROVE WHO THEY ARE. No verified account, no session. ─────────────── */
+  const identity = await verifiedIdentity(url, serviceKey, req.headers.get('authorization'));
+  if (!identity) {
+    return json(
+      {
+        error:
+          'UNAUTHENTICATED — a verified Mercenta account is required to start a session. Sign in first.',
+        code: 'AUTH_IDENTITY_REQUIRED',
+      },
+      401
+    );
+  }
+
+  const role = typeof body.role === 'string' && VALID_ROLES.has(body.role) ? body.role : identity.role;
   const vertical =
     typeof body.operatingVertical === 'string' && VALID_VERTICALS.has(body.operatingVertical)
       ? body.operatingVertical
       : null;
-  if (!role || !vertical) {
+  if (!vertical) {
     return json({ error: 'INVALID_AUTH_REQUEST — Valid role and vertical are required.' }, 400);
+  }
+
+  /* ── §A1 — YOU MAY BE WHAT YOU ARE, OR LESS — NEVER MORE. ───────────────────────────────────────
+     The verified account's own role is the CEILING. A request for a higher role is refused, so the
+     role picker can no longer mint privilege (a brand cannot become staff), while a Super Admin can
+     still view the platform as a brand — which the demonstration needs. */
+  const requestedRank = ROLE_RANK[tierForRole(role)] ?? 0;
+  if (requestedRank > identity.rank) {
+    return json(
+      {
+        error: `ROLE_ESCALATION_REFUSED — the signed-in account is "${identity.role}" and cannot start a "${role}" session.`,
+        code: 'AUTH_ROLE_ESCALATION',
+      },
+      403
+    );
   }
 
   const tier = tierForRole(role);
@@ -149,6 +242,31 @@ Deno.serve(async (req: Request) => {
     }
 
     if (tier === 'brand') {
+      /* ── §A1 — A BRAND SESSION BELONGS TO THE ACCOUNT'S OWN TENANT. ────────────────────────────
+         A staff identity (Mercenta Admin / Super Admin) may look at any known brand — that is how the
+         demonstration is viewed. A BRAND identity must have its own tenant, and may not name another. */
+      const isStaffIdentity = identity.rank >= ROLE_RANK.admin_staff;
+      if (!isStaffIdentity) {
+        if (!identity.tenantId) {
+          return json(
+            {
+              error: 'BRAND_WITHOUT_TENANT — this account is not linked to a brand, so it cannot start a brand session.',
+              code: 'AUTH_TENANT_REQUIRED',
+            },
+            403
+          );
+        }
+        if (tenantId && tenantId !== identity.tenantId) {
+          return json(
+            {
+              error: 'TENANT_SCOPE_REFUSED — the signed-in account belongs to a different brand.',
+              code: 'AUTH_TENANT_MISMATCH',
+            },
+            403
+          );
+        }
+      }
+
       const tenants = await read('tenants');
       const registered = new Set(tenants.map((t) => t.id).filter(Boolean) as string[]);
       const known =

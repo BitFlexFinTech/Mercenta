@@ -70,7 +70,10 @@ const rows = [...tracker.matchAll(/^\|\s*(R\d+)\s*\|\s*(.+?)\s*\|\s*\*\*(.+?)\*\
 test('the REMAINING table has rows (an empty table is a FAILURE)', rows.length >= 20, `${rows.length} row(s)`);
 
 const done = new Set(rows.filter((r) => /^DONE/.test(r.status)).map((r) => r.id));
-const named = rows.filter((r) => nextStep.includes(r.id));
+/* A task id is matched on a WORD BOUNDARY: a plain substring test made `R3` match inside `R35`, which
+   would let the next step name the wrong task (or two tasks) and still pass. */
+const namesTask = (id) => new RegExp(`(^|[^A-Za-z0-9])${id}([^0-9]|$)`).test(nextStep);
+const named = rows.filter((r) => namesTask(r.id));
 test('the NEXT STEP names a task that EXISTS in the REMAINING table', named.length > 0, `names: ${named.map((r) => r.id).join(', ') || '(none)'}`);
 const namedDone = named.filter((r) => done.has(r.id));
 test('the NEXT STEP does NOT name a task marked DONE (the stale-note defect)', namedDone.length === 0, namedDone.map((r) => `${r.id} is ${r.status}`).join(', '));

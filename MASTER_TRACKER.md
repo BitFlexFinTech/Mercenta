@@ -20,7 +20,7 @@
 > Every report ends with this same table (status · exact next action · blocker · owner).
 > Read by `scripts/validate-continue-protocol.mjs`.
 
-NEXT STEP: **R4 (EM-B2) — wire the admin panels to the RECORDED submission (so every application carries its real address), then build the ONE layout and the six templates** (`MASTER_TRACKER.md` §EMAILS; `docs/EMAIL_AUDIT_AND_PLAN.md`).
+NEXT STEP: **R35 — complete the approved-accounts gate: add the FORMAL allowlist (an explicit `approved` marker that only Mercenta can set) plus the Super Admin surface that grants it.** The identity-verification core is already DONE and verified live; the allowlist makes the owner's "approved accounts only" condition literally true (`MASTER_TRACKER.md` §APP HOST).
 
 | # | Task | Status | Exact next action | Blocker | Owner |
 |---|---|---|---|---|---|
@@ -58,6 +58,9 @@ NEXT STEP: **R4 (EM-B2) — wire the admin panels to the RECORDED submission (so
 | R31 | **Open-source libraries** (SP-API + EasyPost/DHL/Xero/HMRC clients) | **NOT STARTED** | assess licence, maintenance, coverage; adopt/adapt/skip | none | Cline |
 | R32 | **FedEx adapter** | **PENDING (dormant)** | activates when a key is entered | credential | owner |
 | R33 | **The `app.mercenta.co.uk` is-live discrepancy** | **DONE (decided)** — superseded by R2 | none | none | owner |
+| R34 | **APP A1 (core) — the session path authenticates the caller** | **DONE — VERIFIED LIVE** | none | none | Cline |
+| R35 | **APP A1 (rest) — the FORMAL approved-accounts allowlist** (an explicit `approved` marker set only by Mercenta + the Super Admin surface that grants it) | **NOT STARTED** | add the marker + the grant surface + a gate; the identity core is done | none | Cline |
+| R36 | **APP A2/A3/A4 — the `app` deploy path, the first milestone deploy, and the live click-through** | **NOT STARTED** | write the `app` deploy script (the `APP_FTP_*` credentials exist; no script uses them), then deploy the verified build and verify it live | **your approval per milestone** | owner + Cline |
 
 **DONE, WITH EVIDENCE (kept so nothing looks open):** the continue protocol (R1) · the app-host
 decision recorded (R2) · the WhatsApp preview (R12, live) · §EMAILS EM-1/EM-2/EM-4 (the audit, the
@@ -91,10 +94,28 @@ a time, restricted to approved accounts only.** Recorded in `.clinerules/protect
   Supabase Auth. A **BRAND** sign-in is refused unless the account carries `app_metadata.tenant_id`, and
   the API is tenant-scoped server-side. The recorded test login is `tadii@mercenta.co.uk` / Test Brand A
   (D-13).
-- **THE OWED PROTECTION, RECORDED NOT HIDDEN:** there is **no server-enforced "approved accounts only"
-  gate** yet (V1 Stage 1, **NOT STARTED**). Today's protection is *"a stranger cannot create an account"*
-  — not a formal allowlist. That gap is why the owner's decision says "restricted to approved accounts
-  only": **building that gate is what makes the decision's condition true.**
+- **§A1 — THE SESSION PATH NOW AUTHENTICATES THE CALLER (DONE, VERIFIED LIVE, 2026-12-12).** *The defect
+  found and PROVEN read-only first:* `platform-auth-session` minted a platform session from the
+  **REQUEST BODY** — it took `role` and `tenantId` as parameters, checked only that the names were
+  known, and was deployed with `--no-verify-jwt`. So **a call with NO CREDENTIAL AT ALL returned a valid
+  Super Admin token, and that token READ staff-only data** (the tenant list with payouts, vendor codes
+  and portal e-mails) — on `demo` AND `app`, which share the back-end. **The fix (fail-closed):** the
+  caller's Supabase access token is now **required** and **verified against Supabase Auth itself**
+  (`GET /auth/v1/user`); the role and tenant are **DERIVED from the verified account** (`app_metadata`),
+  never from the body; a request for a **greater** role than the account holds is refused
+  (`AUTH_ROLE_ESCALATION`); and a **brand** session is bound to the account's **own** tenant
+  (`AUTH_TENANT_REQUIRED` / `AUTH_TENANT_MISMATCH`). A staff identity may still view any brand, so the
+  demonstration's role switching keeps working. The client now sends the token
+  (`platformClient.ts` → `auth.getSession().access_token`). **VERIFIED LIVE:** claiming `Super Admin`
+  with no credential now answers **HTTP 401 `AUTH_IDENTITY_REQUIRED`** (it answered **HTTP 200 with a
+  working token** before); a bogus token is refused too. **Gate:** NEW
+  `scripts/validate-approved-accounts.mjs` (**12 assertions**, **proved able to fail** — removing the
+  verification CALL → FAIL → restored byte-identical, sha256
+  `6a3807b2258e03d61cf8b0b0822a386c8cb28fd323354a36cc7f3de487ef1d7c`).
+- **WHAT A1 STILL OWES (R35):** a **formal allowlist** — an explicit `approved` marker that only Mercenta
+  can set, plus the Super Admin surface that grants it. The identity core above means an unapproved
+  account can no longer *escalate*, and a stranger can no longer start any session at all; the marker
+  makes "**approved** accounts only" literally true.
 
 
 
