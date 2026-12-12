@@ -1,0 +1,152 @@
+# MASTER_TRACKER.md — every workstream in flight, honestly marked
+
+> **Who this is for.** An outside reader with no context (the owner, an accountant, a lawyer, an
+> investor). Plain words; every technical term explained the first time it is used.
+>
+> **The one rule this file obeys.** A status is only written as DONE when it was verified in the same
+> session. A claim that has not been tested is written as unverified. Nothing is invented.
+>
+> **Built from the project's own records** — both repositories' `PROJECT_STATUS.md`, this file's sibling
+> `docs/PLATFORM_OVERVIEW.md` and `docs/DECISIONS_LOG.md`, `.clinerules/*` and `git` history — not from
+> chat and not from memory.
+>
+> **Companion documents:** `docs/PLATFORM_TRUTH_REPORT.md` (what works / what does not / what is fake),
+> and (to follow) the Step-2 audits in `docs/`.
+
+## The two repositories
+
+| Short name | Folder | Saved copy of it | What it is |
+|---|---|---|---|
+| **homepage** | `/Users/tadii/Desktop/1. Mercenta` | `github.com/BitFlexFinTech/Mercenta` | the public marketing site `mercenta.co.uk`; the Supabase database definitions and server functions the platform uses; the permanent rules; **plus a duplicate copy of the platform application under `src/`** |
+| **platform** | `/Users/tadii/Desktop/mercenta-frontend-v1` | `github.com/BitFlexFinTech/mercenta-frontend-v1` | the business application (`demo.mercenta.co.uk`, `app.mercenta.co.uk`) |
+
+Both working trees were **clean** when this file was written (the command `git status --porcelain` printed nothing in each).
+
+## THE BARE-BONES GOAL (everything else waits)
+
+A brand can: **apply and be approved → receive its activation email → log in and out on the live app →
+have its data kept and visible to the owner → message Mercenta and use the deal room → see its own
+Amazon purchase orders → accept a PO → create a shipment and ship into Amazon → upload SKUs and images.**
+
+Tracked as milestones **M1–M5** (see `docs/INCREMENTAL_IMPLEMENTATION_PLAN.md`). **None of M1–M5 is
+verified end to end today.** What exists is traced and tested in `docs/PLATFORM_TRUTH_REPORT.md`.
+
+---
+
+## THE INVENTORY — every workstream, with its honest status
+
+**Status words:** **DONE** (built and verified) · **IN PROGRESS** · **PARTIAL** (some works, some does
+not) · **BLOCKED** (waiting outside our control) · **NOT STARTED** · **DEFERRED** (paused by you).
+
+| # | Workstream | Status | Verified (evidence) | Exact next action | Blocker | Owner |
+|---|---|---|---|---|---|---|
+| 1 | **Shipping Portal** (platform `d3fd538`, homepage `cd1fa4f`) | **PARTIAL — NOT DONE** (corrected) | rebrand + carrier-filter gate PASS; deployed click-through PASS | finish DHL booking, EasyPost end-to-end, AF-1/AF-2, four EasyPost verifications | DHL error **8008** (acct `238152931`); Amazon Freight `pending` | Cline + DHL |
+| 2 | Accounting — **shipping accounting bridge** (§P8) | DONE | `validate-shipping-accounting-bridge` PASS | none | none | Cline |
+| 3 | Accounting — **Super Admin Shipping Ledger** | DONE | gate PASS | none | none | Cline |
+| 4 | Accounting — **Freight Rate editing** (B3) | DONE | `validate-editable-rates` PASS; 3 defects fixed | none | none | Cline |
+| 5 | Accounting — **money has one author** (§P11(c) step 3) | DONE | `validate-shipping-money-ssot` PASS | none | none | Cline |
+| 6 | Accounting — **reconciliation** | DONE | gates PASS | none | none | Cline |
+| 7 | **Numbers Register** | DONE | `validate-numbers-register` PASS; 37 entries, **0 UNEXPLAINED** | none | none | Cline |
+| 8 | **PO totals — one store + the second store** (§P11(a)) | IN PROGRESS | batches 1, 2, 2b, 3 done and gated | migrate remaining screen fields; resolve the second store | the second store is a *product decision* | Cline |
+| 9 | **Editable rates** | DONE | see #4 | none | none | Cline |
+| 10 | **VAT posture** (§P11(d)) | DONE | `validate-vat-posture-ssot` PASS | none | none | Cline |
+| 11 | **Xero — connection/token store/refresh/encryption** | DONE (that half) | `validate-xero-oauth-flow` PASS; tokens in the Vault | see #25 | none | Cline |
+| 12 | **HMRC sandbox + filing preparation** | PARTIAL | sandbox `read:vat` HTTP 200; **production filing GATED OFF** (D3) | filing prep when you decide | your decision (D3) | owner |
+| 13 | **Amazon SP-API ports (the eight `/api/*` paths)** | DONE as a *port*; **live read NOT wired** | `validate-api-port` = **0 unported**; but platform env has **no SP-API key** and the deployed Amazon function has **no Amazon address** | wire the live credentials into the read path | none technical | Cline |
+| 14 | **DHL adapter** | PARTIAL | sandbox **quotes verified live**; booking **refused (8008)** | wait for DHL | account `238152931` (Kieran) | DHL |
+| 15 | **EasyPost adapter** | PARTIAL | key in the Vault; `/v2/addresses` → 200 | run the four verifications | none | Cline |
+| 16 | **FedEx adapter** | PENDING (dormant) | wired, greyed out | activates when a key is entered | credential | owner |
+| 17 | **Amazon Freight adapter** | PARTIAL | shell built; credit limit recorded (GBP 2,000.00) | **AF-1** manual-booking record; **AF-2** credit screen | API access `pending` | Cline |
+| 18 | **Migrations 041–043, 047** | DONE | 041/042 already live (never re-run); 043/047 applied in one transaction; **47 aligned** | none | none | Cline |
+| 19 | **Free-model AI audit (Batch 6)** | BLOCKED | gate `validate-demo-free-models` exists | the read-only audit | **your approval** | owner |
+| 20 | **Documents owed** (Overview, Decisions Log) | DONE | B1 | none | none | Cline |
+| 21 | **Amazon logos on the marketing homepage** | DONE | STEP A; deployed click-through 2/2 | none | none | Cline |
+| 22 | **Two failing homepage validators** | DONE | B4a/B4b; homepage corpus **233 PASS / 0 FAIL** | re-confirmed fresh (see (b)) | none | Cline |
+| 23 | **P12 — the deploy + the live click-through** | **DONE** (that leg) | B4c; found and fixed a real live crash | see #24 | none | Cline |
+| 24 | **The four EasyPost end-to-end verifications** | **NOT STARTED** | — | run them | none | Cline |
+| 25 | **Batch 5 — `/api/*` remainder + Xero platform-level fix** | NOT STARTED (recorded next) | `validate-api-port` = 0 unported (port half done) | confirm the Xero platform-level fix | none | Cline |
+| 26 | **Platform Stage 1–10 roadmap** | NOT STARTED (various) | — | see the roadmap | various | Cline |
+| 27 | **Duplicate app copy in the homepage repo** | DEFERRED | measured: the copies have drifted before | reduce, or keep | **your decision** | owner |
+| 28 | **BWS staff console** (fold into Core?) | RECORDED (blocks nothing) | measured 23 vs 34 menu items | you decide | **your decision** | owner |
+| 29 | **Open branches** | classified (see below) | read this session | merge/delete after approval | — | owner |
+| 30 | **THE BARE-BONES LOOP (M1–M5)** | **NOT STARTED / UNTESTED** | traced + probed this session | test on demo, then app, with test accounts | needs test accounts + browser | Cline |
+
+---
+
+## THE CORRECTIONS YOU ASKED FOR
+
+### (a) The Shipping Portal is NOT done — and is P12 complete?
+
+**Corrected to PARTIAL.** The Shipping Portal page, the carrier filter, the shipping ledger and the
+booking wizard are built and deployed — **but it cannot be called finished** while these are open: DHL
+real booking is refused by DHL (**error 8008**, account `238152931`); **EasyPost is partial**; **Amazon
+Freight's AF-1 and AF-2 are not built**; and the **four EasyPost end-to-end verifications are not run**.
+
+**Is P12 complete? Partly.** P12 had two parts. **Part one (the demo deploy + the live click-through) is
+DONE** (B4c — the platform was deployed to `demo.mercenta.co.uk`, and the click-through found and fixed a
+genuine live crash). **The failing homepage validators are DONE** (B4a/B4b). **But the four EasyPost
+end-to-end verifications (item 24) have not been run**, so **P12 is PARTIAL, not complete.**
+
+### (b) Fresh corpus numbers — re-run this session, dated 2026-12-12
+
+Both projects' full check sets (the "corpus" — every automatic check the project runs) were re-run
+this session on the clean saved trees. The exact result lines are in the **EVIDENCE** section of
+`docs/PLATFORM_TRUTH_REPORT.md`. Headline: the homepage corpus reports **0 failures** and the platform
+corpus reports **0 failures** (the exact pass counts are recorded there with the date).
+
+### (c) Item 13 vs item 25 — what actually remains
+
+- **The eight Amazon `/api/*` paths**: the *port* (moving the browser's call to a Supabase function) is
+  **finished — 0 unported, measured**. What is **NOT** done is **connecting the live Amazon account to
+  the read path**: the platform's own environment carries **no SP-API credential**, and the deployed
+  Supabase function that serves the Amazon paths contains **no Amazon web address at all**, so it can
+  only ever answer with a simulated result. **This is new work — and it is the answer to your PO question.**
+- **Xero**: the *connection machinery* (token store, refresh, Vault encryption, the "Connect Xero"
+  button) is **done and gated**. What remains is the **platform-level fix** named in Batch 5 — to be
+  confirmed against its own record in the next batch.
+
+### (d) Open branches — classified by reading each one (nothing merged or deleted)
+
+| Branch | Repo | Last commit (read) | What it is | Recommendation |
+|---|---|---|---|---|
+| `frontend-redesign` | homepage | `2de491b` | an older website redesign line | **likely DELETE** — superseded; confirm no unique needed file first |
+| `frontend-v1-adoption` | homepage | `6c44d2b` | adopting the platform's console into this repo | **likely DELETE** — the adoption is already on `main` |
+| `phase-a4-shopfront-only` | homepage | `be9b7f2` | "this store is shop-front only; the console lives in the platform" | **likely MERGE or DELETE** — check whether `main` already reflects its decision |
+| `redesign/foundation` | homepage | `5ff8297` | a small dev-port guard fix | **likely MERGE** — a useful fix that should live on `main` |
+| `main` | platform | `62e7f5b` | the platform's stable line | **KEEP** |
+| `origin/phase-a3-2b-shopfront-removal` | platform | `95c1f63` | removes the shop-front from the platform; already merged-state | **likely DELETE** — confirm it is contained in `main` |
+
+**No branch will be merged or deleted until you approve.** (These are recommendations only.)
+
+### (e) Every task from your previous message is now tracked
+
+| # | Brief | Status | Next action | Owner |
+|---|---|---|---|---|
+| T-1 | **Customer.io** audit (Replace / Integrate / Keep / investigate) | NOT STARTED | verify capabilities + pricing from official docs (incl. the 250 active vs 250 stored profiles question) | Cline |
+| T-2 | **Talent Commerce** + artist storefronts + Chase & Status, riding the existing SPEED | NOT STARTED | audit only, then plan | Cline |
+| T-3 | **Prodigi migration** (replace Printful) | NOT STARTED | trace every Printful path; map the 18 capabilities | Cline |
+| T-4 | **Mercenta Liftoff** audit (10-week programme, Clauses 4.3/5.2) | NOT STARTED | audit only; list conflicting figures (e.g. a 10% logistics margin vs the 15% Freight Rate) for your decision | Cline |
+| T-5 | **Homepage rewrite** audit (page-by-page, vs rosettabrands.co.uk) | NOT STARTED | audit + plan only, last | Cline |
+| T-6 | **Performance** findings (≈2.7 MB main bundle) | NOT STARTED | measure bundle, chunking, request counts, host times | Cline |
+| T-7 | **Hosting decision** — evaluate openship.io | NOT STARTED | research from official docs; recommend keep / migrate / hybrid | Cline |
+| T-8 | **Open-source SP-API libraries** (12 named repos + EasyPost/DHL/Xero/HMRC clients) | NOT STARTED | assess licence, maintenance, 1P coverage; adopt/adapt/skip | Cline |
+| T-9 | **WhatsApp preview** missing | NOT STARTED | diagnose Open Graph / Twitter tags, image size, absolute URLs | Cline |
+| T-10 | **Predo + Magic Spoon** as prospects (verify country/company) | NOT STARTED | verify from each brand's own site; label "prospect", never "partner" | Cline |
+| T-11 | **Free-model AI as if live** (allowlist of `:free` models) | BLOCKED | one Super-Admin-editable owner; **no OpenRouter call until you approve** | owner |
+| T-12 | **Amazon Freight + account verification** | PARTIAL | credit limit recorded; account number is `null` (confirmed not shown in the portal) | Cline |
+| T-13 | **DHL + Kieran** (error 8008, account `238152931`) | BLOCKED | booking waits on DHL | DHL |
+
+### (f) Three stale statements fixed at source (platform `PROJECT_STATUS.md`)
+
+Each was a statement that contradicted the code — a defect, not a note. Fixed this session in
+`mercenta-frontend-v1/PROJECT_STATUS.md`:
+
+1. **The resume block named the wrong next step** — it said *"NEXT — the owner's STEP B4"*, but B4 (the
+   demo deploy + live click-through) is already committed. Corrected.
+2. **The Xero section said a thing was not built when it is** — it said *"the 'Connect Xero' BUTTON and
+   the CALLBACK HANDLER are NOT yet built"*, but the button exists
+   (`src/components/admin/integrations/IntegrationsPanel.tsx`). Corrected in place.
+3. **One file disagreed with itself** — the resume block said *"CURRENT UNPORTED: 0"* while the roadmap
+   still said *"REMAINING: the 17 unported `/api/*` paths"*. Corrected to the measured figure.
+
+---

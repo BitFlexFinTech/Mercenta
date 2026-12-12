@@ -543,6 +543,18 @@ const PROJECT_STATE_DOCS = [
    * remediation rule requires (a scope guard is never a reason to skip the fix).
    */
   'NEXT_CHAT.md',
+  /**
+   * §MASTER TRACKER (2026-12-12) — DECLARED, NOT WEAKENED, exactly as `NEXT_CHAT.md` above.
+   *
+   * `MASTER_TRACKER.md` is the owner-requested state document that records, in one place, where EVERY
+   * workstream in flight stands (status, evidence, next action, blocker, owner) across both repos. That
+   * is project-state DOCUMENTATION — the same category this list already excludes by name — and it
+   * changes NO application source. Without it here, creating the file the owner asked for failed F6 as
+   * an "unapproved source change". The F6 contract is UNCHANGED: a changed SOURCE file (`src/**`,
+   * `scripts/**`, config, migrations, …) that sits in no declared set is still REFUSED. Declaring the
+   * surface here is the documented, reviewable act the remediation rule requires.
+   */
+  'MASTER_TRACKER.md',
 ];
 /**
  * §SSOT — REPOINTED (2026-09-27). F6's contract is UNCHANGED: a changed SOURCE file that sits in NO
