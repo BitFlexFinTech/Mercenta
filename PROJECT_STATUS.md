@@ -18,18 +18,89 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 
 | Field | Value |
 |---|---|
-| `LAST COMPLETED TASK` | **§R10 (2026-12-12, this record's own commit): THE SUPABASE SEPARATION REPORT** — the plain report the owner asked for before anything is built, written into `§THE SUPABASE SEPARATION REPORT` below, together with the owner's five decisions of 2026-12-12 (recorded in `MASTER_TRACKER.md` → `§OWNER DIRECTIVE 2026-12-12`). **Nothing was created, changed or applied; only read-only commands were run.** |
-| `CURRENT VERIFIED STATE` | **VERIFIED COMMITTED CHECKPOINT — THREE-WAY NOT APPLICABLE (no application runtime change).** This session changed **records and rules only** (the tracker, this status file, two documents and the shelved migration's own header) — **no application code, no database, nothing put live**. The MARKETING site (`mercenta.co.uk`) remains **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED**. §R8-M1/M2/M3 remain **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE**; their `app` release is now approved in principle by decision 2 and happens after R38. |
+| `LAST COMPLETED TASK` | **§R38 ITEMS 1 + 2 (2026-12-12): THE FREE-PLAN DECISION REPORTED, THE CURRENT PROJECT AUDITED (READ-ONLY), ITS DATA COPIED AND ENCRYPTED, AND TWO NEW CHECKS ADDED.** The current project holds **4 real rows** (`preaudit_assessments`) and **1 account**; it is on the **Free plan**, so it is **paused only after 7 days of low activity**; nothing on it was changed. The copy is **outside every repo and ZIP**: `~/.config/mercenta/backups/mercenta-partners-data-2026-12-12.tar.gz.enc` (sha256 `db4217f2…`), round-trip verified. NEW checks: `scripts/validate-app-release-plan.mjs` (platform) and `scripts/validate-supabase-project-separation.mjs` (platform) — **both proved able to fail**. NEW owner `src/config/supabaseProjects.ts` (one build, both projects' public keys, chosen by address). See `§CURRENT PROJECT — READ-ONLY AUDIT AND DATA COPY` below. |
+| `CURRENT VERIFIED STATE` | **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** Platform application source changed (`src/config/supabaseProjects.ts` + `src/lib/supabase.ts` now choose the project by address and **fail closed on `app`**), so the live/demo legs are PENDING by design: **nothing was released**, and the `app` project does not exist yet. The MARKETING site (`mercenta.co.uk`) remains **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED**. §R8-M1/M2/M3 remain **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE**. |
 | `CURRENT BRANCH` | homepage `main`; platform `feat/ai-studio-suite`. |
-| `LAST VERIFIED COMMIT` | Homepage: **this record's own commit on `main`** (§R10 report + the five decisions). Platform: **`f7d8323`** (the tracker mirror; unchanged by this session's work). |
+| `LAST VERIFIED COMMIT` | Homepage: **this record's own commit on `main`**. Platform: **this record's own commit on `feat/ai-studio-suite`**. |
 | `GITHUB PUSH` | pushed to `origin/main` (homepage) and `origin/feat/ai-studio-suite` (platform) with this close-out. |
-| `DEMO DEPLOYMENT` | **NOT APPLICABLE (no application runtime change).** Nothing was deployed and nothing needed to be. |
-| `LIVE VERIFICATION` | **NOT APPLICABLE (no application runtime change).** The facts inside the report were read live and are quoted with their source: the project list, the organisation, and the official Supabase prices. |
-| `OUTSTANDING BLOCKER` | **YOUR COST GO-AHEAD (R38).** The report is written; **the `app` Supabase project cannot be created until you approve the cost** — recommended **Pro at about $35/month for two projects**, with the included 7-day daily backups. |
-| `NEXT TASK` | **STEP B5** remains the next step of your Shipping Portal programme — **but your newer 2026-12-12 directive takes precedence, and its first action is R38: create and verify the `app` Supabase project**, which waits on your cost go-ahead. Read `§THE SUPABASE SEPARATION REPORT` below, then `MASTER_TRACKER.md` → `§OWNER DIRECTIVE 2026-12-12` for the full order. |
-| `EXACT NEXT STARTING POINT` | `PROJECT_STATUS.md` → `§THE SUPABASE SEPARATION REPORT` (this file, immediately below the resume block); then `MASTER_TRACKER.md` → the R38 row and the `NEXT STEP:` field. **`supabase/migrations/048_add_row_mode.sql` is SHELVED — do not apply it.** |
-| `PLAIN SUMMARY (OWNER-FACING)` | You gave me three things at once, and the one that must come first is a plain answer, so here it is. **The live app and the demonstration site share one database today, and that is what stops a real brand's information being properly separate.** You have decided the live app should have its **own** database. Before building anything I checked Supabase's own price list (read today): the free plan is $0 but **falls asleep after a week with no visitors and keeps no backups**, so it is not suitable for real customers; the paid plan is **$25 a month for the first database plus $10 a month for the second — about $35 a month in total — and a week of daily backups is included at no extra cost**. A longer "rewind to any second" option exists at about $100 a month and **I recommend not buying it yet**. **One thing only you can see:** which plan your account is on today — Supabase dashboard → the BitFlexFinTech organisation → Billing — and it changes the total by at most $25. **I have changed nothing at all:** no database, no code, nothing put live, and every check I ran was read-only. I also wrote down your five decisions — no new email software, the AI audit read-only, the live app going out one step at a time, and your order of work — so no future session has to ask you again. |
-| `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: project-manager (verify the tracker against the git state, keep the REMAINING table honest, record the owner's order of work) + business-analyst (read the owner's five decisions back exactly, say what each one changes in cost, time and risk, and name the one fact only the owner can supply) · WHY: the owner's directive makes a plain report its first item and says "wait for my go-ahead", so this session implements the records and the report and stops at that gate. |
+| `DEMO DEPLOYMENT` | **NOT DEPLOYED this session — no release was authorised or needed.** The platform source change is verified locally only; the demo keeps serving the previous verified build. |
+| `LIVE VERIFICATION` | **NOT VERIFIED — nothing was released.** The two new checks were EXECUTED locally with real output (17/17 and 11/11) and **both proved able to fail**. |
+| `OUTSTANDING BLOCKER` | **THE OWNER'S SUPABASE PERSONAL ACCESS TOKEN (R38).** The plan is decided (Free, no upgrade), so the token is the ONLY thing blocking project creation. **Standing blocker recorded too: Upgrade `Mercenta App` to Pro before the first real brand is onboarded** (enforced by `scripts/validate-app-release-plan.mjs`). |
+| `NEXT TASK` | **STEP B5** remains the next step of your Shipping Portal programme — **but your newer 2026-12-12 directive takes precedence: R38 is the immediate action, and it is waiting only on your personal access token.** Then the readiness fixes (#3 the deal room, #4 the brand account link/invite, #5 the emails, #6 prove the live read path), then M4/M5, R9, R17, R13, R14, R11, then the rest of the tracker in order. |
+| `EXACT NEXT STARTING POINT` | `MASTER_TRACKER.md` → the **R38** row and its `NEXT STEP:` line (the token, then the exact steps); `PROJECT_STATUS.md` → `§CURRENT PROJECT — READ-ONLY AUDIT AND DATA COPY`. **`supabase/migrations/048_add_row_mode.sql` stays SHELVED — never apply it.** |
+| `PLAIN SUMMARY (OWNER-FACING)` | You asked me to check two things before building anything, and both are done. **One: your current database holds almost nothing that is not sample data — 4 real entries from the "Market Fit" tool, and one account — and it is 14.7 MB, so it is nowhere near full.** The public "Request Partner Access" form has **never stored a single entry**, which I have recorded as something to test rather than assume. **Two: your account is on the free plan, so a project is only put to sleep after a week with almost no use, never instantly, and it can be woken up for a year afterwards with everything intact.** I also took a **locked copy of everything in that database** and put it in a private folder on your Mac outside both project folders — you can open it with the password file sitting next to it, and I proved the copy really works by opening it again. **I changed nothing on your database.** Finally, I asked whether paying more would cost $25 or $35 a month: plans are priced per account, not per database, so upgrading your existing account covers both databases at about **$35 a month**, while a brand-new account just for the live app would be about **$25 a month** — but the free two-database allowance is shared either way. **Nothing has been created yet: the one thing I need from you is the token, and I will tell you the moment you can throw it away.** |
+| `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: senior-software-engineer (the read-only audit, the encrypted copy with a proved round-trip, and two checks each proved able to fail) + senior-software-architect (one build, two projects' public keys chosen by address, and why the privileged key must stay out of the browser) + project-manager (tracker against git, the four blocks, nothing dropped) · WHY: the owner approved a work order whose first step is a plan report and a data copy, and every later step waits on a token I do not hold. |
+
+## §CURRENT PROJECT — READ-ONLY AUDIT AND DATA COPY (2026-12-12)
+
+> **What this is.** The owner asked, before anything else: is the current project at risk of pausing, how many
+> real rows does it hold, and take an encrypted copy of its data. **Nothing on the current project was
+> changed.** Every statement below came from a read-only query (`SELECT` / `COPY … TO`), and no personal
+> details are reproduced here. Counts only.
+
+### Is the current project at risk of pausing? — **YES, IN PRINCIPLE**
+- The account is on the **Free plan** (the owner confirmed it). Supabase's own words: *"Supabase pauses Free
+  Plan projects that show low activity over a 7-day period"*, and *"Typically a few user requests to the
+  database each day over the previous week is enough to keep the project from being paused."*
+- So the current project is **at risk only if it goes a week with almost no database activity**. Two warning
+  emails are sent (one about a week ahead, one when it happens), and a paused project can be **restored for up
+  to 1 year** with *"data and configurations"* intact (`supabase.com/docs/guides/platform/project-pausing`).
+- **The live marketing site reads from this project**, so its traffic keeps it awake in practice — but that is
+  luck, not a guarantee. **This is now a second reason to protect the data (the copy below) and a reason to
+  consider Pro once real brands are live.**
+
+### What it holds — measured 2026-12-12
+- **40 tables** in the public schema; database size **14.7 MB** (the Free allowance is 500 MB per project, so
+  size is not a constraint); storage objects: **0**.
+- **Real rows (submitted by people, not seed data):** `preaudit_assessments` = **4** (the newest on
+  **2026-12-08**). These come from the public "Explore UK Market Fit" tool.
+- **`applications` = 0** — the public "Request Partner Access" form has **never produced a stored row**.
+  Reported as a **finding, not a conclusion**: either nobody has submitted it, or its write path is failing.
+  **NEXT ACTION recorded:** test it live and confirm which (it is not a data-loss risk either way).
+- **One account** exists in `auth.users` (confirmed, with a last sign-in recorded).
+- **Everything else is seed/demo or configuration:** brands 11 · products 22 · purchase orders 22 · purchase
+  order lines 44 · shipments 7 · brand agreements 22 · compliance docs 44 · messages 15 ·
+  `platform_admin_state` 143 (the Super-Admin configuration store) · `homepage_content` 1 · deductions 4 ·
+  commercial readiness 4 · routing decisions 4. Empty: `applications`, `audit_log`, `brand_onboarding`,
+  `catalog_submissions`, all `acquisition_*`, all `bi_*`, all `crm_*`, `commerce_*`, `integration_connections`,
+  `xero_connections`, `shipment_cartons`.
+
+### The encrypted copy — where it is
+- **File:** `~/.config/mercenta/backups/mercenta-partners-data-2026-12-12.tar.gz.enc` (75,104 bytes, permissions
+  `600`). **sha256 `db4217f2735bbc51cfa65a58265ca08195bacf6c23e11c616257eebf2d29892b`.**
+- **What is inside (verified by decrypting and listing): 44 files** — one CSV per public table (40), the
+  accounts CSV, the storage-objects CSV, a `MANIFEST.txt` with the per-table row counts and the restore
+  instructions, and the table list.
+- **Encryption:** AES-256-CBC with PBKDF2 (200,000 iterations, salted). **The passphrase is NOT inside the
+  archive.** It lives at `~/.config/mercenta/backups/backup-passphrase.txt` (permissions `600`, **outside every
+  repository**). Decryption command is written in the manifest.
+- **Round-trip proved:** decrypting the file reproduces the archive (44 files), and spot counts match the
+  database (`preaudit_assessments.csv` = 5 lines = header + 4 rows; `users.csv` = 2 lines).
+- **Outside the repositories and outside the review ZIPs:** the path is under `~/.config/`, never inside
+  `1. Mercenta/` or `mercenta-frontend-v1/`, and is not committed anywhere. The plaintext working copy was
+  **deleted** after encryption; the Mac has **FileVault ON**, so deleted blocks are protected at rest.
+- **What it does NOT contain:** the **structure** (tables, policies, functions). That is owned by
+  `supabase/migrations/001…047` in this repo — the canonical schema — and is reproduced by applying them.
+  **Migration `048` was never applied and is not part of the copy.**
+
+### §THE FREE-PLAN ANSWER (owner decision 1, measured from Supabase's own pages)
+- **Plans are per ORGANISATION, not per project.** Supabase's billing page: *"the subscription plan applies to
+  your entire organization and is charged only once"*. So upgrading the existing organisation covers **both**
+  projects: **$25 + $10 = about $35/month**.
+- **A separate organisation would let you upgrade only `app`** — a second organisation with a Pro plan on it
+  alone is **about $25/month**, while the current project stays Free. **But the free allowance does NOT double:**
+  *"The project limit applies across all organizations where you are an Owner or Administrator"* — the two free
+  projects can be in different organisations, yet they share that same limit of two.
+- **Also worth knowing:** on Free, the quotas that matter are **organisation-wide**, not per project — *"The
+  quota is applied to your entire organization, independent of how many projects you launch"* — so a second
+  project consumes the same 5 GB transfer / 1 GB file storage / 500,000 function calls allowance.
+- **What Free lacks, in Supabase's words:** **no daily backups** (*"We automatically back up all Pro, Team and
+  Enterprise Plan projects"* — Free is not in that list), and **pausing after 7 days of low activity**. Pro also
+  raises the signed-in-user allowance from 50,000 to 100,000 and storage from 1 GB to 100 GB.
+- **DECISION RECORDED:** start on **Free**, create `Mercenta App` as the second free project, **upgrade nothing
+  yet**, and **upgrade before the first real brand is onboarded** — a blocker now written in the tracker and
+  **enforced by `scripts/validate-app-release-plan.mjs`**.
+
 
 ## §THE SUPABASE SEPARATION REPORT (2026-12-12) — written BEFORE anything is built
 

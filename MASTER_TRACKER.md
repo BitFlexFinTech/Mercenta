@@ -20,7 +20,7 @@
 > Every report ends with this same table (status · exact next action · blocker · owner).
 > Read by `scripts/validate-continue-protocol.mjs`.
 
-NEXT STEP: **R38 — CREATE AND VERIFY THE `app` SUPABASE PROJECT** — the owner's decision of 2026-12-12 (later that day) replaced the row-marker approach with a **separate Supabase project for `app`**, so this is the next thing to happen. **This session delivered the REPORT on the shelved marker and the measured cost basis; the owner's COST GO-AHEAD is required before ANYTHING is created.** Show the owner `PROJECT_STATUS.md` → `§THE SUPABASE SEPARATION REPORT`, then create the project (owner pastes a Supabase personal access token, or clicks New project), apply migrations **001→047 by explicit filename** (never a wildcard — `048` is SHELVED and must NOT be applied), create the `brand-media` bucket, deploy the Edge Functions with their declared JWT flags, set the secrets, create the approved accounts, and point the `app` build at the new URL/keys — then **PROVE ISOLATION in both directions** (a write on `demo` must not appear on `app`, and the reverse). The remaining readiness fixes (#3 the deal room, #4 the brand account link/invite, #5 the emails, #6 prove the live read path) continue after, in the owner's recorded order.
+NEXT STEP: **R38 — CREATE AND VERIFY THE `app` SUPABASE PROJECT** — the owner has now decided the plan (**FREE, no upgrade yet**) and approved the work, so the ONLY thing standing in the way is **the owner's Supabase personal access token**, which they will supply in their own input box (never in chat). The moment it arrives: create `Mercenta App` in **eu-central-1** → apply the database scripts **001→047 by explicit filename** (never a wildcard; `048` is SHELVED and must NOT be applied) → read back the table list (47 applied, 048 absent) → sign-in settings and redirects → the `brand-media` storage folder → publish the Edge Functions with the flag each declares in `supabase/functions/DEPLOY.md` → set the secrets by name only → the Vault → the approved accounts → point the `app` build at the new address/keys → rebuild → **prove isolation in both directions**. **The standing blocker was recorded on the R38 row: upgrade `Mercenta App` to Pro before the first real brand is onboarded** — a check now enforces it (`scripts/validate-app-release-plan.mjs`). The remaining readiness fixes (#3 the deal room, #4 the brand account link/invite, #5 the emails, #6 prove the live read path) continue after, in the owner's recorded order.
 
 | # | Task | Status | Exact next action | Blocker | Owner |
 |---|---|---|---|---|---|
@@ -64,7 +64,7 @@ NEXT STEP: **R38 — CREATE AND VERIFY THE `app` SUPABASE PROJECT** — the owne
 | R35 | **APP A1 (rest) — the FORMAL approved-accounts allowlist** (the `approved` marker + the enforcement) | **DONE — VERIFIED END-TO-END** | none | none | Cline |
 | R37 | **APP A1 (surface) — the Super Admin screen that GRANTS the approval** (approve/revoke an account without touching the API by hand) | **NOT STARTED** | a Super-Admin-only function + screen; the enforcement itself is done | none | Cline |
 | R36 | **APP A2/A3/A4 — the `app` deploy path, the first milestone deploy, and the live click-through** | **NOT STARTED** | write the `app` deploy script (the `APP_FTP_*` credentials exist; no script uses them), then deploy the verified build and verify it live | **your approval per milestone** | owner + Cline |
-| R38 | **THE `app` SUPABASE PROJECT — create it, wire it, and PROVE isolation** (owner decision 2026-12-12: `app` gets its OWN Supabase project; **demo keeps the current one**) | **NOT STARTED — the §R10 report is written and the cost is measured; the owner's COST GO-AHEAD is the gate** | the owner approves the cost, then: create the project (the owner pastes a Supabase personal access token, or clicks New project) → apply migrations **001→047 by explicit filename** (NEVER a wildcard — **`048` stays SHELVED and must NOT be applied**) → create the `brand-media` bucket → deploy the Edge Functions with their declared JWT flags per `supabase/functions/DEPLOY.md` → set the function secrets (**names only** are ever written down) → create the approved accounts (`app_metadata.approved = true` + `tenant_id`) → point the `app` build at the new URL/keys → rebuild → deploy `app` → verify it live → **prove isolation BOTH ways** (a write on demo must not appear on app, and the reverse) | the **owner's cost go-ahead** (see `PROJECT_STATUS.md` → `§THE SUPABASE SEPARATION REPORT`) | owner + Cline |
+| R38 | **THE `app` SUPABASE PROJECT — create it, wire it, and PROVE isolation** (owner decision 2026-12-12: `app` gets its OWN Supabase project; **demo keeps the current one**) | **IN PROGRESS (2026-12-12) — the owner approved the FREE plan and the report is written; nothing is created yet because the owner's personal access token has not been supplied** | **WAITING ON THE TOKEN.** The owner gives a Supabase personal access token in their own input box (never in chat); then: create `Mercenta App` in **eu-central-1** → apply migrations **001→047 by explicit filename** (NEVER a wildcard — **`048` stays SHELVED and must NOT be applied**) → read back the table list and confirm 47 applied and 048 absent → sign-in settings (email + password, site URL `https://app.mercenta.co.uk`, redirects, no self-signup) → the `brand-media` storage folder → publish the Edge Functions with the flag each declares in `supabase/functions/DEPLOY.md` → set the secrets **by name only** → the Vault → the approved accounts (`app_metadata.tenant_id` + `app_metadata.approved = true`) → point the `app` build at the new URL/keys → rebuild → **prove isolation BOTH ways** | **the owner's personal access token** (the cost is decided: FREE plan, no upgrade yet). **STANDING BLOCKER recorded: Upgrade `Mercenta App` to Pro before the first real brand is onboarded** — enforced mechanically by `scripts/validate-app-release-plan.mjs`, which FAILS any release marked as carrying real brand data while the project is on the free plan | owner + Cline |
 
 **DONE, WITH EVIDENCE (kept so nothing looks open):** the continue protocol (R1) · the app-host
 decision recorded (R2) · the WhatsApp preview (R12, live) · §EMAILS EM-1/EM-2/EM-4 (the audit, the
@@ -119,6 +119,36 @@ action on the live Amazon account · never touch the current Supabase project's 
 described · **one deploy at a time** · secrets never printed or committed · the same standing rules and the
 same report standard.
 
+
+## §OWNER DIRECTIVE 2026-12-12 (THIRD SET) — THE FREE PLAN, THE DATA COPY, THE TOKEN, THE DESIGN
+
+**1. THE `app` PROJECT STARTS ON THE FREE PLAN — nothing is upgraded yet.** The owner confirmed the Supabase
+account is on the free plan and instructed: create `Mercenta App` as their **second free project**; do not
+upgrade anything yet.
+**THE STANDING BLOCKER — recorded here so it cannot be lost, and enforced by a check:**
+Upgrade `Mercenta App` to Pro before the first real brand is onboarded
+`scripts/validate-app-release-plan.mjs` (discovered by the platform's `validate:all`) reads `app-releases.json`
+— the ONE owner of the plan and of every release — and **FAILS any release marked as carrying real brand data
+while the plan is not `pro`**. Why it matters: a Free project takes **NO backups** and is **paused after 7 days
+of low database activity** (Supabase's own words, quoted in the report).
+
+**2. THE CURRENT PROJECT'S DATA IS PROTECTED BY A COPY.** A read-only audit was run against
+`jcjevaepsweoeiawfurr`, and an **encrypted** copy of its data was taken — the counts and the file's location are
+in `PROJECT_STATUS.md` → `§CURRENT PROJECT — READ-ONLY AUDIT AND DATA COPY`. **Nothing on the current project
+was changed.** The copy lives OUTSIDE both repositories and outside every review ZIP, and is never committed.
+
+**3. THE TOKEN IS USED ONCE, THEN REVOKED.** The owner supplies ONE Supabase personal access token in their own
+input box (never in chat). It is used ONLY to create and configure `Mercenta App`; it is never printed, never
+logged, never written to a file and never committed, and the owner is told the moment setup is complete so they
+can revoke it. If a token cannot be used, the exact click needed is named instead.
+
+**4. THE DESIGN: ONE BUILD, BOTH PUBLIC KEYS, CHOSEN BY ADDRESS.** `src/config/supabaseProjects.ts` is the ONE
+owner of "which project does this address read"; the privileged service key must never reach the browser; and
+`scripts/validate-supabase-project-separation.mjs` EXECUTES the resolver and FAILS if the demo address can read
+the app project, if the app address can read the demo project, or if the app address falls back to the demo
+project when its own is unconfigured.
+
+**5. REGION: Central EU (Frankfurt) — `eu-central-1`, matching the current project.**
 
 ## §APP HOST — THE 2026-12-12 DECISION, AND WHO CAN GET IN TODAY
 
