@@ -50,6 +50,18 @@ tables** the live site reads. The cheapest safe separation is one of: (a) a `mod
 second project, no second bill; or (b) a **second Supabase project** for demo, cleaner but doubling the
 credentials. **Option (a) is the minimum change.** Neither is done today.
 
+**WHAT THE SECOND OPTION ACTUALLY COSTS — MEASURED, NEVER GUESSED.** Supabase bills **per project**. Its
+own pricing page (read 2026-12-12, `supabase.com/pricing`) states: **Free** — `$0 / month`,
+*"Limit of 2 active projects"*, and **"Free projects are paused after 1 week of inactivity"** (500 MB
+database, shared CPU, 1 GB file storage, no daily backups, community support); **Pro** —
+**"From $25 / month"**, with **"First project included. Additional from $10/mo."** (the $10 is the smallest
+compute unit, a Micro instance, and paid plans include $10/mo of compute credit covering one instance).
+So a second project for the demonstration copy is **$0 on the free plan — but the demonstration copy would
+fall asleep after a week with no visitors and would run on much smaller limits — or about $10/month extra
+on the Pro plan**. It is NOT automatically a second full subscription. **NOT RECORDED, and therefore not
+stated:** which Supabase plan this platform is on, so the exact extra figure cannot be given until the
+account is checked.
+
 ### 1.3 How environment variables are managed
 
 **VERIFIED.** Names only are ever written down; **values are never printed, committed or put on a
@@ -138,7 +150,7 @@ one on `app`. With those the adversarial calls can be run for real. Until then t
 |---|---|---|
 | 1 | One application, three addresses; the **address decides the data mode** | VERIFIED |
 | 2 | Demo and app **share one database, one auth, one storage, one set of functions, one set of secrets** | VERIFIED |
-| 3 | A **demo write can reach data the live site reads** (no mode filter on writes) | VERIFIED — RECOMMENDATION: add a `mode` filter or a second project |
+| 3 | A **demo write can reach data the live site reads** (no mode filter on writes) | VERIFIED — **DECIDED 2026-12-12: the owner chose the `mode` marker (Option A, no new cost); the build is batched 0.4-A1 … 0.4-A5 in `MASTER_TRACKER.md` §STAGE 0** |
 | 4 | Brand isolation is enforced server-side **and** in the database (38 RLS tables, 70 tenant refs) | VERIFIED |
 | 5 | Amazon data has a **second, stronger** tenant guard with a mandatory access audit | VERIFIED |
 | 6 | **No formal "approved accounts only" gate** before Login is switched on | RECOMMENDATION |
