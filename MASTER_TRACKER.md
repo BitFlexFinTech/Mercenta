@@ -66,7 +66,7 @@ Every decision below is the owner's, recorded so no future session re-opens it. 
 | Stage | Feature | Status | Where it is | Notes |
 |---|---|---|---|---|
 | 0 | Records + this tracker (decisions + feature status) | **DONE** | both repos | committed + pushed |
-| 0 | **WhatsApp preview image** (1200×630, white logo + orange accent) | **TESTED — needs deploy** | homepage (local) | new gate `validate-social-preview` **PASS**, mutation-proved (2 failures); image 1200×630, 36 KB; E6 guard + wording PASS |
+| 0 | **WhatsApp preview image** (1200×630, white logo + orange accent) | ✅ **LIVE — VERIFIED** | **mercenta.co.uk** | gate `validate-social-preview` PASS (mutation-proved); deployed (`sftp exit=0`); **live image HTTP 200, 36,749 B**; deployed-file audit **233 files, 0 wrong or missing** |
 | 0 | Demo/live **safety separation** (`mode`) | NOT STARTED | — | protects the demo; do before brand data |
 | 1 | **Approved-accounts gate** | NOT STARTED | — | server-enforced |
 | 1 | **Test Brand A login** | NOT STARTED | — | `tadii@mercenta.co.uk` |
@@ -96,7 +96,11 @@ Every decision below is the owner's, recorded so no future session re-opens it. 
   **New gate `scripts/validate-social-preview.mjs`** — PASS on the real file, and **proved able to fail**
   (mutating the width to 180 produced 2 failures; `index.html` restored **byte-identical**,
   sha256 `bab36ce20643ed9f98bcf958d658f06559128187829f3b99581285b999c77936` before and after).
-  **Pending: deploy to `mercenta.co.uk` and verify the preview live.**
+  **DEPLOYED AND VERIFIED LIVE** on `mercenta.co.uk`: `publish-marketing-sftp.sh` (`sftp exit=0`,
+  233 files, `index.html` last, no delete), the image serves **HTTP 200 / 36,749 bytes**, the live tags
+  read `og:image=…/og-mercenta.png`, `width 1200`, `height 630`, and the deployed-file audit is
+  **PASS: 233 files in the build, 0 wrong or missing.** Note for WhatsApp/Facebook: their **preview
+  caches** may show the old (empty) card until the link is re-scraped.
 - **0.4 demo/live separation:** NOT STARTED (next).
 
 **What this stage did NOT change:** no demo data, no application logic, no deploy.
