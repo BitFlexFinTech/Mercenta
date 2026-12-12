@@ -4337,6 +4337,16 @@
       "spec": "e2e/deployed-partner-marks.spec.ts",
       "test": "the strip is WHITE",
       "expects": "Against the actually-deployed bundle (not source, not a local build), at BOTH 1440 and 390 wide: the section numbered 05 (#who-we-work-with) is present and the white strip visible on its declared hook; both marks really LOAD (a broken image is what a source read cannot see) from /imagery/partners/, with the accessible names exactly \"Amazon Freight\" and \"Amazon Vendor Central\"; the strip is WHITE and spans the full viewport width; neither mark is UPSCALED above its own pixels; the strip adds NO text of its own (no caption — the Freight badge already reads \"we work with amazon freight\"); and no credit limit (the forbidden commercial detail) appears anywhere on the public page. Required by .clinerules/ui-phase-clickthrough-verification.md."
+    },
+    {
+      "id": "af-deployed-carrier-filter-clickthrough",
+      "capability": "commerce_logistics",
+      "journey": "the DEPLOYED platform — the Amazon Freight carrier filter on step 5 of the shipment wizard",
+      "actor": "super_admin",
+      "type": "happy",
+      "spec": "e2e/deployed-amazon-freight-carrier.spec.ts",
+      "test": "the Logistics Hub carrier filter shows Amazon Freight as pending",
+      "expects": "Against the actually-deployed bundle (not source, not a local build): signing in as Super Admin and opening the Logistics Hub renders the shipment wizard WITHOUT the app-root error boundary; walking the wizard to STEP 5 (Service and Book) shows the CARRIER FILTER; Amazon Freight appears there as a GREYED, aria-disabled entry whose own text says it is awaiting a key; and a LIVE carrier (DHL Express) is still enabled — so the filter is proven to be the real control rather than a page that merely mentions the word. It also proves that no account number, credit limit or raw carrier cost reached this staff-and-brand-facing surface. Required by .clinerules/ui-phase-clickthrough-verification.md. THIS SPEC FOUND AND CLOSED A LIVE DEFECT: its first run showed the Logistics Hub blanked by a TypeError, because the DEPLOYED platform-dhl-calculate-po returned a calculation with no rates list; that function was redeployed from source, and the wizard now REFUSES a partial answer instead of trusting it."
     }
   ]
 }

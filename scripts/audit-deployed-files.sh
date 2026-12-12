@@ -80,4 +80,18 @@ echo "[$LABEL] WRONG or MISSING on the host: $WRONGN"
 awk -v b="$BYTES" 'BEGIN { printf "bytes served correctly            : %.1f MB\n", b/1048576 }'
 echo "--- offenders (first 20) ---"
 head -20 "$WRONG"
-[ "$NOTSERVEDN" -gt 0 ] && { echo "--- present but deliberately not served by the host ---"; cat "$NOTSERVED"; }
+if [ "$NOTSERVEDN" -gt 0 ]; then
+  echo "--- present but deliberately not served by the host ---"
+  cat "$NOTSERVED"
+fi
+
+# §STEP B4c (2026-12-12) — THE EXIT CODE MUST MATCH THE RESULT (rule 07, found by running it).
+# The last line used to be a bare `[ "$NOTSERVEDN" -gt 0 ] && { ... }`, which is FALSE on a PERFECT
+# audit — so a CLEAN run exited 1 and a future session would read a green audit as a failure. The
+# audit now STATES its verdict and exits accordingly, so the code cannot contradict the counts.
+if [ "$WRONGN" -gt 0 ]; then
+  echo "AUDIT: FAIL — $WRONGN file(s) wrong or missing on the host (see $WRONG)"
+  exit 1
+fi
+echo "AUDIT: PASS — every file in the build is served correctly"
+
