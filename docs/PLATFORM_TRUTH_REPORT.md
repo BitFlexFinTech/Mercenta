@@ -140,10 +140,16 @@ GET https://api.resend.com/domains -> HTTP 200
 grep -rn -i 'deal room|dealroom|deal_room' src server   ->  0 matches
 ```
 
-**5. Both corpora re-run fresh this session (2026-12-12)** on the clean trees — results recorded below
-when the runs complete. (The homepage guard F6 flagged the new `MASTER_TRACKER.md` as an undeclared
-surface; that was resolved by **declaring** it in the guard's project-state-documentation list, which is
-the documented, reviewable act, not a weakening.)
+**5. The corpora re-run fresh this session (2026-12-12):**
+```
+PLATFORM  npm run validate:all  ->  VALIDATE_ALL: 43 of 43 gate(s) passed
+                                    VALIDATE_ALL: PASS          (0 failures)
+HOMEPAGE  bash scripts/validate-all.sh  ->  IN PROGRESS at pass end (233 checks; long-running).
+          VERIFIED this session: validate-e6-brand-surfaces was FAILING on the new MASTER_TRACKER.md
+          (an undeclared surface) and now prints E6_BRAND_SURFACES_VALIDATION_PASS after the file was
+          DECLARED in the guard's project-state-documentation list (a documented, reviewable act —
+          not a weakening). Last fully-completed homepage run (B4c): 233 PASS / 0 FAIL.
+```
 
 ## SCOPE OF THIS PASS — what is deliberately NOT yet covered
 

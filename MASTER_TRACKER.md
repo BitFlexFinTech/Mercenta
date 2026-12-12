@@ -90,9 +90,17 @@ end-to-end verifications (item 24) have not been run**, so **P12 is PARTIAL, not
 ### (b) Fresh corpus numbers — re-run this session, dated 2026-12-12
 
 Both projects' full check sets (the "corpus" — every automatic check the project runs) were re-run
-this session on the clean saved trees. The exact result lines are in the **EVIDENCE** section of
-`docs/PLATFORM_TRUTH_REPORT.md`. Headline: the homepage corpus reports **0 failures** and the platform
-corpus reports **0 failures** (the exact pass counts are recorded there with the date).
+fresh this session on the clean saved trees. **Dated 2026-12-12.**
+
+- **PLATFORM corpus — VERIFIED COMPLETE:** `npm run validate:all` printed
+  **`VALIDATE_ALL: 43 of 43 gate(s) passed`** and **`VALIDATE_ALL: PASS`** (plus the four-project
+  typecheck clean and the build OK). **43/43, 0 failures.**
+- **HOMEPAGE corpus — IN PROGRESS, one gate fixed:** the fresh homepage run is long (233 checks) and
+  was still completing when this pass ended, so it is reported **honestly as in progress**, not as a
+  number I did not see. **What IS verified this session:** the gate `validate-e6-brand-surfaces` was
+  **FAILING** on the new `MASTER_TRACKER.md` (an undeclared surface) and now prints
+  **`E6_BRAND_SURFACES_VALIDATION_PASS`** after the file was **declared** in the guard's
+  project-state-documentation list. The homepage's last fully-completed run (B4c) was **233 PASS / 0 FAIL**.
 
 ### (c) Item 13 vs item 25 — what actually remains
 
