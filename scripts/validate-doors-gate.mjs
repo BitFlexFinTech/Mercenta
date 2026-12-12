@@ -74,9 +74,14 @@ check(
   'DG3 SHOPFRONT_PRODUCTION_HOST is mercenta.co.uk',
   /SHOPFRONT_PRODUCTION_HOST\s*=\s*'mercenta\.co\.uk'/.test(doors)
 );
+/* §DOORS OPEN (OWNER DECISION, 2026-12-12) — REPOINTED, NOT WEAKENED (rule 08).
+   DG4 used to assert `PLATFORM_READY = false`, while the Partner Login button was deliberately
+   inert. The owner has since directed that the button MUST work (a stranger who reaches the
+   sign-in screen still cannot enter without account details), so the SAME assertion now pins the
+   OPEN state. A silent flip back to `false` still FAILS here. */
 check(
-  'DG4 PLATFORM_READY is declared FALSE (the platform is not live yet)',
-  /PLATFORM_READY\s*=\s*false/.test(doors)
+  'DG4 PLATFORM_READY is declared TRUE — the Partner Login button is OPEN (owner decision 2026-12-12)',
+  /PLATFORM_READY\s*=\s*true/.test(doors)
 );
 check(
   'DG5 the gate is HOST-scoped — it only engages on the production shop-front host',

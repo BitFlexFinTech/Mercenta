@@ -70,7 +70,7 @@ Every decision below is the owner's, recorded so no future session re-opens it. 
 | 0 | Demo/live **safety separation** (`mode`) | NOT STARTED | — | protects the demo; do before brand data |
 | 1 | **Approved-accounts gate** | NOT STARTED | — | server-enforced |
 | 1 | **Test Brand A login** | NOT STARTED | — | `tadii@mercenta.co.uk` |
-| 1 | **Partner Login button works** | NOT STARTED | — | from `mercenta.co.uk` |
+| 1 | **Partner Login button works** | ✅ **LIVE — VERIFIED** | **mercenta.co.uk** | owner decision 2026-12-12; `PLATFORM_READY = true`; **deployed click-through PASS (10.0s)** — the button navigates to `app.mercenta.co.uk`; `DG4` repointed (mutation-proved) |
 | 2 | **Onboarding saves answers** + one 8-step list + a record per brand | NOT STARTED | — | the biggest fix |
 | 2 | **Admin sees onboarding answers + approve/reject** | NOT STARTED | — | |
 | 2 | **VaaS waiver** | NOT STARTED | — | audited |

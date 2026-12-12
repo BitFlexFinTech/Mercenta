@@ -34,10 +34,28 @@ export const DEMO_HOST = 'demo.mercenta.co.uk';
 export const SHOPFRONT_PRODUCTION_HOST = 'mercenta.co.uk';
 
 /**
- * False until app.mercenta.co.uk genuinely serves the platform. Never defaulted
- * silently: this is the single documented place the doors are opened.
+ * §DOORS OPEN (OWNER DECISION, 2026-12-12) — THIS IS NOW **TRUE**.
+ *
+ * The owner's instruction, in their own words: the public site's **Partner Login button must WORK**
+ * and take the visitor to the **sign-in screen**, because a stranger who reaches that screen still
+ * cannot get in — they have no account details. This is the single documented place the doors are
+ * opened; flipping it IS the "doors open" act.
+ *
+ * WHY IT IS SAFE, and what still keeps people out:
+ *   · the platform's root path already resolves to the LOGIN view when no session exists
+ *     (`src/context/GlobalStateContext.tsx` → `environment: 'login'`), so `PLATFORM_ORIGIN`
+ *     (the root) lands on the sign-in screen — no `/login` path is needed;
+ *   · there is **no self-sign-up anywhere in the app**, so an account exists only if Mercenta
+ *     created it;
+ *   · a BRAND sign-in is REFUSED unless the account carries an `app_metadata.tenant_id`
+ *     (`signInWithCredentials` → `mapClaimsToSession`), and the API is tenant-scoped server-side.
+ *
+ * SUPERSEDES the 2026-12-03 §DOORS reading that kept it false. `DG4` in
+ * `scripts/validate-doors-gate.mjs` was REPOINTED in the SAME change (it asserted FALSE; it now
+ * asserts TRUE), so this is a recorded decision, not a silent weakening — a later flip back to
+ * `false` still FAILS that gate.
  */
-export const PLATFORM_READY = false;
+export const PLATFORM_READY = true;
 
 /**
  * §STAGE 1 (2026-12-07, OWNER INSTRUCTION) — THE TWO ON-SITE PUBLIC FEATURES ARE OPEN.
