@@ -33,6 +33,76 @@ verified end to end today.** What exists is traced and tested in `docs/PLATFORM_
 
 ---
 
+## V1 — CONFIRMED DECISIONS (owner, 2026-12-12)
+
+Every decision below is the owner's, recorded so no future session re-opens it. Full plan: `docs/V1_PLAN.md`.
+
+| # | Decision | Value |
+|---|---|---|
+| D-1 | **Onboarding flow** | the **8-step** flow is correct; the 6-step wizard is a leftover to remove |
+| D-2 | **Trademark option B** | **true** — Mercenta files the UK trademark, per the brand's choice |
+| D-3 | **Signing** | **DocuSeal** (open-source), embedded in-platform |
+| D-4 | **Emails** | **React Email** (design) + **Resend** (send); design = **"Card on black"** |
+| D-5 | **CRM** | **EspoCRM**, customised to Mercenta; brands tagged **Core / BWS / Talent** in colour; **replaces the two hand-built CRMs** |
+| D-6 | **BWS "Partner Evaluation & Outreach CRM"** | **kept untouched, for later** |
+| D-7 | **Storefront mock-up** | a feature on **all three workspaces** (Core, BWS, Talent) |
+| D-8 | **VaaS agreement** | a **Super Admin may waive it** (audited) until its two figures are decided |
+| D-9 | **Hosting** | **Hostinger VPS (8 GB) + Coolify** (Apache-2.0, free); incremental rollout |
+| D-10 | **Novu** | available to add **later** on the same machine (not installed) |
+| D-11 | **No extra tools** | no form tool, no Refine, no Customer.io for now — adopt open-source only where it *replaces* work |
+| D-12 | **Leads** | **Predo** (multi-brand / multi-category) + **Magic Spoon** added as **Core prospects** |
+| D-13 | **Test login** | `tadii@mercenta.co.uk` / **Test Brand A**, on a server-enforced **approved-accounts gate** |
+| D-14 | **Feature switches** | on/off per feature, **live-only**, demo shows all, **server-enforced**, one list, audited |
+| D-15 | **Demo data** | **never deleted or modified** — `demo.mercenta.co.uk` keeps everything |
+
+---
+
+## V1 FEATURE STATUS — what is LIVE, what is PENDING (the tracker)
+
+**The ladder:** NOT STARTED → BUILDING → BUILT → TESTED → ON DEMO → **LIVE ON APP** (plus **PENDING** = waiting on the owner/a credential, **BLOCKED** = cannot proceed).
+
+**Updated at every push and every deploy.** A feature is never marked done without the test evidence.
+
+| Stage | Feature | Status | Where it is | Notes |
+|---|---|---|---|---|
+| 0 | Records + this tracker (decisions + feature status) | **DONE** | both repos | committed + pushed |
+| 0 | **WhatsApp preview image** (1200×630, white logo + orange accent) | **TESTED — needs deploy** | homepage (local) | new gate `validate-social-preview` **PASS**, mutation-proved (2 failures); image 1200×630, 36 KB; E6 guard + wording PASS |
+| 0 | Demo/live **safety separation** (`mode`) | NOT STARTED | — | protects the demo; do before brand data |
+| 1 | **Approved-accounts gate** | NOT STARTED | — | server-enforced |
+| 1 | **Test Brand A login** | NOT STARTED | — | `tadii@mercenta.co.uk` |
+| 1 | **Partner Login button works** | NOT STARTED | — | from `mercenta.co.uk` |
+| 2 | **Onboarding saves answers** + one 8-step list + a record per brand | NOT STARTED | — | the biggest fix |
+| 2 | **Admin sees onboarding answers + approve/reject** | NOT STARTED | — | |
+| 2 | **VaaS waiver** | NOT STARTED | — | audited |
+| 3 | **DocuSeal signing** (mock-first) | NOT STARTED | — | |
+| 4 | **"Card on black" emails** (shell + 11 + triggers) | NOT STARTED | — | preview first |
+| 4 | **Fix the email provider mismatch** | NOT STARTED | — | deployed sender vs Resend |
+| 5 | **Predo + Magic Spoon prospects** | NOT STARTED | — | real, sourced data only |
+| 6 | **Brand screens read LIVE data** | NOT STARTED | — | behind the mock-first seam |
+| 7 | **Feature switches** | NOT STARTED | — | one list + audit |
+| 8 | **EspoCRM customised + sync** | **PENDING HOST** | — | code (mock-first) can start now |
+| 8 | **Remove the two hand-built CRMs** + absence guard | NOT STARTED | — | |
+| 9 | **Playwright (Chromium) e2e — every button/screen** | NOT STARTED | — | |
+| 10 | **Coolify + EspoCRM + DocuSeal running** | **PENDING HOST** | — | waits for the Hostinger server |
+| 11 | **Final click-through + rollback + launch** | NOT STARTED | — | |
+
+**§STAGE 0 (2026-12-12) — IN PROGRESS.**
+- **0.1 Records + tracker:** DONE — 15 decisions (D-1…D-15) + this feature-status table written.
+- **0.2 "false storefront line":** CHECKED — it existed **only in a chat message, never in a file**, so
+  there is nothing to correct on disk (verified by search). No defect to fix.
+- **0.3 Feature tracker:** DONE — the table above.
+- **0.5 WhatsApp preview:** the image is built (`public/imagery/og-mercenta.png`, 1200×630, 36 KB) and
+  `index.html` now points at it (was the 180×180 `apple-touch-icon`, which caused NO preview).
+  **New gate `scripts/validate-social-preview.mjs`** — PASS on the real file, and **proved able to fail**
+  (mutating the width to 180 produced 2 failures; `index.html` restored **byte-identical**,
+  sha256 `bab36ce20643ed9f98bcf958d658f06559128187829f3b99581285b999c77936` before and after).
+  **Pending: deploy to `mercenta.co.uk` and verify the preview live.**
+- **0.4 demo/live separation:** NOT STARTED (next).
+
+**What this stage did NOT change:** no demo data, no application logic, no deploy.
+
+---
+
 ## THE INVENTORY — every workstream, with its honest status
 
 **Status words:** **DONE** (built and verified) · **IN PROGRESS** · **PARTIAL** (some works, some does

@@ -60,11 +60,19 @@
       content="Mercenta Partners operates a dedicated UK retail vendor infrastructure — acquiring inventory, managing vendor operations, brand registration, product content, pricing governance and replenishment. We plug in talent IP, international brands and emerging-market producers directly into UK retail. One commercial agreement. Zero operational overhead."
     />
 
-    <!-- Open Graph image -->
-    <meta property="og:image" content="https://mercenta.co.uk/apple-touch-icon.png" />
-    <meta property="og:image:width" content="180" />
-    <meta property="og:image:height" content="180" />
-    <meta name="twitter:image" content="https://mercenta.co.uk/apple-touch-icon.png" />
+    <!-- Open Graph image — §WHATSAPP PREVIEW (owner, 2026-12-12).
+         WHAT WAS WRONG: og:image pointed at the 180x180 apple-touch-icon, but the
+         page asks for a LARGE-image card (twitter:card = summary_large_image).
+         A 180x180 square is rejected, so WhatsApp/Facebook/LinkedIn drew NO preview
+         at all — the owner's report. NOW: a 1200x630 "card on black" image carrying
+         the white Mercenta logo and the signal-orange accent (public/imagery/og-mercenta.png,
+         1200x630, ~36 KB). The alt text makes no claim (no "certified"/"partner"). -->
+    <meta property="og:image" content="https://mercenta.co.uk/imagery/og-mercenta.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mercenta Partners — UK retail vendor infrastructure." />
+    <meta name="twitter:image" content="https://mercenta.co.uk/imagery/og-mercenta.png" />
+    <meta name="twitter:image:alt" content="Mercenta Partners — UK retail vendor infrastructure." />
     <meta name="theme-color" content="#0C1219" />
 
 
