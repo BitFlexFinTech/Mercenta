@@ -95,12 +95,11 @@ fresh this session on the clean saved trees. **Dated 2026-12-12.**
 - **PLATFORM corpus — VERIFIED COMPLETE:** `npm run validate:all` printed
   **`VALIDATE_ALL: 43 of 43 gate(s) passed`** and **`VALIDATE_ALL: PASS`** (plus the four-project
   typecheck clean and the build OK). **43/43, 0 failures.**
-- **HOMEPAGE corpus — IN PROGRESS, one gate fixed:** the fresh homepage run is long (233 checks) and
-  was still completing when this pass ended, so it is reported **honestly as in progress**, not as a
-  number I did not see. **What IS verified this session:** the gate `validate-e6-brand-surfaces` was
-  **FAILING** on the new `MASTER_TRACKER.md` (an undeclared surface) and now prints
-  **`E6_BRAND_SURFACES_VALIDATION_PASS`** after the file was **declared** in the guard's
-  project-state-documentation list. The homepage's last fully-completed run (B4c) was **233 PASS / 0 FAIL**.
+- **HOMEPAGE corpus — VERIFIED COMPLETE:** `bash scripts/validate-all.sh` printed
+  **`FULL VALIDATOR CORPUS: 233 PASS / 0 FAIL (of 233 validators)`**. **233/233, 0 failures.** Along the
+  way the gate `validate-e6-brand-surfaces` was **FAILING** on the new `MASTER_TRACKER.md` (an undeclared
+  surface) and now prints **`E6_BRAND_SURFACES_VALIDATION_PASS`** after the file was **declared** in the
+  guard's project-state-documentation list (a documented, reviewable act, not a weakening).
 
 ### (c) Item 13 vs item 25 — what actually remains
 

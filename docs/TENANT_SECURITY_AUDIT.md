@@ -1,0 +1,142 @@
+# TENANT SECURITY AUDIT — the environment map and tenant isolation
+
+> **For an outside reader.** Plain words; every term explained on first use. Every finding is marked
+> **VERIFIED** (proved this session by reading the code or running a command), **ASSUMPTION** (believed
+> but not proved) or **RECOMMENDATION** (a proposed change).
+> **Date:** 2026-12-12. **Scope:** Step 2B (environment map) and Step 2C (tenant isolation).
+
+## PART 1 — ENVIRONMENT MAP (2B)
+
+### 1.1 How many environments, and what decides which one you get
+
+**VERIFIED.** There is **one built application** that serves **three addresses**, and the **address
+itself decides which data you see**. The single owner of that rule is `src/config/activeHost.ts`
+(`resolveActiveHost()`), consumed by `src/config/environment.ts` (the single switch
+`EnvironmentMode = 'demo' | 'live'`).
+
+| Address | Mode | What it shows |
+|---|---|---|
+| `mercenta.co.uk` + `www` | (marketing) | the public pages only |
+| `demo.mercenta.co.uk` | **demo** | the platform's own **sample data** |
+| `app.mercenta.co.uk` | **live** | **live data only — starts empty**; a missing credential is *unavailable*, never silently simulated |
+| `localhost` / `127.0.0.1` | **demo** by default | local development |
+
+The build-time default is `VITE_ENVIRONMENT`; **only the exact value `live` is live**, everything else
+is demo — so the demo address needs no variable at all. A Super Admin may flip the switch at runtime;
+that choice is remembered in the browser's `localStorage` and wins over the build default.
+**VERIFIED** by reading `src/config/environment.ts` and by the gate `validate-demo-live-separation`.
+
+### 1.2 Do demo and app share a database, storage, auth secrets, credentials or email? — YES, mostly
+
+**VERIFIED — the single most important environment finding.** The application has **one** Supabase
+back-end: exactly one `VITE_SUPABASE_URL` (read in `src/lib/supabase.ts:15`), baked into the build at
+compile time. Therefore **demo and app share**:
+
+- **the same database** (one Supabase project — recorded as `jcjevaepsweoeiawfurr`);
+- **the same server functions** (the `platform-*` Edge Functions);
+- **the same server-side secrets** (they live in Supabase Function secrets, not the browser);
+- **the same auth** (Supabase email + password);
+- **the same file storage** (the Supabase image proxy `platform-cdn-img`).
+
+What is **separated** is the **data mode**: in demo the platform serves its seeded sample data (the 18
+agencies / 336 talents / 54 portals seed, `server/talentAgencySeed.ts`, imported only in demo mode) and
+labels every provider *simulated*; in live it serves **real rows only** and an unconfigured provider is
+**unavailable**. Gates: `validate-demo-live-separation`, `validate-demo-dataset`.
+
+**RECOMMENDATION (safe separation, minimum change).** Because one database is shared, a **demo write**
+(for example an admin approving a sample application, or a brand posting a message) writes to the **same
+tables** the live site reads. The cheapest safe separation is one of: (a) a `mode` column
+(`'demo' | 'live'`) on every state table with every read filtered by the current address's mode — no
+second project, no second bill; or (b) a **second Supabase project** for demo, cleaner but doubling the
+credentials. **Option (a) is the minimum change.** Neither is done today.
+
+### 1.3 How environment variables are managed
+
+**VERIFIED.** Names only are ever written down; **values are never printed, committed or put on a
+command line.** Locations: the platform `.env.local` (gitignored); the marketing `.env` (gitignored);
+`~/.config/mercenta/amazon-sp-api.env`; `~/.config/mercenta/hosting-credentials.env`. The review ZIP
+**excludes** `.env*` (proved: `unzip -Z1 … | grep '^\.env'` prints nothing).
+
+### 1.4 How deploys and rollbacks work
+
+**VERIFIED** from the scripts present: `scripts/deploy-demo.sh` (the **only** platform deploy path, to
+`demo.mercenta.co.uk`); `scripts/publish-marketing-sftp.sh` (marketing → `mercenta.co.uk`);
+`scripts/audit-deployed-files.sh` (verifies every file arrived); `scripts/repair-deployed-files.sh`.
+**RECOMMENDATION — there is no automated rollback script.** Rollback today means re-publishing a
+previous build by hand. A committed `scripts/rollback-demo.sh` (re-publish a named build) would make it a
+one-command act.
+
+### 1.5 Can demo operations overwrite production data? — the honest answer
+
+**VERIFIED (structural risk).** **Yes, they can**, because the two addresses share one database (§1.2).
+Nothing today prevents a demo write from landing in a table the live site reads. This is a real risk and
+the reason §1.2's recommendation matters. It is not exploited today only because a human is in front of
+it, not because the system prevents it.
+
+### 1.6 The marketing Login gate, and keeping the app restricted
+
+**VERIFIED (per the records).** The public site's Login / Explore / Request-access controls are
+**inert** while `PLATFORM_READY = false` (`src/config/doors.ts`), so an unapproved visitor cannot enter
+from the marketing site. **Switching it on** means flipping that flag **and** ensuring the platform
+admits only approved accounts.
+**RECOMMENDATION.** Today the platform admits anyone with a Supabase account; there is **no formal
+"approved accounts only" gate**. Before switching Login on, add one (a server-enforced allowlist of
+approved `tenant_id`s / emails).
+
+## PART 2 — TENANT ISOLATION (2C)
+
+### 2.1 The rule, and where it is enforced
+
+**VERIFIED (by reading the code).** A **tenant** is a brand; a brand must never see another brand's
+data. The rule is enforced at **three** layers, all fail-closed:
+
+1. **The API server** — `server/authMiddleware.ts:224 → resolvePinnedTenant`. A **brand** session is
+   **pinned**: if a request names any brand other than the session's own, it is refused with
+   **403 `CROSS_TENANT_BLOCKED`** *and* an audit row is written. A brand with **no** tenant id is also
+   refused. A staff session must name a brand explicitly; it gets nothing implicitly.
+2. **The Supabase functions** — `platform-partner-summary` reads **only that brand's rows**; the older
+   unauthenticated hole in `platform-dhl-shipments` was closed (§Stage 0.4h: no token → 401; a brand →
+   only its rows; an admin → all rows); every `platform-*` function verifies the session token's
+   HMAC-SHA256 signature (`_shared/sessionAuth.ts`).
+3. **The database** — **38 tables** have row-level security enabled with **70** `tenant_id` references
+   across the migrations (**VERIFIED** — counted this session). A brand's rows are filtered by the
+   database itself, not only by the application.
+
+### 2.2 The Amazon-specific tenant guard
+
+**VERIFIED.** `supabase/functions/_shared/tenantScope.ts` enforces a second isolation for Amazon data:
+every ASIN in a request is checked against `brand_asin_scope`; an ASIN not belonging to the caller's
+brand is **refused 403 (never filtered out**, so a caller cannot mistake a partial answer for the whole
+truth); and every live ASIN access writes an `spapi_access_audit` row — **if that row cannot be written,
+the call is refused (503)** rather than performed unlogged.
+
+### 2.3 The tests the owner asked for — and their honest status
+
+The owner asked for adversarial tests with **Proper Pecans** and **Test Brand B** (direct API calls,
+altered IDs, URL manipulation, file access, server-side enforcement).
+
+| Test | Status | Why |
+|---|---|---|
+| **Direct API call naming another brand's id** | **BLOCKED** | needs a **signed-in brand session token** for a test account; none is available here |
+| **Altered id in the URL / body** | **BLOCKED** | same |
+| **URL manipulation** | **BLOCKED** | same |
+| **File access across brands** | **BLOCKED** | needs a session; the storage policy itself also needs checking |
+| **Server-side enforcement** (does the *server* refuse, not just the screen) | **VERIFIED BY READING** | `resolvePinnedTenant` + the function tenant filters + RLS are server-side, and each returns **403**, not a filtered list |
+
+**What is needed to unblock:** a **test-account login** (email + password) for one brand on `demo` and
+one on `app`. With those the adversarial calls can be run for real. Until then the isolation is
+**verified at the code level, not at the live level** — stated, not blurred.
+
+### 2.4 Findings summary
+
+| # | Finding | Mark |
+|---|---|---|
+| 1 | One application, three addresses; the **address decides the data mode** | VERIFIED |
+| 2 | Demo and app **share one database, one auth, one storage, one set of functions, one set of secrets** | VERIFIED |
+| 3 | A **demo write can reach data the live site reads** (no mode filter on writes) | VERIFIED — RECOMMENDATION: add a `mode` filter or a second project |
+| 4 | Brand isolation is enforced server-side **and** in the database (38 RLS tables, 70 tenant refs) | VERIFIED |
+| 5 | Amazon data has a **second, stronger** tenant guard with a mandatory access audit | VERIFIED |
+| 6 | **No formal "approved accounts only" gate** before Login is switched on | RECOMMENDATION |
+| 7 | **No automated rollback script** | RECOMMENDATION |
+| 8 | The adversarial tenant tests are **BLOCKED on test-account logins** | BLOCKED — needs credentials |
+| 9 | Supabase **storage** bucket policies were not inspected (only the image proxy was) | ASSUMPTION — verify in a later batch |

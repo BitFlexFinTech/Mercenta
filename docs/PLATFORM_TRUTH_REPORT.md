@@ -144,11 +144,11 @@ grep -rn -i 'deal room|dealroom|deal_room' src server   ->  0 matches
 ```
 PLATFORM  npm run validate:all  ->  VALIDATE_ALL: 43 of 43 gate(s) passed
                                     VALIDATE_ALL: PASS          (0 failures)
-HOMEPAGE  bash scripts/validate-all.sh  ->  IN PROGRESS at pass end (233 checks; long-running).
-          VERIFIED this session: validate-e6-brand-surfaces was FAILING on the new MASTER_TRACKER.md
-          (an undeclared surface) and now prints E6_BRAND_SURFACES_VALIDATION_PASS after the file was
-          DECLARED in the guard's project-state-documentation list (a documented, reviewable act —
-          not a weakening). Last fully-completed homepage run (B4c): 233 PASS / 0 FAIL.
+HOMEPAGE  bash scripts/validate-all.sh  ->  FULL VALIDATOR CORPUS: 233 PASS / 0 FAIL (of 233 validators)
+          (Along the way, validate-e6-brand-surfaces was FAILING on the new MASTER_TRACKER.md — an
+          undeclared surface — and now prints E6_BRAND_SURFACES_VALIDATION_PASS after the file was
+          DECLARED in the guard's project-state-documentation list: a documented, reviewable act,
+          not a weakening. The run is slow — >15 min — which is itself finding §2.6 of the platform audit.)
 ```
 
 ## SCOPE OF THIS PASS — what is deliberately NOT yet covered
