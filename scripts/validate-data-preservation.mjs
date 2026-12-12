@@ -646,12 +646,31 @@ if (baselineOk) {
     'src/lib/mail/templates.ts',
     'supabase/functions/send-email/index.ts',
   ];
+
+  /**
+   * §APP A1/R35 (2026-12-12) — NAMED WAIVER for the APPROVED-ACCOUNTS ALLOWLIST.
+   *
+   * The owner's decision for `app.mercenta.co.uk` is "restricted to approved accounts only". The ONE
+   * owner of that decision is a NEW file inside a protected path, so it is NAMED here, reviewable
+   * rather than implied:
+   *
+   *   supabase/functions/_shared/approvedAccounts.ts   (NEW)
+   *     · the pure, fail-closed resolver: `app_metadata.approved === true` and nothing else. It reads
+   *       nothing, fetches nothing and writes nothing — it decides only, so it cannot itself move data.
+   *
+   * MEASURED before waiving: no migration, no table, no column, no policy and no credential is touched;
+   * the file is additive and imports nothing. Every OTHER protected path still fails, and every existing
+   * assertion is unchanged.
+   */
+  const A1_APPROVED_ACCOUNTS_SCOPE = [
+    'supabase/functions/_shared/approvedAccounts.ts',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };

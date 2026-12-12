@@ -18,6 +18,7 @@
  */
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
 import { bearerOf } from '../_shared/sessionAuth.ts';
+import { isApprovedAccount, NOT_APPROVED_ERROR, type AccountMetadata } from '../_shared/approvedAccounts.ts';
 
 const VALID_ROLES = new Set(['Brand Partner', 'Agency Admin', 'Mercenta Admin', 'Super Admin']);
 const VALID_VERTICALS = new Set(['core', 'bws', 'talent_commerce']);
@@ -96,6 +97,8 @@ interface VerifiedIdentity {
   role: string;
   rank: number;
   tenantId: string | null;
+  /** §A1 (R35) — Mercenta has admitted this account. Anything else is refused. */
+  approved: boolean;
 }
 
 /**
@@ -114,12 +117,12 @@ async function verifiedIdentity(
       headers: { apikey: serviceKey, Authorization: `Bearer ${token}` },
     });
     if (!res.ok) return null;
-    const user = (await res.json()) as { app_metadata?: { role?: unknown; tenant_id?: unknown } };
+    const user = (await res.json()) as { app_metadata?: AccountMetadata };
     const meta = user.app_metadata ?? {};
     const role = sessionRoleFromMetadata(meta.role);
     if (!role) return null;
     const tenantId = typeof meta.tenant_id === 'string' && meta.tenant_id.trim() ? meta.tenant_id.trim() : null;
-    return { role, rank: ROLE_RANK[tierForRole(role)] ?? 0, tenantId };
+    return { role, rank: ROLE_RANK[tierForRole(role)] ?? 0, tenantId, approved: isApprovedAccount(meta) };
   } catch {
     return null;
   }
@@ -189,6 +192,16 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  /* ── §A1 (R35) — APPROVED ACCOUNTS ONLY. Proving WHO you are is not the same as being ADMITTED. ──
+     The owner's decision for `app.mercenta.co.uk` is "restricted to approved accounts only", and the
+     marker (`app_metadata.approved === true`) can only be set by the server. Fail-closed: anything
+     other than the literal `true` is refused. */
+  if (!identity.approved) {
+    return json({ error: NOT_APPROVED_ERROR, code: 'ACCOUNT_NOT_APPROVED' }, 403);
+  }
+
+  /* The role the session will carry: the requested one when it is a KNOWN name, otherwise the
+     account's own VERIFIED role. It can never be greater than the account's own — checked below. */
   const role = typeof body.role === 'string' && VALID_ROLES.has(body.role) ? body.role : identity.role;
   const vertical =
     typeof body.operatingVertical === 'string' && VALID_VERTICALS.has(body.operatingVertical)

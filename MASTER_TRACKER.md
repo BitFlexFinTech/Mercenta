@@ -20,7 +20,7 @@
 > Every report ends with this same table (status · exact next action · blocker · owner).
 > Read by `scripts/validate-continue-protocol.mjs`.
 
-NEXT STEP: **R35 — complete the approved-accounts gate: add the FORMAL allowlist (an explicit `approved` marker that only Mercenta can set) plus the Super Admin surface that grants it.** The identity-verification core is already DONE and verified live; the allowlist makes the owner's "approved accounts only" condition literally true (`MASTER_TRACKER.md` §APP HOST).
+NEXT STEP: **R7 — the deeper ONBOARD_READINESS report** (your item 4, "report-first"): can a brand log in, onboard and be managed on `app` today? Mark every item REAL / MOCKED / PARTIAL / BROKEN / DISCONNECTED with evidence, test on `demo`, observe `app` read-only, give a YES/NO verdict and the shortest fix list with times (`MASTER_TRACKER.md`; `ONBOARD_READINESS.md` is the earlier, now partly superseded, version).
 
 | # | Task | Status | Exact next action | Blocker | Owner |
 |---|---|---|---|---|---|
@@ -59,7 +59,8 @@ NEXT STEP: **R35 — complete the approved-accounts gate: add the FORMAL allowli
 | R32 | **FedEx adapter** | **PENDING (dormant)** | activates when a key is entered | credential | owner |
 | R33 | **The `app.mercenta.co.uk` is-live discrepancy** | **DONE (decided)** — superseded by R2 | none | none | owner |
 | R34 | **APP A1 (core) — the session path authenticates the caller** | **DONE — VERIFIED LIVE** | none | none | Cline |
-| R35 | **APP A1 (rest) — the FORMAL approved-accounts allowlist** (an explicit `approved` marker set only by Mercenta + the Super Admin surface that grants it) | **NOT STARTED** | add the marker + the grant surface + a gate; the identity core is done | none | Cline |
+| R35 | **APP A1 (rest) — the FORMAL approved-accounts allowlist** (the `approved` marker + the enforcement) | **DONE — VERIFIED END-TO-END** | none | none | Cline |
+| R37 | **APP A1 (surface) — the Super Admin screen that GRANTS the approval** (approve/revoke an account without touching the API by hand) | **NOT STARTED** | a Super-Admin-only function + screen; the enforcement itself is done | none | Cline |
 | R36 | **APP A2/A3/A4 — the `app` deploy path, the first milestone deploy, and the live click-through** | **NOT STARTED** | write the `app` deploy script (the `APP_FTP_*` credentials exist; no script uses them), then deploy the verified build and verify it live | **your approval per milestone** | owner + Cline |
 
 **DONE, WITH EVIDENCE (kept so nothing looks open):** the continue protocol (R1) · the app-host
@@ -112,10 +113,23 @@ a time, restricted to approved accounts only.** Recorded in `.clinerules/protect
   `scripts/validate-approved-accounts.mjs` (**12 assertions**, **proved able to fail** — removing the
   verification CALL → FAIL → restored byte-identical, sha256
   `6a3807b2258e03d61cf8b0b0822a386c8cb28fd323354a36cc7f3de487ef1d7c`).
-- **WHAT A1 STILL OWES (R35):** a **formal allowlist** — an explicit `approved` marker that only Mercenta
-  can set, plus the Super Admin surface that grants it. The identity core above means an unapproved
-  account can no longer *escalate*, and a stranger can no longer start any session at all; the marker
-  makes "**approved** accounts only" literally true.
+- **§A1/R35 — THE APPROVED-ACCOUNTS ALLOWLIST (DONE, VERIFIED END-TO-END, 2026-12-12).** The marker is
+  **`app_metadata.approved === true`** — `app_metadata` is written **only by the server**, so it cannot be
+  self-granted. ONE owner of the decision: `supabase/functions/_shared/approvedAccounts.ts`
+  (`isApprovedAccount`), **fail-closed** — anything other than the literal boolean `true` (absent, `false`,
+  `"true"`, `1`, `{}`) is NOT approval. `platform-auth-session` consults it **after** the identity is
+  verified and refuses with **403 `ACCOUNT_NOT_APPROVED`**. **The one existing account was provisioned
+  first and read back** (`role = super_admin`, `approved = true`, a real boolean), so nobody is locked out.
+  **PROVED END-TO-END** with a throwaway account that was created, refused, approved, admitted, and
+  DELETED (no email sent): not approved → **403 `ACCOUNT_NOT_APPROVED`** · approved → **200 + a session
+  token** · an approved **brand** asking for Super Admin → **403 `AUTH_ROLE_ESCALATION`** · the probe
+  account is **gone** (404 on read-back). **Gate:** `scripts/validate-approved-accounts.mjs` (**25
+  assertions**, including the resolver **EXECUTED** over 8 cases) — **proved able to fail**: a fail-open
+  mutation (`approved !== undefined`) was caught by the executed cases ("false is NOT approval — got true,
+  want false") and the file was restored byte-identical,
+  sha256 `d53426618aee6e017eb8db5966806c0ac718bf411894601e6ea9efaffe9ff5b2`.
+- **WHAT REMAINS (R37):** the **Super Admin screen that GRANTS the approval** — the enforcement is done,
+  but approving an account is still done through the API rather than from the console.
 
 
 

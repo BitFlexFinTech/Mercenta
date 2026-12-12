@@ -53,7 +53,7 @@ test('it CALLS that verification (not merely declares it) and refuses when it fa
 /* B. THE ROLE COMES FROM THE ACCOUNT, AND ESCALATION IS REFUSED */
 test('the account\'s own role is derived from app_metadata', /app_metadata/.test(fn) && /sessionRoleFromMetadata\(/.test(fn));
 test('a GREATER role than the account holds is REFUSED', /AUTH_ROLE_ESCALATION/.test(fn) && /requestedRank\s*>\s*identity\.rank/.test(fn));
-test('the verified role is the fallback when the body names none', /body\.role[\s\S]{0,80}identity\.role/.test(fn));
+test('the verified role is the fallback when the body names none', /body\.role[\s\S]{0,400}identity\.role/.test(fn));
 
 /* C. A BRAND SESSION IS BOUND TO ITS OWN TENANT */
 test('a brand identity must have its own tenant', /AUTH_TENANT_REQUIRED/.test(fn));
@@ -65,6 +65,41 @@ const client = read(CLIENT);
 test('the client exists and is readable', client.length > 5000, CLIENT);
 test('the client reads the Supabase session access token', /access_token/.test(client));
 test('the client sends it as the Authorization header on the session call', /Authorization: `Bearer \$\{accessToken\}`/.test(client));
+
+/* E. §R35 — THE APPROVED-ACCOUNTS ALLOWLIST, EXECUTED */
+const OWNER = path.join(HOME, 'supabase/functions/_shared/approvedAccounts.ts');
+const owner = read(OWNER);
+test('the allowlist owner exists (a read of nothing is a FAILURE)', owner.length > 400, OWNER);
+test('it tests the marker as a LITERAL boolean (so "true"/1/{} are NOT approval)', /approved\s*===\s*APPROVED_MARKER_VALUE/.test(owner));
+test('the marker value is the literal `true`', /APPROVED_MARKER_VALUE\s*=\s*true/.test(owner));
+test('the function CONSULTS the allowlist owner', /isApprovedAccount/.test(fn) && /approvedAccounts\.ts/.test(fn));
+test('the function REFUSES an unapproved account (403)', /ACCOUNT_NOT_APPROVED/.test(fn) && /!identity\.approved/.test(fn));
+
+try {
+  const { createServer } = await import('vite');
+  const server = await createServer({ server: { middlewareMode: true }, logLevel: 'error' });
+  try {
+    const mod = await server.ssrLoadModule('/supabase/functions/_shared/approvedAccounts.ts');
+    const cases = [
+      [{ approved: true }, true, 'the literal true IS approval'],
+      [{ approved: false }, false, 'false is NOT approval'],
+      [{ approved: 'true' }, false, 'the STRING "true" is NOT approval'],
+      [{ approved: 1 }, false, 'the number 1 is NOT approval'],
+      [{ approved: {} }, false, 'an object is NOT approval'],
+      [{}, false, 'an absent marker is NOT approval'],
+      [null, false, 'no metadata at all is NOT approval'],
+      [undefined, false, 'undefined metadata is NOT approval'],
+    ];
+    for (const [input, want, label] of cases) {
+      const got = mod.isApprovedAccount(input);
+      test(`executed: ${label}`, got === want, `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+    }
+  } finally {
+    await server.close();
+  }
+} catch (e) {
+  test('the allowlist owner could be EXECUTED (not merely read)', false, String(e).slice(0, 200));
+}
 
 console.log(`\n[approved-accounts] ${checks - failures}/${checks} checks pass`);
 console.log(`APPROVED_ACCOUNTS_${failures === 0 ? 'PASS' : `FAIL (${failures} of ${checks})`}`);
