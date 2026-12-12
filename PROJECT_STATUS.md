@@ -18,18 +18,137 @@ This repo is the **public marketing site** (`mercenta.co.uk` and `www`). It also
 
 | Field | Value |
 |---|---|
-| `LAST COMPLETED TASK` | **§R8-M3 (2026-12-12, PLATFORM commit `2f879c7`): THE IMAGE UPLOAD WRITE PATH — a brand can now upload an image.** `src/lib/media/imageStore.ts` is the ONE owner (`storeProductImage` + the fail-closed `validateImageFile`); the bytes go to **Supabase Storage** (bucket `brand-media`) through the NEW `platform-media` Edge Function, which verifies its own signature, derives the tenant from the VERIFIED session and files the object under that tenant's OWN prefix; the browser never writes Storage. `BrandCatalogView` gained the upload control (it had NO image field and rendered no image) and stores the returned durable https URL, which the existing `ProductThumb` renders. NEW gate `scripts/validate-image-upload.mjs` (EXECUTED + 16 discovered checks) — **proved able to fail twice**, files restored byte-identical. Platform corpus **45/45**. |
-| `CURRENT VERIFIED STATE` | **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE (§R8-M1/M2/M3).** All three are done, gated, typechecked and committed; **the deploy to `app.mercenta.co.uk` awaits the owner's per-milestone approval (R2)**, so the demo/live legs are PENDING. The MARKETING site (`mercenta.co.uk`) remains **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED**. |
+| `LAST COMPLETED TASK` | **§R10 (2026-12-12, this record's own commit): THE SUPABASE SEPARATION REPORT** — the plain report the owner asked for before anything is built, written into `§THE SUPABASE SEPARATION REPORT` below, together with the owner's five decisions of 2026-12-12 (recorded in `MASTER_TRACKER.md` → `§OWNER DIRECTIVE 2026-12-12`). **Nothing was created, changed or applied; only read-only commands were run.** |
+| `CURRENT VERIFIED STATE` | **VERIFIED COMMITTED CHECKPOINT — THREE-WAY NOT APPLICABLE (no application runtime change).** This session changed **records and rules only** (the tracker, this status file, two documents and the shelved migration's own header) — **no application code, no database, nothing put live**. The MARKETING site (`mercenta.co.uk`) remains **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED**. §R8-M1/M2/M3 remain **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE**; their `app` release is now approved in principle by decision 2 and happens after R38. |
 | `CURRENT BRANCH` | homepage `main`; platform `feat/ai-studio-suite`. |
-| `LAST VERIFIED COMMIT` | **platform `2f879c7`** (§R8-M3). Homepage: this record's own commit on `main`. |
-| `GITHUB PUSH` | pushed to `origin/feat/ai-studio-suite` (platform) and `origin/main` (homepage) with this close-out. |
-| `DEMO DEPLOYMENT` | **NOT DEPLOYED — §R8-M1/M2/M3 wait for the owner's per-milestone deploy approval (R2).** Nothing was deployed this session. |
-| `LIVE VERIFICATION` | **NOT VERIFIED — no deploy was authorised.** The behaviour is proven by the EXECUTED gates (the onboarding save→reload→refusal probe; the image-upload refusal probe). |
-| `OUTSTANDING BLOCKER` | **none technical, but see the FINDING below.** The §R8 deploy needs your approval (R2), **and live persistence needs R10**. |
-| `NEXT TASK` | **R10 — the demo/live row marker**, because it is the **GATE for anything the platform SAVES being live-capable** (see the FINDING). **A1 is PREPARED, not applied.** Then the remaining readiness fixes (#3 the deal room, #4 the brand account link/invite, #5 the emails, #6 prove the live read path). The owner's **STEP B5** remains open. |
-| `EXACT NEXT STARTING POINT` | `MASTER_TRACKER.md` → the R10 row and the `NEXT STEP:` field; `docs/TENANT_SECURITY_AUDIT.md` §1.2 and `supabase/migrations/048_add_row_mode.sql` (prepared, NOT applied) for the 36-table list. |
-| `PLAIN SUMMARY (OWNER-FACING)` | I built the next job on your list: **a brand can now upload a picture of its product.** Before, there was no way to upload an image at all — only a way to *show* one. Now the brand picks a file, it is stored safely under that brand's own name, and it appears beside the product. I added an automatic check that proves the rules hold (wrong file types and oversized files are refused, and nothing is ever faked as saved) and I showed it failing on purpose twice. **Nothing was put live and nothing on the website changed.** One important thing I found while doing this: **the platform can currently only save data on the demonstration address, not on the live app** — because the two share one database, and separating them is the job I had already flagged (the "row marker"). So the next thing worth doing is that separation, unless you would rather I carry on down your list. |
-| `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: senior-software-engineer (the owner, the function, the wiring, the gate with real output) + senior-software-architect (where the image bytes live, who may write them, and why a public bucket fits the existing display path) · WHY: "continue" resumed the tracker's recorded `NEXT STEP:` — R8's readiness fix #2, the image upload write path — an implement task whose core decision is storage ownership and tenant scoping. |
+| `LAST VERIFIED COMMIT` | Homepage: **this record's own commit on `main`** (§R10 report + the five decisions). Platform: **`f7d8323`** (the tracker mirror; unchanged by this session's work). |
+| `GITHUB PUSH` | pushed to `origin/main` (homepage) and `origin/feat/ai-studio-suite` (platform) with this close-out. |
+| `DEMO DEPLOYMENT` | **NOT APPLICABLE (no application runtime change).** Nothing was deployed and nothing needed to be. |
+| `LIVE VERIFICATION` | **NOT APPLICABLE (no application runtime change).** The facts inside the report were read live and are quoted with their source: the project list, the organisation, and the official Supabase prices. |
+| `OUTSTANDING BLOCKER` | **YOUR COST GO-AHEAD (R38).** The report is written; **the `app` Supabase project cannot be created until you approve the cost** — recommended **Pro at about $35/month for two projects**, with the included 7-day daily backups. |
+| `NEXT TASK` | **STEP B5** remains the next step of your Shipping Portal programme — **but your newer 2026-12-12 directive takes precedence, and its first action is R38: create and verify the `app` Supabase project**, which waits on your cost go-ahead. Read `§THE SUPABASE SEPARATION REPORT` below, then `MASTER_TRACKER.md` → `§OWNER DIRECTIVE 2026-12-12` for the full order. |
+| `EXACT NEXT STARTING POINT` | `PROJECT_STATUS.md` → `§THE SUPABASE SEPARATION REPORT` (this file, immediately below the resume block); then `MASTER_TRACKER.md` → the R38 row and the `NEXT STEP:` field. **`supabase/migrations/048_add_row_mode.sql` is SHELVED — do not apply it.** |
+| `PLAIN SUMMARY (OWNER-FACING)` | You gave me three things at once, and the one that must come first is a plain answer, so here it is. **The live app and the demonstration site share one database today, and that is what stops a real brand's information being properly separate.** You have decided the live app should have its **own** database. Before building anything I checked Supabase's own price list (read today): the free plan is $0 but **falls asleep after a week with no visitors and keeps no backups**, so it is not suitable for real customers; the paid plan is **$25 a month for the first database plus $10 a month for the second — about $35 a month in total — and a week of daily backups is included at no extra cost**. A longer "rewind to any second" option exists at about $100 a month and **I recommend not buying it yet**. **One thing only you can see:** which plan your account is on today — Supabase dashboard → the BitFlexFinTech organisation → Billing — and it changes the total by at most $25. **I have changed nothing at all:** no database, no code, nothing put live, and every check I ran was read-only. I also wrote down your five decisions — no new email software, the AI audit read-only, the live app going out one step at a time, and your order of work — so no future session has to ask you again. |
+| `RULES APPLIED THIS SESSION` | MODE: IMPLEMENT · EXPERTS: project-manager (verify the tracker against the git state, keep the REMAINING table honest, record the owner's order of work) + business-analyst (read the owner's five decisions back exactly, say what each one changes in cost, time and risk, and name the one fact only the owner can supply) · WHY: the owner's directive makes a plain report its first item and says "wait for my go-ahead", so this session implements the records and the report and stops at that gate. |
+
+## §THE SUPABASE SEPARATION REPORT (2026-12-12) — written BEFORE anything is built
+
+> **What this is.** The owner asked for a plain report before any change is made: what the current database
+> costs, what a second one costs, what is needed to create it, the exact steps, how the two are kept apart,
+> how to undo it, and proof that nothing existing is touched.
+> **NOTHING HAS BEEN CREATED, CHANGED OR APPLIED.** Every command run to produce this report was read-only.
+
+### (a) THE COST — from `supabase.com/pricing`, read 2026-12-12
+
+| Plan | Price | What matters here |
+|---|---|---|
+| **Free** | **$0 / month** | 500 MB database, 1 GB file storage, 5 GB monthly transfer. **Limit of 2 active projects. FREE PROJECTS ARE PAUSED AFTER 1 WEEK OF NO VISITORS. NO DAILY BACKUPS.** |
+| **Pro** | **from $25 / month — first project included; a SECOND project "from $10/mo"** | 8 GB database per project, 100 GB file storage, 250 GB transfer, 100,000 monthly signed-in users, **daily backups kept 7 days — INCLUDED**, email support |
+| Team | from $599 / month | not needed |
+
+- **The extra for `app` is the SECOND project's compute: $10/month** — the smallest unit ("Micro"). The $25
+  covers one project's compute through a $10/month compute credit, which pays for exactly ONE instance.
+- **Two projects on Pro = about $35/month in total.** Supabase adds sales tax/VAT "where required by law,
+  based on your billing address".
+- **Backups are INCLUDED in Pro — no add-on needed.** Supabase's own backup page: *"We automatically back up
+  all Pro, Team, and Enterprise Plan projects on a daily basis… Pro Plan projects can access the last 7
+  days of daily backups."*
+- **Point-in-time recovery** (the ability to restore to any second in the last N days) **is a SEPARATE paid
+  add-on — 7 days ≈ $100/month, 14 ≈ $200, 28 ≈ $400** (Supabase's backup documentation, 2026-11-12).
+  **Recommendation: do NOT buy it yet.** The included daily backups are enough for a platform that starts
+  empty, and it can be added later in a click.
+- **WHICH PLAN THE CURRENT PROJECT IS ON IS NOT RECORDED ANYWHERE, AND COULD NOT BE READ.** This project's
+  own audit already says so (`docs/TENANT_SECURITY_AUDIT.md` §1.2). The tool on this machine lists the
+  project but not its plan, and there is no Supabase **personal access token** (a key that lets a tool act
+  on the account) stored on this machine. **So this one fact comes from your Supabase billing page:**
+  `supabase.com/dashboard` → the organisation **BitFlexFinTech** → **Billing**. It changes the total by at
+  most $25: if the account is on **Free** today, Pro with two projects is **$35/month**; if it is already on
+  **Pro**, adding `app` is **+$10/month**.
+- **RECOMMENDATION: Pro, about $35/month, with the included 7-day daily backups. Not Free** — a live
+  business platform must not pause itself after a quiet week, and Free keeps no backups at all.
+
+### (b) WHAT IS NEEDED TO CREATE IT
+
+- **One decision (the cost) and one input from you.** The tool on this machine can create a project, but
+  **the paid plan is chosen inside your Supabase account** — that part is yours.
+- **Recommended route: you paste a Supabase personal access token once** (dashboard → Account → Access
+  Tokens; it begins `sbp_`) and **I do every step myself**, which matches your standing instruction that you
+  never do setup work by hand. The token can be revoked in the same screen straight afterwards.
+- **Alternative:** you click **New project** yourself and I do everything else — but that leaves a manual
+  step with you, so the token is the better route.
+- Either way, I then read the new project's **URL**, its **public (anon) key** and its **service key** and
+  place them into the environment file myself. **Values are never printed, never put in a report and never
+  committed.**
+
+### (c) THE EXACT STEPS
+
+1. **Create the project** — name `Mercenta App`, region **Central EU (Frankfurt)** to match the current one,
+   with its own database password (generated, stored, never printed).
+2. **Apply the database scripts, `001` → `047`, IN ORDER, BY EXPLICIT FILENAME.** A *migration* is a script
+   that changes the database's structure. **There are 47 real ones plus `048`, which is SHELVED and must NOT
+   be applied** — which is exactly why the list is named **file by file** rather than by a wildcard
+   ("everything in the folder"), so a shelved file cannot be swept up by accident.
+3. **Sign-in settings:** email + password on (matching the current project), **site address
+   `https://app.mercenta.co.uk`**, plus the redirect addresses this project needs. **There is no self-signup
+   anywhere in the app** (verified by search), so an account exists only because Mercenta created it.
+4. **Accounts:** create the approved accounts carrying `app_metadata.tenant_id` (the brand the account
+   belongs to) and `app_metadata.approved = true` (the allow-list marker). `app_metadata` can only be
+   written by the server, so an account cannot approve itself.
+5. **File storage:** create the bucket **`brand-media`** (public) — where brand product pictures are kept.
+6. **The server functions** (the "Edge Functions" in `supabase/functions/` — 61 folders, of which 2 are
+   shared code, so **59 runnable**): deploy each with **the flag its own line in
+   `supabase/functions/DEPLOY.md` declares** (`--no-verify-jwt` for those that check their own signed
+   session token; the gateway check left ON for the two that must have it). A wrong flag is precisely the
+   defect that once made two panels render empty on the live demo.
+7. **Secrets** — set **by NAME** (values typed in, never written down): `MERCENTA_SESSION_SECRET`,
+   `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET`, `XERO_WEBHOOK_SECRET`, `SPAPI_CLIENT_ID`, `SPAPI_CLIENT_SECRET`,
+   `INSTANTLY_WEBHOOK_SECRET`, `WISE_API_TOKEN`, `PAYONEER_CLIENT_SECRET`, `DIRECTORY_FETCH`, and the
+   email-sending key. (`SUPABASE_URL` and the service-role key are supplied by Supabase itself.)
+8. **The Vault** — the encrypted store that migrations 041/042 build a small "write a secret / read a
+   secret" door into; it installs itself during step 2. **Nothing is copied from the current project.**
+9. **Point the `app` build at the new project** (its URL and public key), rebuild, then run the `app`
+   release (R36).
+10. **Two scheduled jobs** (the daily digest, and the audit clean-up) install themselves with scripts 025
+    and 030.
+11. **Then PROVE ISOLATION:** write a record on `demo` and confirm it does **not** appear on `app`; write
+    one on `app` and confirm it does **not** appear on `demo`.
+
+### (d) HOW `demo` AND `app` ARE KEPT APART
+
+- **Separate database, separate public key, separate service key, separate file storage, separate sign-in
+  list.** A demo account does not exist on `app`, and the reverse, so "who may log in" is separated **by
+  construction** rather than by discipline.
+- **ONE DESIGN DECISION IS STILL OPEN, AND IT IS STATED RATHER THAN HIDDEN.** Today one build serves both
+  addresses and the address itself decides the data mode. With two projects, the build could either
+  **(A) be built twice** — one build per address, each with its own keys — or **(B) be one build holding
+  BOTH projects' public keys and choosing by address**, exactly as it already chooses the data mode by
+  address. **B is the smaller change and is safe, because a public (anon) key is designed to be public; the
+  privileged service key never reaches the browser either way.** **Recommendation: B**, extending the single
+  existing owner of "which address am I on?".
+- **Separate environment files:** the demo's keys stay as they are; the app's new keys go into the file used
+  for the `app` build. Values never printed, never committed.
+
+### (e) ROLLBACK
+
+- **Nothing is deleted and nothing is copied across, so an undo is a repoint, not a restore.** Point the
+  `app` build back at the current keys, rebuild and re-release: the platform behaves exactly as it does
+  today, with **no data to move back**.
+- **The new project can simply be paused or deleted** (it holds only new live records, and live starts
+  empty), so an abandoned attempt costs nothing ongoing.
+- **Per your decision 2, every `app` release records its own rollback** in the `app` release record (R36),
+  one release at a time.
+
+### (f) NOTHING ON THE CURRENT PROJECT IS TOUCHED — WHAT WAS RUN (read-only, 2026-12-12)
+
+- `supabase projects list` → one project: `jcjevaepsweoeiawfurr` ("Mercenta Partners", Central EU
+  (Frankfurt), created 2026-09-03, **ACTIVE_HEALTHY**).
+- `supabase orgs list` → one organisation: **BitFlexFinTech**.
+- `supabase.com/pricing` and Supabase's backups documentation — every figure quoted above.
+- Local searches of this project's files (file names, and secret **names** only).
+
+**No write, no script applied, no release, no setting changed, and no data read from your database.** Every
+step in (c) targets **only the new project**; `048` is applied nowhere; **the current project is never a
+target of any step.**
 
 ### §AMAZON FREIGHT CREDIT LIMIT — RECORDED (owner, 2026-12-12)
 
@@ -66,7 +185,7 @@ to the machine-readable STEP B table below, which `validate-owner-steps.mjs` pin
 | B3 | DONE | Super-Admin-editable rates, with validation limits and an audit log |
 | B4 | DONE | The P12 platform close-out — the platform deploy, the deployed click-through, and the two failing homepage validators (all done 2026-12-12) |
 | B5 | NEXT | Batch 5 — the /api/* ports and the Xero platform-level fix (VERIFY what remains: the platform measures 0 unported client paths) |
-| B6 | BLOCKED | Batch 6 — the read-only AI audit, free models only (awaiting the owner's approval before anything is built) |
+| B6 | NOT STARTED | Batch 6 — the read-only AI audit, free models only (**APPROVED 2026-12-12 as READ-ONLY**; no model call until the owner approves the feature-to-model map) |
 
 ## §STEP B3 — THE EDITABLE RATES (owner's item 3) — VERIFIED, THREE DEFECTS FIXED, AND A GATE ADDED
 

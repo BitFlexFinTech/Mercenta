@@ -49,6 +49,8 @@
     "validate:po-ack-programme": "node scripts/validate-po-ack-programme.mjs",
     "validate:conversion-gate": "node scripts/validate-conversion-gate.mjs",
     "validate:work-layer": "node scripts/validate-work-layer.mjs",
+    "validate:plain-english": "node scripts/validate-plain-english-enforcement.mjs",
+    "validate:rules-application": "node scripts/validate-plain-english-enforcement.mjs",
     "validate:all": "bash scripts/validate-all.sh",
     "validate:numbers-register": "node scripts/validate-numbers-register.mjs",
     "generate:numbers-register": "node scripts/generate-numbers-register.mjs",

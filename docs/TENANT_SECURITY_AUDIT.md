@@ -43,6 +43,15 @@ agencies / 336 talents / 54 portals seed, `server/talentAgencySeed.ts`, imported
 labels every provider *simulated*; in live it serves **real rows only** and an unconfigured provider is
 **unavailable**. Gates: `validate-demo-live-separation`, `validate-demo-dataset`.
 
+**§REPOINTED 2026-12-12 (owner decision, later that day) — SUPERSEDED, KEPT FOR THE RECORD.**
+The owner changed the decision the same day: the two environments are separated by a **SECOND SUPABASE
+PROJECT attached to the LIVE APP** — `app` gets its own Supabase project and **demo keeps the current
+one** — NOT by a marker column, and NOT by giving demo its own project. So **route (a) below is SHELVED**:
+`supabase/migrations/048_add_row_mode.sql` and its gate stay on file, prepared, and **are NOT applied**.
+The plain report (cost, steps, separation, rollback, and what was checked) is
+`PROJECT_STATUS.md` → `§THE SUPABASE SEPARATION REPORT`. The text below is kept verbatim as the
+recommendation as it stood, so it cannot be re-quoted as current.
+
 **RECOMMENDATION (safe separation, minimum change).** Because one database is shared, a **demo write**
 (for example an admin approving a sample application, or a brand posting a message) writes to the **same
 tables** the live site reads. The cheapest safe separation is one of: (a) a `mode` column
@@ -60,7 +69,13 @@ So a second project for the demonstration copy is **$0 on the free plan — but 
 fall asleep after a week with no visitors and would run on much smaller limits — or about $10/month extra
 on the Pro plan**. It is NOT automatically a second full subscription. **NOT RECORDED, and therefore not
 stated:** which Supabase plan this platform is on, so the exact extra figure cannot be given until the
-account is checked.
+account is checked. **§REPOINTED 2026-12-12 (owner decision, later that day).** The second project is now
+wanted **for the live app**, not for the demonstration copy, and the figures are settled from the same two
+official pages: **two projects on Pro ≈ $35/month** ($25 subscription + $10 for the second project's Micro
+compute), **daily backups retained 7 days are INCLUDED in Pro**, and **point-in-time recovery is a separate
+add-on at ≈ $100/month for 7 days, ≈ $200 for 14, ≈ $400 for 28**
+(`supabase.com/docs/guides/platform/backups`, read 2026-12-12). Full report: `PROJECT_STATUS.md` →
+`§THE SUPABASE SEPARATION REPORT`.
 
 ### 1.3 How environment variables are managed
 

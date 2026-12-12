@@ -3566,10 +3566,16 @@ const P11A_PO_VALUE_MIGRATION_SCOPE = new Set([
 /**
  * §STAGE 0.4-A1 (2026-12-12) — THE ROW MODE MARKER (demo vs live) — declared surface.
  *
- * The owner's decision (2026-12-12, Option A): `demo.mercenta.co.uk` and `app.mercenta.co.uk` are ONE
- * build on ONE Supabase project, so a demonstration write can land in the rows the live site reads
- * (`docs/TENANT_SECURITY_AUDIT.md` §1.2). The fix is a `mode` marker on the state tables — chosen over
- * a second Supabase project, whose measured cost basis is recorded in that audit's §1.2.
+ * §SHELVED 2026-12-12 (owner decision, later that day): the route chosen for the separation is a
+ * **SECOND SUPABASE PROJECT FOR `app`**, with demo keeping the current project — so the marker below is
+ * prepared, gate-covered and **NOT to be applied**. The declaration is kept because the file is still on
+ * disk and still must be a declared, reviewable path.
+ *
+ * The superseded rationale, kept verbatim so it cannot be re-quoted as current: "The owner's decision
+ * (2026-12-12, Option A): `demo.mercenta.co.uk` and `app.mercenta.co.uk` are ONE build on ONE Supabase
+ * project, so a demonstration write can land in the rows the live site reads. The fix is a `mode` marker
+ * on the state tables — chosen over a second Supabase project, whose measured cost basis is recorded in
+ * that audit's §1.2."
  *
  * The migration lives in THIS repo's `supabase/migrations/` (the single owner of the database
  * definitions) and is PREPARATION ONLY — it is NOT applied by this batch, and it says so in its own

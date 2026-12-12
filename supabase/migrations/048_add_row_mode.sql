@@ -1,4 +1,16 @@
--- §STAGE 0.4-A1 — THE ROW MODE MARKER (demo vs live). PREPARATION ONLY: NOT APPLIED.
+-- §STAGE 0.4-A1 — THE ROW MODE MARKER (demo vs live). **§SHELVED 2026-12-12 — DO NOT APPLY.**
+-- PREPARATION ONLY: NOT APPLIED.
+--
+-- ⚠ §SHELVED (2026-12-12, owner decision later that day). THE ROUTE CHANGED: the two environments are
+-- separated by a **SECOND SUPABASE PROJECT FOR `app`** (demo keeps the current one), NOT by a marker
+-- column. So this file STAYS ON FILE, kept as the prepared record of the route that was NOT taken, and
+-- **MUST NOT BE APPLIED** to any project. Why it could have been dangerous to leave ambiguous: a wildcard
+-- push of `supabase/migrations/*.sql` would pick this file up, so the apply step for the new project lists
+-- migrations **001 → 047 by explicit filename**. The plain report (cost, steps, separation, rollback,
+-- and the read-only checks behind it) is `PROJECT_STATUS.md` → `§THE SUPABASE SEPARATION REPORT`; the
+-- replacement decision is `MASTER_TRACKER.md` → `§OWNER DIRECTIVE 2026-12-12`. Its gate
+-- (`scripts/validate-row-mode.mjs`, 13/13) is UNCHANGED and still passes: it keeps proving this file is
+-- preparation-only, additive, and complete for the tables it names.
 --
 -- ⚠ THIS FILE IS PREPARED, NOT EXECUTED — **PREPARATION ONLY / NOT APPLIED**. THE SAFE ORDER
 -- (MEASURED 2026-12-12; the batch plan 0.4-A1 … 0.4-A5 lives in `MASTER_TRACKER.md` §STAGE 0):
@@ -19,8 +31,10 @@
 -- is the WRITE side: a demonstration-copy write lands in the SAME ROWS the live site reads. This
 -- migration adds the marker that lets every row say which copy it belongs to.
 --
--- THE OWNER REJECTED THE ALTERNATIVE. A second Supabase project for the demonstration copy was
--- declined (measured cost basis, with its source, in `docs/TENANT_SECURITY_AUDIT.md` §1.2).
+-- §REPOINTED 2026-12-12 (owner decision later that day) — SUPERSEDED. The owner did NOT reject a second
+-- project: the decision is a second Supabase project **for `app`** (the live app), with demo keeping the
+-- current one. The superseded line, kept verbatim so it cannot be re-quoted as current: "THE OWNER
+-- REJECTED THE ALTERNATIVE. A second Supabase project for the demonstration copy was declined."
 --
 -- THIS MIGRATION IS ADDITIVE AND LOSES NOTHING.
 --   · `ADD COLUMN IF NOT EXISTS` — safe to re-run; no existing column is altered, renamed or dropped.

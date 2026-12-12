@@ -225,8 +225,11 @@ Read from Supabase's own guide, *"Send emails with custom SMTP"* (updated 2026-1
   CTA and sender, plus the four later ones (E7–E10).
 - **EM-3 (the design): SPECIFIED, NOT BUILT** — the layout, colours, mobile rules, plain-text pairing,
   footer and tracking policy are described; **no template file exists yet**.
-- **EM-4 (tooling): DECIDED from official sources** — React Email (MIT) fits; Supabase Auth can send
-  through Resend with our template. **Nothing installed, nothing configured.**
+- **EM-4 (tooling): SUPERSEDED 2026-12-12 (owner instruction) — "NO NEW PACKAGES".** The layout is built as
+  **plain HTML and text from code**, ONE owner, the company details coming from the company owner;
+  **Mercenta black, signal orange and white**; mobile friendly. **React Email is NOT used**, and nothing is
+  installed. Sending stays **Resend**. The superseded line is kept verbatim so it cannot be re-quoted as
+  current: *"React Email (MIT) fits; Supabase Auth can send through Resend with our template."*
 - **EM-5 (the safety gate): SPECIFIED, NOT BUILT.**
 - **EM-6 (previews): NOT PRODUCED** — no rendered HTML exists yet, so there is nothing to approve.
 - **NO email was sent. NO trigger is wired. The eight defects D1–D8 remain OPEN.**
@@ -236,7 +239,7 @@ Read from Supabase's own guide, *"Send emails with custom SMTP"* (updated 2026-1
 | Batch | What it does | Gate |
 |---|---|---|
 | **EM-B1** | Fix **D1/D2/D3** at source: send the decision emails to the **real** address; build every link from the ONE host owner; make ONE send path (Resend) and retire the Postmark/SendGrid naming | a gate that fails if a template hardcodes a hostname or a call site fabricates a recipient |
-| **EM-B2** | Build **EM-3**: the ONE layout + the six templates in React Email, HTML + plain text, footer from the company owner | the existing `validate-email-templates.mjs`, extended |
+| **EM-B2** | Build **EM-3**: the ONE layout + the six templates as **plain HTML and text from code** (§REPOINTED 2026-12-12 — the owner's instruction is **NO NEW PACKAGES**, so **React Email is NOT used**), footer from the company owner | the existing `validate-email-templates.mjs`, extended |
 | **EM-B3** | Build **EM-5**: the demo allowlist + environment-correct links + expiry + send log + duplicate prevention + failure handling | **a new gate, proved able to fail** |
 | **EM-B4** | Build **EM-6**: render every email's HTML into `docs/` and show it — then **STOP for the owner's approval** before wiring triggers | the previews themselves |
 
