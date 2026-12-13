@@ -20,7 +20,7 @@
 > Every report ends with this same table (status · exact next action · blocker · owner).
 > Read by `scripts/validate-continue-protocol.mjs`.
 
-NEXT STEP: **R41 (c)** — the destructive cleanup of the accumulated stale remote copies on `app` (the audit still sees 3,172 remote files against 680 local; the nested `assets/assets/…` tree and old top-level bundles). **(a) and (b) are FIXED and proved on the APP-SIGNIN release (the audit reported `to fix: 0`).** Removing the stale files is a **destructive** action, so it needs the owner's approval first. **Done this session (2026-12-13): the new build is LIVE on `app` (APP-SIGNIN: the split sign-in + the app landing = the sign-in + demo logins demo-host-only; it carries M1/M2/M3 — live bundle `assets/index-ByWQ2Kd-.js`, byte-for-byte the committed build; click-through PASS), and the MARKETING SITE is LIVE with the footer "Admin login" link (both link click-throughs PASS).** **After R41(c), the owner's recorded order continues:** M1–M3 test results on `app` with a test brand and a safe inbox, then the minimum app-only menu switch (work item 3), then the deal room and messaging, then the emails (EM-B2…EM-B4), then M4/M5, then the rest of the tracker in its recorded order. **The free-plan rule still stands: no real brand may be onboarded until `Mercenta App` is on Pro.**
+NEXT STEP: **R41 (c)** — the destructive cleanup of the accumulated stale remote copies on `app`. **§READ-ONLY REPORT DELIVERED 2026-12-13 — nothing was deleted; the owner's approval is still required.** Measured this session: **3,853 remote files against 680 local; 3,173 extra files (226.8 MB)** — every one of the 680 local files is present (missing: 0), so ALL extras are stale. Groups: **2,492 old hashed bundles** (`assets/*-<hash>.js|css`, 112.2 MB — many generations of the same chunk) · **681 nested duplicate-tree files** (`assets/assets/`, `imagery/imagery/`, `images/images/`, `src/src/`, `data/data/` — the R41(a) nesting, 114.6 MB) · the rest are stale top-level imagery/images. The **live entry bundle is `assets/index-ByWQ2Kd-.js` + `assets/index-Br-Ii2PD.css`** (KEEP, as is every one of the 680 local files). **Proposed SAFEST cleanup (owner's approval first): quarantine the extras into a folder INSIDE the app folder, verify the live site + the audit, and delete only after the owner approves — never touching any other domain's folder.** **(a) and (b) are FIXED (the audit reports `to fix: 0`).** **Done this session (2026-12-13): the sign-in now uses the SUPPLIED WHITE lockup, unaltered, and §BATCH B created TWO TEST BRANDS on `app` and PROVED the session path + tenancy end-to-end (20 assertions per brand, both directions). One REAL DEFECT was found and FIXED AT SOURCE: a restored session did NOT survive a reload (the boot-restore effect never set `operatingVertical`).** **After R41(c), the owner's recorded order continues:** the minimum app-only menu switch (work item 3), then the deal room and messaging, then the emails (EM-B2…EM-B4), then M4/M5, then the rest of the tracker in its recorded order. **The free-plan rule still stands: no real brand may be onboarded until `Mercenta App` is on Pro.**
 
 | # | Task | Status | Exact next action | Blocker | Owner |
 |---|---|---|---|---|---|
@@ -36,9 +36,13 @@ NEXT STEP: **R41 (c)** — the destructive cleanup of the accumulated stale remo
 **R8-M3 DONE (2026-12-12, platform commit `2f879c7`): THE IMAGE UPLOAD WRITE PATH.** `src/lib/media/imageStore.ts` is the ONE owner (`storeProductImage` + the fail-closed `validateImageFile`); the bytes go to **Supabase Storage** (bucket `brand-media`) through the NEW `platform-media` Edge Function, which **verifies its own signature** (`sessionAuth.verifyToken`), derives the tenant from the VERIFIED session and files the object under that tenant's OWN prefix; the browser never writes Storage. `BrandCatalogView` gained the upload control (it had NO image field and rendered no image at all) and stores the returned durable https URL, which the existing `ProductThumb` renders. NEW gate `scripts/validate-image-upload.mjs` (EXECUTED: every refusal + the honest `unavailable` path; 16 discovered checks) — **proved able to fail twice** (size cap removed → FAIL 1; the signature check removed → FAIL 1), files restored byte-identical. Platform corpus **45/45**. **⚠ FINDING (updated 2026-12-13) — the platform's function-backed data path is DEMO-ONLY** — `supabaseFunctionsBase()` returns null unless the address is DEMO. Its stated reason ("demo and app share ONE database") is now **FALSE**: R38 gave `app` its OWN Supabase project, and **R10 (the row marker) is SHELVED and will NOT be applied**, so R10 is **no longer the fix**. The fix is now **row R39** — make the function path follow the address-chosen project (`src/config/supabaseProjects.ts`). Until R39 lands, R8-M1's SAVE and R8-M3's UPLOAD **save in demo** and **fail closed (honestly, with no fake success) on `app`**. **NEXT: R39, then the readiness fix #3 — the deal room.** | owner approves each milestone's deploy | owner + Cline |
 | R39 | **The function-backed data path is DEMO-ONLY** — make `supabaseFunctionsBase()` follow the ADDRESS-CHOSEN project so R8-M1's onboarding SAVE and R8-M3's image UPLOAD actually work on `app` | **DONE — RELEASED AND VERIFIED LIVE (2026-12-13).** Code commit `f94d8de`; release via `scripts/deploy-app.sh R39`. The ONE owner gained `functionsBaseForHost()`; the demo-only gate is GONE; the separation gate is **26/26** (mutation-proved); the api-seam gate was **REPOINTED**. **VERIFIED LIVE:** the live bundle `assets/index-DfMw0sFL.js` is **byte-for-byte identical** to a fresh build (sha256 `ccaaa161…`, both); the app project's `platform-domain` answers 401 without a session; and a **Playwright/Chromium click-through** (`e2e/deployed-app-r39-function-path.spec.ts`, PASS) signed in with an approved account and saw the app **call its own project's functions and succeed**. Rollback: `docs/app-rollback-R39.json`. | none | Cline |
 | R40 | **The project-state CONTRACT names THREE files that a deliberate cleanup RETIRED** — `HANDOFF.md`, `STATUS_CHECK.md` and `requirements-registry.json` were removed by commit `ba2f3d2` (*"homepage repo = homepage only; mercenta-frontend-v1 is the source of truth"*), yet `.clinerules/project-state-contract.md` and `.clinerules/operating-model.md` still REQUIRE them as synchronised sources (rules 10 + 13: the rule update was owed by that commit and never happened) | **NOT STARTED (found 2026-12-13, rule 10)** | either **(a)** amend the two rule files so they describe the memory as it now is (`PROJECT_STATUS.md` + `MASTER_TRACKER.md` in the homepage; the platform repo is the platform's source of truth) — the smaller change, since the cleanup commit already records the decision — or **(b)** reinstate the three docs. **No gate reads these files, so the gap is invisible today** | **the owner's confirmation that the retirement stands** (this edits the permanent rules) | owner + Cline |
-| R41 | **`scripts/deploy-app.sh` defects — TWO FIXED, one remains.** (a) **FIXED (2026-12-13):** `put -r dist/x $REMOTE/x` copied the source dir INTO the existing target, creating `$REMOTE/x/x` on every re-release (observed: `assets/assets/…`); it now uses `put -r dist/x/. $REMOTE/x/` (content copy — verified against this server). (b) **FIXED (2026-12-13):** the audit placed `-b -` AFTER the hostname, so sftp printed its USAGE (stdout 0 lines) and the audit reported "seen remotely 0" and refused every release; and its size pattern captured the **link count** (`1`), not the size. Both fixed; the repaired audit now reports **`to fix: 0`** on a real release. **(c) REMAINS:** the remote still holds the **accumulated stale copies** from earlier releases (the nested `assets/assets/…` tree and old top-level bundles — the audit saw 3,080 remote files against 685 local). | **PARTIAL (a + b DONE, c NOT STARTED)** | **(c)** remove the remote files that are not in the current build (`rm` each extra file, then `rmdir` the emptied dirs — this server has **no recursive `rm`**, verified) — a **destructive** production action, so it needs the owner's approval first | **owner's approval for the destructive cleanup (c)** | owner + Cline |
+| R41 | **`scripts/deploy-app.sh` defects — TWO FIXED, one remains.** (a) **FIXED (2026-12-13):** `put -r dist/x $REMOTE/x` copied the source dir INTO the existing target, creating `$REMOTE/x/x` on every re-release (observed: `assets/assets/…`); it now uses `put -r dist/x/. $REMOTE/x/` (content copy — verified against this server). (b) **FIXED (2026-12-13):** the audit placed `-b -` AFTER the hostname, so sftp printed its USAGE (stdout 0 lines) and the audit reported "seen remotely 0" and refused every release; and its size pattern captured the **link count** (`1`), not the size. Both fixed; the repaired audit now reports **`to fix: 0`** on a real release. **(c) READ-ONLY REPORT DELIVERED (2026-12-13) — nothing was deleted.** The remote holds **3,853 files against 680 local; 3,173 extras (226.8 MB)**, grouped and reported to the owner (groups + examples in the `NEXT STEP:` line above). | **PARTIAL (a + b DONE, c REPORTED — awaiting the owner's approval)** | **(c)** remove the remote files that are not in the current build (`rm` each extra file, then `rmdir` the emptied dirs — this server has **no recursive `rm`**, verified) — a **destructive** production action, so it needs the owner's approval first | **owner's approval for the destructive cleanup (c)** | owner + Cline |
 | R42 | **A LIGHT VARIANT of the sign-in** (owner request, 2026-12-13) — the redesigned split sign-in is the brand's DARK identity only; the owner wants a light variant too | **NOT STARTED** | build a light-theme variant of `src/components/auth/RealSignIn.tsx` (ONE owner; the dark one stays the default; colours from `THEMES['brand-dark']`/`THEMES` — never a literal) | none | Cline |
-| R43 | **A WHITE WORDMARK SVG LOCKUP** (owner request, 2026-12-13) — the sign-in composes the white MARK + a text wordmark today, because `mercenta-logo-lockup-light.svg` fills **#000000** (invisible on the black page) and `mercenta-logo-lockup.svg` uses `currentColor` (resolves black) — see `RealSignIn.tsx → SignInLockup` | **NOT STARTED** | the owner supplies the white wordmark SVG (or asks Cline to build one), then it replaces the mark+text lockup in the sign-in | **the asset** — owner supplies it, or asks Cline to build it | owner + Cline |
+| R43 | **A WHITE WORDMARK SVG LOCKUP** (owner request, 2026-12-13) — the sign-in composed the white MARK + a text wordmark, because `mercenta-logo-lockup-light.svg` fills **#000000** and `mercenta-logo-lockup.svg` uses `currentColor` | **DONE — CODE + GATE + DEPLOY (2026-12-13)** | none — the owner asked to search the brand folder and use a supplied white lockup UNALTERED if one exists; it does | Cline |
+| R44 | **§BATCH B — THE TWO TEST BRANDS on `app`** (owner instruction, 2026-12-13) — "TEST Proper Pecans" (`brand-test-pecans`) and "TEST Brand B" (`brand-test-brand-b`), each with one BRAND user carrying `app_metadata.tenant_id` + `app_metadata.approved = true`, e-mail on the safe inbox (`mercentapartners+pecans@gmail.com`, `mercentapartners+brandb@gmail.com`), marked as TEST DATA (every id prefixed `test-` / `brand-test-`) so removal is ONE step | **DONE — CREATED AND PROVED (2026-12-13)** | none — test data; **REMOVE before the first real brand (id prefixes `brand-test-` / `test-`)**, together with the Pro upgrade | Cline |
+| R45 | **A RESTORED SESSION DID NOT SURVIVE A RELOAD** (found 2026-12-13 by the new deployed click-through `e2e/deployed-app-test-brand.spec.ts`) — the boot-restore effect in `GlobalStateContext.tsx` set `session`/`role`/`environment` but **not `operatingVertical`**, and `App.tsx` renders a workspace only when BOTH are set, so a brand could never stay signed in | **DONE — FIXED AT SOURCE + GATED (2026-12-13)** | none — the fix restores the vertical exactly as the interactive sign-in does; gate `scripts/validate-session-restore.mjs` (6 assertions, mutation-proved) | Cline |
+| R46 | **REAL BRAND ONBOARDING IS BLOCKED while `Mercenta App` is on the FREE plan** (standing blocker, recorded + enforced by `validate-app-release-plan.mjs`) | **BLOCKED — owner's upgrade** | **Upgrade `Mercenta App` to Pro** before the first real brand is onboarded (Free = no backups, paused after 7 days of low activity) | owner |
+
 | R9 | **Feature switches** — per-feature on/off in Super Admin, live mode only, server-enforced, audited | **NOT STARTED** | one `src/config/featureSwitches.ts` owner + persist + filter + server gate | none | Cline |
 | R10 | **Stage 0.4 — the demo/live row marker (`mode` on the state tables)** | **SHELVED (owner decision, 2026-12-12 later that day) — the marker is NOT the chosen route; `supabase/migrations/048_add_row_mode.sql` STAYS ON FILE, PREPARED, and MUST NOT BE APPLIED** | nothing to apply — the marker is **shelved, not merely pending**. Its gate `scripts/validate-row-mode.mjs` STAYS GREEN (**13/13**) and keeps proving the file is preparation-only and additive. **DO NOT APPLY 048.** The separation 048 was written for is now delivered by a **SEPARATE SUPABASE PROJECT FOR `app`** (row R38) | none — the decision is recorded | owner + Cline |
 | R11 | **Customer.io judged against Resend** — Flex vs Premium vs the alternatives, official sources | **NOT STARTED** | produce the report | none (report only) | Cline |
@@ -81,7 +85,72 @@ validators · §STEP B2/B3/B4.
 
 <!-- @@TRACKER-REMAINING-END@@ -->
 
-## §OWNER DIRECTIVE 2026-12-12 (LATER THAT DAY) — THE FIVE DECISIONS AND THE WORK ORDER
+## §BATCH B — THE TWO TEST BRANDS, THE END-TO-END PROOF, AND THE DEFECT IT FOUND (2026-12-13)
+
+**WHAT WAS ASKED.** Create two clearly-labelled TEST brands on the `Mercenta App` project, each with one
+brand user (`app_metadata.tenant_id` + `app_metadata.approved = true`, brand role, a safe-inbox e-mail),
+mark them as test data for ONE-step removal; then run M1/M2/M3 end to end on `app` and test tenant
+isolation BOTH ways. **RULES KEPT:** no real partner e-mail, no prospect contact, no real brand data,
+nothing on the CURRENT Supabase project modified, secrets never printed or committed, one deploy at a time.
+
+**WHAT WAS CREATED — on the `app` project ONLY (read back: tenants 23→25, accounts 1→3).**
+
+| What | Id / address | Notes |
+|---|---|---|
+| Brand | `brand-test-pecans` — "TEST Proper Pecans" | `platform_admin_state` tenant row + `brands` row + `brand_onboarding` `test-onb-pecans` |
+| Brand | `brand-test-brand-b` — "TEST Brand B" | same shape, `test-onb-brandb` |
+| User | `mercentapartners+pecans@gmail.com` | `app_metadata = { role:'brand', tenant_id:'brand-test-pecans', approved:true, test_data:true }` |
+| User | `mercentapartners+brandb@gmail.com` | same, Brand B |
+
+Passwords: generated, stored at `~/.config/mercenta/test-brand-accounts.env` (**mode 600**), OUTSIDE every
+repo and every review ZIP; never printed, never committed. **ONE-STEP REMOVAL:** every id is prefixed
+`brand-test-` / `test-`, so `DELETE … WHERE tenant_id LIKE 'brand-test-%'` plus the two auth users.
+**Standard plus-addressing was used; the owner authorised temporary addresses if the provider does not
+deliver to `+` aliases.**
+
+**THE PROOF — executed against the LIVE app project (`/tmp/m-tests.mjs`; 20 assertions per brand).**
+
+| # | Assertion | Pecans | Brand B |
+|---|---|---|---|
+| M-signin | brand sign-in (Supabase password grant) | **PASS** HTTP 200 | **PASS** |
+| metadata | `tenant_id` / `approved` / `role` on the account | **PASS** | **PASS** |
+| session | platform session minted, bound to the OWN tenant | **PASS** HTTP 200 | **PASS** |
+| escalate | asking for Super Admin is REFUSED | **PASS** 403 | **PASS** |
+| no-cred | session with no credential REFUSED | **PASS** 401 | **PASS** |
+| read | `platform-domain` returns ONLY the own brand's rows | **PASS** | **PASS** |
+| read | the OTHER brand's rows are INVISIBLE (tenant_id and brand_id) | **PASS** | **PASS** |
+| tamper | extra `tenant_id`/`brand_id` URL params are IGNORED | **PASS** | **PASS** |
+| M1 write | brand saves its OWN onboarding draft | **PASS** 200 | **PASS** |
+| M1 reload | the saved draft READS BACK (probe value) | **PASS** | **PASS** |
+| isolation | a WRITE to the OTHER brand is REFUSED | **PASS** 403 | **PASS** |
+
+**BROWSER CLICK-THROUGH on the DEPLOYED bundle** (`e2e/deployed-app-test-brand.spec.ts`, homepage repo,
+`DEPLOYED_BASE_URL=https://app.mercenta.co.uk`): **TEST Brand B — PASS** (sign in, workspace mounts,
+Pecans NEVER appears). **TEST Proper Pecans — sign-in + workspace mount + onboarding reachable PASSED, then
+FAILED at "still signed in after reload"** — see the defect below.
+
+**THE DEFECT IT FOUND — FIXED AT SOURCE (rule 07), with a gate.** The boot-restore effect in
+`GlobalStateContext.tsx` set `session`, `role` and `environment` but **not `operatingVertical`**, while
+`App.tsx` renders a workspace only when BOTH `session` AND `operatingVertical` are set. So on every RELOAD
+the restored session was discarded and the sign-in reappeared — **a brand could never stay signed in.**
+Fix: restore the vertical exactly as the interactive sign-in does (`restored.operatingVertical ?? 'core'`).
+Gate: **`scripts/validate-session-restore.mjs`** (6 assertions, **proved able to fail** — mutant → 5/6,
+restored byte-identical sha `07fc726b…`). Platform commit `34ca30a`; `validate:all` **49/49**; typecheck 0.
+
+**M-ITEM VERDICTS (honest, on `app` today).**
+- **M1 — the onboarding answers SAVE: REAL.** The write path (`platform-domain` → `brand_onboarding`,
+  idempotent) works from a brand session, is tenancy-scoped, and reads back. (The in-app 8-step UI save
+  still needs the browser walk-through after the session-restore fix is deployed.)
+- **M2 — ONE onboarding flow: REAL.** The dead 6-step wizard is gone (R8-M2); the 8-step view is the only flow.
+- **M3 — the image upload: PARTIAL.** The code path + the `platform-media` signature check are live, but the
+  upload was not exercised through the browser in this session and the app's brand-name display still reads
+  the raw tenant id (the `brands` browser read is RLS-refused for a non-uuid tenant) — recorded, not hidden.
+- **Email / account-activation / admin-review flows: NOT tested this session** (no send is permitted; the
+  admin review screen is R37, NOT STARTED).
+
+**REAL BRAND ONBOARDING REMAINS BLOCKED while `Mercenta App` is on the FREE plan.**
+
+
 
 > Recorded from the owner's own words so no future session re-opens it. **Where any earlier line in this
 > file disagrees with this block, THIS block wins and the earlier line is the stale one to fix.**
