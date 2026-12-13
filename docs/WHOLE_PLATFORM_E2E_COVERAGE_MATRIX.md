@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 118 · **Capabilities:** 8
+**Scenarios:** 119 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -31,7 +31,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | integrations | 3 |
 | onboarding_acquisition | 10 |
 | operations | 9 |
-| platform | 54 |
+| platform | 55 |
 
 ## Scenarios
 
@@ -70,6 +70,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-deductions | finance | mixed | happy | `e2e/deductions.spec.ts` | — |
 | spec-delivery-appointment | commerce_logistics | mixed | happy | `e2e/delivery-appointment.spec.ts` | — |
 | spec-deployed-amazon-freight-carrier | platform | mixed | happy | `e2e/deployed-amazon-freight-carrier.spec.ts` | — |
+| spec-deployed-app-partner-login | platform | mixed | happy | `e2e/deployed-app-partner-login.spec.ts` | — |
 | spec-deployed-app-r39-function-path | platform | mixed | happy | `e2e/deployed-app-r39-function-path.spec.ts` | — |
 | spec-deployed-app-signin-verification | platform | mixed | happy | `e2e/deployed-app-signin-verification.spec.ts` | — |
 | spec-deployed-app-test-brand | platform | mixed | happy | `e2e/deployed-app-test-brand.spec.ts` | — |

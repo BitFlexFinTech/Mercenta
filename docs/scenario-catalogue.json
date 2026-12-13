@@ -382,6 +382,15 @@
       "expects": "The deployed amazon freight carrier journey renders and behaves as its spec asserts."
     },
     {
+      "id": "spec-deployed-app-partner-login",
+      "capability": "platform",
+      "journey": "deployed app partner login",
+      "actor": "mixed",
+      "type": "happy",
+      "spec": "e2e/deployed-app-partner-login.spec.ts",
+      "expects": "The deployed app partner login journey renders and behaves as its spec asserts."
+    },
+    {
       "id": "spec-deployed-app-r39-function-path",
       "capability": "platform",
       "journey": "deployed app r39 function path",
