@@ -11,6 +11,10 @@ import {
   type PublicLinkPage,
 } from '@/config/positioning';
 import { COMPANY_TAX_REGISTRATION } from '@/config/company';
+/* §ADMIN LOGIN (2026-12-13, owner instruction) — the marketing footer carries the discreet
+   "staff entrance" to the platform's sign-in. `doors.ts` is the ONE owner of the address, and the
+   link respects the same §DOORS gate as every other platform-facing control. */
+import { PLATFORM_ORIGIN, platformLinksGated } from '@/config/doors';
 import { COOKIE_SETTINGS_EVENT } from '@/components/marketing/CookieNotice';
 import { BrandLockup } from '@/components/shared/BrandLockup';
 import { APPROVED_CATEGORIES } from '@/types';
@@ -268,13 +272,27 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center gap-2 border-t border-[var(--mr-band-hairline)] pt-6 text-center">
-          <p className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-band-text-muted)]">
-            Global Brands. UK Distribution. Smarter Growth.
-          </p>
-          <p className="font-mono text-ds-micro text-[var(--mr-band-text-muted)]">
-            &copy; {new Date().getFullYear()} Mercenta Partners Ltd. All rights reserved.
-          </p>
+        <div className="mt-8 flex flex-col items-center gap-3 border-t border-[var(--mr-band-hairline)] pt-6 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+          <div className="flex flex-col items-center gap-2 sm:items-start">
+            <p className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-band-text-muted)]">
+              Global Brands. UK Distribution. Smarter Growth.
+            </p>
+            <p className="font-mono text-ds-micro text-[var(--mr-band-text-muted)]">
+              &copy; {new Date().getFullYear()} Mercenta Partners Ltd. All rights reserved.
+            </p>
+          </div>
+          {/* §ADMIN LOGIN — the owner's discreet "staff entrance", in the footer's bottom corner.
+              It is a plain link to the platform's sign-in: what keeps people out is the password,
+              never the link being small. Hidden while the §DOORS gate is shut. */}
+          {!platformLinksGated() && (
+            <a
+              href={PLATFORM_ORIGIN}
+              data-testid="footer-admin-login"
+              className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-band-text-muted)] transition-colors hover:text-[var(--mr-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mr-accent)]"
+            >
+              Admin login
+            </a>
+          )}
         </div>
       </div>
     </footer>

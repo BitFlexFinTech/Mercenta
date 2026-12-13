@@ -4357,6 +4357,16 @@
       "spec": "e2e/deployed-amazon-freight-carrier.spec.ts",
       "test": "the Logistics Hub carrier filter shows Amazon Freight as pending",
       "expects": "Against the actually-deployed bundle (not source, not a local build): signing in as Super Admin and opening the Logistics Hub renders the shipment wizard WITHOUT the app-root error boundary; walking the wizard to STEP 5 (Service and Book) shows the CARRIER FILTER; Amazon Freight appears there as a GREYED, aria-disabled entry whose own text says it is awaiting a key; and a LIVE carrier (DHL Express) is still enabled — so the filter is proven to be the real control rather than a page that merely mentions the word. It also proves that no account number, credit limit or raw carrier cost reached this staff-and-brand-facing surface. Required by .clinerules/ui-phase-clickthrough-verification.md. THIS SPEC FOUND AND CLOSED A LIVE DEFECT: its first run showed the Logistics Hub blanked by a TypeError, because the DEPLOYED platform-dhl-calculate-po returned a calculation with no rates list; that function was redeployed from source, and the wizard now REFUSES a partial answer instead of trusting it."
+    },
+    {
+      "id": "spec-deployed-app-r39-function-path",
+      "capability": "platform",
+      "journey": "the DEPLOYED app \u2014 the sign-in renders and the function-backed data path follows the ADDRESS",
+      "actor": "mixed",
+      "type": "happy",
+      "spec": "e2e/deployed-app-r39-function-path.spec.ts",
+      "test": "the sign-in renders, an approved account gets in, and the app project functions answer",
+      "expects": "Against the actually-deployed app bundle: the REAL sign-in form renders; an approved account signs in and the workspace mounts; and the app CALLS ITS OWN Supabase project's functions and at least one SUCCEEDS. That is exactly what \u00a7R39 fixed \u2014 before it the base was null on `app`, so no such call was made at all. Required by .clinerules/ui-phase-clickthrough-verification.md."
     }
   ]
 }
