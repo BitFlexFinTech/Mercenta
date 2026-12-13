@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 439 · **Capabilities:** 8
+**Scenarios:** 441 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -31,7 +31,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | integrations | 11 |
 | onboarding_acquisition | 60 |
 | operations | 48 |
-| platform | 106 |
+| platform | 108 |
 
 ## Scenarios
 
@@ -232,6 +232,8 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | pf-audit-on-behalf-attributed | platform | super_admin | happy | `e2e/crm.spec.ts` | `6. On-behalf actions are attributed in the audit log` |
 | pf-audit-surface-a11y | platform | super_admin | a11y | `e2e/accessibility.spec.ts` | `4. Audit log is structurally sound and scan-clean` |
 | pf-audit-surface-renders | platform | super_admin | happy | `e2e/crm.spec.ts` | `5. Audit log renders` |
+| pf-deployed-app-signin-verification | platform | public_visitor | refusal | `e2e/deployed-app-signin-verification.spec.ts` | `stranger sees only the sign-in, no demo cards; approved account gets in; wrong password refused` |
+| pf-deployed-marketing-footer-admin-login | platform | public_visitor | happy | `e2e/deployed-marketing-footer-admin-login.spec.ts` | `the deployed footer "Admin login" link reaches the app sign-in` |
 | pf-deployed-marketing-site-live-header-controls | platform | public_visitor | happy | `e2e/deployed-marketing-site.spec.ts` | `the site is live and its header controls are present` |
 | pf-deployed-partner-login-open-door | platform | public_visitor | happy | `e2e/deployed-partner-login.spec.ts` | `the deployed Partner Login button opens the platform sign-in (not inert)` |
 | pf-design-system-canonical-kit | platform | super_admin | happy | `e2e/design-system.spec.ts` | `canonical kit renders` |

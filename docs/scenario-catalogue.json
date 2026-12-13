@@ -4367,6 +4367,26 @@
       "spec": "e2e/deployed-app-r39-function-path.spec.ts",
       "test": "the sign-in renders, an approved account gets in, and the app project functions answer",
       "expects": "Against the actually-deployed app bundle: the REAL sign-in form renders; an approved account signs in and the workspace mounts; and the app CALLS ITS OWN Supabase project's functions and at least one SUCCEEDS. That is exactly what \u00a7R39 fixed \u2014 before it the base was null on `app`, so no such call was made at all. Required by .clinerules/ui-phase-clickthrough-verification.md."
+    },
+    {
+      "id": "pf-deployed-app-signin-verification",
+      "capability": "platform",
+      "journey": "the DEPLOYED app sign-in — a stranger, a wrong password, an approved account",
+      "actor": "public_visitor",
+      "type": "refusal",
+      "spec": "e2e/deployed-app-signin-verification.spec.ts",
+      "test": "stranger sees only the sign-in, no demo cards; approved account gets in; wrong password refused",
+      "expects": "Against the actually-deployed bundle on https://app.mercenta.co.uk: the split brand-dark sign-in renders; NO demo-only login card or role-picker label appears; a WRONG password is REFUSED with a visible error; and the APPROVED account signs in against the app's own database (the workspace mounts), with no page errors. Required by .clinerules/ui-phase-clickthrough-verification.md."
+    },
+    {
+      "id": "pf-deployed-marketing-footer-admin-login",
+      "capability": "platform",
+      "journey": "the DEPLOYED marketing site — the footer 'Admin login' link",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/deployed-marketing-footer-admin-login.spec.ts",
+      "test": "the deployed footer \"Admin login\" link reaches the app sign-in",
+      "expects": "Against the actually-deployed bundle on https://mercenta.co.uk: the footer carries a VISIBLE 'Admin login' link whose target is app.mercenta.co.uk, and clicking it lands on the app's REAL sign-in form. Required by .clinerules/ui-phase-clickthrough-verification.md."
     }
   ]
 }
