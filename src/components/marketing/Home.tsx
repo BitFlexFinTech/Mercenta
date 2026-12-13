@@ -319,7 +319,16 @@ export function Home({ content }: { content?: HomepageContent } = {}) {
     // go into the demo's own one-click-login environment.
     const isDemoMirror =
       typeof window !== 'undefined' && window.location.hostname === DEMO_HOST;
-    window.location.assign(isDemoMirror ? DEMO_PLATFORM_ORIGIN : PLATFORM_ORIGIN);
+    // §NEW-TAB (owner instruction, 2026-12-13) — the platform opens in a NEW TAB,
+    // never in this one: the visitor keeps the marketing page they were reading.
+    // `noopener,noreferrer` gives the opened platform no handle on this page (a
+    // security default, not a nicety). Pinned by `scripts/validate-doors-gate.mjs`
+    // DG8, which FAILS if this reverts to a same-tab `window.location.assign`.
+    window.open(
+      isDemoMirror ? DEMO_PLATFORM_ORIGIN : PLATFORM_ORIGIN,
+      '_blank',
+      'noopener,noreferrer'
+    );
   };
 
   // §D3 — Request Partner Access stays an on-site sales enquiry: ungated, it

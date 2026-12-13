@@ -101,11 +101,20 @@ check(
 );
 
 check('DG7 Home imports the doors gate', home.includes("from '@/config/doors'"));
+/* §NEW-TAB (owner instruction, 2026-12-13) — DG8 IS REPOINTED (rule 08: a check whose contract
+   changed asserts the NEW truth; it is never deleted, never weakened). The owner directed that the
+   platform open in a NEW TAB. The SAME assertion still proves the gate is evaluated inside Home and
+   that an ungated click leaves for the PLATFORM (never an internal login); it now additionally pins
+   the NEW-TAB mechanism (`window.open(…, '_blank', …)` with `noopener`) and keeps an ABSENCE GUARD
+   against a silent return to the same-tab `window.location.assign` the owner asked to remove. */
 check(
-  'DG8 the gate is evaluated inside Home (a gated click refuses; an ungated click goes to the PLATFORM, never an internal login)',
+  'DG8 (repointed, §NEW-TAB) an ungated click OPENS the PLATFORM in a NEW TAB — never the same tab, never an internal login',
   home.includes('platformLinksGated()') &&
     home.includes('PLATFORM_ORIGIN') &&
-    home.includes('window.location.assign(')
+    /window\.open\(/.test(home) &&
+    /'_blank'/.test(home) &&
+    /noopener/.test(home) &&
+    !home.includes('window.location.assign(')
 );
 /* §STAGE 1 (2026-12-07, OWNER INSTRUCTION) — DG9 IS REPOINTED (rule 08: a check whose contract
    changed is rewritten to assert the NEW truth, never deleted, never weakened). It used to require

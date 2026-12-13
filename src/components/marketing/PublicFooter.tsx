@@ -283,10 +283,16 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
           </div>
           {/* §ADMIN LOGIN — the owner's discreet "staff entrance", in the footer's bottom corner.
               It is a plain link to the platform's sign-in: what keeps people out is the password,
-              never the link being small. Hidden while the §DOORS gate is shut. */}
+              never the link being small. Hidden while the §DOORS gate is shut.
+
+              §NEW-TAB (owner instruction, 2026-12-13) — the link opens the platform in a NEW TAB,
+              never in this one; `target="_blank"` with `rel="noopener noreferrer"` also denies the
+              opened page a handle on this page. */}
           {!platformLinksGated() && (
             <a
               href={PLATFORM_ORIGIN}
+              target="_blank"
+              rel="noopener noreferrer"
               data-testid="footer-admin-login"
               className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-band-text-muted)] transition-colors hover:text-[var(--mr-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mr-accent)]"
             >

@@ -8,7 +8,8 @@
  * WHAT IT PROVES, on the live site:
  *   1. the footer carries a visible "Admin login" link (`data-testid="footer-admin-login"`);
  *   2. its target is the platform address (`app.mercenta.co.uk`), NOT a dead or self link;
- *   3. clicking it lands on the platform's REAL sign-in form.
+ *   3. clicking it OPENS the platform's REAL sign-in form in a NEW TAB (§NEW-TAB, owner instruction
+ *      2026-12-13) and does NOT navigate the marketing page itself.
  *
  * Run against the marketing site:
  *   DEPLOYED_BASE_URL=https://mercenta.co.uk npx playwright test \
@@ -31,16 +32,31 @@ test('the deployed footer "Admin login" link reaches the app sign-in', async ({ 
   expect(href, 'the footer Admin login link must target the platform address').toMatch(
     /^https?:\/\/app\.mercenta\.co\.uk/
   );
+  await expect(
+    link,
+    'the footer Admin login link must OPEN IN A NEW TAB (§NEW-TAB, owner instruction 2026-12-13)'
+  ).toHaveAttribute('target', '_blank');
 
-  await link.click();
+  /* §NEW-TAB (owner instruction, 2026-12-13) — the link opens the platform in a NEW TAB, so the
+     click produces a POPUP and the marketing page stays put. Assert the POPUP, not the original
+     page (the same-tab behaviour is what the owner asked to remove). */
+  const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
 
   /* The destination is the app's REAL sign-in — proven, not assumed. */
   await expect(
-    page,
-    'the footer Admin login link must navigate to app.mercenta.co.uk'
+    popup,
+    'the footer Admin login link must OPEN app.mercenta.co.uk in a NEW TAB'
   ).toHaveURL(/^https?:\/\/app\.mercenta\.co\.uk/, { timeout: 45_000 });
   await expect(
-    page.getByTestId('real-sign-in'),
+    popup.getByTestId('real-sign-in'),
     'the destination must be the app sign-in form'
-  ).toBeVisible({ timeout: 30_000 });
+  ).toBeVisible({ timeout: 60_000 });
+  /* §R29 (measured 2026-12-13): the app's entry bundle is ~762 KB gzip on a slow host, so the
+     sign-in form first paints at about 30 s from this machine. 60 s gives that honest headroom
+     (and stays inside the deployed config's 90 s per-test limit) WITHOUT weakening the assertion —
+     the form must still appear. */
+  await expect(
+    page,
+    'the marketing page must NOT be navigated away — the platform opens in a NEW tab'
+  ).not.toHaveURL(/^https?:\/\/app\.mercenta\.co\.uk/);
 });
