@@ -1154,6 +1154,15 @@
       "type": "happy",
       "spec": "e2e/xero.spec.ts",
       "expects": "The xero journey renders and behaves as its spec asserts."
+    },
+    {
+      "id": "spec-local-app-r45-reload",
+      "capability": "platform",
+      "journey": "session restore",
+      "actor": "mixed",
+      "type": "happy",
+      "spec": "e2e/local-app-r45-reload.spec.ts",
+      "expects": "A signed-in brand SURVIVES a reload: the workspace is still mounted and the sign-in is not shown (the §R45 defect). Runs against a LOCAL build served under the REAL address, so the app runs in live mode."
     }
   ]
 }

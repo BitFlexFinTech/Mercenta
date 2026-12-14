@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 119 · **Capabilities:** 8
+**Scenarios:** 120 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -31,7 +31,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | integrations | 3 |
 | onboarding_acquisition | 10 |
 | operations | 9 |
-| platform | 55 |
+| platform | 56 |
 
 ## Scenarios
 
@@ -101,6 +101,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-launch-centre | platform | mixed | happy | `e2e/launch-centre.spec.ts` | — |
 | spec-legal-agreements | platform | mixed | happy | `e2e/legal-agreements.spec.ts` | — |
 | spec-listing-analyzer | platform | mixed | happy | `e2e/listing-analyzer.spec.ts` | — |
+| spec-local-app-r45-reload | platform | mixed | happy | `e2e/local-app-r45-reload.spec.ts` | — |
 | spec-logistics-hub-map | commerce_logistics | mixed | happy | `e2e/logistics-hub-map.spec.ts` | — |
 | spec-logistics-providers | commerce_logistics | mixed | happy | `e2e/logistics-providers.spec.ts` | — |
 | spec-logistics-wave3 | commerce_logistics | mixed | happy | `e2e/logistics-wave3.spec.ts` | — |
