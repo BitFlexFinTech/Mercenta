@@ -78,9 +78,23 @@ async function readTable(token, table, select, extraQuery = '') {
     `${appEnv.url}/functions/v1/platform-domain?table=${table}&select=${select}${extraQuery}`,
     { headers: { apikey: appEnv.anon, Authorization: `Bearer ${token}` } }
   );
-  let rows = [];
-  try { rows = await res.json(); } catch { rows = []; }
-  return { status: res.status, rows: Array.isArray(rows) ? rows : [], body: rows };
+  let body = null;
+  try { body = await res.json(); } catch { body = null; }
+  /* §R64 DEFECT FIX (2026-12-14) — THE ENVELOPE. `platform-domain` answers `{ ok, rows: [...] }`, NOT a
+     bare array. This probe previously assumed a bare array, so `Array.isArray(body)` was FALSE even on a
+     PERFECT read: it reported 0 rows and EVERY isolation assertion PASSED VACUOUSLY (a check that cannot
+     fail proves nothing — rule 07/10). It is now unwrapped from `body.rows`, and `envelopeCount` records
+     the envelope's own count so a dropped/silent parse is caught rather than passing as "0 rows". The
+     app's own reader (`mercenta-frontend-v1/src/data/api.ts`: `body?.ok && Array.isArray(body.rows)`)
+     already unwraps it correctly; the probe was the only mis-reader. */
+  const envelopeRows = body && Array.isArray(body.rows) ? body.rows : null;
+  const rows = envelopeRows ?? (Array.isArray(body) ? body : []);
+  return {
+    status: res.status,
+    rows,
+    envelopeCount: envelopeRows ? envelopeRows.length : null,
+    body,
+  };
 }
 
 const readOrders = (token, extraQuery = '') =>
@@ -110,17 +124,22 @@ for (const brand of BRANDS) {
      finding), not the request shape. */
   const control = await readControl(ps.token);
   ok(control.status === 200, `CONTROL: the deployed function reads a known brand table (HTTP ${control.status})`);
+  ok(control.envelopeCount !== null, 'CONTROL: the response envelope was UNDERSTOOD (`{ ok, rows }`, not a bare array)');
 
   const own = await readOrders(ps.token);
   const readOk = own.status === 200;
   ok(readOk, `reads its own purchase orders (HTTP ${own.status}${readOk ? '' : `: ${JSON.stringify(own.body).slice(0, 160)}`})`);
 
-  /* §VERIFY-BEFORE-CLAIMING — an isolation assertion is only MEANINGFUL on a successful read. If the
-   * read failed, these are reported as UNVERIFIED (a failure), never as a vacuous pass. */
-  if (!readOk) {
-    ok(false, 'UNVERIFIED: every-row-belongs-to-this-brand (the read did not succeed, so nothing was proved)');
-    ok(false, 'UNVERIFIED: a tampered brand_id is ignored (the read did not succeed, so nothing was proved)');
+  /* §VERIFY-BEFORE-CLAIMING — an isolation assertion is only MEANINGFUL on a successful, UNDERSTOOD read.
+   * If the read failed OR the envelope was not understood, these are reported as UNVERIFIED (a failure),
+   * never as a vacuous pass. */
+  if (!readOk || own.envelopeCount === null) {
+    ok(false, 'UNVERIFIED: the read returned no readable envelope, so nothing was proved');
+    ok(false, 'UNVERIFIED: every-row-belongs-to-this-brand (nothing was proved)');
+    ok(false, 'UNVERIFIED: a tampered brand_id is ignored (nothing was proved)');
   } else {
+    /* The parse must not silently drop rows: the parsed count must equal the envelope's own count. */
+    ok(own.rows.length === own.envelopeCount, `no rows were dropped in reading (envelope ${own.envelopeCount}, parsed ${own.rows.length})`);
     const foreign = own.rows.filter((r) => r.brand_id && r.brand_id !== brand.tenant);
     ok(foreign.length === 0, `EVERY row belongs to this brand (own rows: ${own.rows.length}, foreign: ${foreign.length})`);
 
