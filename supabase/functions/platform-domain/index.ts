@@ -88,6 +88,16 @@ const ALLOWED_TABLES: Record<string, string> = {
   commerce_invoices: 'brand_id',
   commerce_payments: 'brand_id',
   commerce_activities: 'brand_id',
+  /* §R51b — the Amazon VENDOR (1P) feed tables (`049_create_vendor_api_persistence.sql`,
+     `src/data/domainRepository.ts → DOMAIN_TABLES`). The port now hydrates and writes them, so
+     they must be reachable here or every vendor read/write would be refused `DOMAIN_TABLE_NOT_ALLOWED`
+     (403) and SILENTLY seeded — the same defect class as `shipments` and the `commerce_*` tables above.
+     `vendor_sync_runs` is scoped by `tenant_id` (a run belongs to Mercenta operations); the other
+     three are brand-scoped (`brand_id`). Pinned by `scripts/validate-domain-allowlist.mjs`. */
+  vendor_sync_runs: 'tenant_id',
+  vendor_purchase_orders: 'brand_id',
+  vendor_po_lines: 'brand_id',
+  vendor_shipments: 'brand_id',
 };
 
 /**
@@ -120,6 +130,11 @@ const WRITE_TABLES = new Set<string>([
   'preaudit_assessments',
   'routing_decisions',
   'commercial_readiness_records',
+  /* §R51b — the Amazon VENDOR (1P) feed tables (see the allowlist note above). */
+  'vendor_sync_runs',
+  'vendor_purchase_orders',
+  'vendor_po_lines',
+  'vendor_shipments',
 ]);
 
 function corsHeaders(): Record<string, string> {

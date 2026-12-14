@@ -192,7 +192,7 @@ pattern: `vendor_sync_runs` · `vendor_purchase_orders` · `vendor_po_lines` · 
 everywhere. Proved by **`scripts/validate-vendor-persistence.mjs` (20/20, mutation-proved)**.
 **The migration is NOT applied** — it reaches a project only through that project's migration path.
 
-**Sync — R51b — NEXT.** ONE owner in the platform repo (`src/lib/vendor/vendorSync.ts`) that:
+**Sync — R51b — DONE (2026-12-14).** `src/lib/vendor/vendorSync.ts` (platform repo), gated by `scripts/validate-vendor-sync.mjs` (**9 checks incl. an EXECUTED probe; mutation-proved**). ONE owner that:
 - reads through the **EXISTING** mock-first seam (`src/lib/spapi`) — the MockAmazon client until
   real credentials exist, then the real client, with **zero** changes in the owner;
 - **derives the brand tenant from the PO's own lines**, never from a caller, so a PO cannot be
