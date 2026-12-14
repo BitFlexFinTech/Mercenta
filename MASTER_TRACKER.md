@@ -104,7 +104,31 @@ proposed set, the tooling decision) · §EMAILS **EM-B1** (D1/D2/D3 fixed at sou
 migrations 041–043 + 047 · the two owed documents (B1) · the Amazon logos · the two failing homepage
 validators · §STEP B2/B3/B4.
 
+| R60 | **REMOVE THE DEMO DATA AND THE TWO TEST BRANDS BEFORE THE FIRST REAL BRAND** (owner decision 2 — "the removal blocker") | **NOT STARTED — BLOCKED ON THE OWNER'S GO-AHEAD** (a destructive act) | remove the DEMO vendor rows (`vendor_*` where `simulated = true`), the DEMO catalogue rows (`catalog_submissions` where `simulated = true`), the two `brand-test-*` tenants and their two auth users. Every id is prefixed for ONE-step removal. | **the owner's approval** (destructive) | Cline + owner |
+| R61 | **RELEASE SAFETY — `index.html` can never go live before every file it references is on the server, and an audit that stalls FAILS instead of hanging** (owner message, item 2) | **DONE — BUILT, GATED AND PROVEN (2026-12-14)** | none | none | Cline |
+| R62 | **The owner's decisions 2, 3, 4 and 6** — demo-data labels · the 6am failed-run row + the job report · the wrong-database guard + the apply-instructions record · the network-timeout gate split | **DONE — ALL FOUR (2026-12-14)** | none | none | Cline |
+| R63 | **THE ONE-PAGE ONBOARD-A-REAL-BRAND PLAN** (owner message, item 3) | **DONE — `docs/ONBOARD_A_REAL_BRAND_PLAN.md` (2026-12-14)** | none — a planning document; it names R46/R44/R55/R4–R6/R8/R37/R38 as the build it depends on | none | Cline |
+
 <!-- @@TRACKER-REMAINING-END@@ -->
+
+## §SESSION 2026-12-14 (second) — THE OWNER'S DECISIONS 2/3/4/6, RELEASE SAFETY, AND THE PLAN
+
+**CONTINUE PROTOCOL — the tracker was VERIFIED against git and TWO STALE RESUME STATES WERE FOUND AND ARE BEING CORRECTED.** The `PROJECT_STATUS.md` resume blocks recorded homepage `65ec7fc` and platform `3c406e5`; the ACTUAL heads were homepage **`44befa7`** and platform **`f7f532d`** (two commits ahead: R45 released + the tracker mirrored). Cause: the R45 release advanced the platform but only the platform's own file was updated. Fixed in the same change as this record.
+
+**DECISION 2 — DEMO-DATA LABELS.** The seed now labels every row DEMO in two independent places: the `simulated` column and `status='demo'` on the catalogue rows (they used to say `'live'` — **the Supabase-seed finding**: a DEMO catalogue row read as a live claim). `scripts/seed-vendor-demo.mjs` is recorded in `BUILD-EXCEPTIONS.md` (the gate treats `scripts/` as plumbing; the entry is the explicit record the owner asked for). The removal blocker is row **R60**.
+
+**DECISION 3 — THE 6AM FAILED-RUN ROW + THE JOB REPORT.** The scheduled job records `failed` when a pull cannot run, and its first real run WILL be `failed` (the function is not deployed). The seed now writes BOTH run states (`vsync-DEMO-SEED` = ok, `vsync-DEMO-0600-FAILED` = failed). NEW read-only `scripts/report-vendor-job.mjs` prints every recorded run (newest first), the schedule (from the committed migration, marked as such), and exits non-zero if the NEWEST run was a real failure. Refuses any project but `app`.
+
+**DECISION 4 — THE WRONG-DATABASE GUARD + THE APPLY-INSTRUCTIONS RECORD.** NEW `scripts/apply-app-migration.sh`: applies ONE migration to the `app` project, asserts the app ref, **refuses the shelved `048` by name**, never calls `supabase db push`, and passes the password through the ENVIRONMENT (never a command line). NEW `docs/APPLYING_MIGRATIONS.md` records HOW a migration reaches a database and WHICH ones were applied where. Reason it exists: the repo is `supabase link`ed to the DEMO project (`supabase/.temp/project-ref` = `jcjevaepsweoeiawfurr`), so `db push` would write to the WRONG database.
+
+**DECISION 6 — THE NETWORK-TIMEOUT GATE, SPLIT INTO ITS OWN GATE.** NEW platform gate `scripts/validate-deploy-network-timeouts.mjs` (9 checks) measures ONLY the network bounds: every deploy script sets `ConnectTimeout` AND the keep-alives, and the audit's SFTP calls all route through ONE bounded helper with a Python `timeout=`. It found and fixed a REAL gap: `deploy-demo.sh` had **no `ConnectTimeout`**.
+
+**RELEASE SAFETY (owner item 2).** `deploy-app.sh` now (a) bounds EVERY audit SFTP call (`timeout=SFTP_TIMEOUT`, so a stall FAILS instead of hanging) and (b) runs NEW `scripts/audit-index-refs.mjs` — which refuses unless every file `index.html` REFERENCES is present remotely at the right size — IMMEDIATELY BEFORE the `index.html` upload. `deploy-demo.sh` now sets `ConnectTimeout` and **refuses the switch-over when any upload batch failed** (it previously counted failures and replaced `index.html` anyway). NEW gate `scripts/validate-deploy-index-safety.mjs` (9 checks) enforces the ORDER and **SIMULATES a partial/stalled upload**, showing the guard REFUSES so the OLD site stays live. NEW `e2e/deployed-release-check.spec.ts` is the clean-browser post-release check.
+
+**THE PLAN (owner item 3).** `docs/ONBOARD_A_REAL_BRAND_PLAN.md` — the ordered, costed path to one real brand.
+
+**NOT DONE THIS SESSION (stated, not hidden): R55 is NOT STARTED**, and the sequence after it (the deal room, R37, the brand menu switch, EM-B2…B4) is NOT STARTED. R58 stays report-only; no DNS was changed. The plan says so.
+
 
 ## §BATCH B — THE TWO TEST BRANDS, THE END-TO-END PROOF, AND THE DEFECT IT FOUND (2026-12-13)
 

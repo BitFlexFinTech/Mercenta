@@ -16,10 +16,24 @@
  *   · it is IDEMPOTENT: every row has a canonical id, so re-running it updates in place;
  *   · it writes NOTHING that claims to be live, and it invents no real brand, SKU or money.
  *
+ * §OWNER DECISION 2 (2026-12-14) — DEMO-DATA LABELS. Every seeded row is labelled DEMO in TWO
+ * independent places, so the provenance survives whichever path reads it: the `simulated` column
+ * (`NOT NULL`, migration 049/022) and, on the CATALOGUE rows, `status='demo'` (they used to say
+ * `'live'`, which a reader could mistake for a live claim — the Supabase-seed finding below). The
+ * brand screen (R55) additionally renders a DEMO banner for any row whose `simulated` is true.
+ *
+ * §OWNER DECISION 3 (2026-12-14) — THE 6AM FAILED-RUN ROW. The scheduled job `vendor-sync-0600-uk`
+ * (migration 050) records ONE `vendor_sync_runs` row per pull, `failed` when the pull could not run.
+ * The scheduled Edge Function is not yet deployed, so its FIRST real run will be recorded as
+ * `failed` — the failure path, not just the happy path. This script therefore seeds BOTH run states
+ * (one `ok`, one `failed`) as unmistakable DEMO rows, so the brand screen and the run report can be
+ * seen in both states before any live pull exists.
+ *
  * It seeds BOTH halves of the chain:
  *   1. the CATALOGUE (`catalog_submissions`: brand_id + sku) — the list that decides which brand an
  *      order belongs to, which the scheduled sync reads;
- *   2. the ORDERS (`vendor_purchase_orders` + `vendor_po_lines` + one `vendor_sync_runs` row).
+ *   2. the ORDERS (`vendor_purchase_orders` + `vendor_po_lines` + TWO `vendor_sync_runs` rows — an
+ *      `ok` run and the `failed` scheduled run).
  *
  * Run: node scripts/seed-vendor-demo.mjs
  */
@@ -81,7 +95,10 @@ for (const brand of BRANDS) {
       brand_id: brand.brandId,
       product_id: `prod-${brand.brandId}-${i + 1}`,
       sku,
-      status: 'live',
+      /* §DECISION 2 — the Supabase-seed finding: this used to say 'live'. `status` here is the
+       * catalogue row's own lifecycle field (the sync does not filter on it), but 'live' on a DEMO
+       * row read as a live claim. 'demo' states the provenance honestly. */
+      status: 'demo',
       submission_id: `DEMO-SUB-${brand.brandId}-${i + 1}`,
       simulated: true,
       payload: { demo: true, note: DEMO_NOTE, sku },
@@ -132,6 +149,13 @@ for (const brand of BRANDS) {
   }
 }
 
+/* §DECISION 3 — TWO demo run rows: the happy path AND the failure path.
+ * The scheduled job records `failed` when a pull cannot run (supabase/functions/vendor-sync
+ * → writeRun). Its first REAL run will be `failed` (the function is not deployed yet), so the
+ * failure state must be visible on the brand screen and in the run report before then. Both rows
+ * are unmistakable DEMO rows: `simulated: true` and a payload whose `demo` note says so. The
+ * `failed` row deliberately carries the honest reason, never a real Amazon error. */
+const nowIso = new Date().toISOString();
 const run = [
   {
     id: 'vsync-DEMO-SEED',
@@ -139,11 +163,24 @@ const run = [
     source: SOURCE,
     status: 'ok',
     simulated: true,
-    started_at: new Date().toISOString(),
-    finished_at: new Date().toISOString(),
+    started_at: nowIso,
+    finished_at: nowIso,
     counts: { polled: pos.length, written: pos.length, refused: 0 },
     error: null,
     payload: { demo: true, note: DEMO_NOTE, source: SOURCE },
+  },
+  {
+    /* The 06:00 job's FIRST run — shown in its FAILURE state. */
+    id: 'vsync-DEMO-0600-FAILED',
+    tenant_id: OPS_TENANT,
+    source: SOURCE,
+    status: 'failed',
+    simulated: true,
+    started_at: nowIso,
+    finished_at: nowIso,
+    counts: { polled: 0, written: 0, refused: 0 },
+    error: 'DEMO — the scheduled 06:00 run is shown in its FAILED state; the vendor-sync function is not deployed yet, so this run pulled nothing. Not a real Amazon error.',
+    payload: { demo: true, note: DEMO_NOTE, source: SOURCE, schedule: 'vendor-sync-0600-uk' },
   },
 ];
 
@@ -152,5 +189,5 @@ await upsert('catalog_submissions', catalogue);
 await upsert('vendor_purchase_orders', pos);
 await upsert('vendor_po_lines', lines);
 await upsert('vendor_sync_runs', run);
-console.log(`\nDONE — ${catalogue.length} catalogue row(s), ${pos.length} order(s), ${lines.length} line(s), 1 run row.`);
+console.log(`\nDONE — ${catalogue.length} catalogue row(s), ${pos.length} order(s), ${lines.length} line(s), ${run.length} run row(s) (one ok, one the FAILED 06:00 run).`);
 console.log('All rows carry simulated=true. They are DEMO data and are never presented as live Amazon outcomes.\n');

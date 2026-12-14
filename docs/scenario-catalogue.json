@@ -418,6 +418,15 @@
       "expects": "The deployed app test brand journey renders and behaves as its spec asserts."
     },
     {
+      "id": "spec-deployed-release-check",
+      "capability": "platform",
+      "journey": "deployed release check",
+      "actor": "mixed",
+      "type": "happy",
+      "spec": "e2e/deployed-release-check.spec.ts",
+      "expects": "After a release, a CLEAN browser loads the live site, every same-origin file the page references returns OK (nothing 404s), no uncaught error is thrown, and the app's sign-in renders."
+    },
+    {
       "id": "spec-deployed-integrations-rotate",
       "capability": "integrations",
       "journey": "deployed integrations rotate",

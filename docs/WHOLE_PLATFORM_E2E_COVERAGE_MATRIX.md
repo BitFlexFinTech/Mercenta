@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 120 · **Capabilities:** 8
+**Scenarios:** 121 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -31,7 +31,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | integrations | 3 |
 | onboarding_acquisition | 10 |
 | operations | 9 |
-| platform | 56 |
+| platform | 57 |
 
 ## Scenarios
 
@@ -79,6 +79,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-deployed-marketing-site | brands_marketing | mixed | happy | `e2e/deployed-marketing-site.spec.ts` | — |
 | spec-deployed-partner-login | platform | mixed | happy | `e2e/deployed-partner-login.spec.ts` | — |
 | spec-deployed-partner-marks | platform | mixed | happy | `e2e/deployed-partner-marks.spec.ts` | — |
+| spec-deployed-release-check | platform | mixed | happy | `e2e/deployed-release-check.spec.ts` | — |
 | spec-deployed-workspace-shell | operations | mixed | happy | `e2e/deployed-workspace-shell.spec.ts` | — |
 | spec-design-system | platform | mixed | happy | `e2e/design-system.spec.ts` | — |
 | spec-deterministic-journey | platform | mixed | happy | `e2e/deterministic-journey.spec.ts` | — |
