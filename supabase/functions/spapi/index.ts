@@ -29,7 +29,6 @@ import {
   resolveProxyMode,
   type ProxyRequest,
 } from '../_shared/proxyRoutes.ts';
-import { defaultLiveFetch } from '../_shared/liveFetch.ts';
 import { parseCredentialBlob, readVaultSecret } from '../_shared/vault.ts';
 import { verifyToken, bearerOf } from '../_shared/sessionAuth.ts';
 import { rateLimitGuard } from '../_shared/rateLimit.ts';
@@ -196,7 +195,7 @@ Deno.serve(async (req: Request) => {
 
   const outcome = await handleProxyRequest(request, {
     serverCredentialsResolved: credentials !== null,
-    liveCall: credentials ? createSpapiLiveCall(credentials, defaultLiveFetch) : undefined,
+    liveCall: credentials ? createSpapiLiveCall(credentials) : undefined,
   });
 
   // §PHASE 3 — every live ASIN access is logged. If the log cannot be written, the

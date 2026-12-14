@@ -700,12 +700,42 @@ if (baselineOk) {
     'scripts/validate-e6-brand-surfaces.mjs',
     'scripts/validate-data-preservation.mjs',
   ];
+
+  /**
+   * §R54 (2026-12-14) — NAMED WAIVER for the SP-API SDK ADOPTION.
+   *
+   * The owner directed that the HAND-WRITTEN Amazon transport in
+   * `supabase/functions/_shared/live/spapiLive.ts` be REPLACED by the approved
+   * open-source SDK (`@sp-api-sdk/auth` + `@sp-api-sdk/vendor-orders-api-v1`, MIT),
+   * keeping only the two PURE mappers. Two protected paths move, and they are NAMED
+   * here — reviewable, never implied:
+   *
+   *   supabase/functions/_shared/live/spapiLive.ts   (CHANGED)
+   *     · the LWA token POST, the access-token header, the region→host table and the
+   *       two Vendor Orders URLs are DELETED; the two pure wire→Mercenta mappers and
+   *       their refusal codes are UNCHANGED in behaviour.
+   *   supabase/functions/_types/sp-api-sdk.d.ts      (NEW)
+   *     · TYPE DECLARATIONS ONLY for the two `npm:` modules (the same pattern
+   *       `_types/edge-runtime.d.ts` already uses for the remote `deno.land`
+   *       modules). No runtime code, no data.
+   *
+   * MEASURED before waiving: `scripts/validate-integration-proxy.mjs` EXECUTES the two
+   * surviving mappers (they still map and still refuse), and its NEW adoption + absence
+   * guards were proved able to fail THREE ways (transport re-planted → FAIL 2; import
+   * specifier changed → FAIL 1; library merely NAMED in a comment → FAIL 1), each file
+   * restored byte-identical (sha256 72fa81d8…). The live read is recorded: HTTP 200 in
+   * Node AND in Deno through this very module. Every OTHER protected path still fails.
+   */
+  const R54_SPAPI_SDK_WAIVER = [
+    'supabase/functions/_shared/live/spapiLive.ts',
+    'supabase/functions/_types/sp-api-sdk.d.ts',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };

@@ -9,9 +9,10 @@
 ```json build-exceptions
 {
   "exceptions": [
-    { "path": "supabase/functions/_shared/live/spapiLive.ts", "status": "PENDING-SWAP", "reason": "Hand-written plain-HTTP SP-API caller.", "approval": "owner directive 2026-12-14 (R54) - replace with the bizon SDK" },
+    { "path": "supabase/functions/_shared/live/spapiLive.ts", "status": "ADOPTED", "reason": "The hand-written plain-HTTP SP-API transport is GONE; the file now imports the MIT SDK (@sp-api-sdk/auth + @sp-api-sdk/vendor-orders-api-v1). Kept only because the two pure wire->Mercenta mappers live here and import no library.", "approval": "owner directive 2026-12-14 (R54) - swap executed 2026-12-14" },
     { "path": "src/lib/spapi/client.ts", "status": "PENDING-SWAP", "reason": "Hand-written SP-API seam (transport only).", "approval": "owner directive 2026-12-14 (R54) - back with the bizon SDK" },
-    { "path": "src/lib/vendor/vendorSync.ts", "status": "PLUMBING", "reason": "The sync owner: reads the seam, routes via the canonical router, writes the four tables, logs a run.", "approval": "owner directive 2026-12-14 (keep the plumbing)" }
+    { "path": "src/lib/vendor/vendorSync.ts", "status": "PLUMBING", "reason": "The sync owner: reads the seam, routes via the canonical router, writes the four tables, logs a run.", "approval": "owner directive 2026-12-14 (keep the plumbing)" },
+    { "path": "supabase/functions/spapi/index.ts", "status": "PLUMBING", "reason": "The SP-API proxy function: session verification, ASIN tenant scope, credential resolution and routing through the ONE manifest. It holds no Amazon capability of its own - it delegates the live call to createSpapiLiveCall, which is SDK-backed.", "approval": "owner directive 2026-12-14 (R54) - keep the plumbing" }
   ]
 }
 ```

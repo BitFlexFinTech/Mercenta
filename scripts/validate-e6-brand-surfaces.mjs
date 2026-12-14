@@ -119,6 +119,11 @@ const ALLOWED_NON_APPROVED = new Set([
   'public/favicon.svg',
   // §HOMEPAGE SOURCE TRANSFER — Tailwind v4 migration config change
   'postcss.config.js',
+  // §R54 (2026-12-14) — the two OWNER register files the open-source rule maintains
+  // (LIBRARIES.md = approved libraries; BUILD-EXCEPTIONS.md = owner-approved custom
+  // code). They carry no application source, so changing them changes no surface.
+  'LIBRARIES.md',
+  'BUILD-EXCEPTIONS.md',
 ]);
 
 /**

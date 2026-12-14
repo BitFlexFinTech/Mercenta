@@ -1,42 +1,43 @@
 /**
- * §BATCH1a — THE REAL (LIVE) AMAZON SP-API CALLER for the `spapi` proxy function.
+ * §R54 — THE LIVE AMAZON SP-API CALLER — ADOPTED OPEN-SOURCE SDK.
  *
- * WHY ONLY THREE OPERATIONS
+ * WHAT CHANGED (owner directive 2026-12-14, R54; rule `.clinerules/11-open-source-first.md`)
+ * --------------------------------------------------------------------------------------
+ * This module used to HAND-WRITE the whole SP-API transport: the LWA token POST, the
+ * `x-amz-access-token` header, the region→host table and the two Vendor Orders URLs.
+ * That hand-written transport is now REMOVED and replaced by the maintained,
+ * MIT-licensed bizon SDK (approved in `LIBRARIES.md`):
+ *
+ *   · `@sp-api-sdk/auth`                 — the LWA access-token handler;
+ *   · `@sp-api-sdk/vendor-orders-api-v1` — the Vendor Orders v1 client
+ *                                          (`getPurchaseOrders`,
+ *                                          `getPurchaseOrdersStatus`).
+ *
+ * Mercenta now writes ONLY the glue: the region choice, the two pure wire→Mercenta
+ * mappers below, and the refusal codes. Nothing in this file builds a token, a header,
+ * a host or a URL — the library owns all of that.
+ *
+ * WHY THE SDK IS IMPORTED LAZILY
+ * ------------------------------
+ * `import(...)` (a dynamic import) rather than a top-level `import`, so this module can
+ * still be imported by a PLAIN NODE process: the gate
+ * `scripts/validate-integration-proxy.mjs` executes the two PURE mappers below in Node,
+ * and Node cannot resolve an `npm:` specifier. The library is resolved only when a LIVE
+ * call is actually made — and a live call happens only inside the Deno edge runtime
+ * (Supabase Functions), which resolves `npm:` natively. The mappers stay pure and
+ * dependency-free.
+ *
+ * WHICH OPERATIONS ARE LIVE
  * -------------------------
- * The route manifest marks a route `liveStatus: 'confirmed'` only when the
- * provider's documented contract can be written AND the platform already holds
- * the required inputs. For SP-API that is:
- *
- *   · spapi.purchaseOrders.read   → GetPurchaseOrders
- *   · spapi.purchaseOrders.status → GetPurchaseOrdersStatus
- *   · spapi.shipments.labels      → GetShipmentLabels (the channel generates
- *                                   labels in NA only; a UK/EU marketplace is
- *                                   REFUSED by the canonical region rule before
- *                                   this module is ever reached)
- *
- * Every other SP-API route refuses in live mode with a stated code (see
- * `proxyRoutes.ts`) because the platform does not hold the input the operation
- * requires (the channel's `itemSequenceNumber`, Mercenta's selling-party id) or
- * because no documented operation exists (AV-035). Guessing those would be a
- * fabricated integration, which this platform does not do.
- *
- * HONEST STATUS — UNVERIFIED AGAINST A LIVE RESPONSE
- * --------------------------------------------------
- * The hosts, request shapes and the wire→Mercenta mapping below are written from
- * the DOCUMENTED SP-API Vendor Orders / Vendor Shipping schemas. No live Amazon
- * credential exists in this repository, so this path has never been executed
- * against Amazon: it is a written, fail-closed implementation, NOT a verified
- * one. It never fabricates an identifier it was not given (an acknowledgement or
- * shipment id the channel does not return stays absent), and every failure is a
- * stated code rather than a silent default.
+ * Only `spapi.purchaseOrders.read` and `spapi.purchaseOrders.status` are `confirmed` in
+ * the ONE manifest (`proxyRoutes.ts`). Every other SP-API route refuses in live mode with
+ * a stated code, because the platform does not hold the input the operation requires (the
+ * channel's `itemSequenceNumber`, Mercenta's selling-party id) or because no documented
+ * operation exists. No value is ever invented: a field the channel did not return stays
+ * absent, and a channel vocabulary this client does not recognise is a STATED failure
+ * rather than a guessed state.
  */
-import type {
-  ProxyLiveCall,
-  ProxyLiveFetch,
-  ProxyLiveResult,
-  ProxyRequest,
-  ProxyRoute,
-} from '../proxyRoutes.ts';
+import type { ProxyLiveCall, ProxyLiveResult, ProxyRequest, ProxyRoute } from '../proxyRoutes.ts';
 import { marketplaceRegion } from '../proxyRoutes.ts';
 
 export interface SpapiLiveCredentials {
@@ -46,14 +47,15 @@ export interface SpapiLiveCredentials {
   marketplaceId: string;
 }
 
-/** The LWA token endpoint (documented `grant_type=refresh_token` flow). */
-export const LWA_TOKEN_URL = 'https://api.amazon.com/auth/o2/token';
-
-/** Region → SP-API host, declared once (an unknown region fails closed). */
-export const SPAPI_HOST_BY_REGION: Record<string, string> = {
-  EU: 'https://sellingpartnerapi-eu.amazon.com',
-  NA: 'https://sellingpartnerapi-na.amazon.com',
-  FE: 'https://sellingpartnerapi-fe.amazon.com',
+/**
+ * SP-API region → the SDK's own region identifier (the SDK maps a region to its host).
+ * An unknown region fails closed (no host is assumed) — the SDK's `SellingPartnerRegion`
+ * type is exactly `'na' | 'eu' | 'fe'`.
+ */
+export const SPAPI_SDK_REGION: Record<string, 'na' | 'eu' | 'fe'> = {
+  EU: 'eu',
+  NA: 'na',
+  FE: 'fe',
 };
 
 function errorBody(code: string, detail: string, status = 502): ProxyLiveResult {
@@ -73,40 +75,22 @@ function describeChannelErrors(payload: unknown): string {
     .slice(0, 500);
 }
 
-/** Exchange the stored refresh token for a short-lived LWA access token. */
-export async function requestLwaAccessToken(
-  credentials: SpapiLiveCredentials,
-  fetchImpl: ProxyLiveFetch
-): Promise<{ ok: true; accessToken: string } | { ok: false; error: string }> {
-  const form = new URLSearchParams({
-    grant_type: 'refresh_token',
-    refresh_token: credentials.refreshToken,
-    client_id: credentials.clientId,
-    client_secret: credentials.clientSecret,
-  });
-  const res = await fetchImpl(LWA_TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: form.toString(),
-  });
-  const raw = await res.text();
-  if (!res.ok) {
-    return { ok: false, error: `LWA_TOKEN_EXCHANGE_FAILED (HTTP ${res.status}) — ${raw.slice(0, 300)}` };
-  }
-  let payload: { access_token?: string };
-  try {
-    payload = JSON.parse(raw) as { access_token?: string };
-  } catch {
-    return { ok: false, error: 'LWA_TOKEN_EXCHANGE_FAILED — the token endpoint returned non-JSON' };
-  }
-  if (!payload.access_token) {
-    return { ok: false, error: 'LWA_TOKEN_EXCHANGE_FAILED — the response carried no access_token' };
-  }
-  return { ok: true, accessToken: payload.access_token };
+/**
+ * Map an SDK/transport failure onto a STATED Mercenta code. The HTTP status the channel
+ * returned is preserved (a 403 stays a 403, so an un-granted role is never read as a
+ * server fault); anything without a response status is a 502.
+ */
+function channelFailure(code: string, err: unknown): ProxyLiveResult {
+  const e = err as { response?: { status?: number; data?: unknown }; message?: string } | null;
+  const status = typeof e?.response?.status === 'number' ? e.response.status : 502;
+  const detail = e?.response?.data
+    ? describeChannelErrors(e.response.data)
+    : (e?.message ?? 'no error detail returned');
+  return errorBody(code, detail, status);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * THE WIRE → MERCENTA MAPPING (documented schema; unverified live).
+ * THE WIRE → MERCENTA MAPPING (PURE — no library, no network; the gate runs it).
  *
  * Nothing here invents a value: a field the channel did not return stays absent,
  * and a channel vocabulary this client does not recognise is a STATED failure
@@ -170,7 +154,9 @@ export function mapChannelPurchaseOrder(
       ...(deliveryWindow.startDate
         ? { deliveryWindowStart: String(deliveryWindow.startDate) }
         : {}),
-      ...(deliveryWindow.endDate ? { deliveryWindowEnd: String(deliveryWindow.endDate) } : {}),
+      ...(deliveryWindow.endDate
+        ? { deliveryWindowEnd: String(deliveryWindow.endDate) }
+        : {}),
       lines,
       simulated: false,
     },
@@ -230,17 +216,19 @@ export function mapChannelPurchaseOrderStatus(order: Record<string, any>): {
     },
   };
 }
+
 /* ═══════════════════════════════════════════════════════════════════════════
- * THE CALLER — the two confirmed SP-API operations.
+ * THE CALLER — the two confirmed SP-API operations, through the SDK.
+ *
+ * The transport is the SDK's own HTTP client (axios, inside the library). This
+ * function owns only: the region choice, the request parameters, the two mappers
+ * and the refusal codes.
  * ═══════════════════════════════════════════════════════════════════════════ */
-export function createSpapiLiveCall(
-  credentials: SpapiLiveCredentials,
-  fetchImpl: ProxyLiveFetch
-): ProxyLiveCall {
+export function createSpapiLiveCall(credentials: SpapiLiveCredentials): ProxyLiveCall {
   return async (route: ProxyRoute, request: ProxyRequest): Promise<ProxyLiveResult> => {
-    const region = marketplaceRegion(credentials.marketplaceId || request.marketplaceId);
-    const host = SPAPI_HOST_BY_REGION[region];
-    if (!host) {
+    const region =
+      SPAPI_SDK_REGION[marketplaceRegion(credentials.marketplaceId || request.marketplaceId)];
+    if (!region) {
       return errorBody(
         'SPAPI_MARKETPLACE_REGION_UNKNOWN',
         `the marketplace '${credentials.marketplaceId || request.marketplaceId || ''}' maps to no SP-API region, so no host is assumed.`,
@@ -248,41 +236,49 @@ export function createSpapiLiveCall(
       );
     }
 
-    const token = await requestLwaAccessToken(credentials, fetchImpl);
-    if (!token.ok) return errorBody('LWA_TOKEN_EXCHANGE_FAILED', token.error, 502);
-
-    const headers = {
-      'x-amz-access-token': token.accessToken,
-      Accept: 'application/json',
-    };
+    let client: import('npm:@sp-api-sdk/vendor-orders-api-v1@4.2.4').VendorOrdersApiClient;
+    try {
+      const [{ SellingPartnerApiAuth }, { VendorOrdersApiClient }] = await Promise.all([
+        import('npm:@sp-api-sdk/auth@3.1.6'),
+        import('npm:@sp-api-sdk/vendor-orders-api-v1@4.2.4'),
+      ]);
+      const auth = new SellingPartnerApiAuth({
+        clientId: credentials.clientId,
+        clientSecret: credentials.clientSecret,
+        refreshToken: credentials.refreshToken,
+      });
+      client = new VendorOrdersApiClient({
+        auth,
+        region,
+        userAgent: 'Mercenta-Partners/1.0 (Language=TypeScript)',
+        rateLimiting: { retry: true },
+      });
+    } catch (err) {
+      return errorBody(
+        'SPAPI_SDK_UNAVAILABLE',
+        `the SP-API SDK could not be loaded: ${String(err)}`,
+        503
+      );
+    }
 
     if (route.id === 'spapi.purchaseOrders.read') {
       const since = request.query?.since ?? '';
-      const url = `${host}/vendor/orders/v1/purchaseOrders?createdAfter=${encodeURIComponent(
-        since
-      )}&limit=100`;
-      const res = await fetchImpl(url, { method: 'GET', headers });
-      const raw = await res.text();
-      let payload: any;
       try {
-        payload = JSON.parse(raw);
-      } catch {
-        return errorBody('SPAPI_PURCHASE_ORDERS_UNREADABLE', 'the channel returned non-JSON', 502);
+        const res = await client.getPurchaseOrders({ createdAfter: since, limit: 100 });
+        const orders = res.data?.payload?.orders ?? [];
+        const mapped: Record<string, unknown>[] = [];
+        for (const order of orders) {
+          const result = mapChannelPurchaseOrder(order as Record<string, any>);
+          if (!result.ok) return errorBody('SPAPI_PURCHASE_ORDER_UNMAPPABLE', result.error, 502);
+          mapped.push(result.value);
+        }
+        return {
+          status: 200,
+          body: { ok: true, simulated: false, mode: 'live', purchaseOrders: mapped },
+        };
+      } catch (err) {
+        return channelFailure('SPAPI_PURCHASE_ORDERS_FAILED', err);
       }
-      if (!res.ok) {
-        return errorBody('SPAPI_PURCHASE_ORDERS_FAILED', describeChannelErrors(payload), res.status);
-      }
-      const orders = Array.isArray(payload?.payload?.orders) ? payload.payload.orders : [];
-      const mapped: Record<string, unknown>[] = [];
-      for (const order of orders) {
-        const result = mapChannelPurchaseOrder(order);
-        if (!result.ok) return errorBody('SPAPI_PURCHASE_ORDER_UNMAPPABLE', result.error, 502);
-        mapped.push(result.value);
-      }
-      return {
-        status: 200,
-        body: { ok: true, simulated: false, mode: 'live', purchaseOrders: mapped },
-      };
     }
 
     if (route.id === 'spapi.purchaseOrders.status') {
@@ -290,30 +286,27 @@ export function createSpapiLiveCall(
         .split(',')
         .map((v) => v.trim())
         .filter(Boolean);
-      const url = `${host}/vendor/orders/v1/purchaseOrdersStatus?purchaseOrderNumbers=${encodeURIComponent(
-        ids.join(',')
-      )}`;
-      const res = await fetchImpl(url, { method: 'GET', headers });
-      const raw = await res.text();
-      let payload: any;
-      try {
-        payload = JSON.parse(raw);
-      } catch {
-        return errorBody('SPAPI_PO_STATUS_UNREADABLE', 'the channel returned non-JSON', 502);
-      }
-      if (!res.ok) {
-        return errorBody('SPAPI_PO_STATUS_FAILED', describeChannelErrors(payload), res.status);
-      }
-      const ordersStatus = Array.isArray(payload?.payload?.ordersStatus)
-        ? payload.payload.ordersStatus
-        : [];
       const statuses: Record<string, unknown>[] = [];
       const returned = new Set<string>();
-      for (const order of ordersStatus) {
-        const result = mapChannelPurchaseOrderStatus(order);
-        if (!result.ok) return errorBody('SPAPI_PO_STATUS_UNMAPPABLE', result.error, 502);
-        returned.add(String(result.value.purchaseOrderId));
-        statuses.push(result.value);
+      /**
+       * The documented operation takes ONE purchase order number per call, so the ids
+       * are read one at a time and merged. (The retired hand-written caller sent a
+       * plural `purchaseOrderNumbers` query parameter, which the documented operation
+       * does not define — adopting the SDK corrected that.)
+       */
+      for (const id of ids) {
+        try {
+          const res = await client.getPurchaseOrdersStatus({ purchaseOrderNumber: id });
+          const rows = res.data?.payload?.ordersStatus ?? [];
+          for (const row of rows) {
+            const result = mapChannelPurchaseOrderStatus(row as Record<string, any>);
+            if (!result.ok) return errorBody('SPAPI_PO_STATUS_UNMAPPABLE', result.error, 502);
+            returned.add(String(result.value.purchaseOrderId));
+            statuses.push(result.value);
+          }
+        } catch (err) {
+          return channelFailure('SPAPI_PO_STATUS_FAILED', err);
+        }
       }
       /**
        * §P12 contract: ids the channel does not know are reported SEPARATELY, so
@@ -333,5 +326,4 @@ export function createSpapiLiveCall(
     );
   };
 }
-
 

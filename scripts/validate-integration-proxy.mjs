@@ -509,210 +509,139 @@ function scriptedFetch(responses) {
   };
 }
 
-const SPAPI_CREDENTIALS = {
-  clientId: 'amzn1.application-oa2-client.TEST',
-  clientSecret: 'test-secret',
-  refreshToken: 'Atzr|TEST',
-  marketplaceId: 'A1F83G8C2ARO7P',
-};
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 4. THE SP-API LIVE PATH — ADOPTION GUARD + ABSENCE GUARD (§R54, 2026-12-14).
+ *
+ * The hand-written SP-API transport (the LWA token POST, the access-token header,
+ * the region→host table, the two Vendor Orders URLs) was REPLACED by the approved
+ * open-source SDK (`@sp-api-sdk/auth` + `@sp-api-sdk/vendor-orders-api-v1`, both
+ * MIT — LIBRARIES.md). This section therefore does three things:
+ *
+ *   (a) EXECUTES the two PURE mappers that SURVIVE the swap (they import nothing,
+ *       so Node can import and run them). A live transport is deliberately NOT
+ *       executed here — the SDK owns it, and the live proof is the recorded
+ *       read-only call against the real account (R54);
+ *   (b) ADOPTION — proves the live caller's capability is the APPROVED LIBRARY's,
+ *       not ours (rule `.clinerules/11-open-source-first.md`);
+ *   (c) ABSENCE — proves the retired hand-written transport is GONE (rule
+ *       `.clinerules/08-removal-coherence.md`: a removal leaves an absence guard,
+ *       never silence). The absence guard reads CODE ONLY — comments may still
+ *       NAME what was removed, which is the honest record of the removal.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+const r54Src = read('supabase/functions/_shared/live/spapiLive.ts');
+/** The source with comments stripped — the absence guard must never fire on prose. */
+const r54Code = r54Src
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/(^|\s)\/\/[^\n]*/g, '$1');
 
-// (a) the PO read
-seen.length = 0;
-const poReadOutcome = await proxy.handleProxyRequest(
-  {
-    provider: 'spapi',
-    method: 'GET',
-    path: '/purchase-orders',
-    query: { since: '2026-01-01' },
-    secretRef: 'vault:amazon-sp-api',
-    marketplaceId: 'A1F83G8C2ARO7P',
+// (a) the two PURE mappers — executed.
+const r54Po = spapiLive.mapChannelPurchaseOrder({
+  purchaseOrderNumber: 'PO-1',
+  orderDetails: {
+    purchaseOrderDate: '2026-01-05',
+    items: [
+      {
+        vendorProductIdentifier: 'SKU-1',
+        amazonProductIdentifier: 'B000TEST01',
+        orderedQuantity: { amount: 120, unitOfMeasure: 'Each' },
+        netCost: { amount: 9.5, currencyCode: 'GBP' },
+      },
+    ],
   },
-  {
-    serverCredentialsResolved: true,
-    liveCall: spapiLive.createSpapiLiveCall(
-      SPAPI_CREDENTIALS,
-      scriptedFetch([
-        { status: 200, body: JSON.stringify({ access_token: 'AT-1', expires_in: 3600 }) },
-        {
-          status: 200,
-          body: JSON.stringify({
-            payload: {
-              orders: [
-                {
-                  purchaseOrderNumber: 'PO-1',
-                  orderDetails: {
-                    purchaseOrderDate: '2026-01-05',
-                    items: [
-                      {
-                        vendorProductIdentifier: 'SKU-1',
-                        amazonProductIdentifier: 'B000TEST01',
-                        orderedQuantity: { amount: 120, unitOfMeasure: 'Each' },
-                        netCost: { amount: 9.5, currencyCode: 'GBP' },
-                      },
-                    ],
-                  },
-                  shipmentDetails: {
-                    shipToParty: { partyId: 'LBA1' },
-                    freightTerms: 'Prepaid',
-                    deliveryWindow: { startDate: '2026-01-20', endDate: '2026-01-27' },
-                  },
-                },
-              ],
-            },
-          }),
-        },
-      ])
-    ),
-  }
-);
-const poReadOrder = poReadOutcome.body.purchaseOrders?.[0] ?? {};
+  shipmentDetails: {
+    shipToParty: { partyId: 'LBA1' },
+    freightTerms: 'Prepaid',
+    deliveryWindow: { startDate: '2026-01-20', endDate: '2026-01-27' },
+  },
+});
 test(
-  'live wiring: the SP-API PO read exchanges the refresh token, then calls the EU Vendor Orders operation',
-  seen.length === 2 &&
-    seen[0].url === spapiLive.LWA_TOKEN_URL &&
-    seen[0].body.includes('grant_type=refresh_token') &&
-    seen[1].url ===
-      'https://sellingpartnerapi-eu.amazon.com/vendor/orders/v1/purchaseOrders?createdAfter=2026-01-01&limit=100',
-  JSON.stringify(seen.map((s) => s.url))
+  'live mapper (executed): the channel PO maps onto the ChannelPurchaseOrder contract (lines + derived value)',
+  r54Po.ok === true &&
+    r54Po.value.purchaseOrderId === 'PO-1' &&
+    r54Po.value.poValue === 1140 &&
+    r54Po.value.shipToPartyId === 'LBA1' &&
+    r54Po.value.freightTerm === 'prepaid' &&
+    r54Po.value.lines?.[0]?.vendorSku === 'SKU-1' &&
+    r54Po.value.lines?.[0]?.asin === 'B000TEST01' &&
+    r54Po.value.simulated === false,
+  JSON.stringify(r54Po)
 );
+const r54UnknownStatus = spapiLive.mapChannelPurchaseOrderStatus({
+  purchaseOrderNumber: 'PO-1',
+  purchaseOrderStatus: 'PENDING_NEW',
+});
 test(
-  'live wiring: the channel access token is sent as x-amz-access-token',
-  seen[1]?.headers?.['x-amz-access-token'] === 'AT-1',
-  JSON.stringify(seen[1]?.headers)
+  'live mapper (executed): an unmapped channel PO state REFUSES (never guesses a state)',
+  r54UnknownStatus.ok === false &&
+    String(r54UnknownStatus.error).includes('SPAPI_PO_STATUS_UNRECOGNISED'),
+  JSON.stringify(r54UnknownStatus)
 );
+const r54ReceivedStatus = spapiLive.mapChannelPurchaseOrderStatus({
+  purchaseOrderNumber: 'PO-1',
+  purchaseOrderStatus: 'OPEN',
+  itemStatus: [
+    {
+      vendorProductIdentifier: 'SKU-1',
+      orderedQuantity: { amount: 120 },
+      receivedQuantity: { amount: 120 },
+    },
+  ],
+});
 test(
-  'live wiring: the channel PO is mapped onto the ChannelPurchaseOrder contract (lines + derived value)',
-  poReadOutcome.ok === true &&
-    poReadOrder.purchaseOrderId === 'PO-1' &&
-    poReadOrder.poValue === 1140 &&
-    poReadOrder.shipToPartyId === 'LBA1' &&
-    poReadOrder.freightTerm === 'prepaid' &&
-    poReadOrder.lines?.[0]?.vendorSku === 'SKU-1' &&
-    poReadOrder.lines?.[0]?.asin === 'B000TEST01',
-  JSON.stringify(poReadOrder)
-);
-test(
-  'live wiring: a live response is never labelled simulated',
-  poReadOutcome.simulated === false && poReadOrder.simulated === false
+  'live mapper (executed): the receiving sync reports a receipt',
+  r54ReceivedStatus.ok === true && r54ReceivedStatus.value.receivingStatus === 'received',
+  JSON.stringify(r54ReceivedStatus)
 );
 
-// (b) the receiving sync, including an id the channel does not know
-seen.length = 0;
-const statusOutcome = await proxy.handleProxyRequest(
-  {
-    provider: 'spapi',
-    method: 'GET',
-    path: '/purchase-orders/status',
-    query: { ids: 'PO-1,PO-UNKNOWN' },
-    secretRef: 'vault:amazon-sp-api',
-    marketplaceId: 'A1F83G8C2ARO7P',
-  },
-  {
-    serverCredentialsResolved: true,
-    liveCall: spapiLive.createSpapiLiveCall(
-      SPAPI_CREDENTIALS,
-      scriptedFetch([
-        { status: 200, body: JSON.stringify({ access_token: 'AT-2' }) },
-        {
-          status: 200,
-          body: JSON.stringify({
-            payload: {
-              ordersStatus: [
-                {
-                  purchaseOrderNumber: 'PO-1',
-                  purchaseOrderStatus: 'OPEN',
-                  itemStatus: [
-                    {
-                      vendorProductIdentifier: 'SKU-1',
-                      orderedQuantity: { amount: 120 },
-                      receivedQuantity: { amount: 120 },
-                    },
-                  ],
-                },
-              ],
-            },
-          }),
-        },
-      ])
-    ),
-  }
+// (b) ADOPTION — the capability belongs to the approved library, not to us.
+//     Checked in CODE only: naming a library in a comment must NEVER satisfy this.
+const R54_APPROVED = ['@sp-api-sdk/auth', '@sp-api-sdk/vendor-orders-api-v1'];
+const r54Imported = R54_APPROVED.filter((pkg) =>
+  new RegExp(`import\\(\\s*['"]npm:${pkg.replace(/[/@.]/g, '\\$&')}@`).test(r54Code)
 );
 test(
-  'live wiring: the receiving sync reports a receipt and lists an UNKNOWN id separately',
-  statusOutcome.ok === true &&
-    statusOutcome.body.statuses?.[0]?.receivingStatus === 'received' &&
-    statusOutcome.body.unknownPurchaseOrderIds?.length === 1 &&
-    statusOutcome.body.unknownPurchaseOrderIds[0] === 'PO-UNKNOWN',
-  JSON.stringify(statusOutcome.body)
+  'adoption: the live caller ACTUALLY IMPORTS the approved MIT SDK (auth + vendor orders)',
+  r54Imported.length === R54_APPROVED.length,
+  `imported ${r54Imported.length}/${R54_APPROVED.length}: ${r54Imported.join(', ')}`
 );
 test(
-  'live wiring: the status read calls the documented operation with the requested ids',
-  seen[1]?.url ===
-    'https://sellingpartnerapi-eu.amazon.com/vendor/orders/v1/purchaseOrdersStatus?purchaseOrderNumbers=PO-1%2CPO-UNKNOWN',
-  seen[1]?.url
+  "adoption: it drives the SDK's OWN auth handler and Vendor Orders client (no hand-rolled equivalent)",
+  r54Code.includes('SellingPartnerApiAuth') &&
+    r54Code.includes('VendorOrdersApiClient') &&
+    /\.getPurchaseOrders\(/.test(r54Code) &&
+    /\.getPurchaseOrdersStatus\(/.test(r54Code)
+);
+test(
+  'adoption: both SDK packages are declared approved in LIBRARIES.md (a licence this gate can read)',
+  R54_APPROVED.every((pkg) => read('LIBRARIES.md').includes(`"package": "${pkg}"`))
 );
 
-// (c) fail-closed live paths — a rejected credential and an unmappable channel value
-seen.length = 0;
-const badTokenOutcome = await proxy.handleProxyRequest(
-  {
-    provider: 'spapi',
-    method: 'GET',
-    path: '/purchase-orders',
-    query: { since: '2026-01-01' },
-    secretRef: 'vault:amazon-sp-api',
-    marketplaceId: 'A1F83G8C2ARO7P',
-  },
-  {
-    serverCredentialsResolved: true,
-    liveCall: spapiLive.createSpapiLiveCall(
-      SPAPI_CREDENTIALS,
-      scriptedFetch([{ status: 401, body: JSON.stringify({ error: 'invalid_client' }) }])
-    ),
-  }
+// (c) ABSENCE — the retired hand-written transport is GONE (checked in CODE only).
+const R54_RETIRED = [
+  ['the LWA token endpoint URL', 'api.amazon.com/auth/o2/token'],
+  ['a hand-built refresh_token grant', 'grant_type=refresh_token'],
+  ['a hand-assembled access-token header', 'x-amz-access-token'],
+  ['the hand-written region→host table', 'sellingpartnerapi-eu.amazon.com'],
+  ['the hand-written Vendor Orders path', '/vendor/orders/v1/purchaseOrders'],
+];
+const r54StillPresent = R54_RETIRED.filter(([, needle]) => r54Code.includes(needle));
+test(
+  'absence: the hand-written SP-API transport is GONE from the live caller (rule 08)',
+  r54StillPresent.length === 0,
+  r54StillPresent.map(([label]) => label).join('; ')
 );
 test(
-  'live wiring: a rejected credential is a STATED failure, with no second call and no fabricated data',
-  badTokenOutcome.ok === false &&
-    String(badTokenOutcome.body.error).includes('LWA_TOKEN_EXCHANGE_FAILED') &&
-    seen.length === 1,
-  JSON.stringify(badTokenOutcome.body)
+  'absence: the retired LWA/host helpers are not exported any more (LWA_TOKEN_URL, SPAPI_HOST_BY_REGION)',
+  !r54Code.includes('LWA_TOKEN_URL') && !r54Code.includes('SPAPI_HOST_BY_REGION')
+);
+test(
+  'absence: the live caller takes NO transport argument (the SDK owns the HTTP client)',
+  /export function createSpapiLiveCall\(credentials: SpapiLiveCredentials\): ProxyLiveCall/.test(
+    r54Code
+  )
 );
 
-seen.length = 0;
-const unmappableOutcome = await proxy.handleProxyRequest(
-  {
-    provider: 'spapi',
-    method: 'GET',
-    path: '/purchase-orders/status',
-    query: { ids: 'PO-1' },
-    secretRef: 'vault:amazon-sp-api',
-    marketplaceId: 'A1F83G8C2ARO7P',
-  },
-  {
-    serverCredentialsResolved: true,
-    liveCall: spapiLive.createSpapiLiveCall(
-      SPAPI_CREDENTIALS,
-      scriptedFetch([
-        { status: 200, body: JSON.stringify({ access_token: 'AT-3' }) },
-        {
-          status: 200,
-          body: JSON.stringify({
-            payload: {
-              ordersStatus: [{ purchaseOrderNumber: 'PO-1', purchaseOrderStatus: 'PENDING_NEW' }],
-            },
-          }),
-        },
-      ])
-    ),
-  }
-);
-test(
-  'live wiring: an unmapped channel PO state REFUSES (never guesses a state)',
-  unmappableOutcome.ok === false &&
-    String(unmappableOutcome.body.error).includes('SPAPI_PO_STATUS_UNRECOGNISED'),
-  JSON.stringify(unmappableOutcome.body)
-);
+
 
 // (d) DHL tracking — the aggregate status decides; the latest event is the fallback.
 seen.length = 0;

@@ -18,6 +18,7 @@ here only after its licence is checked at source.
 | Library | Version | Licence (from its own page) | Used for |
 |---|---|---|---|
 | @sp-api-sdk/vendor-orders-api-v1 | 4.2.4 | **MIT** | Amazon Vendor Orders (1P) — the live read path (R54). |
+| @sp-api-sdk/auth | 3.1.6 | **MIT** | LWA access-token handling for the SP-API SDK (R54). |
 | @sp-api-sdk/vendor-shipments-api-v1 | 6.1.7 | **MIT** | Amazon Vendor Shipments (ASN) (R51c/R54). |
 | @sp-api-sdk/vendor-invoices-api-v1 | latest | **MIT** | Amazon Vendor Invoices (R57). |
 | @sp-api-sdk/vendor-transaction-status-api-v1 | latest | **MIT** | Amazon Vendor Transaction Status (R57). |
@@ -33,6 +34,7 @@ here only after its licence is checked at source.
   "governedFrom": "818a496",
   "approved": [
     { "package": "@sp-api-sdk/vendor-orders-api-v1", "version": "4.2.4", "license": "MIT" },
+    { "package": "@sp-api-sdk/auth", "version": "3.1.6", "license": "MIT" },
     { "package": "@sp-api-sdk/vendor-shipments-api-v1", "version": "6.1.7", "license": "MIT" },
     { "package": "@sp-api-sdk/vendor-invoices-api-v1", "version": "latest", "license": "MIT" },
     { "package": "@sp-api-sdk/vendor-transaction-status-api-v1", "version": "latest", "license": "MIT" },
