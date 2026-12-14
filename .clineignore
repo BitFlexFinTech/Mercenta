@@ -1,0 +1,29 @@
+node_modules/
+.next/
+.git/
+dist/
+build/
+out/
+coverage/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+*.log
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.webp
+*.pdf
+*.zip
+.env*
+Review Zip/
+test-screenshots/
+forensic-captures/
+reports/
+Products/
+0. Company Documents/
+Design/
+Merchant Brand Intelligence/
+PROJECT_STATUS.md
+MASTER_TRACKER.md

@@ -126,7 +126,28 @@ for (const brand of BRANDS) {
       delivery_window_start: '2026-12-18',
       delivery_window_end: '2026-12-24',
       simulated: true,
-      payload: { demo: true, note: DEMO_NOTE, purchaseOrderId: poNumber, poValue: brand.skus.length * 120 * 9.5, orderDate, simulated: true },
+      /* §R55 DEFECT FIX (2026-12-14) — THE PAYLOAD MUST BE THE RECORD SHAPE. The portal reads a row's
+         `payload` AS the record (`domainRepository.ts → payloads<T>(rows) = rows.map(r => r.payload as T)`),
+         so a payload that is not a `VendorPurchaseOrder` renders with EMPTY fields — measured on `app`:
+         the PO-number and Status cells were blank while the row itself was present. These keys mirror
+         `src/lib/vendor/vendorTypes.ts` (the platform repo), the ONE owner of the shape. */
+      payload: {
+        id: poId,
+        brandId: brand.brandId,
+        poNumber,
+        vendorCode: null,
+        status: n === 1 ? 'new' : 'acknowledged',
+        currency: 'GBP',
+        orderedAmount: brand.skus.length * 120 * 9.5,
+        orderDate,
+        shipWindowStart: '2026-12-10',
+        shipWindowEnd: '2026-12-14',
+        deliveryWindowStart: '2026-12-18',
+        deliveryWindowEnd: '2026-12-24',
+        simulated: true,
+        demo: true,
+        note: DEMO_NOTE,
+      },
     });
     brand.skus.forEach((sku, i) => {
       lines.push({
@@ -143,7 +164,22 @@ for (const brand of BRANDS) {
         currency: 'GBP',
         status: 'pending',
         simulated: true,
-        payload: { demo: true, note: DEMO_NOTE, vendorSku: sku, quantity: 120, unitPrice: 9.5 },
+        /* §R55 DEFECT FIX — the line payload must BE a `VendorPoLine` (it needs `poId`, or the view
+           cannot count a PO's lines). See the note on the purchase-order payload above. */
+        payload: {
+          id: `vpol-${poNumber}-${i}`,
+          brandId: brand.brandId,
+          poId,
+          vendorSku: sku,
+          orderedQty: 120,
+          acceptedQty: null,
+          unitCost: 9.5,
+          currency: 'GBP',
+          status: 'pending',
+          simulated: true,
+          demo: true,
+          note: DEMO_NOTE,
+        },
       });
     });
   }

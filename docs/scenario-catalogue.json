@@ -1172,6 +1172,15 @@
       "type": "happy",
       "spec": "e2e/local-app-r45-reload.spec.ts",
       "expects": "A signed-in brand SURVIVES a reload: the workspace is still mounted and the sign-in is not shown (the §R45 defect). Runs against a LOCAL build served under the REAL address, so the app runs in live mode."
+    },
+    {
+      "id": "spec-deployed-r55-brand-orders",
+      "capability": "commerce_logistics",
+      "journey": "brand vendor (1P) purchase orders",
+      "actor": "brand",
+      "type": "happy",
+      "spec": "e2e/deployed-r55-brand-orders.spec.ts",
+      "expects": "On the DEPLOYED app bundle, each TEST brand signs in, opens the Amazon Orders view, sees ONLY its own two seeded DEMO purchase orders (with a DEMO banner — simulated rows are never read as live), sees the honest shipments-unavailable state, and NEVER the other brand's orders (isolation visible in the UI). Required by .clinerules/ui-phase-clickthrough-verification.md."
     }
   ]
 }
