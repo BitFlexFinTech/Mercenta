@@ -61,7 +61,15 @@ test.describe('deployed app: the sign-in build, a stranger, an approved account,
     /* 1. THE NEW SIGN-IN IS VISIBLE on the deployed app (stranger view). */
     const form = page.getByTestId('real-sign-in');
     await expect(form, 'the real sign-in form must render on the app host').toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole('heading', { name: /^Sign in$/i })).toBeVisible();
+    /* §R49 (2026-12-13) — REPOINTED, NOT WEAKENED. This asserted a heading matching /^Sign in$/i,
+       which was the OLD sign-in design. The owner's redesign renders "Welcome back." as the H1, so the
+       assertion had been failing on the current, correct build — a stale test, not a product defect
+       (found 2026-12-14 while verifying the R45 release; the page snapshot showed "Welcome back." and
+       the spec was looking for a heading that no longer exists). The INTENT is unchanged: a stranger
+       reaches the SIGN-IN and nothing else. It is now pinned on the sign-in's own form controls, which
+       are the durable markers of that screen. */
+    await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
+    await expect(page.getByTestId('sign-in-email')).toBeVisible();
 
     /* 2. NO DEMO CARDS / ROLE PICKER LEAK OFF THE DEMO HOST. */
     for (const marker of DEMO_ONLY_MARKERS) {
