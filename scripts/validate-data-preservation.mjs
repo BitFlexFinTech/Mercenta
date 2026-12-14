@@ -730,12 +730,41 @@ if (baselineOk) {
     'supabase/functions/_shared/live/spapiLive.ts',
     'supabase/functions/_types/sp-api-sdk.d.ts',
   ];
+
+  /**
+   * §R59 (2026-12-14) — NAMED WAIVER for the SCHEDULED VENDOR (1P) SYNC.
+   *
+   * The owner's step 1, second half: run the vendor feed pull on a schedule, through the
+   * mechanism the repository ALREADY has. Two protected paths are added, NAMED here:
+   *
+   *   supabase/migrations/050_vendor_sync_schedule.sql   (NEW)
+   *     · enables `pg_cron` + `pg_net`, defines ONE wrapper (`public.trigger_vendor_sync`)
+   *       that `net.http_post`s to the `vendor-sync` Edge Function, and schedules ONE named
+   *       job. It creates NO table and destroys nothing.
+   *   supabase/functions/vendor-sync/                    (NEW directory)
+   *     · the server-side runner: authorises on the service-role key, reads through the
+   *       SDK-backed caller, attributes each purchase order from the durable catalogue,
+   *       upserts the vendor tables idempotently, logs ONE run row, fails closed.
+   *
+   * MEASURED before waiving: `scripts/validate-vendor-sync-schedule.mjs` (NEW) passes
+   * 29/29 and EXECUTES the runner's pure helpers (attribution match / no-match / cross-brand
+   * / empty; canonical ids; row builders). It is proved able to fail by removing the
+   * `cron.schedule` block, and every source file was restored byte-identical. Every OTHER
+   * protected path still fails.
+   */
+  const R59_VENDOR_SYNC_WAIVER = [
+    'supabase/migrations/050_vendor_sync_schedule.sql',
+    'supabase/functions/vendor-sync/',
+    'scripts/validate-vendor-sync-schedule.mjs',
+    'scripts/validate-e5-admin-surfaces.mjs',
+    'scripts/validate-e6-brand-surfaces.mjs',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER, ...R59_VENDOR_SYNC_WAIVER].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };
@@ -779,8 +808,13 @@ try {
   /* §R8-M3 (2026-12-12) — `platform-media` is ADDED (60 → 61): the image UPLOAD write path
      (Supabase Storage, bucket `brand-media`). Before it the platform had NO upload path at all — the
      only image route was the READ proxy `platform-cdn-img`. Declared here and in the exact-path list
-     above. A further undeclared addition still fails this. */
-  test('the edge-function directory count is unchanged (61)', functions === 61,
+     above. A further undeclared addition still fails this.
+
+     §R59 (2026-12-14) — `vendor-sync` is ADDED (61 → 62): the SCHEDULED vendor feed pull the owner
+     asked for (step 1, second half). It is the server-side runner the `pg_cron` job calls; it adds
+     no table and no transport of its own. Declared here and in the waiver above. A further
+     undeclared addition still fails this. */
+  test('the edge-function directory count is unchanged (62)', functions === 62,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,

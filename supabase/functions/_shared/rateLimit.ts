@@ -63,6 +63,9 @@ export interface RateLimitStore {
  */
 export const FUNCTION_BUCKETS: readonly string[] = [
   'spapi',
+  /* §R59 (2026-12-14) — the SCHEDULED vendor feed pull. It is called once a day by the
+     `pg_cron` job (migration 050), never by a browser, so its budget is deliberately small. */
+  'vendor-sync',
   'dhl',
   'palletline',
   'integration-connect',
@@ -175,6 +178,9 @@ export const DEFAULT_RATE_LIMIT_POLICY: RateLimitPolicy = { limit: 60, windowMs:
  */
 export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   spapi: { limit: 120, windowMs: 60_000 },
+  /* §R59 (2026-12-14) — the scheduled vendor feed pull: ONE caller (the pg_cron job), once
+     a day. A tight budget is correct here — nothing legitimate bursts it. */
+  'vendor-sync': { limit: 30, windowMs: 60_000 },
   dhl: { limit: 120, windowMs: 60_000 },
   palletline: { limit: 120, windowMs: 60_000 },
   'integration-connect': { limit: 30, windowMs: 60_000 },

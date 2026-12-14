@@ -3626,6 +3626,16 @@ const VENDOR_API_SCOPE = new Set([
   'scripts/validate-e5-admin-surfaces.mjs',
   'scripts/validate-e6-brand-surfaces.mjs',
   'scripts/validate-data-preservation.mjs',
+  /**
+   * §R59 (2026-12-14) — the SCHEDULED VENDOR (1P) SYNC. The owner's step 1, second half:
+   * run the vendor feed pull on a schedule, through the mechanism the repository already
+   * has. The migration uses `pg_cron` + `pg_net` (the migration 025 pattern) and creates NO
+   * table; the function is the server-side runner; the gate proves both and executes the
+   * function's pure helpers. Declared here so F5/F5b/F6 keep refusing anything else.
+   */
+  'supabase/migrations/050_vendor_sync_schedule.sql',
+  'supabase/functions/vendor-sync/index.ts',
+  'scripts/validate-vendor-sync-schedule.mjs',
 ]);
 
 /**
@@ -3719,7 +3729,10 @@ const ONBOARD_READINESS_DOC_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('048_') ||
         /* §R51 (2026-12-14) — the VENDOR (1P) API PERSISTENCE foundation (declared in
            VENDOR_API_SCOPE; four NEW tables, additive only, touches neither 047 nor 048). */
-        migFiles.sort().at(-1).startsWith('049_')) &&
+        migFiles.sort().at(-1).startsWith('049_') ||
+        /* §R59 (2026-12-14) — the SCHEDULED VENDOR (1P) SYNC (declared in VENDOR_API_SCOPE;
+           pg_cron + pg_net → the `vendor-sync` Edge Function; it creates NO table). */
+        migFiles.sort().at(-1).startsWith('050_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         SHIPPING_SEED_WHITELABEL_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||

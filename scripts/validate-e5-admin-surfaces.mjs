@@ -329,7 +329,12 @@ try {
            `049_create_vendor_api_persistence.sql` (four brand-isolated vendor tables),
            declared in `validate-e6-brand-surfaces` → `VENDOR_API_SCOPE` and waived by
            name in `validate-data-preservation`. ADDITIVE — creates tables only. */
-        migFiles.sort().at(-1).startsWith('049_')));
+        migFiles.sort().at(-1).startsWith('049_') ||
+        /* §R59 (2026-12-14) — the SCHEDULED VENDOR (1P) SYNC:
+           `050_vendor_sync_schedule.sql` (pg_cron + pg_net → the `vendor-sync` Edge Function),
+           declared in `validate-e6-brand-surfaces` → `VENDOR_API_SCOPE` and waived by name in
+           `validate-data-preservation`. ADDITIVE — it creates no table at all. */
+        migFiles.sort().at(-1).startsWith('050_')));
   /**
    * §P11 — REPOINTED (not weakened). OLD CONTRACT (recorded verbatim):
    *
