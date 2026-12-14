@@ -324,7 +324,12 @@ try {
         /* §STAGE 0.4-A1 (2026-12-12) — the demo/live ROW MODE MARKER:
            `048_add_row_mode.sql`, declared in `validate-e6-brand-surfaces` → `STAGE04_ROW_MODE_SCOPE`
            and waived by name in `validate-data-preservation`. PREPARATION ONLY — not applied. */
-        migFiles.sort().at(-1).startsWith('048_')));
+        migFiles.sort().at(-1).startsWith('048_') ||
+        /* §R51 (2026-12-14) — the VENDOR (1P) API PERSISTENCE foundation:
+           `049_create_vendor_api_persistence.sql` (four brand-isolated vendor tables),
+           declared in `validate-e6-brand-surfaces` → `VENDOR_API_SCOPE` and waived by
+           name in `validate-data-preservation`. ADDITIVE — creates tables only. */
+        migFiles.sort().at(-1).startsWith('049_')));
   /**
    * §P11 — REPOINTED (not weakened). OLD CONTRACT (recorded verbatim):
    *

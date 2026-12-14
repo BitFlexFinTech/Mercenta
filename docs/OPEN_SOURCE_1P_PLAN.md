@@ -175,8 +175,39 @@ Everything else stays in the existing repository as **reference, tracked, never 
 
 ## 11. OPEN ITEMS / NOT DONE
 
-- No portal code written yet — this is the plan.
+- **R51a DONE (2026-12-14):** the vendor persistence FOUNDATION is built — migration `supabase/migrations/049_create_vendor_api_persistence.sql` + gate `scripts/validate-vendor-persistence.mjs` (20/20, mutation-proved). **No view code yet.**
 - `esbuild`/`vite` peer conflict - RESOLVED (R52, 2026-12-14): esbuild bumped to ^0.27.0, React Email installed and renders.
 - The Amazon roles for shipments/invoices/transactions — blocked on Amazon.
 - The Amazon Ads credentials — not supplied yet.
 - The existing screens are not the foundation and were not deleted.
+
+## 12. THE FIRST SLICE — CONCRETE SPEC (R51a → R51c)
+
+The plan above is the "what"; this is the "how", decided here so the build is mechanical.
+
+**Data — R51a — DONE (2026-12-14).** Four brand-isolated tables in the homepage repo's
+`supabase/migrations/049_create_vendor_api_persistence.sql`, following the 022/023 text-key
+pattern: `vendor_sync_runs` · `vendor_purchase_orders` · `vendor_po_lines` · `vendor_shipments`
+— canonical **TEXT** ids, **RLS** (brand-own + staff-only) on every table, `simulated NOT NULL`
+everywhere. Proved by **`scripts/validate-vendor-persistence.mjs` (20/20, mutation-proved)**.
+**The migration is NOT applied** — it reaches a project only through that project's migration path.
+
+**Sync — R51b — NEXT.** ONE owner in the platform repo (`src/lib/vendor/vendorSync.ts`) that:
+- reads through the **EXISTING** mock-first seam (`src/lib/spapi`) — the MockAmazon client until
+  real credentials exist, then the real client, with **zero** changes in the owner;
+- **derives the brand tenant from the PO's own lines**, never from a caller, so a PO cannot be
+  filed against another brand;
+- writes **idempotently** (TEXT canonical id = an upsert that updates in place), records ONE
+  `vendor_sync_runs` row per pull, and **fails closed** (a partial pull is never shown as complete);
+- makes **zero live calls** without credentials and labels simulated rows unmistakably.
+A gate EXECUTES that owner against a durable adapter injected through the existing port
+(save → reload → idempotent replay → refusal), wired into `validate:all`.
+
+**View — R51c — after R51b.** The **Purchase Orders & Shipments** view, built with
+**TanStack Table** (MIT) for the engine and Mercenta's OWN presentation
+(`src/next/components/ConsolePrimitives`), themed **only** through the brand tokens (§0). Its
+columns and their sources are §5(a). A brand session sees only its own rows (RLS + the seam);
+where Amazon refuses a read the cell says **"Unavailable, awaiting Amazon permission"** — never
+invented data. A gate plus a render check at desktop and mobile widths follow §0's rule.
+
+**Release.** Nothing is released to `app` without the owner's explicit approval (R51's own condition).

@@ -3592,6 +3592,38 @@ const STAGE04_ROW_MODE_SCOPE = new Set([
 ]);
 
 /**
+ * §R51 (2026-12-14) — THE VENDOR (1P) API PERSISTENCE foundation — declared surface.
+ *
+ * The brand portal needs a durable, brand-isolated home for the Amazon VENDOR data the
+ * views show: purchase orders, their lines, shipments, and the sync-run log. That schema
+ * is a NEW file inside the protected `supabase/migrations/` prefix, and its gate is a NEW
+ * file inside `scripts/`, so — exactly as `STAGE04_ROW_MODE_SCOPE` and
+ * `P11A_PO_VALUE_MIGRATION_SCOPE` above set the precedent — the surface is DECLARED here
+ * rather than the work being skipped. This is the documented, reviewable act
+ * `.clinerules/defect-remediation.md` requires for a protected path.
+ *
+ * The migration is ADDITIVE ONLY (`CREATE TABLE IF NOT EXISTS` ×4 plus their indexes and
+ * policies; nothing altered, dropped or retyped) and does NOT touch 048 (the SHELVED
+ * row-mode marker) or 047. It is proved by `scripts/validate-vendor-persistence.mjs`: RLS
+ * enabled on every table, a brand-own policy keyed on the session's TEXT tenant plus a
+ * staff-only policy on each, no `::uuid` cast, and a `simulated NOT NULL` flag on every
+ * row (mock-first preserved).
+ *
+ * The F5/F5b/F6 contract is UNCHANGED: a changed SOURCE file outside EVERY declared set
+ * still fails, and F5b still pins exact paths — the `supabase/migrations/` prefix is NOT
+ * widened and neither is `scripts/`. The four scope-guard files change only to declare
+ * this new surface.
+ */
+const VENDOR_API_SCOPE = new Set([
+  'supabase/migrations/049_create_vendor_api_persistence.sql',
+  'scripts/validate-vendor-persistence.mjs',
+  'scripts/validate-row-mode.mjs',
+  'scripts/validate-e5-admin-surfaces.mjs',
+  'scripts/validate-e6-brand-surfaces.mjs',
+  'scripts/validate-data-preservation.mjs',
+]);
+
+/**
  * §STEP B3 (2026-12-12) — THE RESUME STATE MUST NOT NAME A FINISHED TASK AS NEXT — declared surface.
  *
  * The owner says `continue`; the assistant does the `NEXT TASK` in `PROJECT_STATUS.md`. On
@@ -3679,12 +3711,16 @@ const ONBOARD_READINESS_DOC_SCOPE = new Set([
         migFiles.sort().at(-1).startsWith('047_') ||
         /* §STAGE 0.4-A1 (2026-12-12) — the row mode marker, PREPARATION ONLY and not applied
            (declared in STAGE04_ROW_MODE_SCOPE; the migration is additive and destroys nothing). */
-        migFiles.sort().at(-1).startsWith('048_')) &&
+        migFiles.sort().at(-1).startsWith('048_') ||
+        /* §R51 (2026-12-14) — the VENDOR (1P) API PERSISTENCE foundation (declared in
+           VENDOR_API_SCOPE; four NEW tables, additive only, touches neither 047 nor 048). */
+        migFiles.sort().at(-1).startsWith('049_')) &&
       (BATCH1B_CONNECT_BACKEND_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         PHASE3_SPAPI_AND_TALENT_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         SHIPPING_SEED_WHITELABEL_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         P11A_PO_VALUE_MIGRATION_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE04_ROW_MODE_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
+        VENDOR_API_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`) ||
         STAGE0_SCHEMA_SCOPE.has(`supabase/migrations/${migFiles.sort().at(-1)}`)));
 
   /**
@@ -4439,7 +4475,10 @@ const ONBOARD_READINESS_DOC_SCOPE = new Set([
         [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §STAGE 0.4-A1 (2026-12-12) — the row mode marker (see the declaration above). First protected-path check (F5). */
         STAGE04_ROW_MODE_SCOPE.has(p) ||
-        [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
+        [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §R51 (2026-12-14) — the vendor (1P) API persistence foundation (see the declaration above). First protected-path check (F5). */
+        VENDOR_API_SCOPE.has(p) ||
+        [...VENDOR_API_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
   test('F5b the ONLY protected-area files allowed to move are the declared ones',
     changed
       .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
@@ -4613,7 +4652,10 @@ const ONBOARD_READINESS_DOC_SCOPE = new Set([
         [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §STAGE 0.4-A1 (2026-12-12) — the row mode marker (see the declaration above). Second protected-path check (F5b). */
         STAGE04_ROW_MODE_SCOPE.has(p) ||
-        [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
+        [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §R51 (2026-12-14) — the vendor (1P) API persistence foundation (see the declaration above). Second protected-path check (F5b). */
+        VENDOR_API_SCOPE.has(p) ||
+        [...VENDOR_API_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))));
 /**
  * §UI/UX Wave 2 (2026-09-18) — the UI/UX redesign wave scope, declared here in
  * the same naming/allowing mechanism as E7_SCOPE / PHASE4_SCOPE /
@@ -6057,6 +6099,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §STAGE 0.4-A1 (2026-12-12) — the row mode marker (see the declaration above). */
           STAGE04_ROW_MODE_SCOPE.has(p) ||
           [...STAGE04_ROW_MODE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §R51 (2026-12-14) — the vendor (1P) API persistence foundation (see the declaration above). */
+          VENDOR_API_SCOPE.has(p) ||
+          [...VENDOR_API_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §STEP B3 (2026-12-12) — the resume-state gate (see the declaration above). */
           OWNER_STEPS_GATE_SCOPE.has(p) ||
           [...OWNER_STEPS_GATE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||

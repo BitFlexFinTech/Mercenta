@@ -671,12 +671,41 @@ if (baselineOk) {
   const A1_APPROVED_ACCOUNTS_SCOPE = [
     'supabase/functions/_shared/approvedAccounts.ts',
   ];
+
+  /**
+   * §R51 (2026-12-14) — NAMED WAIVER for the VENDOR (1P) API PERSISTENCE foundation.
+   *
+   * The brand portal needs a durable, brand-isolated home for the Amazon VENDOR data
+   * (purchase orders, their lines, shipments, and the sync-run log). The schema is a
+   * NEW file inside a protected path, so it is NAMED here, reviewable rather than
+   * implied:
+   *
+   *   supabase/migrations/049_create_vendor_api_persistence.sql   (NEW)
+   *     · creates four NEW tables and NOTHING else: it alters, drops or rewrites no
+   *       column, table or policy created by 001–048, and it does not touch 048 (the
+   *       SHELVED row-mode marker).
+   *
+   * MEASURED before waiving: proved by `scripts/validate-vendor-persistence.mjs` —
+   * row level security ENABLED on every table, a brand-own policy (keyed on the
+   * session's TEXT tenant) plus a staff-only policy on each, no `::uuid` cast, a
+   * `simulated NOT NULL` flag on every row, and no destructive statement. The four
+   * scope-guard files listed below change only to DECLARE this new surface. Every
+   * OTHER protected path still fails, and every existing assertion is unchanged.
+   */
+  const VENDOR_API_WAIVER = [
+    'supabase/migrations/049_create_vendor_api_persistence.sql',
+    'scripts/validate-vendor-persistence.mjs',
+    'scripts/validate-row-mode.mjs',
+    'scripts/validate-e5-admin-surfaces.mjs',
+    'scripts/validate-e6-brand-surfaces.mjs',
+    'scripts/validate-data-preservation.mjs',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };

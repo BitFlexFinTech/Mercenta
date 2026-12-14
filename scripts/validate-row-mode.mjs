@@ -54,6 +54,27 @@ const EXCLUDED = new Map([
   ['xero_connections', 'the Xero OAuth token store — shared infrastructure (the demo SIMULATES Xero)'],
 ]);
 
+/**
+ * THE OUT-OF-MARKER-SCOPE TABLES — a DISTINCT second category, NOT a second "shared
+ * instance" entry. These are per-TENANT tables whose rows are already isolated by row
+ * level security (`brand_id`/`tenant_id` = the signed-in brand), so a per-copy `mode`
+ * column would be meaningless: they are not one shared instance, and they are not rows a
+ * demonstration and the live site both read. Each MUST carry a reason; an unexplained
+ * one is a FAILURE, exactly as for EXCLUDED.
+ *
+ * §SHELVED (owner decision, 2026-12-12): the row-mode marker route itself was shelved —
+ * `app` got its OWN Supabase project instead — so NO new table is marked by 048. The
+ * invariant this gate protects therefore survives in its general form: EVERY table the
+ * migrations create must still be CLASSIFIED (marked, excluded, or listed here), so a
+ * table can never silently escape the audit.
+ */
+const OUT_OF_MARKER_SCOPE = new Map([
+  ['vendor_sync_runs', '§R51 — per-tenant sync-run log (RLS: tenant_id = the session tenant), app project; not a shared instance'],
+  ['vendor_purchase_orders', '§R51 — per-tenant Amazon vendor PO (RLS: brand_id = the session tenant); not a shared instance'],
+  ['vendor_po_lines', '§R51 — per-tenant Amazon vendor PO line (RLS: brand_id = the session tenant); not a shared instance'],
+  ['vendor_shipments', '§R51 — per-tenant vendor shipment / ASN (RLS: brand_id = the session tenant); not a shared instance'],
+]);
+
 console.log('\n── §STAGE 0.4-A1 · THE ROW MODE MARKER ──');
 
 test('the marker migration exists (a read of nothing is a FAILURE)', existsSync(MARKER), MARKER);
@@ -75,16 +96,20 @@ const marked = new Set(
     .map((m) => m[1].toLowerCase())
 );
 
-const unclassified = [...created].filter((t) => !marked.has(t) && !EXCLUDED.has(t)).sort();
+const unclassified = [...created]
+  .filter((t) => !marked.has(t) && !EXCLUDED.has(t) && !OUT_OF_MARKER_SCOPE.has(t))
+  .sort();
 test(
-  'every table the migrations create is either MARKED by 048 or EXCLUDED with a reason',
+  'every table the migrations create is MARKED by 048, EXCLUDED, or OUT-OF-MARKER-SCOPE with a reason',
   unclassified.length === 0,
   unclassified.length ? `unclassified: ${unclassified.join(', ')}` : ''
 );
 const excludedNoReason = [...EXCLUDED].filter(([, r]) => !r || r.trim().length < 8).map(([t]) => t);
 test('every exclusion carries a real reason', excludedNoReason.length === 0, excludedNoReason.join(', '));
-const markedButExcluded = [...marked].filter((t) => EXCLUDED.has(t));
-test('no excluded table is also marked', markedButExcluded.length === 0, markedButExcluded.join(', '));
+const outOfScopeNoReason = [...OUT_OF_MARKER_SCOPE].filter(([, r]) => !r || r.trim().length < 8).map(([t]) => t);
+test('every out-of-marker-scope entry carries a real reason', outOfScopeNoReason.length === 0, outOfScopeNoReason.join(', '));
+const markedButExcluded = [...marked].filter((t) => EXCLUDED.has(t) || OUT_OF_MARKER_SCOPE.has(t));
+test('no excluded / out-of-scope table is also marked', markedButExcluded.length === 0, markedButExcluded.join(', '));
 
 /* ── B. EACH MARKED TABLE IS MARKED CORRECTLY ──────────────────────────────── */
 const perTable = (t) => {
@@ -129,7 +154,7 @@ test('048 names the remaining batches A2 to A5', /0\.4-A2/.test(sql) && /0\.4-A5
 test('048 records that audit reads are NEVER filtered by mode', /never\s+filtered\s+by\s+mode/i.test(sql));
 
 console.log(
-  `\n[row-mode] ${checks - failures}/${checks} checks pass · ${marked.size} tables marked · ${EXCLUDED.size} excluded · ${created.size} tables discovered`
+  `\n[row-mode] ${checks - failures}/${checks} checks pass · ${marked.size} tables marked · ${EXCLUDED.size} excluded · ${OUT_OF_MARKER_SCOPE.size} out-of-marker-scope · ${created.size} tables discovered`
 );
 console.log(`ROW_MODE_${failures === 0 ? 'PASS' : `FAIL (${failures} of ${checks})`}`);
 process.exit(failures === 0 ? 0 : 1);
