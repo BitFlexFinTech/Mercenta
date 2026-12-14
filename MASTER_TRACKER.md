@@ -144,6 +144,16 @@ validators · §STEP B2/B3/B4.
 **NOT DONE (stated, not hidden).** The R55 **screenshots** and the **deployed click-through** are NOT taken: neither is possible until R64 is fixed and a release is authorised, and no application release was authorised this session. Nothing was deployed. R58 stays report-only; no DNS was changed.
 
 
+## §SESSION 2026-12-14 (fourth) — CONTINUE: THE TRACKER VERIFIED AGAINST GIT, THE RESUME BLOCKS REPAIRED, AND R64 RE-CONFIRMED
+
+**WHAT "CONTINUE" DID.** Resumed the top open item (**R55**). No code was written, nothing was released and no build changed — this session verified state and repaired the memory, exactly as the Continue Protocol requires.
+
+- **THE TRACKER WAS VERIFIED AGAINST GIT.** ACTUAL heads: homepage **`a06ac38`**, platform **`b5345db`** — both trees CLEAN and both PUSHED to `origin`. The resume blocks in BOTH `PROJECT_STATUS.md` files recorded older commits (`44befa7` / `f7f532d`) and named R55's *build* as the next task; both are corrected, and the platform's stale tracker-hash claim (`fe95d7da…`) is corrected to the real one (`4b2b5f44…`, byte-identical in both repos).
+- **R64 WAS RE-CONFIRMED BY RUNNING, NOT BY READING.** `scripts/verify-vendor-brand-isolation.mjs` re-run against the live `app` project: as BOTH TEST brands, `vendor_purchase_orders` returns **HTTP 403 `DOMAIN_TABLE_NOT_ALLOWED`** while the control table (`brand_onboarding`) returns **200**, and an anonymous request is refused **401** (probe exit 1). The claim stands. **This is the one thing stopping R55 being seen on `app`, and it needs the owner's approval.**
+- **NO BUILD, NO RELEASE.** Nothing was released, so nothing new is live to verify; `app` still serves the R45 build.
+
+**NEXT.** The owner's TWO APPROVALS, in order: (a) redeploy `platform-domain` to the `app` project (R64) — then re-run the probe (it must PASS); then (b) the release (R55), after which the screenshots and the deployed click-through are taken.
+
 ## §BATCH B — THE TWO TEST BRANDS, THE END-TO-END PROOF, AND THE DEFECT IT FOUND (2026-12-13)
 
 **WHAT WAS ASKED.** Create two clearly-labelled TEST brands on the `Mercenta App` project, each with one
