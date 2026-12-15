@@ -58,26 +58,22 @@ if grep -qiE '^[[:space:]]*INSERT[[:space:]]+INTO[[:space:]]+(public\.)?(brands|
   exit 3
 fi
 
-# ── §DEMO-FIXTURE GUARD (same owner report) ────────────────────────────────────
-# The SAME defect class, in the platform's own admin state: migrations 032/033/034/037 seed the
-# platform's DEMO FIXTURES (sample brands/prospects/cases/payouts/messages/agencies) into
-# `platform_admin_state`. A pure fixture seed is refused outright. `032` is the exception that also
-# CREATES the table the platform needs, so it is allowed — but it warns, because its fixtures must be
-# purged straight afterwards, exactly as was done for the live project on 2026-12-15.
+# ── §DEMO-FIXTURE GUARD (owner report 2026-12-15) ──────────────────────────────
+# The SAME defect class, in the platform's own admin state: migrations 032/033/034/037 used to seed
+# the platform's DEMO FIXTURES (sample brands/prospects/cases/payouts/messages/agencies/DHL bookings)
+# into `platform_admin_state`, and 044/045/046 corrected those seeded rows.
+#
+# §R68 (2026-12-15) — THE ALLOWANCE IS GONE. The fixtures now live in `supabase/demo-seed/` and those
+# six migrations are inert tombstones (032 keeps only the CREATE TABLE + its RLS, which every project
+# needs). So ANY migration that still seeds a demonstration collection is REFUSED outright: there is
+# no longer a file that both creates the table and seeds it, and there is no reason to allow one.
 DEMO_FIXTURE_COLLECTIONS="agencies|tenants|onboarding|cases|liveMessages|purchaseOrders|campaigns|payouts|crmNotes|commercialSettings|dhlShipments|dhlPickups|emailCampaigns|socialPosts|spapi[A-Za-z]+"
 if grep -qiE "INSERT[[:space:]]+INTO[[:space:]]+(public\.)?platform_admin_state" "$REPO/$FILE" &&
    grep -qE "'($DEMO_FIXTURE_COLLECTIONS)'" "$REPO/$FILE"; then
-  if grep -qiE "CREATE[[:space:]]+TABLE" "$REPO/$FILE"; then
-    echo "WARNING: $base CREATES platform_admin_state AND seeds its DEMO FIXTURES."
-    echo "         Apply it, then IMMEDIATELY purge the fixtures from the live project:"
-    echo "           node scripts/purge-app-demo-data.mjs --yes"
-    echo "           node scripts/verify-live-project-clean.mjs   # must print PASS"
-  else
-    echo "REFUSING: $base seeds the platform's DEMO FIXTURES into platform_admin_state — sample data"
-    echo "          that would show on the LIVE project. Demonstration fixtures belong in"
-    echo "          supabase/demo-seed/ (applied by scripts/seed-demo-project.sh). Nothing was applied."
-    exit 3
-  fi
+  echo "REFUSING: $base seeds the platform's DEMONSTRATION FIXTURES into platform_admin_state — sample"
+  echo "          data that would show on the LIVE project. The fixtures belong ONLY in"
+  echo "          supabase/demo-seed/ (applied by scripts/seed-demo-project.sh). Nothing was applied."
+  exit 3
 fi
 
 [ -f "$ENV_FILE" ] || { echo "MISSING $ENV_FILE"; exit 1; }

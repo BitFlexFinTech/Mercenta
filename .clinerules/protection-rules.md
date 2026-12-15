@@ -178,6 +178,25 @@ work, COMPLETE additionally requires deployment of the verified commit and live 
   is the PLATFORM store's demonstration copy (decision D11, re-confirmed 2026-12-01 — the demo KEEPS
   `demo.mercenta.co.uk`), deployed from that store's latest VERIFIED commit at every task close, so the demo never
   lags the code.
+- **mercenta.co.uk — §OWNER DECISION 2026-12-15: THE MARKETING HOMEPAGE IS NOT DEPLOYED ROUTINELY. IT LIVES ON ITS
+  OWN.** The owner's words: *"there is no need to always deploy the homepage mercenta.co.uk because that lives on
+  its own. the only as long as the 'partner login' button opens a new tab (app.mercenta.co.uk)"*. So:
+  - **Do NOT deploy `mercenta.co.uk` as part of routine task close.** It is a separate live site with its own
+    content; a session must not upload to it merely because work happened in this repository. The 2026-12-09
+    directive below ("MAY be deployed") is a **permission, never an obligation** — this bullet makes that explicit
+    so the habit cannot return.
+  - **Deploy it ONLY when a change in this repository's marketing build genuinely has to become visible on
+    `mercenta.co.uk`, AND the owner asks for that deploy or approves it.** Otherwise the marketing site is left
+    exactly as it is.
+  - **The ONE standing requirement on `mercenta.co.uk` is that the Partner Login button OPENS
+    `app.mercenta.co.uk` IN A NEW TAB** (never the same tab). Pinned in the source by
+    `scripts/validate-doors-gate.mjs` **DG8** (13/13 PASS), and proved on the LIVE site by
+    `e2e/deployed-partner-login.spec.ts` run with `DEPLOYED_BASE_URL=https://mercenta.co.uk`.
+    **VERIFIED LIVE 2026-12-15:** the deployed click-through **PASSED (1 passed, 14.2s)**; the deployed
+    `HomeShell` chunk carries `window.open(…,"_blank","noopener,noreferrer")` and `app.mercenta.co.uk`, with
+    **0** occurrences of the removed same-tab `location.assign`.
+  - The other two addresses are unchanged: `demo.mercenta.co.uk` deploys at task close for product work (above);
+    `app.mercenta.co.uk` deploys one approved milestone at a time (below).
 - **GOVERNANCE / DOCUMENTATION-ONLY work: deployment is NOT APPLICABLE** (no application runtime change,
   `operating-model.md` §10.4). Say so explicitly in the report; do not invent a deploy requirement for a rules/docs
   change.

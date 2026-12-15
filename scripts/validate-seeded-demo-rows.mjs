@@ -54,7 +54,11 @@ const MIGRATIONS_DIR = join(ROOT, 'supabase/migrations');
  * This gate's contract is unchanged — it still evaluates the state a database ENDS UP in, by reading
  * every seed statement in FILENAME order and keeping the last writer for each row. It now reads BOTH
  * directories, so `016_seed_demo_data.sql` (in `demo-seed/`) still sorts between 015 and 017 and the
- * later migrations that correct a row (033/036/045) still win. Nothing about what it proves changed.
+ * later files that correct a row (033x in `demo-seed/`; 036 and 045x) still win. §R68 (2026-12-15)
+ * moved the remaining fixture seeds out of the migration chain too (032x/033x/034x/037x/044x/045x/
+ * 046x now live in `demo-seed/`, and the migration files of those numbers are inert tombstones), so
+ * the ordering this gate depends on is the filename order ACROSS BOTH directories. Nothing about
+ * what it proves changed.
  */
 const DEMO_SEED_DIR = join(ROOT, 'supabase/demo-seed');
 

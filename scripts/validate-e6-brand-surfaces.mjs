@@ -3662,6 +3662,23 @@ const DEMO_LEAK_FIX_SCOPE = new Set([
   'supabase/migrations/016_seed_demo_data.sql',
   'supabase/demo-seed/',
   'supabase/demo-seed/016_seed_demo_data.sql',
+  /* §R68 (2026-12-15) — THE REST OF THE SAME LEAK: THE FIXTURES LEFT THE MIGRATION CHAIN.
+     R67 moved the demonstration BUSINESS seed (016). The platform's own DEMONSTRATION fixtures were
+     still in the chain: 032's seed block, 033, 034, 037, and the three corrections 044/045/046. Those
+     seven now live in `supabase/demo-seed/` (032x/033x/034x/037x/044x/045x/046x) and the migration
+     files are INERT TOMBSTONES — 032 keeps only the CREATE TABLE + its RLS, which every project needs.
+     Their SQL statements are UNCHANGED; only their location moved.
+
+     WHY A DECLARATION IS NEEDED: `supabase/` is a PROTECTED prefix, so F5/F5b refuse any undeclared
+     protected path in the change set. This is the documented act `.clinerules/defect-remediation.md`
+     requires — NOT a weakening: F5/F5b still refuse every OTHER protected path, F4 still refuses an
+     undeclared NEW migration (none was added — the files keep their numbers), and the new gate
+     `scripts/validate-demo-seed-scope.mjs` sections 5/5b FAILS if a migration seeds a demonstration
+     collection OR if the relocated fixtures have been deleted instead of moved.
+     032/033/034/037 are already declared by STAGE0_SCHEMA_SCOPE; the three corrections are added here. */
+  'supabase/migrations/044_seed_mercenta_shipping_identity.sql',
+  'supabase/migrations/045_restore_carrier_shipping_identity.sql',
+  'supabase/migrations/046_strip_seeded_carrier_backend.sql',
   'scripts/validate-demo-seed-scope.mjs',
   'scripts/verify-live-project-clean.mjs',
   'scripts/seed-demo-project.sh',
@@ -4525,6 +4542,9 @@ const ONBOARD_READINESS_DOC_SCOPE = new Set([
         /** §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity (see the declaration above). First protected-path check (F5). */
         SHIPPING_SEED_WHITELABEL_SCOPE.has(p) ||
         [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §DEMO LEAK FIX / §R68 (2026-12-15) — the demo fixtures left the migration chain (see the declaration above). First protected-path check (F5). */
+        DEMO_LEAK_FIX_SCOPE.has(p) ||
+        [...DEMO_LEAK_FIX_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). First protected-path check (F5). */
         P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
         [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -4702,6 +4722,9 @@ const ONBOARD_READINESS_DOC_SCOPE = new Set([
         /** §P9-UNBLOCK (2026-12-11) — the seeded demo shipping rows carry a Mercenta identity (see the declaration above). Second protected-path check (F5b). */
         SHIPPING_SEED_WHITELABEL_SCOPE.has(p) ||
         [...SHIPPING_SEED_WHITELABEL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §DEMO LEAK FIX / §R68 (2026-12-15) — the demo fixtures left the migration chain (see the declaration above). Second protected-path check (F5b). */
+        DEMO_LEAK_FIX_SCOPE.has(p) ||
+        [...DEMO_LEAK_FIX_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). Second protected-path check (F5b). */
         P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
         [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||

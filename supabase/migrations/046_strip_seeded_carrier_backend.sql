@@ -1,37 +1,14 @@
--- §CORRECTION (2026-12-12) — THE SEEDED DEMO BOOKINGS NO LONGER EXPOSE THE CARRIER BACK END.
+-- §R68 (2026-12-15) — TOMBSTONE. This file used to SEED the platform's DEMONSTRATION fixtures.
+-- It now inserts NOTHING.
 --
--- WHY. Found by the widened `scripts/validate-seeded-demo-rows.mjs` while correcting the
--- concealment rule, and it is a REAL pre-existing leak, not a theoretical one:
+-- WHERE THE DATA WENT: supabase/demo-seed/046x_strip_seeded_carrier_backend.sql
 --
---   `supabase/functions/platform-dhl-shipments/index.ts` returns the stored
---   `platform_admin_state` payload VERBATIM to a brand session. The two SEEDED `dhlShipments`
---   payloads (migration 033) carry `carrierBaseFreightGbp` — the RAW CARRIER COST — and
---   `mercentaCommissionGbp` — the SHIPPING COMMISSION — at the top level of that payload.
---   So the deployed demo showed a brand the carrier's net base and Mercenta's margin on it.
+-- WHY: a migration is applied to EVERY project built from this repository — including the LIVE
+-- project that app.mercenta.co.uk reads. The owner reported exactly that leak on 2026-12-15:
+-- "there is demo data leaking into the app.mercenta.co.uk platform. this is unacceptable."
+-- The file is KEPT so the migration numbering and the applied history stay intact, but it is INERT.
 --
--- The owner's corrected rule forbids exactly that: a brand sees the carrier name, the service,
--- the waybill and Mercenta's final Freight Rate; it never sees the raw carrier cost, the
--- negotiated rate, the discount, or the commission percentage or margin.
---
--- The RUNTIME booking path (§P5/§P7) already keeps these two numbers inside `_internal`, which
--- is only sent to a non-brand viewer. The SEED predates that contract and never adopted it.
--- This migration brings the seeded rows to the same contract the runtime already enforces.
---
--- WHAT IT DOES — AND WHAT IT DOES NOT.
---   · It REMOVES exactly two keys from the seeded `dhlShipments` payloads, and nothing else.
---     No table, column, policy or function is created, altered or removed, and NO other row or
---     key is touched. The brand-facing figures (`shippingAndHandlingGbp`,
---     `totalCustomerShippingGbp`, the duty and VAT lines, the landed cost) are all KEPT: they
---     are what the brand is entitled to see.
---   · It is GUARDED on the key being present, so a re-run is a NO-OP.
---   · It removes a KEY rather than blanking a VALUE, so no half-truth such as a 0.00 carrier
---     cost is left behind.
---   · Staff do not lose the numbers they need: the shipping ledger and the accounting bridge
---     hold the carrier cost and the margin per consignment from the domain layer, which is
---     where an operator reads them.
-
-UPDATE platform_admin_state
-   SET payload = payload - 'carrierBaseFreightGbp' - 'mercentaCommissionGbp',
-       updated_at = now()
- WHERE collection = 'dhlShipments'
-   AND (payload ? 'carrierBaseFreightGbp' OR payload ? 'mercentaCommissionGbp');
+-- PROVEN INERT, NOT ASSUMED: scripts/validate-demo-seed-scope.mjs FAILS the build if ANY migration
+-- seeds a demonstration business row or a demonstration platform_admin_state collection, and FAILS
+-- if the relocated seed has disappeared rather than moved. A check that finds nothing is a failure
+-- there, not a pass.

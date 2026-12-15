@@ -770,12 +770,35 @@ if (baselineOk) {
     'scripts/validate-e5-admin-surfaces.mjs',
     'scripts/validate-e6-brand-surfaces.mjs',
   ];
+  /**
+   * §R68 (2026-12-15) — NAMED WAIVER for THE DEMONSTRATION FIXTURES LEAVING THE MIGRATION CHAIN.
+   *
+   * The three corrections 044/045/046 used to rewrite rows that migrations 033/016 had seeded. Those
+   * seeds now live in `supabase/demo-seed/` (applied ONLY to the demonstration project), so the three
+   * corrections moved beside them and the migration files of those numbers are INERT TOMBSTONES.
+   * Their SQL statements are UNCHANGED — only their location moved — and NOTHING is deleted: the
+   * baseline's file count is intact (this is a waiver for CONTENT, not for removal).
+   *
+   * MEASURED before waiving: `scripts/validate-demo-seed-scope.mjs` sections 5 and 5b PASS — no
+   * migration seeds a demonstration collection, and all 20 demonstration collections are still
+   * present in `supabase/demo-seed/`. The gate is proved able to fail (a planted demo collection in
+   * a migration → FAIL; a deleted collection → FAIL), restored byte-identical.
+   *
+   * Every OTHER protected path still fails this check.
+   */
+  const R68_DEMO_FIXTURE_MOVE_WAIVER = [
+    'supabase/migrations/044_seed_mercenta_shipping_identity.sql',
+    'supabase/migrations/045_restore_carrier_shipping_identity.sql',
+    'supabase/migrations/046_strip_seeded_carrier_backend.sql',
+    'scripts/validate-demo-seed-scope.mjs',
+    'scripts/validate-e6-brand-surfaces.mjs',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER, ...R59_VENDOR_SYNC_WAIVER].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER, ...R59_VENDOR_SYNC_WAIVER, ...R68_DEMO_FIXTURE_MOVE_WAIVER].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };
