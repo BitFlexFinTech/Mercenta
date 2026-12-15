@@ -508,5 +508,5 @@ Two repos are in play; a rule belongs to the repo whose behaviour it describes:
 | Company identity | present | `mercenta-frontend-v1/.env.local` | company name/number, EORI, VAT number |
 | Supabase | present | homepage `.env` (database keys) + the platform's Vite env | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL`, `SUPABASE_DB_PASSWORD`; browser-safe `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` |
 | Static host (FTP) | present | `~/.config/mercenta/hosting-credentials.env` + homepage `.env` | `DEMO_FTP_*`, `APP_FTP_*`, `MERCENTA_FTP_*`, `NAMECHEAP_FTP_*` |
-| **DHL** | **MISSING** | nothing anywhere on this machine | the owner will supply it |
+| **DHL** | **PRESENT (test)** | `~/.config/mercenta/dhl.env` (mode 600, outside every repo) **and** the app project's Supabase secrets | `DHL_API_KEY`, `DHL_API_SECRET`, `DHL_ACCOUNT_NUMBER` (238152931), `DHL_ENVIRONMENT` (test). Owner supplied 2026-12-15. Booking still needs implementing (`DHL_LIVE_OPERATION_NOT_IMPLEMENTED`); tracking works. |
 | Palletline | not used yet | — | account may be set up this week; stays exactly as-is |
