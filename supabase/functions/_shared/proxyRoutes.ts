@@ -293,7 +293,7 @@ export const PROXY_ROUTES: readonly ProxyRoute[] = [
     liveStatus: 'unsupported',
     liveRefusal: 'DHL_BOOKING_INPUT_INCOMPLETE',
     liveRefusalReason:
-      'A live MyDHL booking needs shipper/receiver addresses and per-package weight + dimensions; the shipment domain holds origin/destination labels and a carton count only.',
+      'A live MyDHL booking needs shipper/receiver addresses and per-package weight + dimensions; the shipment domain (DhlCreateShipmentInput) holds origin/destination labels, a carton count and a reference only. §B1 (2026-12-15) MEASURED with a COMPLETE payload: DHL answers 8008 "Source of the request is not authorized to request Shipper Account of type C (Cash) or Q (Free of Charge)" for every product code — an ENTITLEMENT on the account, not a code defect — while a deliberately fake account number answers 801 "account number is not found or invalid", proving the account is found and the key is valid.',
   },
   {
     id: 'dhl.shipments.status',
@@ -314,7 +314,7 @@ export const PROXY_ROUTES: readonly ProxyRoute[] = [
     liveStatus: 'unsupported',
     liveRefusal: 'DHL_BOOKING_INPUT_INCOMPLETE',
     liveRefusalReason:
-      'A pickup is booked against a booked shipment (address, package count and weight), which cannot be created live yet (same missing input).',
+      '§B1 (2026-12-15) MEASURED: a COMPLETE MyDHL pickup payload SUCCEEDS on the sandbox — HTTP 201 with dispatchConfirmationNumbers ["PRG261216000801"] — so a pickup IS possible with these credentials. The app cannot send that payload yet: `requestPickup(waybill, pickupDate)` carries no shipper address and no package weights, and MyDHL requires both (a list under shipmentDetails). The live call therefore needs the shipment cargo data first.',
   },
 
   /* ── Palletline (base `/functions/v1`; the function receives `/consignments`…) ── */

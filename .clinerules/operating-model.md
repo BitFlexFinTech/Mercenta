@@ -280,7 +280,7 @@ This gate governs **application/product work** (anything that changes what a use
 product behaviour, data, permissions, integrations, security or infrastructure).
 
 It does **not** require deploying internal Cline governance files (`.clinerules/**`) or project-state documentation
-(`PROJECT_STATUS.md`, `HANDOFF.md`, `requirements-registry.json`, `docs/**`) to the demo host — those are not
+(`PROJECT_STATUS.md`, `MASTER_TRACKER.md`, `docs/**`) to the demo host — those are not
 application runtime artefacts. A governance-only or documentation-only increment may therefore be reported as a
 **VERIFIED COMMITTED CHECKPOINT** with the three-way status recorded as **NOT APPLICABLE (no application runtime
 change)**.
@@ -335,9 +335,10 @@ language in §11.1 must say so.
 ### 11.4 Where this contract is mirrored (so it cannot be missed)
 
 - `.clinerules/protection-rules.md` — the deployment/authority rules carry the completion cross-reference.
-- `.clinerules/project-state-contract.md` — the five project-state sources must use the §11.1 vocabulary and must
-  record the three-way status.
-- `PROJECT_STATUS.md` / `HANDOFF.md` — every session's report must state the three-way status explicitly.
+- `.clinerules/project-state-contract.md` — the synchronised project-state sources (§R40: `MASTER_TRACKER.md` +
+  `PROJECT_STATUS.md`; `HANDOFF.md`/`STATUS_CHECK.md`/`requirements-registry.json` RETIRED) must use the §11.1
+  vocabulary and must record the three-way status.
+- `PROJECT_STATUS.md` / `MASTER_TRACKER.md` — every session's report must state the three-way status explicitly.
 
 Any of those files, or any sprint document, handoff, transcript or archive that states something weaker or different is **superseded by this section**.
 
@@ -399,9 +400,11 @@ NEXT TASK:                <one line>
 EXACT NEXT STARTING POINT:<file(s)/command to start from>
 ```
 
-- `HANDOFF.md` mirrors the same block (same values, short) and must not contradict it.
+- **§R40 (2026-12-15):** `HANDOFF.md` and `STATUS_CHECK.md` were RETIRED by commit `ba2f3d2`, and the owner
+  CONFIRMED the retirement stands. The resume block above plus `MASTER_TRACKER.md` are the whole memory; there
+  is no second document to mirror into and none may be recreated.
 - A session may NOT close a task while this block is stale, missing a field, or describes a dirty
-  tree. `STATUS_CHECK.md` and `requirements-registry.json` follow the same state.
+  tree. `MASTER_TRACKER.md` follows the same state.
 - This block replaces the need for a narrative handoff. **Never create a second, competing
   memory/resume system** (no new "CONTINUE_HERE.md", no copied transcripts, no duplicated history).
 

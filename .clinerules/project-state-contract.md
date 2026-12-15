@@ -4,22 +4,30 @@ Standing rule for the Mercenta Partners project. It exists so that an external
 reviewer — or a future session with no memory of any conversation — can
 understand the platform's CURRENT position from the repository alone.
 
-## The five synchronised sources
+## The synchronised sources (§R40 — CORRECTED 2026-12-15 on the owner's confirmation)
 
-These must always agree. The Master Matrix is the granular source of truth; the
-others are its human-readable projections.
+> **§R40 (2026-12-15).** This section used to name FIVE sources, three of which were **deliberately retired**
+> by commit `ba2f3d2` ("homepage repo = homepage only; mercenta-frontend-v1 is the source of truth"):
+> `HANDOFF.md`, `STATUS_CHECK.md` and `requirements-registry.json` do **not** exist any more. On **2026-12-15
+> the owner CONFIRMED the retirement stands**, so the rule is corrected here to describe the memory as it
+> actually is — a rule that demands a file nobody keeps is a false statement about the project.
+
+These must always agree.
 
 | Source | Role |
 |---|---|
-| `requirements-registry.json` (the Master Matrix) | Granular, per-capability status + evidence |
-| `PROJECT_STATUS.md` | Human-readable current platform position |
-| `HANDOFF.md` | Continuation/context document for the next session |
+| **`MASTER_TRACKER.md`** | **THE single source of truth**: every open task, its status, next action, blocker and owner |
+| `PROJECT_STATUS.md` | The `CURRENT RESUME STATE` block + the human-readable current position |
+| the **platform repo's** `PROJECT_STATUS.md` (`/Users/tadii/Desktop/mercenta-frontend-v1`) | The platform's own authoritative state; this repo's file points to it |
 | `docs/SPRINT_*_<date>.md` | Historical record of a sprint |
 | the final session report | Summary of the same state |
 
 They must agree on: what is complete · what is incomplete · what is deferred ·
 what is blocked · what is next · the current checkpoint · verification status ·
 known exceptions.
+
+**RETIRED (no longer a source, no longer required):** `HANDOFF.md` · `STATUS_CHECK.md` ·
+`requirements-registry.json`. No session may recreate them, and no gate may require them.
 
 ## Mandatory CURRENT RESUME STATE block in PROJECT_STATUS.md (added 2026-09-23)
 
@@ -49,15 +57,16 @@ Obligations:
 
 - The block is updated **before** a task is closed (it is step 5 + step 12 of the §12.2 close
   sequence), in the SAME commit as the task's state updates where possible.
-- `HANDOFF.md` mirrors the same field VALUES in a shorter form; a contradiction between the two is a
-  contract violation, exactly like a dirty checkpoint.
+- **§R40 (2026-12-15):** `HANDOFF.md` was RETIRED by commit `ba2f3d2` and the owner CONFIRMED the retirement,
+  so there is nothing to mirror into. The block in `PROJECT_STATUS.md` plus `MASTER_TRACKER.md` is the whole
+  resume state; a contradiction between THOSE two is the contract violation.
 - A session that cannot fill a field must write the honest negative (`NOT PUSHED — …`,
   `LIVE VERIFICATION: NOT VERIFIED — …`) rather than omit it.
 - **A new session reads this block and nothing else from this file** before starting the recorded
   `NEXT TASK` (minimum-context rule, §12.5). The long history below it is for the external reviewer,
   not for resuming work.
-- Never create a competing resume/memory document. This block, `HANDOFF.md` and
-  `requirements-registry.json` are the whole memory.
+- Never create a competing resume/memory document. **This block and `MASTER_TRACKER.md` are the whole
+  memory** (§R40 — `HANDOFF.md` and `requirements-registry.json` are RETIRED).
 
 ## Mandatory current-state block in PROJECT_STATUS.md
 

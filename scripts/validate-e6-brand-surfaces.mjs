@@ -3677,6 +3677,10 @@ const R65_DHL_SCOPE = new Set([
   'docs/INTEGRATIONS.md',
   'PROJECT_MAP.md',
   '.clinerules/operating-model.md',
+  /* §R40 (2026-12-15) — the rule-memory correction (the owner CONFIRMED the retirement of HANDOFF.md /
+     STATUS_CHECK.md / requirements-registry.json) ships in the SAME change set, so its second rule file is
+     declared here too rather than in a second scope. */
+  '.clinerules/project-state-contract.md',
   'BUILD-EXCEPTIONS.md',
 ]);
 
