@@ -59,6 +59,14 @@ e2e-report/
 # script, so the ignore must be broad enough on its own.
 Review Zip/*
 !Review Zip/INCIDENT-LOG.md
+# §R37 (2026-12-15) — A ZIP ANYWHERE AT THE REPO ROOT IS A GENERATED ARTEFACT, NEVER SOURCE.
+# A 487 MB Finder-made archive (`Mercenta v2.0.zip`, containing a full copy of the sibling
+# `Mercenta v2.0/Mercenta-v2` folder INCLUDING node_modules) appeared at the root and made
+# `git status` dirty, which failed `validate-e6-brand-surfaces` F6 ("the change set is within
+# the approved files"). Packaging already-existing files is an output, not a change: zips at
+# the root are ignored here (nothing is deleted — the file stays on disk), and the project's
+# one review zip still lives in `Review Zip/` as the rule requires.
+/*.zip
 
 # ── §Phase WAVE-0/4 — FOUNDER-PROVIDED AGENT SKILLS (MIT) ─────────────────────
 # Cloned reference material for the redesign, not product source:

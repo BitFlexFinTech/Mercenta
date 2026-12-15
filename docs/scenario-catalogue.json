@@ -1181,6 +1181,15 @@
       "type": "happy",
       "spec": "e2e/deployed-r55-brand-orders.spec.ts",
       "expects": "On the DEPLOYED app bundle, each TEST brand signs in, opens the Amazon Orders view, sees ONLY its own two seeded DEMO purchase orders (with a DEMO banner — simulated rows are never read as live), sees the honest shipments-unavailable state, and NEVER the other brand's orders (isolation visible in the UI). Required by .clinerules/ui-phase-clickthrough-verification.md."
+    },
+    {
+      "id": "spec-deployed-r37-accounts-access",
+      "capability": "platform",
+      "journey": "the Super Admin approval screen",
+      "actor": "mixed",
+      "type": "happy",
+      "spec": "e2e/deployed-r37-accounts-access.spec.ts",
+      "expects": "On the DEPLOYED app bundle a Super Admin signs in, opens Accounts & Access, sees the project's accounts with their real approval state (so the function authenticated the caller and read them), and the reason gate refuses to confirm without a reason — then CANCELS, so nothing is approved or revoked. Required by .clinerules/ui-phase-clickthrough-verification.md."
     }
   ]
 }
