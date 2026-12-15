@@ -16,6 +16,21 @@
  *     not authorized to request Shipper Account of type C (Cash) or Q (Free of
  *     Charge). NOT yet enabled for BOOKING. This is DHL-side: it was a DOMESTIC
  *     GB->GB consignment on the domestic account, which is the correct pairing.
+ *   · RE-MEASURED 2026-12-15 (a matrix run against DHL with the real test keys; values
+ *     never printed). It PROVES the block is DHL's ACCOUNT CLASSIFICATION and NOT our
+ *     payload, three independent ways:
+ *       1. DHL's OWN sample booking body ("Domestic excl Northern Ireland", only the date
+ *          moved into the future) with account 238152931 returns the IDENTICAL 8008.
+ *       2. EVERY product code returns 8008 (checked N, P and C). Product is not the cause.
+ *       3. The account IS recognised: a mis-typed form (0238152931) returns 801 "not found
+ *          or invalid", while the true 238152931 returns 8008. So DHL finds the account and
+ *          accepts the key; it is the ACCOUNT's Cash/Free-of-Charge classification that
+ *          blocks the booking.
+ *     · accounts[].typeCode "payer" -> 400 / 8006 naming a missing NETWORK account number
+ *       (ShprNtwAccNo): there is NO client-side field that reclassifies a Cash/FOC account.
+ *     · The credentials are TEST-only: the production base
+ *       `https://express.api.dhl.com/mydhlapi` answers 401 Unauthorized to them, so a
+ *       production booking cannot even be attempted with the keys held here.
  *   · POST /shipments with 1005267648 -> 400 / 801: The account number is not
  *     found or invalid. So the GROUP number must NEVER be used to book.
  *   · accounts[].typeCode = billing -> 422 billing is not a valid enum value.
@@ -57,7 +72,7 @@ export const DHL_ACCOUNTS: readonly DhlAccountEntry[] = [
     purpose: "outbound_domestic",
     label: "DHL outbound / domestic account",
     bookable: "pending_dhl",
-    basis: "Rating verified live (GET /rates -> 200, GBP 59.02, product C). Booking refused by DHL with error 8008 - Cash or Free-of-Charge classification - so booking stays DISABLED until DHL enables it.",
+    basis: "Rating verified live (GET /rates -> 200, GBP 59.02, product C). Booking refused by DHL with error 8008 - Cash or Free-of-Charge classification - for EVERY product code and even with DHL's OWN sample body (re-measured 2026-12-15), so the block is DHL's account classification, never our payload. Booking stays DISABLED until DHL enables it.",
   },
   {
     number: DHL_BILLING_GROUP,
