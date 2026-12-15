@@ -9,7 +9,9 @@
  *   · POST /shipments        — SIMULATED (a live MyDHL booking needs addresses and
  *                              package weights the shipment domain does not hold,
  *                              so live mode refuses with a stated code);
- *   · GET  /shipments/{wb}   — SIMULATED, and LIVE (tracking, confirmed contract);
+ *   · GET  /shipments/{wb}   — SIMULATED, and LIVE. §R65 (2026-12-15): the live call is MyDHL's
+ *                              `GET /mydhlapi[/test]/tracking?shipmentTrackingNumber=…` with
+ *                              `Authorization: Basic key:secret` — measured, not assumed;
  *   · POST /shipments/pickup — SIMULATED (live refuses, same missing input).
  *
  * Simulation makes ZERO network calls and does zero credential work; live calls
@@ -30,10 +32,15 @@ import { createDhlLiveCall, type DhlLiveCredentials } from '../_shared/live/dhlL
 
 const PROVIDER = 'dhl' as const;
 
-/** Server env names — declared once, quoted by PRODUCTION_READINESS.md. */
+/** Server env names — declared once, quoted by PRODUCTION_READINESS.md.
+ *  §R65 (2026-12-15): MyDHL authenticates with a KEY + SECRET pair, so `DHL_API_SECRET` and
+ *  `DHL_ENVIRONMENT` are required alongside the key. `DHL_ENVIRONMENT` selects the sandbox
+ *  (`test`, the default) or `production`; the caller treats any other value as `test`. */
 const ENV = {
   apiKey: 'DHL_API_KEY',
+  apiSecret: 'DHL_API_SECRET',
   accountNumber: 'DHL_ACCOUNT_NUMBER',
+  environment: 'DHL_ENVIRONMENT',
 } as const;
 
 function corsHeaders(): Record<string, string> {
@@ -51,17 +58,33 @@ function json(body: unknown, status: number): Response {
   });
 }
 
-/** Resolve a LIVE DHL credential server-side (function env, then Vault). */
+/**
+ * Resolve a LIVE DHL credential server-side (function env, then Vault).
+ *
+ * §R65 (2026-12-15) — MyDHL needs the KEY **and** the SECRET. A key on its own is not a usable
+ * credential (it can only 401), so it is treated as ABSENT here and the caller fails closed with
+ * `DHL_CREDENTIALS_INCOMPLETE` instead of sending a request that cannot authenticate.
+ */
 async function resolveCredentials(secretRef: string | null): Promise<DhlLiveCredentials | null> {
   const apiKey = Deno.env.get(ENV.apiKey) ?? '';
+  const apiSecret = Deno.env.get(ENV.apiSecret) ?? '';
   const accountNumber = Deno.env.get(ENV.accountNumber) ?? '';
-  if (apiKey) return { apiKey, ...(accountNumber ? { accountNumber } : {}) };
+  /* Only `production` selects the billable host; EVERYTHING else is the sandbox (fail closed). */
+  const environment = (Deno.env.get(ENV.environment) ?? '').toLowerCase() === 'production' ? 'production' : 'test';
+  if (apiKey && apiSecret) {
+    return { apiKey, apiSecret, accountNumber, environment };
+  }
   if (!secretRef || !secretRef.startsWith('vault:')) return null;
   const raw = await readVaultSecret(secretRef);
   if (!raw) return null;
   const blob = parseCredentialBlob(raw, 'apiKey');
-  if (!blob?.apiKey) return null;
-  return { apiKey: blob.apiKey, ...(blob.accountNumber ? { accountNumber: blob.accountNumber } : {}) };
+  if (!blob?.apiKey || !blob?.apiSecret) return null;
+  return {
+    apiKey: blob.apiKey,
+    apiSecret: blob.apiSecret,
+    ...(blob.accountNumber ? { accountNumber: blob.accountNumber } : {}),
+    environment,
+  };
 }
 
 Deno.serve(async (req: Request) => {

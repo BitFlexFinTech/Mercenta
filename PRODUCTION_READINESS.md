@@ -449,21 +449,29 @@ SIMULATION needs no session and no credential — it is fully demoable without a
 | Provider | Server env (alternative 1) | Vault blob, referenced as `vault:<name>` (alternative 2) |
 |---|---|---|
 | Amazon SP-API | `SPAPI_CLIENT_ID`, `SPAPI_CLIENT_SECRET`, `SPAPI_REFRESH_TOKEN`, `SPAPI_MARKETPLACE_ID` | JSON `{ "clientId", "clientSecret", "refreshToken", "marketplaceId" }` |
-| DHL Express | `DHL_API_KEY`, `DHL_ACCOUNT_NUMBER` | JSON `{ "apiKey", "accountNumber" }` (a bare string is accepted as the API key) |
+| DHL Express | `DHL_API_KEY`, `DHL_API_SECRET`, `DHL_ACCOUNT_NUMBER`, `DHL_ENVIRONMENT` | JSON `{ "apiKey", "apiSecret", "accountNumber" }` — §R65: MyDHL needs the **pair**; a bare string is accepted only as the key and is then refused as a half credential |
 | Palletline | — | — (no confirmed contract to use a credential with) |
 
-### Live-capable today (3 routes) — WRITTEN, NOT YET VERIFIED AGAINST A LIVE RESPONSE
+### Live-capable today (3 routes) — DHL VERIFIED against the provider (§R65); the two SP-API rows are written, not yet verified
 
 | Route | Real operation |
 |---|---|
 | `GET /purchase-orders` | `GET {eu-host}/vendor/orders/v1/purchaseOrders?createdAfter=…&limit=100` |
 | `GET /purchase-orders/status` | `GET {eu-host}/vendor/orders/v1/purchaseOrdersStatus?purchaseOrderNumbers=…` |
-| `GET /shipments/{waybill}` (DHL) | `GET https://api-eu.dhl.com/track/shipments?trackingNumber=…` (`DHL-API-Key`) |
+| `GET /shipments/{waybill}` (DHL) | `GET https://express.api.dhl.com/mydhlapi[/test]/tracking?shipmentTrackingNumber=…` (`Authorization: Basic key:secret`) |
 
-**Honest status:** the hosts, request shapes and the wire→Mercenta mappings are written from the DOCUMENTED
-SP-API Vendor Orders / DHL Shipment Tracking schemas. No live credential exists here, so **none of these three has
-ever run against the provider** — treat the first live call as a mapping review. An unmapped channel value (an
-unknown PO state, an unknown DHL status code) is a STATED refusal, never a guessed state.
+**Honest status — §R65 (2026-12-15) MEASURED the DHL row against the provider.** With the owner's MyDHL test
+credentials, the REAL adapter (`_shared/live/dhlLive.ts`) called
+`https://express.api.dhl.com/mydhlapi/test/tracking?shipmentTrackingNumber=0000000000` and received
+**404 "No Shipments Found"** — so the host, the sandbox base path, the tracking route and the Basic auth are
+VERIFIED, because a wrong host/route/auth would have answered 404-at-the-wrong-path, 405 or 401 instead.
+`address-validate` on the same host answered **200**. A MyDHL **200 tracking body has still not been seen** (no live
+waybill exists yet), so the status→milestone mapping remains documented rather than observed — treat the first real
+waybill as a mapping review.
+
+**The two SP-API Vendor Orders routes remain WRITTEN, NOT VERIFIED**: no live credential has been exercised through
+them. An unmapped channel value (an unknown PO state, an unknown DHL status code) is a STATED refusal, never a
+guessed state.
 
 ### Simulation-only routes (17) — each with its STATED refusal code, and exactly what it needs
 

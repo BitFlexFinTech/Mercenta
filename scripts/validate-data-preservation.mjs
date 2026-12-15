@@ -793,12 +793,34 @@ if (baselineOk) {
     'scripts/validate-demo-seed-scope.mjs',
     'scripts/validate-e6-brand-surfaces.mjs',
   ];
+  /**
+   * §R65 (2026-12-15) — NAMED WAIVER for THE DHL ADAPTER REPOINTED TO MyDHL.
+   *
+   * The live carrier caller and its proxy function are protected paths. The repoint changes the WIRE
+   * CONTRACT ONLY (a different DHL product, Basic auth, a different route); it removes no capability
+   * and rewrites no platform logic. The owner's credentials are MyDHL credentials and the previous
+   * caller could never have authenticated with them.
+   *
+   * MEASURED before waiving: `scripts/validate-integration-proxy.mjs` passes **59 assertions, 0
+   * failures**, including an ABSENCE GUARD against the retired single-key product and a FAIL-CLOSED
+   * guard on the base path — both proved able to fail (mutate → FAIL → restored byte-identical,
+   * sha256 `d0f1e2bb355652286558ad80d3b8ac2cab5dc2ac6b83b7f33030fc22bf2cd4f7` before and after). The
+   * REAL adapter was also executed against the MyDHL sandbox and returned a stated 404.
+   *
+   * Every OTHER protected path still fails this check.
+   */
+  const R65_DHL_WAIVER = [
+    'supabase/functions/_shared/live/dhlLive.ts',
+    'supabase/functions/dhl/index.ts',
+    'scripts/validate-integration-proxy.mjs',
+    'scripts/validate-e6-brand-surfaces.mjs',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER, ...R59_VENDOR_SYNC_WAIVER, ...R68_DEMO_FIXTURE_MOVE_WAIVER].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER, ...R59_VENDOR_SYNC_WAIVER, ...R68_DEMO_FIXTURE_MOVE_WAIVER, ...R65_DHL_WAIVER].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };

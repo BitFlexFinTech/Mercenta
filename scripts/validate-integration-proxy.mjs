@@ -650,7 +650,7 @@ const dhlOutcome = await proxy.handleProxyRequest(
   {
     serverCredentialsResolved: true,
     liveCall: dhlLive.createDhlLiveCall(
-      { apiKey: 'dhl-key' },
+      { apiKey: 'dhl-key', apiSecret: 'dhl-secret' },
       scriptedFetch([
         {
           status: 200,
@@ -672,12 +672,18 @@ const dhlOutcome = await proxy.handleProxyRequest(
     ),
   }
 );
+/* §R65 (2026-12-15) — REPOINTED, NOT WEAKENED (rule 08). The owner's credentials are MyDHL
+   credentials (a KEY + SECRET pair), and the old assertion pinned a DIFFERENT DHL product
+   (`api-eu.dhl.com` with a single `DHL-API-Key` header) that answers 401 with them. The SAME
+   assertion now pins the MEASURED MyDHL contract: host, sandbox base, route and Basic auth. */
 test(
-  'live wiring: DHL tracking calls the documented endpoint with the API key header',
+  'live wiring: DHL tracking calls MyDHL — measured host, base path, route and Basic auth (§R65)',
   seen.length === 1 &&
-    seen[0].url === 'https://api-eu.dhl.com/track/shipments?trackingNumber=SIM-TRK-00000001' &&
-    seen[0].headers['DHL-API-Key'] === 'dhl-key',
-  JSON.stringify(seen[0]?.url)
+    seen[0].url ===
+      'https://express.api.dhl.com/mydhlapi/test/tracking?shipmentTrackingNumber=SIM-TRK-00000001' &&
+    seen[0].headers['Authorization'] === 'Basic ' + Buffer.from('dhl-key:dhl-secret').toString('base64') &&
+    !('DHL-API-Key' in seen[0].headers),
+  JSON.stringify(seen[0] && { url: seen[0].url, headers: Object.keys(seen[0].headers) })
 );
 test(
   "live wiring: DHL's own aggregate status decides the milestone",
@@ -691,7 +697,7 @@ const dhlFallback = await proxy.handleProxyRequest(
   {
     serverCredentialsResolved: true,
     liveCall: dhlLive.createDhlLiveCall(
-      { apiKey: 'dhl-key' },
+      { apiKey: 'dhl-key', apiSecret: 'dhl-secret' },
       scriptedFetch([
         {
           status: 200,
@@ -722,7 +728,7 @@ const dhlUnmapped = await proxy.handleProxyRequest(
   {
     serverCredentialsResolved: true,
     liveCall: dhlLive.createDhlLiveCall(
-      { apiKey: 'dhl-key' },
+      { apiKey: 'dhl-key', apiSecret: 'dhl-secret' },
       scriptedFetch([
         { status: 200, body: JSON.stringify({ shipments: [{ status: { statusCode: 'unknown-code' } }] }) },
       ])
@@ -736,6 +742,109 @@ test(
     String(dhlUnmapped.body.error).includes('unknown-code'),
   JSON.stringify(dhlUnmapped.body)
 );
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 4b. §R65 — THE MyDHL CONTRACT MUST NOT SILENTLY REGRESS
+ *
+ * Three guards, each able to fail:
+ *   · an ABSENCE GUARD against the retired single-key product returning to the caller;
+ *   · the host/base-path selection, including the FAIL-CLOSED default (an unset or nonsense
+ *     environment must never reach the billable `/mydhlapi` host);
+ *   · a HALF credential must be refused BEFORE any network call.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+const DHL_LIVE_SRC = read('supabase/functions/_shared/live/dhlLive.ts');
+/* §R65 — A COMMENT IS NOT CODE. The caller's header legitimately NAMES the retired product while
+   explaining why it was retired, so block comments are removed before the absence scan (the same
+   approach the demo-seed gate uses). The companion assertion below proves the stripped text is
+   still real code, so this check can never pass by reading an empty string. */
+const stripBlockComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, ' ');
+const DHL_LIVE_CODE = stripBlockComments(DHL_LIVE_SRC);
+test(
+  '§R65 ABSENCE GUARD: the retired single-key DHL product is gone from the live caller',
+  !DHL_LIVE_CODE.includes('DHL-API-Key') &&
+    !DHL_LIVE_CODE.includes('api-eu.dhl.com') &&
+    DHL_LIVE_CODE.includes('DHL_MYDHL_HOST'),
+  !DHL_LIVE_CODE.includes('DHL_MYDHL_HOST')
+    ? 'the scan found none of the real code — this check would prove nothing'
+    : DHL_LIVE_CODE.includes('DHL-API-Key')
+      ? 'the DHL-API-Key header is still present in code'
+      : 'api-eu.dhl.com is still present in code'
+);
+test(
+  '§R65 MyDHL host is declared and ONLY `production` selects the billable base path',
+  dhlLive.DHL_MYDHL_HOST === 'https://express.api.dhl.com' &&
+    dhlLive.dhlBasePath('production') === '/mydhlapi' &&
+    dhlLive.dhlBasePath('test') === '/mydhlapi/test' &&
+    dhlLive.dhlBasePath(undefined) === '/mydhlapi/test' &&
+    dhlLive.dhlBasePath('nonsense') === '/mydhlapi/test',
+  [undefined, 'test', 'production', 'nonsense'].map((e) => `${e}→${dhlLive.dhlBasePath(e)}`).join(', ')
+);
+
+seen.length = 0;
+const dhlProduction = await proxy.handleProxyRequest(
+  { provider: 'dhl', method: 'GET', path: '/shipments/SIM-TRK-00000001', secretRef: 'vault:dhl-express' },
+  {
+    serverCredentialsResolved: true,
+    liveCall: dhlLive.createDhlLiveCall(
+      { apiKey: 'dhl-key', apiSecret: 'dhl-secret', environment: 'production' },
+      scriptedFetch([{ status: 404, body: JSON.stringify({ detail: 'No Shipments Found' }) }])
+    ),
+  }
+);
+test(
+  '§R65 an explicit `production` environment reaches /mydhlapi (never /test) and a 404 is a stated not-found',
+  seen.length === 1 &&
+    seen[0].url === 'https://express.api.dhl.com/mydhlapi/tracking?shipmentTrackingNumber=SIM-TRK-00000001' &&
+    dhlProduction.ok === false &&
+    String(dhlProduction.body.error).includes('DHL_TRACKING_NOT_FOUND'),
+  JSON.stringify({ url: seen[0] && seen[0].url, body: dhlProduction.body })
+);
+
+seen.length = 0;
+const dhlHalf = await proxy.handleProxyRequest(
+  { provider: 'dhl', method: 'GET', path: '/shipments/SIM-TRK-00000001', secretRef: 'vault:dhl-express' },
+  {
+    serverCredentialsResolved: true,
+    liveCall: dhlLive.createDhlLiveCall({ apiKey: 'dhl-key' }, scriptedFetch([])),
+  }
+);
+test(
+  '§R65 FAIL CLOSED: a key with no secret is refused BEFORE any network call',
+  seen.length === 0 &&
+    dhlHalf.ok === false &&
+    String(dhlHalf.body.error).includes('DHL_CREDENTIALS_INCOMPLETE'),
+  JSON.stringify(dhlHalf.body)
+);
+
+/* §R65 — DHL'S OWN 400 IS PASSED THROUGH VERBATIM. Measured on the sandbox: a tracking number whose
+   length is outside 10–11 returns
+   {"detail":"Parameters not having correct format:shipmentTrackingNumber (minLength=10, maxLength=11)"}.
+   The platform must NOT invent its own length rule (DHL owns it) and must NOT hide DHL's reason. */
+seen.length = 0;
+const dhlBadFormat = await proxy.handleProxyRequest(
+  { provider: 'dhl', method: 'GET', path: '/shipments/SIM-UNKNOWN-0001', secretRef: 'vault:dhl-express' },
+  {
+    serverCredentialsResolved: true,
+    liveCall: dhlLive.createDhlLiveCall(
+      { apiKey: 'dhl-key', apiSecret: 'dhl-secret' },
+      scriptedFetch([
+        {
+          status: 400,
+          body: JSON.stringify({
+            detail: 'Parameters not having correct format:shipmentTrackingNumber (minLength=10, maxLength=11)',
+          }),
+        },
+      ])
+    ),
+  }
+);
+test(
+  "§R65 a MyDHL 400 is surfaced as DHL_TRACKING_FAILED carrying DHL's OWN reason",
+  dhlBadFormat.ok === false &&
+    String(dhlBadFormat.body.error).includes('DHL_TRACKING_FAILED') &&
+    String(dhlBadFormat.body.error).includes('minLength=10'),
+  JSON.stringify(dhlBadFormat.body)
+);
+
 void firstConfirmed;
 
 /* ═══════════════════════════════════════════════════════════════════════════

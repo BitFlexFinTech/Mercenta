@@ -3658,6 +3658,28 @@ const VENDOR_API_SCOPE = new Set([
  * DECLARED here — the same documented act the sets above record. The F5/F5b/F6 contract is UNCHANGED:
  * a changed SOURCE file outside EVERY declared set still fails, and F5b still pins exact paths.
  */
+/**
+ * §R65 (2026-12-15) — THE DHL ADAPTER REPOINTED TO MyDHL — declared surface.
+ *
+ * WHY A DECLARATION IS NEEDED. The live caller moved to a different DHL product (`express.api.dhl.com`
+ * `/mydhlapi[/test]`, Basic auth) and four described documents changed with it. `supabase/` and the
+ * policy docs are protected paths, so F5/F5b/F6 refuse any undeclared path in the change set. This is
+ * the documented, reviewable act the rules require — NOT a weakening: every OTHER protected path is
+ * still refused, and the change carries its own gate (`validate-integration-proxy.mjs`, 59 assertions,
+ * with an ABSENCE GUARD against the retired single-key product and a FAIL-CLOSED guard on the base
+ * path, both proved able to fail).
+ */
+const R65_DHL_SCOPE = new Set([
+  'supabase/functions/_shared/live/dhlLive.ts',
+  'supabase/functions/dhl/index.ts',
+  'scripts/validate-integration-proxy.mjs',
+  'PRODUCTION_READINESS.md',
+  'docs/INTEGRATIONS.md',
+  'PROJECT_MAP.md',
+  '.clinerules/operating-model.md',
+  'BUILD-EXCEPTIONS.md',
+]);
+
 const DEMO_LEAK_FIX_SCOPE = new Set([
   'supabase/migrations/016_seed_demo_data.sql',
   'supabase/demo-seed/',
@@ -4545,6 +4567,9 @@ const ONBOARD_READINESS_DOC_SCOPE = new Set([
         /** §DEMO LEAK FIX / §R68 (2026-12-15) — the demo fixtures left the migration chain (see the declaration above). First protected-path check (F5). */
         DEMO_LEAK_FIX_SCOPE.has(p) ||
         [...DEMO_LEAK_FIX_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §R65 (2026-12-15) — the DHL adapter repointed to MyDHL (see the declaration above). First protected-path check (F5). */
+        R65_DHL_SCOPE.has(p) ||
+        [...R65_DHL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). First protected-path check (F5). */
         P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
         [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -4725,6 +4750,9 @@ const ONBOARD_READINESS_DOC_SCOPE = new Set([
         /** §DEMO LEAK FIX / §R68 (2026-12-15) — the demo fixtures left the migration chain (see the declaration above). Second protected-path check (F5b). */
         DEMO_LEAK_FIX_SCOPE.has(p) ||
         [...DEMO_LEAK_FIX_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+        /** §R65 (2026-12-15) — the DHL adapter repointed to MyDHL (see the declaration above). Second protected-path check (F5b). */
+        R65_DHL_SCOPE.has(p) ||
+        [...R65_DHL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
         /** §P11(a) (2026-12-12) — the purchase order's value gets ONE name in the database (see the declaration above). Second protected-path check (F5b). */
         P11A_PO_VALUE_MIGRATION_SCOPE.has(p) ||
         [...P11A_PO_VALUE_MIGRATION_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
@@ -6183,6 +6211,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §DEMO LEAK FIX (2026-12-15) — the demo seed leaves the migration chain (see above). */
           DEMO_LEAK_FIX_SCOPE.has(p) ||
           [...DEMO_LEAK_FIX_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §R65 (2026-12-15) — the DHL adapter repointed to MyDHL (see above). */
+          R65_DHL_SCOPE.has(p) ||
+          [...R65_DHL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §STEP B3 (2026-12-12) — the resume-state gate (see the declaration above). */
           OWNER_STEPS_GATE_SCOPE.has(p) ||
           [...OWNER_STEPS_GATE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||

@@ -126,7 +126,11 @@ if (governedChanged.length === 0) ok("no new or changed governed file since " + 
 else {
   ok("checking " + governedChanged.length + " governed file(s) changed since " + governedFrom);
   for (const f of governedChanged) {
-    if (exc.has(f)) { ok(f + " - approved exception (BUILD-EXCEPTIONS.md)"); continue; }
+    /* §R65 (2026-12-15) — THE MESSAGE MUST NOT OVERSTATE THE RECORD. This printed "approved exception"
+       for every listed entry, which is a FALSE claim for an entry whose own `approval` field says the
+       owner's decision is OWED. The gate's contract is "it is RECORDED"; the entry states its own
+       approval status, and reading it is the reviewer's job. */
+    if (exc.has(f)) { ok(f + " - recorded in BUILD-EXCEPTIONS.md (see the entry's own approval status)"); continue; }
     let src = ""; try { src = readFileSync(join(ROOT, f), "utf8"); } catch { src = ""; }
     const adopted = approved.find((l) => src.includes(q1 + l.package) || src.includes(q2 + l.package));
     if (adopted) ok(f + " - adopts " + adopted.package + " (" + adopted.license + ")");
