@@ -165,6 +165,9 @@ export const FUNCTION_BUCKETS: readonly string[] = [
   'platform-ai-features',
   'platform-amazon-provider',
   'platform-catalog-feed',
+  /* §R37 (2026-12-15) — the Super-Admin approved-accounts administration (list + approve/revoke), the
+     screen that sets the marker `platform-auth-session` enforces. */
+  'platform-admin-accounts',
 ];
 
 /** Used for any bucket without a declared policy — the limiter is never unlimited. */
@@ -283,6 +286,10 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   'platform-ai-features': { limit: 60, windowMs: 60_000 },
   'platform-amazon-provider': { limit: 120, windowMs: 60_000 },
   'platform-catalog-feed': { limit: 120, windowMs: 60_000 },
+  /* §R37 (2026-12-15) — the approved-accounts administration. The LIST is an operator read, but
+     approve/revoke changes WHO MAY SIGN IN, so the budget is deliberately tight: 30/min is ample for an
+     operator working the queue and far below what a script would want. */
+  'platform-admin-accounts': { limit: 30, windowMs: 60_000 },
 };
 
 /** Memory cap for the in-isolate store — bounded, swept by window (never a timer). */

@@ -87,6 +87,15 @@ const SESSION_VERIFYING = {
     proves:
       'HMAC-SHA256 via verifyToken + MERCENTA_SESSION_SECRET, checked before any Xero call',
   },
+  /* §R37 (2026-12-15) — the Super-Admin approved-accounts administration. It cannot use the gateway's
+     JWT check for the same reason as every other platform function: the app presents the platform's own
+     signed token. It proves its caller by that signature and then REQUIRES the `super_admin` tier. */
+  'platform-admin-accounts': {
+    reason:
+      "the app sends the platform's own signed session token, which the gateway cannot verify",
+    proves:
+      'HMAC-SHA256 via verifyToken + MERCENTA_SESSION_SECRET, checked before ANY Supabase admin call, then the tier must be super_admin',
+  },
   'spapi-token-exchange': {
     reason:
       "the app sends the platform's own signed session token, which the gateway cannot verify",

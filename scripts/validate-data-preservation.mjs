@@ -815,12 +815,39 @@ if (baselineOk) {
     'scripts/validate-integration-proxy.mjs',
     'scripts/validate-e6-brand-surfaces.mjs',
   ];
+  /**
+   * §R37 (2026-12-15) — NAMED WAIVER for THE SUPER ADMIN APPROVAL SURFACE.
+   *
+   * `R34`/`R35` enforce "approved accounts only", but the marker could only be set by hand through the
+   * Supabase admin API. The screen that grants it needs ONE new function inside a protected path, so it
+   * is NAMED here, reviewable rather than implied:
+   *
+   *   supabase/functions/platform-admin-accounts/   (NEW directory)
+   *     · the Super-Admin-only administration of `app_metadata.approved`: it LISTs accounts, approves and
+   *       revokes with a required reason, merges the existing metadata (so `role`/`tenant_id` survive),
+   *       reads the account back before reporting success, and appends ONE `audit_log` row.
+   *
+   * MEASURED before waiving: `scripts/validate-account-approvals.mjs` (NEW) passes **26/26** and is
+   * proved able to fail twice (the tier check removed → FAIL 1/26; the marker read replaced by a literal
+   * → FAIL 1/26), with the function restored byte-identical
+   * (sha256 `bda2d752e9e7ffcfeecbfaefa8a295b5afc90d71e6be68091d25384e8cd40740` before and after).
+   * `validate-rate-limiting`, `validate-edge-function-auth` and `validate-platform-function-deploys`
+   * each cover the new function. No migration, table, column, policy or credential is touched.
+   *
+   * Every OTHER protected path still fails this check.
+   */
+  const R37_ACCOUNTS_ADMIN_SCOPE = [
+    'supabase/functions/platform-admin-accounts/',
+    'supabase/functions/_shared/rateLimit.ts',
+    'supabase/functions/DEPLOY.md',
+    'scripts/validate-edge-function-auth.mjs',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER, ...R59_VENDOR_SYNC_WAIVER, ...R68_DEMO_FIXTURE_MOVE_WAIVER, ...R65_DHL_WAIVER].some((w) =>
+    return [...PHASE3_WAIVER, ...INTEGRATIONS_WAIVER, ...STAGE04_ROW_MODE_WAIVER, ...EM_B1_EMAIL_SCOPE, ...A1_APPROVED_ACCOUNTS_SCOPE, ...VENDOR_API_WAIVER, ...R54_SPAPI_SDK_WAIVER, ...R59_VENDOR_SYNC_WAIVER, ...R68_DEMO_FIXTURE_MOVE_WAIVER, ...R65_DHL_WAIVER, ...R37_ACCOUNTS_ADMIN_SCOPE].some((w) =>
       w.endsWith('/') ? q.startsWith(w) : q === w
     );
   };
@@ -870,7 +897,11 @@ try {
      asked for (step 1, second half). It is the server-side runner the `pg_cron` job calls; it adds
      no table and no transport of its own. Declared here and in the waiver above. A further
      undeclared addition still fails this. */
-  test('the edge-function directory count is unchanged (62)', functions === 62,
+  /* §R37 (2026-12-15) — `platform-admin-accounts` is ADDED (62 → 63): the Super-Admin surface that
+     GRANTS the approval `R34`/`R35` enforce, with a reason and one audit row per change. It adds no
+     table, no credential and no second identity model. Declared here and in the waiver above. A further
+     undeclared addition still fails this. */
+  test('the edge-function directory count is unchanged (63)', functions === 63,
     `measured ${functions}`);
 } catch (err) {
   test('the migration/function inventory could be read', false,
