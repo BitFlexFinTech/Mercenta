@@ -6,13 +6,15 @@
  * VISIBLE, FUNCTIONAL and showing the CORRECT STATE. This runs against the LIVE host (the deployed
  * config sets `baseURL` to the live address and starts NO web server), so it cannot test a local build.
  *
- * It proves, for each TEST brand:
- *   · the brand SIGNS IN and the workspace mounts;
- *   · the "Amazon Orders" nav item OPENS the new view;
- *   · the view renders its OWN rows only (the two seeded DEMO purchase orders);
- *   · a DEMO banner is shown (the rows are `simulated` — never presented as live);
- *   · the shipments section states the honest NOT-YET-AVAILABLE state;
- *   · the OTHER brand's order numbers are ABSENT (isolation, visible in the UI).
+ * §R67 (2026-12-15) — REPOINTED TO THE HONEST LIVE STATE, NOT WEAKENED.
+ *
+ * The owner reported: "there is demo data leaking into the app.mercenta.co.uk platform. this is
+ * unacceptable." The demo rows were PURGED from the live project and, in `live` mode,
+ * `fetchVendorOrdersForBrand` now DROPS any `simulated` row outright. So this click-through asserts
+ * the state that is now CORRECT on `app`: the honest EMPTY state, with NO demo data visible at all.
+ * (It used to assert the two seeded DEMO orders and a DEMO banner; asserting those now would be
+ * asserting the defect. The block below the imports records the full contract.)
+ *
  * Screenshots are taken at desktop and mobile widths.
  *
  * Run:  DEPLOYED_BASE_URL=https://app.mercenta.co.uk \
@@ -56,52 +58,48 @@ async function signInAndOpenOrders(page: import('@playwright/test').Page, which:
   await expect(page.getByTestId('brand-vendor-orders'), 'the brand vendor-orders view renders').toBeVisible({ timeout: 30_000 });
 }
 
-test.describe('§R55 deployed: a brand sees its OWN Amazon orders (isolation visible in the UI)', () => {
-  test('TEST Proper Pecans: 2 DEMO orders, a DEMO banner, and the shipments-unavailable state', async ({ page }) => {
-    const pageErrors: string[] = [];
-    page.on('pageerror', (e) => pageErrors.push(String(e).slice(0, 300)));
+/**
+ * §R67 (2026-12-15) — REPOINTED, NOT WEAKENED.
+ *
+ * This spec used to assert that each TEST brand saw its OWN two seeded DEMO orders with a DEMO banner.
+ * The owner then reported the consequence: "there is demo data leaking into the app.mercenta.co.uk
+ * platform. this is unacceptable." The demo rows were PURGED from the live project, and in `live` mode
+ * `fetchVendorOrdersForBrand` now DROPS any `simulated` row outright. The CORRECT state on `app` is
+ * therefore the HONEST EMPTY STATE — asserting the old demo rows would be asserting a defect.
+ *
+ * What it proves now, for each TEST brand:
+ *   · the brand SIGNS IN and the workspace mounts;
+ *   · the "Amazon Orders" nav item OPENS the view;
+ *   · the view renders its honest EMPTY state ("No purchase orders yet") — and NO demo banner;
+ *   · NO demo order number appears at all (neither its own nor the other brand's);
+ *   · no uncaught page error.
+ * Screenshots are taken at desktop and mobile widths.
+ */
+test.describe('§R67 deployed: the live app shows NO demo data (the honest empty state)', () => {
+  for (const which of ['PECANS', 'BRANDB'] as const) {
+    test(`TEST ${which}: the Amazon Orders view is EMPTY and shows no demo row`, async ({ page }) => {
+      const pageErrors: string[] = [];
+      page.on('pageerror', (e) => pageErrors.push(String(e).slice(0, 300)));
 
-    await signInAndOpenOrders(page, 'PECANS');
+      await signInAndOpenOrders(page, which);
 
-    /* the DEMO banner (the rows are `simulated`, so they can never be read as live) */
-    await expect(page.getByTestId('vendor-orders-demo-banner'), 'the DEMO banner is shown').toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/^DEMO DATA$/).first(), 'the DEMO label reads DEMO DATA').toBeVisible();
+      /* THE HONEST EMPTY STATE — the correct live state while no real order exists. */
+      await expect(page.getByTestId('vendor-orders-empty'), 'the honest empty state is shown').toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText(/No purchase orders yet/i).first()).toBeVisible();
 
-    /* its OWN two seeded purchase orders, by their PO numbers */
-    await expect(page.getByText(/DEMO-PO-PECANS-1/).first(), 'the brand sees its own first order').toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/DEMO-PO-PECANS-2/).first(), 'the brand sees its own second order').toBeVisible();
+      /* NO DEMO ANYTHING — the banner is gone, and no demo PO number appears for EITHER brand. */
+      await expect(page.getByTestId('vendor-orders-demo-banner'), 'the DEMO banner must NOT be shown').toHaveCount(0);
+      await expect(page.getByText(/DEMO-PO-/), 'no DEMO order number may appear anywhere').toHaveCount(0);
 
-    /* ISOLATION IN THE UI — the other brand's orders are NOT visible.
-       NOTE: the seed derives the PO number from the tenant
-       (`brand-test-brand-b` → `DEMO-PO-BRAND-B-1`), so the OTHER brand's marker is
-       `DEMO-PO-BRAND-B-` — asserting a wrong string here would pass vacuously. */
-    await expect(page.getByText(/DEMO-PO-BRAND-B-/), 'Brand B orders must NOT appear for Pecans').toHaveCount(0);
+      await shot(page, `r67-${which.toLowerCase()}-1-orders-desktop`);
 
-    /* the honest NOT-YET-AVAILABLE shipments state (no placeholder, no empty panel) */
-    await expect(page.getByTestId('vendor-shipments-unavailable'), 'the shipments-unavailable state is shown').toBeVisible();
-    await expect(page.getByText(/Unavailable, awaiting Amazon permission/i).first()).toBeVisible();
+      /* MOBILE width — the view stays reachable and legible. */
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(page.getByTestId('brand-vendor-orders'), 'the view is still present at mobile width').toBeVisible();
+      await shot(page, `r67-${which.toLowerCase()}-2-orders-mobile`);
 
-    await shot(page, 'r55-pecans-1-orders-desktop');
-
-    /* MOBILE width — the view stays reachable and legible */
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByTestId('brand-vendor-orders'), 'the view is still present at mobile width').toBeVisible();
-    await shot(page, 'r55-pecans-2-orders-mobile');
-
-    expect(pageErrors, `no uncaught page errors: ${pageErrors.join(' | ')}`).toHaveLength(0);
-  });
-
-  test('TEST Brand B: the view renders ITS OWN orders and never Pecans’', async ({ browser }) => {
-    const page = await browser.newPage();
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await signInAndOpenOrders(page, 'BRANDB');
-
-    await expect(page.getByText(/DEMO-PO-BRAND-B-1/).first(), 'Brand B sees its own first order').toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/DEMO-PO-BRAND-B-2/).first(), 'Brand B sees its own second order').toBeVisible();
-    await expect(page.getByText(/DEMO-PO-PECANS-/), 'Pecans orders must NOT appear for Brand B').toHaveCount(0);
-
-    await shot(page, 'r55-brandb-1-orders-desktop');
-    await page.close();
-  });
+      expect(pageErrors, `no uncaught page errors: ${pageErrors.join(' | ')}`).toHaveLength(0);
+    });
+  }
 });
 
