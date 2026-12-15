@@ -492,6 +492,17 @@ const PROTECTED_EXCLUDES = [
    * folder. Its bucket lives in `_shared/rateLimit.ts` (already excluded above).
    */
   ':(exclude)supabase/functions/platform-domain',
+  /**
+   * §DEMO LEAK FIX (2026-12-15, owner report) — EXACT paths, never a folder sweep.
+   *
+   * "there is demo data leaking into the app.mercenta.co.uk platform. this is unacceptable." The
+   * demonstration dataset was a MIGRATION, so it reached the LIVE project. It moved to
+   * `supabase/demo-seed/` (applied only to the demonstration project) and the migration is now an
+   * inert tombstone. Only these paths are excluded; every other migration and edge function stays
+   * fully protected by this gate.
+   */
+  ':(exclude)supabase/migrations/016_seed_demo_data.sql',
+  ':(exclude)supabase/demo-seed',
 ];
 
 const git = (args) =>

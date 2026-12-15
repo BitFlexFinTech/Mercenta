@@ -3639,6 +3639,43 @@ const VENDOR_API_SCOPE = new Set([
 ]);
 
 /**
+ * §DEMO LEAK FIX (2026-12-15) — DECLARED SURFACE, NOT A WIDENING.
+ *
+ * The owner reported: "there is demo data leaking into the app.mercenta.co.uk platform. this is
+ * unacceptable." The demonstration dataset was shipped as a MIGRATION
+ * (`supabase/migrations/016_seed_demo_data.sql`), so it was applied to EVERY project — including the
+ * LIVE one — and a real user saw 11 fake brands and 22 fake purchase orders as their own data. Every
+ * existing gate missed it because they all checked the CODE and none checked the DATABASE.
+ *
+ * What changed: the seed moved OUT of the migration chain into `supabase/demo-seed/`, applied only to
+ * the demonstration project by `scripts/seed-demo-project.sh`; the migration is now an inert
+ * tombstone; the live project was purged (`scripts/purge-app-demo-data.mjs`); a new gate
+ * (`scripts/validate-demo-seed-scope.mjs`) fails the build if any migration ships demo rows again;
+ * and a live check (`scripts/verify-live-project-clean.mjs`) fails if the live project holds any
+ * sample row.
+ *
+ * `supabase/migrations/` is a PROTECTED prefix, so the modified migration and the new seed folder are
+ * DECLARED here — the same documented act the sets above record. The F5/F5b/F6 contract is UNCHANGED:
+ * a changed SOURCE file outside EVERY declared set still fails, and F5b still pins exact paths.
+ */
+const DEMO_LEAK_FIX_SCOPE = new Set([
+  'supabase/migrations/016_seed_demo_data.sql',
+  'supabase/demo-seed/',
+  'supabase/demo-seed/016_seed_demo_data.sql',
+  'scripts/validate-demo-seed-scope.mjs',
+  'scripts/verify-live-project-clean.mjs',
+  'scripts/seed-demo-project.sh',
+  'scripts/purge-app-demo-data.mjs',
+  'scripts/seed-vendor-demo.mjs',
+  'scripts/gen-seed-migration.py',
+  'scripts/validate-seeded-demo-rows.mjs',
+  'scripts/apply-app-migration.sh',
+  'scripts/validate-e6-brand-surfaces.mjs',
+  'scripts/validate-data-preservation.mjs',
+  '.gitignore',
+]);
+
+/**
  * §STEP B3 (2026-12-12) — THE RESUME STATE MUST NOT NAME A FINISHED TASK AS NEXT — declared surface.
  *
  * The owner says `continue`; the assistant does the `NEXT TASK` in `PROJECT_STATUS.md`. On
@@ -6120,6 +6157,9 @@ const BRAND_REDESIGN_SCOPE = new Set([
           /** §R51 (2026-12-14) — the vendor (1P) API persistence foundation (see the declaration above). */
           VENDOR_API_SCOPE.has(p) ||
           [...VENDOR_API_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §DEMO LEAK FIX (2026-12-15) — the demo seed leaves the migration chain (see above). */
+          DEMO_LEAK_FIX_SCOPE.has(p) ||
+          [...DEMO_LEAK_FIX_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §STEP B3 (2026-12-12) — the resume-state gate (see the declaration above). */
           OWNER_STEPS_GATE_SCOPE.has(p) ||
           [...OWNER_STEPS_GATE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||

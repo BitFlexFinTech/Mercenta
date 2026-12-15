@@ -89,3 +89,10 @@ reports/
 # a GENERATED artefact (operating-model §6: generated artefacts are never tracked),
 # so it is ignored instead of committing a new timestamp every session.
 supabase/.temp/
+
+# §MERCENTA v2.0 (2026-12-15) — a SEPARATE project (its own git repository) that was created inside
+# this folder. It is not part of the homepage repository, so it must never appear in this
+# repository's change set: as an untracked nested project it made the E6 scope guard report a
+# permanent false offender ("Mercenta v2.0/"), which hid real offenders behind a familiar one.
+# Ignoring it changes nothing on disk — it is not moved, edited or deleted.
+Mercenta v2.0/

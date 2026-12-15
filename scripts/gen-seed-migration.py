@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Regenerate supabase/migrations/016_seed_demo_data.sql - CANONICAL 20 REAL BRANDS."""
+"""Regenerate supabase/demo-seed/016_seed_demo_data.sql - CANONICAL 20 REAL BRANDS.
+
+§DEMO-SEED MOVE (2026-12-15). This seed used to be the migration
+`supabase/migrations/016_seed_demo_data.sql`. A migration is applied to EVERY project built from
+this repository, so it seeded 11 fake brands and 22 fake purchase orders into the LIVE project that
+`app.mercenta.co.uk` reads. The owner reported it: "there is demo data leaking into the
+app.mercenta.co.uk platform. this is unacceptable." The output path is now the DEMO-ONLY seed
+directory, which is applied only to the demonstration project by `scripts/seed-demo-project.sh`.
+NEVER move this output back into `supabase/migrations/`.
+"""
 import os
 
 ROOT = '/Users/tadii/Desktop/1. Mercenta'
-OUTPATH = os.path.join(ROOT, 'supabase', 'migrations', '016_seed_demo_data.sql')
+OUTPATH = os.path.join(ROOT, 'supabase', 'demo-seed', '016_seed_demo_data.sql')
 
 A = lambda h: f"a0000000-0000-0000-0000-0000000000{h}"
 B = lambda h: f"b0000000-0000-0000-0000-0000000000{h}"

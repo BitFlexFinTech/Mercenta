@@ -38,11 +38,25 @@
  * A CHECK THAT FINDS NOTHING IS A FAILURE (rule 10 §5): if the seed rows cannot be found,
  * this gate FAILS rather than reporting a comfortable green.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 const MIGRATIONS_DIR = join(ROOT, 'supabase/migrations');
+/**
+ * §DEMO-SEED MOVE (2026-12-15) — REPOINTED, NOT WEAKENED.
+ *
+ * The demonstration seed used to BE a migration (`supabase/migrations/016_seed_demo_data.sql`). A
+ * migration is applied to EVERY project, so it leaked 11 fake brands and 22 fake purchase orders
+ * into the LIVE project `app.mercenta.co.uk` reads. The seed now lives in `supabase/demo-seed/` and
+ * is applied ONLY to the demonstration project.
+ *
+ * This gate's contract is unchanged — it still evaluates the state a database ENDS UP in, by reading
+ * every seed statement in FILENAME order and keeping the last writer for each row. It now reads BOTH
+ * directories, so `016_seed_demo_data.sql` (in `demo-seed/`) still sorts between 015 and 017 and the
+ * later migrations that correct a row (033/036/045) still win. Nothing about what it proves changed.
+ */
+const DEMO_SEED_DIR = join(ROOT, 'supabase/demo-seed');
 
 let failures = 0;
 const fail = (m) => { failures++; console.log('  \u2717 ' + m); };
@@ -50,7 +64,16 @@ const pass = (m) => console.log('  \u2713 ' + m);
 
 console.log('SEEDED DEMO SHIPPING ROWS — carrier identity present, no commercial back end\n');
 
-const files = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
+const sqlFilesIn = (dir) =>
+  existsSync(dir)
+    ? readdirSync(dir)
+        .filter((f) => f.endsWith('.sql'))
+        .map((f) => ({ f, dir }))
+    : [];
+/* Filename order ACROSS both directories — the order a database would run them in. */
+const files = [...sqlFilesIn(MIGRATIONS_DIR), ...sqlFilesIn(DEMO_SEED_DIR)].sort((a, b) =>
+  a.f.localeCompare(b.f)
+);
 if (files.length === 0) {
   fail('no migrations found — a check that finds nothing is a FAILURE, not a pass');
 }
@@ -88,8 +111,8 @@ function stripSqlComments(src) {
     .replace(/--[^\n]*/g, ' ');
 }
 
-for (const file of files) {
-  const sql = readFileSync(join(MIGRATIONS_DIR, file), 'utf8');
+for (const { f: file, dir } of files) {
+  const sql = readFileSync(join(dir, file), 'utf8');
   for (const stmt of sql.split(';')) {  /* statement boundaries; $json$ payloads carry no ';' */
 
     /* ── a platform_admin_state shipping row: key it COLLECTION:ID ──
@@ -197,8 +220,8 @@ const backEndHits = [];
    leak the database no longer has (migration 046 strips exactly these keys from the seeded
    bookings). "A later migration removes this key" is read from its own SQL, never assumed. */
 const removals = [];
-for (const file of files) {
-  const sql = stripSqlComments(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
+for (const { f: file, dir } of files) {
+  const sql = stripSqlComments(readFileSync(join(dir, file), 'utf8'));
   /* A REMOVAL is `payload - 'key'`, and keys CHAIN: `payload - 'a' - 'b'`. Reading only the
      first would let the second key look un-removed (it did, on the first run of this scan). */
   let at = sql.indexOf('payload');
